@@ -1,0 +1,11 @@
+Alembic migration environment for RestroPilot.
+
+Run Alembic from the backend directory using .venv/bin/alembic.
+The configuration file is backend/alembic.ini.
+
+env.py uses app.core.config.get_settings() to load DATABASE_URL from the
+repository-root .env, with the same environment-variable precedence as the app.
+Never put real credentials in alembic.ini or migration scripts.
+
+Importing app.models registers all nine models in Base.metadata.
+versions/ is reserved for future migration revisions. No revisions exist yet.
