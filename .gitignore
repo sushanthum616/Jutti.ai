@@ -34,6 +34,13 @@ out/
 htmlcov/
 coverage/
 
+# Generated ML demo data and local notebook/model artifacts
+data/sample/generated/
+.ipynb_checkpoints/
+ml/models/*
+!ml/models/.gitkeep
+ml/reports/
+
 # Logs
 *.log
 logs/
