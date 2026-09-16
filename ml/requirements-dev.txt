@@ -1,0 +1,9 @@
+-r requirements.txt
+-r ../backend/requirements-dev.txt
+
+# Exploration, charts, notebooks and code quality.
+matplotlib==3.11.2
+seaborn==0.13.2
+jupyterlab==4.6.3
+ipykernel==7.3.0
+ruff==0.16.7
