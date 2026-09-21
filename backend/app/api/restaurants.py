@@ -6,8 +6,13 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db
-from app.schemas import RestaurantCreate, RestaurantRead
-from app.services.restaurants import create_restaurant, get_restaurant, list_restaurants
+from app.schemas import RestaurantCreate, RestaurantRead, RestaurantUpdate
+from app.services.restaurants import (
+    create_restaurant,
+    get_restaurant,
+    list_restaurants,
+    update_restaurant,
+)
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/restaurants", tags=["restaurants"])
@@ -59,6 +64,32 @@ def get_restaurant_endpoint(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unable to retrieve restaurant.",
+        ) from None
+    if restaurant is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Restaurant not found.",
+        )
+    return restaurant
+
+
+@router.patch(
+    "/{restaurant_id}",
+    response_model=RestaurantRead,
+    responses={404: {"description": "Restaurant not found"}},
+)
+def update_restaurant_endpoint(
+    restaurant_id: Annotated[int, Path(gt=0, le=2147483647)],
+    payload: RestaurantUpdate,
+    session: Annotated[Session, Depends(get_db)],
+) -> RestaurantRead:
+    try:
+        restaurant = update_restaurant(session, restaurant_id, payload)
+    except SQLAlchemyError as exc:
+        logger.error("Restaurant update failed (%s)", type(exc).__name__)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Unable to update restaurant.",
         ) from None
     if restaurant is None:
         raise HTTPException(

@@ -1,11 +1,11 @@
 # Restaurant request and response contract
 
-Status: Restaurant create, list, and get-by-ID endpoints are implemented with
+Status: Restaurant create, list, get-by-ID, and partial-update endpoints are implemented with
 PostgreSQL persistence. `GET /health` remains unchanged. These are the first
-Restaurant write/read endpoints toward Milestone #1; update/delete and dashboard
+Restaurant write/read endpoints toward Milestone #1; delete and dashboard
 integration remain future work.
 
-Schemas are exported as `RestaurantCreate` and `RestaurantRead` from
+Schemas are exported as `RestaurantCreate`, `RestaurantRead`, and `RestaurantUpdate` from
 [app.schemas](../backend/app/schemas/__init__.py). They correspond to the existing
 [Restaurant model](../backend/app/models/restaurant.py) and
 [database schema](database-schema.md); no database constraints or migrations changed.
@@ -77,9 +77,7 @@ importing the app and exercising `/health` do not require a PostgreSQL connectio
 Running the create endpoint requires the configured PostgreSQL service and the
 existing migration `21719c1643d3` applied. No automatic table creation occurs.
 
-Update/delete are not implemented. Update schemas will be added when
-that endpoint is scoped; nullable update fields must not silently clear required
-columns.
+Delete is not implemented. Partial-update behavior is defined below.
 
 ## List endpoint
 
@@ -115,6 +113,30 @@ It performs a read only; it does not create records or commit changes.
 The existing local-development authentication/authorization limitation applies to
 this route too. A known ID is not an authorization check.
 
+## Partial-update endpoint
+
+`PATCH /api/v1/restaurants/{restaurant_id}` accepts `RestaurantUpdate` JSON and
+returns `200 OK` with the full saved `RestaurantRead` after committing.
+
+- Supply at least one of `name`, `currency`, or `timezone`. Fields use the same
+  validation and whitespace trimming as creation; omitted fields stay unchanged.
+- Empty objects, explicit `null`, non-string/invalid values, unknown fields, `id`,
+  and `created_at` are rejected with `422`. The original ID and creation timestamp
+  are preserved. IDs follow the detail endpoint's `1..2147483647` bounds.
+- A missing restaurant returns `404` with `{"detail": "Restaurant not found."}`;
+  PATCH never creates one. Repeating the same valid update returns `200`.
+- All supplied changes are one transaction. A SQLAlchemy failure rolls back and
+  returns `500` with `{"detail": "Unable to update restaurant."}`. Logs contain
+  only the exception class; response validation happens before commit.
+
+Example request: `{"name": "Updated Restaurant Name"}`.
+
+A currency edit changes the restaurant's currency label; it does not convert or
+rewrite historical monetary amounts. A timezone edit changes the reporting zone,
+not stored instants. This endpoint does not yet have authentication/authorization
+or version-based conflict detection; concurrent edits to the same field use the
+last committed update. These remain local-development limitations.
+
 ## Verification
 
 From `backend/`, these checks require no PostgreSQL connection:
@@ -148,9 +170,14 @@ failure. OpenAPI registration is also checked without connecting to PostgreSQL.
 
 List endpoint checks cover empty results, POST-to-GET round trips, deterministic
 ID ordering, exact response fields, UTC timestamps, read-only SQL, unchanged rows,
-and sanitized query failures. All three Restaurant operations appear in OpenAPI.
+and sanitized query failures. All four Restaurant operations appear in OpenAPI.
 
 Detail endpoint tests cover lookup of the requested record among multiple saved
 restaurants, POST-to-detail round trips, unchanged data/read-only SQL, missing IDs
 in empty and nonempty databases, invalid ID boundaries, sanitized failures, and
 OpenAPI path validation and response codes.
+
+Update tests cover single/multiple-field changes, omitted-field preservation,
+unchanged IDs/timestamps and other restaurants, independent-connection persistence,
+repeat updates, null/empty/invalid requests, missing records, invalid IDs, rollback
+after a flushed update, sanitized failures, and recovery on a subsequent request.

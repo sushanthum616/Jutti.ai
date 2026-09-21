@@ -143,6 +143,9 @@ def test_openapi_registers_implemented_restaurant_operations():
     assert parameter["name"] == "restaurant_id" and parameter["in"] == "path"
     assert parameter["schema"]["exclusiveMinimum"] == 0
     assert parameter["schema"]["maximum"] == 2147483647
+    patch = schema["paths"]["/api/v1/restaurants/{restaurant_id}"]["patch"]
+    assert {"200", "404", "422"} <= set(patch["responses"])
+    assert patch["requestBody"]["required"] is True
     assert "/health" in schema["paths"]
 
 
@@ -279,3 +282,98 @@ def test_get_restaurant_database_failure_is_not_a_404(restaurant_api, caplog):
     assert response.json() == {"detail": "Unable to retrieve restaurant."}
     assert "private-lookup-error-marker" not in caplog.text
     assert client.get("/api/v1/restaurants/1").status_code == 404
+
+
+@pytest.mark.parametrize("changes", [
+    {"name": "  Renamed Cafe  "}, {"currency": "NPR"}, {"timezone": "Asia/Kathmandu"},
+    {"name": "All changed", "currency": "EUR", "timezone": "Europe/Paris"},
+])
+def test_patch_commits_only_requested_fields(restaurant_api, changes):
+    client, engine, _ = restaurant_api
+    original = client.post("/api/v1/restaurants", json={
+        "name": "Original", "currency": "USD", "timezone": "UTC",
+    }).json()
+    other = client.post("/api/v1/restaurants", json={
+        "name": "Unrelated", "currency": "USD", "timezone": "UTC",
+    }).json()
+    response = client.patch(f"/api/v1/restaurants/{original['id']}", json=changes)
+    expected = {**original, **{field: value.strip() for field, value in changes.items()}}
+    assert response.status_code == 200
+    assert response.json() == expected
+    with Session(engine) as session:
+        saved = session.get(Restaurant, original["id"])
+        assert saved.name == expected["name"]
+        assert saved.currency == expected["currency"]
+        assert saved.timezone == expected["timezone"]
+        assert saved.created_at == datetime.fromisoformat(original["created_at"])
+        assert session.scalar(select(func.count()).select_from(Restaurant)) == 2
+    assert client.get(f"/api/v1/restaurants/{other['id']}").json() == other
+    assert client.get(f"/api/v1/restaurants/{original['id']}").json() == expected
+    # Repeating an already-applied update is successful and preserves the record.
+    assert client.patch(f"/api/v1/restaurants/{original['id']}", json=changes).json() == expected
+
+
+@pytest.mark.parametrize("changes", [
+    {}, {"name": None}, {"currency": None}, {"timezone": None},
+    {"name": " "}, {"name": "Valid", "currency": "usd"},
+    {"timezone": "Invalid/Zone"}, {"name": "Valid", "id": 99},
+    {"created_at": "2026-01-01T00:00:00Z"},
+])
+def test_invalid_patch_preserves_original_record(restaurant_api, changes):
+    client, _, _ = restaurant_api
+    original = client.post("/api/v1/restaurants", json={
+        "name": "Original", "currency": "USD", "timezone": "UTC",
+    }).json()
+    response = client.patch(f"/api/v1/restaurants/{original['id']}", json=changes)
+    assert response.status_code == 422
+    assert client.get(f"/api/v1/restaurants/{original['id']}").json() == original
+
+
+def test_patch_missing_restaurant_does_not_create_one(restaurant_api):
+    client, engine, _ = restaurant_api
+    response = client.patch("/api/v1/restaurants/2147483647", json={"name": "Missing"})
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Restaurant not found."}
+    with engine.connect() as connection:
+        assert connection.scalar(select(func.count()).select_from(Restaurant)) == 0
+
+
+@pytest.mark.parametrize("restaurant_id", ["0", "-1", "abc", "1.5", "2147483648"])
+def test_patch_invalid_id_is_rejected_before_query(restaurant_api, restaurant_id):
+    client, _, factory = restaurant_api
+
+    def unexpected_query(state):
+        pytest.fail("Invalid update ID must not query the database")
+
+    event.listen(factory.class_, "do_orm_execute", unexpected_query)
+    try:
+        response = client.patch(f"/api/v1/restaurants/{restaurant_id}", json={"name": "Cafe"})
+    finally:
+        event.remove(factory.class_, "do_orm_execute", unexpected_query)
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize("failure_event", ["do_orm_execute", "before_flush", "before_commit"])
+def test_patch_failure_rolls_back_and_sanitizes_error(restaurant_api, failure_event, caplog):
+    client, _, factory = restaurant_api
+    original = client.post("/api/v1/restaurants", json={
+        "name": "Original", "currency": "USD", "timezone": "UTC",
+    }).json()
+
+    def fail(*args):
+        raise SQLAlchemyError("private-update-error-marker")
+
+    event.listen(factory.class_, failure_event, fail)
+    try:
+        response = client.patch(f"/api/v1/restaurants/{original['id']}", json={
+            "name": "Must roll back", "currency": "EUR",
+        })
+    finally:
+        event.remove(factory.class_, failure_event, fail)
+    assert response.status_code == 500
+    assert response.json() == {"detail": "Unable to update restaurant."}
+    assert "private-update-error-marker" not in caplog.text
+    assert client.get(f"/api/v1/restaurants/{original['id']}").json() == original
+    recovered = client.patch(f"/api/v1/restaurants/{original['id']}", json={"name": "Recovered"})
+    assert recovered.status_code == 200
+    assert recovered.json() == {**original, "name": "Recovered"}
