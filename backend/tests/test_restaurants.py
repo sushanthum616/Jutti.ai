@@ -129,7 +129,7 @@ def test_database_failure_is_sanitized_and_rolled_back(restaurant_api, failure_e
     assert response.status_code == 201
 
 
-def test_openapi_registers_create_and_list_restaurant_operations():
+def test_openapi_registers_implemented_restaurant_operations():
     schema = app.openapi()
     route = schema["paths"]["/api/v1/restaurants"]
     assert set(route) == {"post", "get"}
@@ -137,6 +137,12 @@ def test_openapi_registers_create_and_list_restaurant_operations():
     assert route["get"]["responses"]["200"]["content"]["application/json"]["schema"]["type"] == "array"
     assert "201" in route["post"]["responses"]
     assert "422" in route["post"]["responses"]
+    detail = schema["paths"]["/api/v1/restaurants/{restaurant_id}"]["get"]
+    assert {"200", "404", "422"} <= set(detail["responses"])
+    parameter = detail["parameters"][0]
+    assert parameter["name"] == "restaurant_id" and parameter["in"] == "path"
+    assert parameter["schema"]["exclusiveMinimum"] == 0
+    assert parameter["schema"]["maximum"] == 2147483647
     assert "/health" in schema["paths"]
 
 
@@ -195,3 +201,81 @@ def test_list_failure_returns_sanitized_error_instead_of_empty_list(restaurant_a
     assert response.json() == {"detail": "Unable to list restaurants."}
     assert "private-query-error-marker" not in caplog.text
     assert client.get("/api/v1/restaurants").json() == []
+
+
+def test_get_restaurant_returns_requested_record_without_writing(restaurant_api):
+    client, engine, _ = restaurant_api
+    saved = []
+    for name in ("First restaurant", "Requested restaurant"):
+        response = client.post("/api/v1/restaurants", json={
+            "name": name, "currency": "NPR", "timezone": "Asia/Kathmandu",
+        })
+        assert response.status_code == 201
+        saved.append(response.json())
+    with engine.connect() as connection:
+        before = list(connection.execute(select(Restaurant.__table__).order_by(Restaurant.id)).tuples())
+    statements = []
+
+    def capture(connection, cursor, statement, parameters, context, executemany):
+        statements.append(statement)
+
+    event.listen(engine, "before_cursor_execute", capture)
+    try:
+        response = client.get(f"/api/v1/restaurants/{saved[1]['id']}")
+    finally:
+        event.remove(engine, "before_cursor_execute", capture)
+    assert response.status_code == 200
+    assert response.json() == saved[1]
+    assert response.json()["created_at"].endswith("Z")
+    assert statements and all(sql.lstrip().upper().startswith("SELECT ") for sql in statements)
+    with engine.connect() as connection:
+        after = list(connection.execute(select(Restaurant.__table__).order_by(Restaurant.id)).tuples())
+    assert after == before
+
+
+@pytest.mark.parametrize("has_existing_restaurant", [False, True])
+def test_get_missing_restaurant_returns_404(restaurant_api, has_existing_restaurant):
+    client, engine, _ = restaurant_api
+    if has_existing_restaurant:
+        assert client.post("/api/v1/restaurants", json={
+            "name": "Existing restaurant", "currency": "USD", "timezone": "UTC",
+        }).status_code == 201
+    # The largest supported ID is valid input and not generated in this fixture.
+    response = client.get("/api/v1/restaurants/2147483647")
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Restaurant not found."}
+    with engine.connect() as connection:
+        assert connection.scalar(select(func.count()).select_from(Restaurant)) == int(has_existing_restaurant)
+
+
+@pytest.mark.parametrize("restaurant_id", ["0", "-1", "abc", "1.5", "2147483648", "999999999999999999999"])
+def test_get_invalid_restaurant_id_returns_422_without_query(restaurant_api, restaurant_id):
+    client, _, factory = restaurant_api
+
+    def unexpected_query(state):
+        pytest.fail("Invalid path parameter must be rejected before querying.")
+
+    event.listen(factory.class_, "do_orm_execute", unexpected_query)
+    try:
+        response = client.get(f"/api/v1/restaurants/{restaurant_id}")
+    finally:
+        event.remove(factory.class_, "do_orm_execute", unexpected_query)
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["path", "restaurant_id"]
+
+
+def test_get_restaurant_database_failure_is_not_a_404(restaurant_api, caplog):
+    client, _, factory = restaurant_api
+
+    def fail(state):
+        raise SQLAlchemyError("private-lookup-error-marker")
+
+    event.listen(factory.class_, "do_orm_execute", fail)
+    try:
+        response = client.get("/api/v1/restaurants/1")
+    finally:
+        event.remove(factory.class_, "do_orm_execute", fail)
+    assert response.status_code == 500
+    assert response.json() == {"detail": "Unable to retrieve restaurant."}
+    assert "private-lookup-error-marker" not in caplog.text
+    assert client.get("/api/v1/restaurants/1").status_code == 404

@@ -1,9 +1,9 @@
 # Restaurant request and response contract
 
-Status: `POST /api/v1/restaurants` and `GET /api/v1/restaurants` are implemented
-with PostgreSQL persistence. `GET /health` remains unchanged. These are the first
-Restaurant write/read endpoints toward Milestone #1; detail/update/delete and
-dashboard integration remain future work.
+Status: Restaurant create, list, and get-by-ID endpoints are implemented with
+PostgreSQL persistence. `GET /health` remains unchanged. These are the first
+Restaurant write/read endpoints toward Milestone #1; update/delete and dashboard
+integration remain future work.
 
 Schemas are exported as `RestaurantCreate` and `RestaurantRead` from
 [app.schemas](../backend/app/schemas/__init__.py). They correspond to the existing
@@ -77,7 +77,7 @@ importing the app and exercising `/health` do not require a PostgreSQL connectio
 Running the create endpoint requires the configured PostgreSQL service and the
 existing migration `21719c1643d3` applied. No automatic table creation occurs.
 
-Detail/update/delete are not implemented. Update schemas will be added when
+Update/delete are not implemented. Update schemas will be added when
 that endpoint is scoped; nullable update fields must not silently clear required
 columns.
 
@@ -96,6 +96,24 @@ contract as creation.
 The initial MVP list has no pagination, filtering, or authentication/tenant
 restriction; it returns all restaurants. Access control and bounded pagination
 must be separately scoped before broader deployment.
+
+## Detail endpoint
+
+`GET /api/v1/restaurants/{restaurant_id}` returns `200 OK` with one
+`RestaurantRead` object for the requested primary key, including its UTC timestamp.
+It performs a read only; it does not create records or commit changes.
+
+- `restaurant_id` must be an integer from `1` through `2147483647`, matching the
+  positive range of the database's generated PostgreSQL `INTEGER` IDs.
+- `404 Not Found`: no matching record; body is `{"detail": "Restaurant not found."}`.
+- `422 Unprocessable Entity`: invalid path ID (noninteger, nonpositive, or outside
+  the supported range); rejected before a database query.
+- `500 Internal Server Error`: SQLAlchemy failure; body is
+  `{"detail": "Unable to retrieve restaurant."}`. Logs contain only the exception
+  class, and database failures are not reported as missing records.
+
+The existing local-development authentication/authorization limitation applies to
+this route too. A known ID is not an authorization check.
 
 ## Verification
 
@@ -130,4 +148,9 @@ failure. OpenAPI registration is also checked without connecting to PostgreSQL.
 
 List endpoint checks cover empty results, POST-to-GET round trips, deterministic
 ID ordering, exact response fields, UTC timestamps, read-only SQL, unchanged rows,
-and sanitized query failures. Both Restaurant operations appear in OpenAPI.
+and sanitized query failures. All three Restaurant operations appear in OpenAPI.
+
+Detail endpoint tests cover lookup of the requested record among multiple saved
+restaurants, POST-to-detail round trips, unchanged data/read-only SQL, missing IDs
+in empty and nonempty databases, invalid ID boundaries, sanitized failures, and
+OpenAPI path validation and response codes.

@@ -15,3 +15,7 @@ def add_restaurant(
 
 def get_restaurants(session: Session) -> list[Restaurant]:
     return list(session.scalars(select(Restaurant).order_by(Restaurant.id)))
+
+
+def get_restaurant_by_id(session: Session, restaurant_id: int) -> Restaurant | None:
+    return session.get(Restaurant, restaurant_id)
