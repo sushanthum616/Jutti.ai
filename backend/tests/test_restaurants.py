@@ -1,17 +1,18 @@
 """Restaurant endpoint integration tests against an empty migrated scratch DB."""
 
 import os
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+from decimal import Decimal
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, delete, event, func, select
 from sqlalchemy.engine import make_url
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.main import app
-from app.models import Base, Restaurant
+from app.models import Base, Expense, Ingredient, MenuItem, Order, Restaurant, User
 
 
 @pytest.fixture
@@ -146,6 +147,9 @@ def test_openapi_registers_implemented_restaurant_operations():
     patch = schema["paths"]["/api/v1/restaurants/{restaurant_id}"]["patch"]
     assert {"200", "404", "422"} <= set(patch["responses"])
     assert patch["requestBody"]["required"] is True
+    removal = schema["paths"]["/api/v1/restaurants/{restaurant_id}"]["delete"]
+    assert {"204", "404", "409", "422"} <= set(removal["responses"])
+    assert "content" not in removal["responses"]["204"]
     assert "/health" in schema["paths"]
 
 
@@ -377,3 +381,126 @@ def test_patch_failure_rolls_back_and_sanitizes_error(restaurant_api, failure_ev
     recovered = client.patch(f"/api/v1/restaurants/{original['id']}", json={"name": "Recovered"})
     assert recovered.status_code == 200
     assert recovered.json() == {**original, "name": "Recovered"}
+
+
+def test_restaurant_crud_flow_commits_delete_and_preserves_other_restaurant(restaurant_api):
+    client, engine, _ = restaurant_api
+    created = client.post("/api/v1/restaurants", json={
+        "name": "CRUD restaurant", "currency": "USD", "timezone": "UTC",
+    })
+    assert created.status_code == 201
+    original = created.json()
+    other = client.post("/api/v1/restaurants", json={
+        "name": "Keep me", "currency": "USD", "timezone": "UTC",
+    }).json()
+    path = f"/api/v1/restaurants/{original['id']}"
+    assert client.get(path).json() == original
+    updated = client.patch(path, json={"name": "Ready for deletion"})
+    assert updated.status_code == 200
+    assert updated.json() == {**original, "name": "Ready for deletion"}
+    assert updated.json() in client.get("/api/v1/restaurants").json()
+    response = client.delete(path)
+    assert response.status_code == 204
+    assert response.content == b""
+    with Session(engine) as session:
+        assert session.get(Restaurant, original["id"]) is None
+        assert session.get(Restaurant, other["id"]).name == "Keep me"
+    assert client.get(path).status_code == 404
+    assert client.delete(path).status_code == 404
+    assert client.get("/api/v1/restaurants").json() == [other]
+
+
+@pytest.mark.parametrize("has_existing", [False, True])
+def test_delete_missing_restaurant_returns_404_without_changing_data(restaurant_api, has_existing):
+    client, engine, _ = restaurant_api
+    if has_existing:
+        assert client.post("/api/v1/restaurants", json={
+            "name": "Keep me", "currency": "USD", "timezone": "UTC",
+        }).status_code == 201
+    response = client.delete("/api/v1/restaurants/2147483647")
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Restaurant not found."}
+    with engine.connect() as connection:
+        assert connection.scalar(select(func.count()).select_from(Restaurant)) == int(has_existing)
+
+
+@pytest.mark.parametrize("restaurant_id", ["0", "-1", "abc", "1.5", "2147483648"])
+def test_delete_invalid_id_is_rejected_before_query(restaurant_api, restaurant_id):
+    client, _, factory = restaurant_api
+
+    def unexpected_query(state):
+        pytest.fail("Invalid deletion ID must not query the database")
+
+    event.listen(factory.class_, "do_orm_execute", unexpected_query)
+    try:
+        response = client.delete(f"/api/v1/restaurants/{restaurant_id}")
+    finally:
+        event.remove(factory.class_, "do_orm_execute", unexpected_query)
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize(("model", "fields"), [
+    (User, {"name": "Manager", "email": "manager@example.test", "role": "manager"}),
+    (MenuItem, {"name": "Historical item", "category": "main", "price": Decimal("10.00"), "is_active": False}),
+    (Ingredient, {"name": "Rice", "unit": "grams", "unit_cost": Decimal("0.0030")}),
+    (Order, {"status": "open"}),
+    (Expense, {"category": "utilities", "amount": Decimal("12.00"), "incurred_on": date(2026, 1, 15), "description": "Synthetic expense"}),
+])
+def test_delete_referenced_restaurant_returns_409_and_preserves_records(restaurant_api, model, fields):
+    client, engine, factory = restaurant_api
+    original = client.post("/api/v1/restaurants", json={
+        "name": "Referenced restaurant", "currency": "USD", "timezone": "UTC",
+    }).json()
+    restaurant_id = original["id"]
+    with factory.begin() as session:
+        session.add(model(restaurant_id=restaurant_id, **fields))
+    try:
+        with engine.connect() as connection:
+            before = {
+                table.name: list(connection.execute(select(table).order_by(table.c.id)).tuples())
+                for table in Base.metadata.sorted_tables
+            }
+        response = client.delete(f"/api/v1/restaurants/{restaurant_id}")
+        assert response.status_code == 409
+        assert response.json() == {"detail": "Cannot delete a restaurant with related records."}
+        assert client.get(f"/api/v1/restaurants/{restaurant_id}").json() == original
+        with engine.connect() as connection:
+            after = {
+                table.name: list(connection.execute(select(table).order_by(table.c.id)).tuples())
+                for table in Base.metadata.sorted_tables
+            }
+        assert after == before
+    finally:
+        # Remove only this test's dependent row in the guarded scratch database.
+        with engine.begin() as connection:
+            connection.execute(delete(model).where(model.restaurant_id == restaurant_id))
+
+
+@pytest.mark.parametrize("failure_event", ["do_orm_execute", "before_commit"])
+@pytest.mark.parametrize("integrity_error", [False, True])
+def test_delete_database_failure_rolls_back_without_false_conflict(restaurant_api, failure_event, integrity_error, caplog):
+    client, _, factory = restaurant_api
+    original = client.post("/api/v1/restaurants", json={
+        "name": "Preserve on failure", "currency": "USD", "timezone": "UTC",
+    }).json()
+    path = f"/api/v1/restaurants/{original['id']}"
+
+    def fail(*args):
+        if integrity_error:
+            # A non-FK integrity error must not be labelled as related records.
+            from psycopg.errors import CheckViolation
+
+            raise IntegrityError("private-delete-sql", {}, CheckViolation("private-delete-error-marker"))
+        raise SQLAlchemyError("private-delete-error-marker")
+
+    event.listen(factory.class_, failure_event, fail)
+    try:
+        response = client.delete(path)
+    finally:
+        event.remove(factory.class_, failure_event, fail)
+    assert response.status_code == 500
+    assert response.json() == {"detail": "Unable to delete restaurant."}
+    assert "private-delete-error-marker" not in caplog.text
+    assert "private-delete-sql" not in caplog.text
+    assert client.get(path).json() == original
+    assert client.delete(path).status_code == 204

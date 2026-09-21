@@ -1,9 +1,9 @@
 # Restaurant request and response contract
 
-Status: Restaurant create, list, get-by-ID, and partial-update endpoints are implemented with
-PostgreSQL persistence. `GET /health` remains unchanged. These are the first
-Restaurant write/read endpoints toward Milestone #1; delete and dashboard
-integration remain future work.
+Status: Restaurant create, list, get-by-ID, partial-update, and delete endpoints
+are implemented with PostgreSQL persistence. `GET /health` remains unchanged.
+This completes the basic Restaurant CRUD surface; authentication, broader domain
+APIs, and dashboard integration remain future work toward Milestone #1.
 
 Schemas are exported as `RestaurantCreate`, `RestaurantRead`, and `RestaurantUpdate` from
 [app.schemas](../backend/app/schemas/__init__.py). They correspond to the existing
@@ -77,7 +77,7 @@ importing the app and exercising `/health` do not require a PostgreSQL connectio
 Running the create endpoint requires the configured PostgreSQL service and the
 existing migration `21719c1643d3` applied. No automatic table creation occurs.
 
-Delete is not implemented. Partial-update behavior is defined below.
+Partial-update and deletion behavior are defined below.
 
 ## List endpoint
 
@@ -137,6 +137,33 @@ not stored instants. This endpoint does not yet have authentication/authorizatio
 or version-based conflict detection; concurrent edits to the same field use the
 last committed update. These remain local-development limitations.
 
+## Delete endpoint
+
+`DELETE /api/v1/restaurants/{restaurant_id}` permanently removes a restaurant only
+when no existing foreign-key references prevent deletion. It returns `204 No
+Content` with an empty body after the transaction commits. IDs use the same
+`1..2147483647` bounds as detail/update.
+
+- `404 Not Found`: no matching restaurant, including a repeated delete;
+  `{"detail": "Restaurant not found."}`.
+- `409 Conflict`: PostgreSQL rejects deletion because related records exist;
+  `{"detail": "Cannot delete a restaurant with related records."}`. The transaction
+  rolls back and both the restaurant and related records are preserved. Inactive
+  records still count as references.
+- `422 Unprocessable Entity`: invalid path ID, rejected before a database query.
+- `500 Internal Server Error`: other SQLAlchemy failures;
+  `{"detail": "Unable to delete restaurant."}`. Unrelated integrity errors are not
+  misclassified as conflicts. Logs contain only the exception class.
+
+The repository uses a single `DELETE ... RETURNING` statement. Existing database
+foreign keys enforce reference protection at deletion time; there is no cascading
+cleanup, manual child deletion, soft delete, or migration change. Only PostgreSQL
+SQLSTATE `23503` is classified as a related-record conflict, after rollback.
+
+Authentication/authorization remains unimplemented. This local-development route
+must gain appropriate access controls before deployment; knowing an ID is not
+permission to delete a restaurant.
+
 ## Verification
 
 From `backend/`, these checks require no PostgreSQL connection:
@@ -170,7 +197,7 @@ failure. OpenAPI registration is also checked without connecting to PostgreSQL.
 
 List endpoint checks cover empty results, POST-to-GET round trips, deterministic
 ID ordering, exact response fields, UTC timestamps, read-only SQL, unchanged rows,
-and sanitized query failures. All four Restaurant operations appear in OpenAPI.
+and sanitized query failures. All five Restaurant operations appear in OpenAPI.
 
 Detail endpoint tests cover lookup of the requested record among multiple saved
 restaurants, POST-to-detail round trips, unchanged data/read-only SQL, missing IDs
@@ -181,3 +208,9 @@ Update tests cover single/multiple-field changes, omitted-field preservation,
 unchanged IDs/timestamps and other restaurants, independent-connection persistence,
 repeat updates, null/empty/invalid requests, missing records, invalid IDs, rollback
 after a flushed update, sanitized failures, and recovery on a subsequent request.
+
+Deletion tests cover a complete create/list/detail/update/delete flow, empty 204
+responses, independently verified committed deletion, repeated/missing deletes,
+invalid IDs, preservation of unrelated restaurants, real foreign-key conflicts
+(users, menu items, ingredients, orders, and expenses), rollback after an executed
+delete, sanitized failures, and distinguishing non-FK integrity errors from 409.

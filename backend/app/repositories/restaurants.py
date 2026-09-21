@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.models import Restaurant
@@ -28,3 +28,13 @@ def update_restaurant_fields(
         setattr(restaurant, field, value)
     session.flush()
     return restaurant
+
+
+def delete_restaurant_by_id(session: Session, restaurant_id: int) -> bool:
+    # One statement avoids a separate existence check racing with deletion.
+    deleted_id = session.execute(
+        delete(Restaurant)
+        .where(Restaurant.id == restaurant_id)
+        .returning(Restaurant.id)
+    ).scalar_one_or_none()
+    return deleted_id is not None

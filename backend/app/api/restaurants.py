@@ -1,14 +1,16 @@
 import logging
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Path, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Response, status
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db
 from app.schemas import RestaurantCreate, RestaurantRead, RestaurantUpdate
 from app.services.restaurants import (
+    RestaurantInUseError,
     create_restaurant,
+    delete_restaurant,
     get_restaurant,
     list_restaurants,
     update_restaurant,
@@ -97,3 +99,37 @@ def update_restaurant_endpoint(
             detail="Restaurant not found.",
         )
     return restaurant
+
+
+@router.delete(
+    "/{restaurant_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+    responses={
+        404: {"description": "Restaurant not found"},
+        409: {"description": "Restaurant has related records"},
+    },
+)
+def delete_restaurant_endpoint(
+    restaurant_id: Annotated[int, Path(gt=0, le=2147483647)],
+    session: Annotated[Session, Depends(get_db)],
+) -> Response:
+    try:
+        deleted = delete_restaurant(session, restaurant_id)
+    except RestaurantInUseError:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Cannot delete a restaurant with related records.",
+        ) from None
+    except SQLAlchemyError as exc:
+        logger.error("Restaurant deletion failed (%s)", type(exc).__name__)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Unable to delete restaurant.",
+        ) from None
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Restaurant not found.",
+        )
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
