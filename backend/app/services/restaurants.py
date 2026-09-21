@@ -1,6 +1,10 @@
 from sqlalchemy.orm import Session
 
-from app.repositories.restaurants import add_restaurant, get_restaurants
+from app.repositories.restaurants import (
+    add_restaurant,
+    get_restaurant_by_id,
+    get_restaurants,
+)
 from app.schemas import RestaurantCreate, RestaurantRead
 
 
@@ -15,3 +19,10 @@ def create_restaurant(session: Session, payload: RestaurantCreate) -> Restaurant
 
 def list_restaurants(session: Session) -> list[RestaurantRead]:
     return [RestaurantRead.model_validate(row) for row in get_restaurants(session)]
+
+
+def get_restaurant(session: Session, restaurant_id: int) -> RestaurantRead | None:
+    restaurant = get_restaurant_by_id(session, restaurant_id)
+    if restaurant is None:
+        return None
+    return RestaurantRead.model_validate(restaurant)
