@@ -4,8 +4,9 @@ from app.repositories.restaurants import (
     add_restaurant,
     get_restaurant_by_id,
     get_restaurants,
+    update_restaurant_fields,
 )
-from app.schemas import RestaurantCreate, RestaurantRead
+from app.schemas import RestaurantCreate, RestaurantRead, RestaurantUpdate
 
 
 def create_restaurant(session: Session, payload: RestaurantCreate) -> RestaurantRead:
@@ -26,3 +27,17 @@ def get_restaurant(session: Session, restaurant_id: int) -> RestaurantRead | Non
     if restaurant is None:
         return None
     return RestaurantRead.model_validate(restaurant)
+
+
+def update_restaurant(
+    session: Session, restaurant_id: int, payload: RestaurantUpdate
+) -> RestaurantRead | None:
+    with session.begin():
+        restaurant = get_restaurant_by_id(session, restaurant_id)
+        if restaurant is None:
+            return None
+        updated = update_restaurant_fields(
+            session, restaurant, payload.model_dump(exclude_unset=True)
+        )
+        result = RestaurantRead.model_validate(updated)
+    return result

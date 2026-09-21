@@ -5,7 +5,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.models import Restaurant
-from app.schemas import RestaurantCreate, RestaurantRead
+from app.schemas import RestaurantCreate, RestaurantRead, RestaurantUpdate
 
 
 @pytest.fixture
@@ -129,3 +129,38 @@ def test_json_schema_exposes_the_request_response_contract():
         "id", "name", "currency", "timezone", "created_at"
     }
     assert response["properties"]["created_at"]["format"] == "date-time"
+
+
+@pytest.mark.parametrize("changes", [
+    {"name": "  Renamed Cafe  "}, {"currency": "NPR"}, {"timezone": "Asia/Kathmandu"},
+    {"name": "Cafe", "currency": "USD", "timezone": "UTC"},
+])
+def test_update_preserves_only_supplied_fields(changes):
+    update = RestaurantUpdate(**changes)
+    assert update.model_dump(exclude_unset=True) == {
+        field: value.strip() for field, value in changes.items()
+    }
+
+
+@pytest.mark.parametrize("changes", [
+    {}, {"name": None}, {"currency": None}, {"timezone": None},
+    {"name": "Cafe", "currency": None},
+    {"name": " "}, {"name": "x" * 151}, {"name": 42},
+    {"currency": "usd"}, {"currency": "USDD"}, {"currency": True},
+    {"timezone": "Invalid/Zone"}, {"timezone": "../UTC"}, {"timezone": 123},
+    {"name": "Cafe", "id": 1}, {"created_at": "2026-01-01T00:00:00Z"},
+    {"unexpected": "value"},
+])
+def test_update_rejects_invalid_or_server_managed_fields(changes):
+    with pytest.raises(ValidationError):
+        RestaurantUpdate(**changes)
+
+
+def test_update_json_schema_exposes_optional_nonnullable_fields():
+    schema = RestaurantUpdate.model_json_schema()
+    assert not schema.get("required")
+    assert schema["additionalProperties"] is False
+    assert schema["minProperties"] == 1
+    assert set(schema["properties"]) == {"name", "currency", "timezone"}
+    for field in schema["properties"].values():
+        assert field["type"] == "string"

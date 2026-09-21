@@ -19,3 +19,12 @@ def get_restaurants(session: Session) -> list[Restaurant]:
 
 def get_restaurant_by_id(session: Session, restaurant_id: int) -> Restaurant | None:
     return session.get(Restaurant, restaurant_id)
+
+
+def update_restaurant_fields(
+    session: Session, restaurant: Restaurant, changes: dict[str, str]
+) -> Restaurant:
+    for field, value in changes.items():
+        setattr(restaurant, field, value)
+    session.flush()
+    return restaurant
