@@ -1,11 +1,27 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.restaurants import router as restaurants_router
-
-app = FastAPI(title="RestroPilot API", version="0.1.0")
-app.include_router(restaurants_router)
+from app.core.config import CorsSettings, get_cors_settings
 
 
-@app.get("/health")
-def health():
-    return {"status": "ok"}
+def create_app(cors_settings: CorsSettings | None = None) -> FastAPI:
+    settings = cors_settings if cors_settings is not None else get_cors_settings()
+    application = FastAPI(title="RestroPilot API", version="0.1.0")
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=[str(origin).rstrip("/") for origin in settings.cors_allowed_origins],
+        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_headers=["Content-Type"],
+        allow_credentials=False,
+    )
+    application.include_router(restaurants_router)
+
+    @application.get("/health")
+    def health():
+        return {"status": "ok"}
+
+    return application
+
+
+app = create_app()
