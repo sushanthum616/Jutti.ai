@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.inventory import router as inventory_router
 from app.api.restaurants import router as restaurants_router
 from app.core.config import CorsSettings, get_cors_settings
 
@@ -16,6 +17,7 @@ def create_app(cors_settings: CorsSettings | None = None) -> FastAPI:
         allow_credentials=False,
     )
     application.include_router(restaurants_router)
+    application.include_router(inventory_router)
 
     @application.get("/health")
     def health():
