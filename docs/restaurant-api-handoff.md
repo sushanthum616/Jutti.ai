@@ -8,8 +8,8 @@ React dashboard**. The dashboard integration and overall team milestone are not
 complete. At this checkpoint, `frontend/` contains only `.gitkeep`.
 
 Use the [API contract](restaurant-api-contract.md) for full validation and behavior,
-and the running server's `/openapi.json` for generated schemas. No frontend code,
-CORS configuration, authentication, or deployment is supplied by this guide.
+and the running server's `/openapi.json` for generated schemas. Configurable CORS
+is implemented; no frontend code, authentication, or deployment is supplied here.
 
 ## Start the existing backend locally
 
@@ -158,12 +158,61 @@ SQLAlchemy failures use operation-specific generic messages such as
 an HTTP JSON response at all. Do not blindly retry writes after ambiguous network
 failures; first refresh the saved state, especially after POST.
 
+## Configure browser origins
+
+`CORS_ALLOWED_ORIGINS` is a JSON array read from the root `.env` or process
+environment (the environment takes precedence). It defaults to `[]`, so no
+cross-origin browser response access is allowed until explicitly configured.
+The real `.env` has not been changed by this feature. Restart the backend after
+changing settings; modifying `.env` alone should not be assumed to trigger reload.
+
+For a future local frontend using port 5173, stop the backend and restart it from
+`backend/` with this process-only override:
+
+```bash
+CORS_ALLOWED_ORIGINS='["http://localhost:5173","http://127.0.0.1:5173"]' \
+  .venv/bin/python -B -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+Port 5173 is a setup example, not evidence of an existing frontend server. Replace
+these origins with the actual frontend origin when it is agreed. Scheme, hostname,
+and port must match; `localhost` and `127.0.0.1` are different origins. Explicit
+HTTP(S) origins are accepted; wildcard hosts, credentials, paths, queries and
+fragments are rejected. A trailing slash is normalized away. Invalid settings fail
+configuration rather than silently allowing all origins.
+
+Allowed methods are GET, POST, PATCH and DELETE. The allowed additional header is
+`Content-Type`; standard CORS-safelisted headers are also allowed. Preflight OPTIONS
+requests are handled by middleware without accessing PostgreSQL. Cookies/credentialed
+cross-origin access, Authorization headers, and private-network preflight permission
+are not enabled by this change.
+
+Check the configured policy without writing restaurant data:
+
+```bash
+curl -i -X OPTIONS 'http://127.0.0.1:8000/api/v1/restaurants' \
+  -H 'Origin: http://localhost:5173' \
+  -H 'Access-Control-Request-Method: POST' \
+  -H 'Access-Control-Request-Headers: content-type'
+```
+
+With the example allowlist, expect 200, `Access-Control-Allow-Origin:
+http://localhost:5173`, `Vary: Origin`, and the configured methods/headers. An
+unconfigured origin or unsupported method/header returns a 400 text response to
+preflight. Requests without an Origin header continue working normally.
+
+For an allowed origin, actual responses (including handled 404/409/422/500 API
+errors) include the matching allow-origin header. An unconfigured origin does not
+receive that header. CORS controls browser response access; it is not authentication
+or general HTTP request blocking. A curl request or simple browser request may
+still reach the server, so CORS is not a substitute for authorization/CSRF protection.
+A successful curl preflight is policy evidence, not a completed React integration.
+
 ## Browser integration checklist — next work
 
-- Agree a local frontend development proxy or an explicit backend CORS allowlist.
-  Neither is configured here. A browser page on another port/origin cannot assume
-  API responses will be readable; JSON writes may require preflight. A successful
-  curl call does not verify CORS. Do not use `mode: "no-cors"` as a workaround.
+- Configure the actual frontend origin using the CORS instructions above, or agree
+  a development proxy. No frontend proxy exists here. Verify real browser requests
+  and JSON preflight behavior; do not use `mode: "no-cors"` as a workaround.
 - Put only the public HTTP base URL in frontend configuration; never `DATABASE_URL`.
   Use one shared API client and the exact request/response contract above.
 - Handle loading, empty, error, success, validation, and delete-confirmation states.
@@ -185,7 +234,21 @@ CRUD persistence, validation, rollback, and real foreign-key conflicts. The test
 database was removed and development records were unchanged. This is historical
 backend evidence, not proof of a running browser integration or a fresh test run.
 
-This guide was checked against the current routes, schemas, and database-free
-health/OpenAPI behavior. Writing it did not run the mutating curl examples, access
-PostgreSQL, install packages, or implement a frontend. See the [API contract's test
-instructions](restaurant-api-contract.md#verification) for isolated backend checks.
+At the CORS checkpoint, **170 backend tests passed**, including **36 database-free
+CORS tests**, with the same two dependency deprecation warnings. The full suite used
+a migrated disposable PostgreSQL database; development records and sequence values
+were unchanged, and the scratch database was removed afterward.
+
+The original guide was checked against routes, schemas and database-free
+health/OpenAPI behavior. The CORS update adds database-free settings and HTTP-policy
+tests in `backend/tests/test_cors.py`, including allowed/rejected preflights,
+actual responses and handled errors. Run only those checks from `backend/`:
+
+```bash
+.venv/bin/python -B -m pytest -p no:cacheprovider tests/test_cors.py -v
+```
+
+These are in-process HTTP checks, not a browser test. See the [API contract's test
+instructions](restaurant-api-contract.md#verification) for full isolated PostgreSQL
+checks. No frontend has been implemented and the mutating curl examples in this
+guide were not run against development.
