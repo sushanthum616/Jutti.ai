@@ -1,0 +1,370 @@
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import {
+  ArrowUpRight,
+  BarChart3,
+  Bell,
+  BookOpen,
+  CalendarDays,
+  ChevronDown,
+  ChevronRight,
+  Command,
+  Database,
+  LayoutDashboard,
+  Menu,
+  Package,
+  Search,
+  ShoppingBag,
+  Sparkles,
+  UtensilsCrossed,
+  Wallet,
+  X,
+} from 'lucide-react';
+import { Badge, Modal, SearchInput } from '../components/UI';
+import { isDemo } from '../services/apiClient';
+import { usePeriod } from './period';
+import { useRestaurant } from './restaurantContext';
+const navigation = [
+  { to: '/', label: 'Overview', icon: LayoutDashboard },
+  { to: '/orders', label: 'Sales & orders', icon: ShoppingBag },
+  { to: '/inventory/live', label: 'Live inventory', icon: Package },
+  { to: '/inventory', label: 'Inventory demo', icon: Package },
+  { to: '/finance', label: 'Finance', icon: Wallet },
+  { to: '/forecast', label: 'Demand forecast', icon: BarChart3 },
+  { to: '/menu', label: 'Menu performance', icon: UtensilsCrossed },
+];
+export default function Shell() {
+  const [mobile, setMobile] = useState(false);
+  const [search, setSearch] = useState(false);
+  const [query, setQuery] = useState('');
+  const [notifications, setNotifications] = useState(false);
+  const [guide, setGuide] = useState(false);
+  const location = useLocation();
+  const { restaurant } = useRestaurant();
+  const liveView = ['/inventory/live', '/connection'].includes(
+    location.pathname,
+  );
+  const navigate = useNavigate();
+  const [period, setPeriod] = usePeriod();
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setSearch((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, []);
+  const active =
+    navigation.find((n) => n.to === location.pathname)?.label ||
+    (location.pathname === '/assistant'
+      ? 'Ask RestroPilot'
+      : location.pathname === '/connection'
+        ? 'Backend connection'
+        : 'Page not found');
+  const searchItems = [
+    ...navigation,
+    { to: '/assistant', label: 'Ask RestroPilot', icon: Sparkles },
+    { to: '/connection', label: 'Backend connection', icon: Database },
+  ].filter((n) => n.label.toLowerCase().includes(query.toLowerCase()));
+  const go = (to: string) => {
+    navigate(to);
+    setMobile(false);
+    setSearch(false);
+    setNotifications(false);
+  };
+  return (
+    <div className="app-shell">
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
+      {mobile && (
+        <button
+          className="sidebar-backdrop"
+          aria-label="Close navigation"
+          onClick={() => setMobile(false)}
+        />
+      )}
+      <aside className={`sidebar ${mobile ? 'open' : ''}`}>
+        <NavLink to="/" className="brand" onClick={() => setMobile(false)}>
+          <span className="brand-icon">
+            <UtensilsCrossed size={21} />
+          </span>
+          <span>
+            restro<span className="brand-light">pilot</span>
+            <span className="brand-dot">.</span>
+          </span>
+        </NavLink>
+        <button
+          className="mobile-close icon-button"
+          onClick={() => setMobile(false)}
+          aria-label="Close navigation"
+        >
+          <X />
+        </button>
+        <div className="workspace">
+          <div className="restaurant-icon">
+            <UtensilsCrossed size={18} />
+          </div>
+          <div>
+            <strong>
+              {liveView
+                ? (restaurant?.name ?? 'Choose a restaurant')
+                : isDemo
+                  ? 'The Olive Table'
+                  : 'Restaurant workspace'}
+            </strong>
+            <small>
+              {liveView
+                ? 'Read-only backend data'
+                : isDemo
+                  ? 'Demo restaurant'
+                  : 'Backend integration'}
+            </small>
+          </div>
+          <span className="workspace-dot" />
+        </div>
+        <p className="nav-label">WORKSPACE</p>
+        <nav aria-label="Main navigation">
+          {navigation.map((n) => (
+            <NavLink
+              end
+              to={n.to}
+              key={n.to}
+              onClick={() => setMobile(false)}
+              className={({ isActive }) =>
+                `nav-link ${isActive ? 'active' : ''}`
+              }
+            >
+              <n.icon size={18} />
+              <span>{n.label}</span>
+              {n.to === '/inventory' && isDemo && (
+                <span className="nav-count">3</span>
+              )}
+            </NavLink>
+          ))}
+        </nav>
+        <p className="nav-label intelligence-label">INTELLIGENCE</p>
+        <NavLink
+          to="/assistant"
+          onClick={() => setMobile(false)}
+          className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+        >
+          <Sparkles size={18} />
+          <span>Ask RestroPilot</span>
+          <span className="ai-tag">AI</span>
+        </NavLink>
+        <div className="sidebar-bottom">
+          <div className="sidebar-note">
+            <span className="tiny-spark">
+              <Sparkles size={16} />
+            </span>
+            <strong>A little clarity. A better day.</strong>
+            <p>Your restaurant’s next good decision starts here.</p>
+            <button onClick={() => go('/assistant')}>
+              Let’s take a look <ArrowUpRight size={15} />
+            </button>
+          </div>
+          <button className="nav-link" onClick={() => setGuide(true)}>
+            <BookOpen size={18} />
+            Getting started
+          </button>
+          <NavLink
+            to="/connection"
+            onClick={() => setMobile(false)}
+            className="nav-link"
+          >
+            <Database size={18} />
+            Backend connection
+          </NavLink>
+          <div className="profile">
+            <span className="avatar">RP</span>
+            <div>
+              <strong>Restaurant manager</strong>
+              <small>
+                {liveView
+                  ? 'Local workspace'
+                  : isDemo
+                    ? 'Demo workspace'
+                    : 'Local workspace'}
+              </small>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <div className="main-shell">
+        <header className="topbar">
+          <div className="breadcrumb">
+            <button
+              className="icon-button mobile-menu"
+              aria-label="Open navigation"
+              onClick={() => setMobile(true)}
+            >
+              <Menu size={20} />
+            </button>
+            <span>Workspace</span>
+            <ChevronRight size={13} />
+            <strong>{active}</strong>
+          </div>
+          <div className="topbar-actions">
+            <button
+              className="global-search"
+              aria-label="Search workspace"
+              onClick={() => setSearch(true)}
+            >
+              <Search size={15} />
+              <span>Search workspace</span>
+              <kbd>
+                <Command size={10} /> K
+              </kbd>
+            </button>
+            <span className="top-divider" />
+            <button
+              className="icon-button notification-button"
+              aria-label="View notifications"
+              onClick={() => setNotifications(true)}
+            >
+              <Bell size={18} />
+              {isDemo && <i />}
+            </button>
+            <span className="avatar small">RP</span>
+          </div>
+        </header>
+        <main id="main-content">
+          <div className="context-row">
+            <span className="context-label">
+              <span className="live-dot" />
+              {liveView
+                ? 'Live API · Read-only'
+                : isDemo
+                  ? 'Demo workspace · Sample data'
+                  : 'API workspace · Integration preview'}
+            </span>
+            {['/', '/finance'].includes(location.pathname) && (
+              <label className="period-select">
+                <CalendarDays size={14} />
+                <span className="sr-only">Reporting period</span>
+                <select
+                  aria-label="Reporting period"
+                  value={period}
+                  onChange={(e) => setPeriod(e.target.value as '7d' | '30d')}
+                >
+                  <option value="7d">Last 7 days</option>
+                  <option value="30d">Last 30 days</option>
+                </select>
+                <ChevronDown size={13} />
+              </label>
+            )}
+          </div>
+          <Outlet />
+        </main>
+        <footer className="app-footer">
+          <span>
+            RestroPilot <span className="footer-dot">/</span> Made for a better
+            service.
+          </span>
+          <span>
+            {liveView
+              ? 'Saved backend records · No demo fallback'
+              : isDemo
+                ? 'Illustrative data · September 2026'
+                : 'Connected services · No demo fallback'}
+          </span>
+        </footer>
+      </div>
+      {search && (
+        <Modal title="Find your way" onClose={() => setSearch(false)}>
+          <SearchInput
+            value={query}
+            onChange={setQuery}
+            placeholder="Search pages…"
+            label="Search pages"
+          />
+          <div className="search-results">
+            {searchItems.map((n) => (
+              <button key={n.to} onClick={() => go(n.to)}>
+                <n.icon size={18} />
+                {n.label}
+                <ArrowUpRight size={16} />
+              </button>
+            ))}
+            {!searchItems.length && (
+              <p>No pages match “{query}”. Try inventory or finance.</p>
+            )}
+          </div>
+        </Modal>
+      )}
+      {notifications && (
+        <Modal
+          title="Your attention, please"
+          onClose={() => setNotifications(false)}
+        >
+          {isDemo ? (
+            <div className="notification-list">
+              <Badge tone="warning">2 sample updates</Badge>
+              <button onClick={() => go('/inventory?status=attention')}>
+                <Package />
+                <span>
+                  <strong>3 ingredients need attention</strong>
+                  <small>Review mozzarella, tomatoes, and basil.</small>
+                </span>
+                <ChevronRight />
+              </button>
+              <button onClick={() => go('/forecast')}>
+                <BarChart3 />
+                <span>
+                  <strong>A busy Saturday ahead</strong>
+                  <small>Review the sample demand forecast.</small>
+                </span>
+                <ChevronRight />
+              </button>
+            </div>
+          ) : (
+            <p className="modal-copy">
+              Notifications are not available from the current backend.
+            </p>
+          )}
+        </Modal>
+      )}
+      {guide && (
+        <Modal title="Welcome to RestroPilot" onClose={() => setGuide(false)}>
+          <div className="guide">
+            <p>
+              A single workspace to understand your restaurant and prepare for
+              what’s next.
+            </p>
+            <ol>
+              <li>
+                <strong>Get the big picture.</strong> Explore sales, orders, and
+                operating performance.
+              </li>
+              <li>
+                <strong>Prepare for service.</strong> Check stock risk and the
+                next seven days of demand.
+              </li>
+              <li>
+                <strong>Ask a better question.</strong> Review the assistant’s
+                evidence and approve, modify, or dismiss its proposal.
+              </li>
+            </ol>
+            <div className="info-box">
+              Demo mode uses synthetic fixtures and scripted assistant
+              responses. Backend connection reads your existing restaurant and
+              inventory APIs.
+            </div>
+            <button
+              className="button primary"
+              onClick={() => {
+                setGuide(false);
+                go('/assistant');
+              }}
+            >
+              Explore the assistant <ArrowUpRight size={16} />
+            </button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}

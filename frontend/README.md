@@ -1,14 +1,12 @@
-# RestroPilot
+# RestroPilot frontend
 
-Restaurant operations intelligence platform combining software, data, forecasting,
-and a manager-led agent layer.
+Restaurant operations workspace built with React, TypeScript, Vite, React Router,
+Recharts, Lucide, and Zod. Fonts are bundled locally, so the UI does not depend on
+Google Fonts or external images. Use Node.js 24 LTS.
 
-## Frontend checkpoint
+## Run the dashboard
 
-The React/TypeScript frontend is ready for local demonstration. It uses synthetic
-data and a scripted assistant by default. Existing restaurant and inventory APIs
-can be inspected through the read-only Backend connection screen. The analytics
-and agent integrations are pending backend contracts.
+From the repository root:
 
 ```sh
 cd frontend
@@ -16,13 +14,134 @@ npm ci
 npm run dev
 ```
 
-- [Frontend setup, features and checks](frontend/README.md)
-- [Integration handoff and remaining backend dependencies](docs/frontend-handoff.md)
-- [Five-minute demo and acceptance checklist](docs/frontend-demo.md)
-- [Existing database operations](docs/database-operations.md)
-- [Existing restaurant API handoff](docs/restaurant-api-handoff.md)
-- [Existing inventory read contract](docs/inventory-api-contract.md)
-- [ML setup](ml/README.md)
+Open the URL printed by Vite (normally http://127.0.0.1:5173). Keep the terminal
+running. Stop with Ctrl+C. No Python, database, Docker, or AI key is needed for the
+frontend demo. When running the demo for the first time, internet access is needed
+for `npm ci`; fonts and fixtures then load locally.
 
-This working copy has not been pushed to GitHub. See the handoff for merging the
-frontend additions into an authenticated clone of the team repository.
+## Screens and interactions
+
+- **Overview:** 7-/30-day reporting, revenue/order charts, chart data table,
+  channel breakdown, menu snapshot, stock alerts, CSV export.
+- **Sales & orders:** dish/order search, channel/status filters, pagination,
+  order detail dialog, export of filtered results.
+- **Live inventory** (`/inventory/live`): real restaurant/ingredient/balance reads,
+  shared restaurant selection, exact quantities and units, active/inactive state,
+  search/refresh, missing-record warnings, and timestamps in restaurant local time.
+- **Inventory demo** (`/inventory`): search, category and attention filters, stock/usage/waste tabs,
+  ingredient detail, projected shortage, export.
+- **Finance:** revenue, gross/operating profit, period comparison, expense mix,
+  profit statement and CSV export.
+- **Demand forecast:** 7-day estimates, previous-week comparison, illustrative
+  uncertainty range, baseline/model metrics, version, ingredient requirements.
+- **Menu performance:** categories, search, sorting, contribution margins,
+  recipe detail, deep links and CSV export.
+- **Ask RestroPilot:** scripted demo questions, supporting evidence, sample tool
+  activity, explicit approve/modify/dismiss confirmations. Decisions only live
+  in the current page session; they never place purchases or change inventory.
+- **Backend connection:** actual read-only Restaurant and Inventory API adapters,
+  explicit connect action, restaurant selection, exact decimal balances,
+  loading/error/empty states and retry.
+
+Navigation adapts to smaller screens. Tables scroll within their own containers.
+Dialogs use native focus management and Escape dismissal. Search supports Cmd/Ctrl+K.
+An explicit chart data table provides an alternative to the visual trend charts.
+
+## Data modes — read before integrating
+
+Default: `VITE_DATA_MODE=demo`. Analytics and assistant screens use intentionally synthetic
+fixtures with a fixed September 2026 period. The assistant is scripted, not an LLM.
+Recent orders and menu performance are illustrative subsets, not the complete
+ledger behind the dashboard aggregates. Fixture comparisons and model evaluation
+values are demonstrations, not measured production performance.
+
+**Live inventory and Backend connection always call the real API**, even in demo mode.
+Live inventory loads the restaurant list on entry, then loads ingredients and
+balances after selection. Connection starts only after **Test connection**.
+Selection is shared between these screens for the current page session; reloading
+the browser clears it. Analytics remain in their separate demo context.
+The URL defaults
+to `http://localhost:8000/api/v1`. To configure it:
+
+```sh
+cp .env.example .env.local
+```
+
+Edit only the public base URL. Never put `DATABASE_URL`, passwords, or AI keys in any
+`VITE_*` variable: these variables are shipped to the browser.
+
+The existing backend requires a configured database and explicit browser CORS
+origins. Follow `../docs/database-operations.md` and
+`../docs/restaurant-api-handoff.md`. Example backend command, after its dependencies,
+database, and migrations are already ready, run from `backend/`:
+
+```sh
+CORS_ALLOWED_ORIGINS='["http://localhost:5173","http://127.0.0.1:5173"]' \
+  .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+Use the actual frontend port in the allowlist. The backend's existing CORS policy
+does not allow cross-origin credentials; the client intentionally omits cookies.
+The current backend has no authentication. This is a local development integration,
+not a production login system.
+
+**Do not switch the entire workspace to `VITE_DATA_MODE=api` yet.** The current
+repository implements restaurants, ingredient reads, and basic inventory reads.
+The live inventory screen consumes all three read contracts. The backend also has
+scoped menu-item and recipe-item reads; these have not been connected to the demo
+menu analytics. The analytics and assistant endpoints remain proposed contracts.
+See `../docs/frontend-handoff.md` for the work
+remaining. API mode never falls back to synthetic values when a service fails.
+Restart Vite after changing environment variables.
+
+## Structure
+
+```text
+src/
+  app/             Router, layout, reporting-period URL state, design styles
+  components/      Shared cards, dialogs, badges, chart views, states
+  features/        Each screen owns its page and API module
+  hooks/           Abortable asynchronous resource loading
+  services/        HTTP client and deliberately isolated demo fixtures
+  types/           Runtime-validated request/response contracts
+  utils/           Display formatting and safe CSV export
+```
+
+No SQL, secret keys, forecasting, or restaurant financial formulas run in the
+frontend. Values such as margins and shortages are supplied by services (fixtures
+in demo mode). Stock bars and currency formatting are display transformations.
+The current proposed analytics contracts use USD and UTC dates; agree currency,
+restaurant scope, and reporting timezone before introducing real analytics.
+
+## Quality checks
+
+```sh
+npm run format:check
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+Browser and accessibility smoke tests:
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
+
+The browser suite covers desktop and mobile layouts, CSV download, inventory
+filters and dialogs, assistant approvals, navigation, and a menu accessibility
+scan. See [the handoff](../docs/frontend-handoff.md) for current verification
+results and remaining browser checks. Live inventory browser tests intercept
+requests with contract-shaped responses; they cover scoped reads, exact values,
+missing/empty/error states, search, selection and an axe accessibility scan.
+Neither these mocks nor the jsdom suite prove a real
+PostgreSQL → FastAPI → browser round trip.
+
+## Build and deploy later
+
+`npm run build` creates `dist/`. `npm run preview` serves that build locally.
+Configure a hosting rewrite to `index.html` for client-side routes such as
+`/inventory` and `/assistant`. Choose API origins and CORS intentionally.
+No cloud resources were created and nothing has been deployed.

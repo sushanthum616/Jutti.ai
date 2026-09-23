@@ -1,0 +1,80 @@
+import { lazy, Suspense, Component, type ReactNode } from 'react';
+import { BrowserRouter, Route, Routes, Link } from 'react-router-dom';
+import Shell from './Shell';
+import RestaurantProvider from './RestaurantProvider';
+const Dashboard = lazy(() => import('../features/dashboard/DashboardPage'));
+const Inventory = lazy(() => import('../features/inventory/InventoryPage'));
+const LiveInventory = lazy(
+  () => import('../features/inventory/LiveInventoryPage'),
+);
+const Finance = lazy(() => import('../features/finance/FinancePage'));
+const Forecast = lazy(() => import('../features/forecast/ForecastPage'));
+const Menu = lazy(() => import('../features/menu/MenuPage'));
+const Orders = lazy(() => import('../features/orders/OrdersPage'));
+const Assistant = lazy(() => import('../features/assistant/AssistantPage'));
+const Connection = lazy(() => import('../features/connection/ConnectionPage'));
+class ErrorBoundary extends Component<
+  { children: ReactNode },
+  { error: boolean }
+> {
+  state = { error: false };
+  static getDerivedStateFromError() {
+    return { error: true };
+  }
+  render() {
+    return this.state.error ? (
+      <div className="state-box" role="alert">
+        <h1>Something unexpected happened</h1>
+        <p>Reload the workspace to start again.</p>
+        <button className="button" onClick={() => window.location.reload()}>
+          Reload workspace
+        </button>
+      </div>
+    ) : (
+      this.props.children
+    );
+  }
+}
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <BrowserRouter>
+        <RestaurantProvider>
+          <Suspense
+            fallback={
+              <div className="app-loading" role="status">
+                <span className="loading-logo">r.</span>Loading your workspace…
+              </div>
+            }
+          >
+            <Routes>
+              <Route element={<Shell />}>
+                <Route index element={<Dashboard />} />
+                <Route path="inventory" element={<Inventory />} />
+                <Route path="inventory/live" element={<LiveInventory />} />
+                <Route path="finance" element={<Finance />} />
+                <Route path="forecast" element={<Forecast />} />
+                <Route path="menu" element={<Menu />} />
+                <Route path="orders" element={<Orders />} />
+                <Route path="assistant" element={<Assistant />} />
+                <Route path="connection" element={<Connection />} />
+                <Route
+                  path="*"
+                  element={
+                    <div className="state-box">
+                      <h1>This page isn’t on the menu.</h1>
+                      <p>Let’s get you back to your workspace.</p>
+                      <Link to="/" className="button primary">
+                        Back to overview
+                      </Link>
+                    </div>
+                  }
+                />
+              </Route>
+            </Routes>
+          </Suspense>
+        </RestaurantProvider>
+      </BrowserRouter>
+    </ErrorBoundary>
+  );
+}
