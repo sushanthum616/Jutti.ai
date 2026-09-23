@@ -2,4 +2,45 @@
 
 RestroPilot is a cloud-based restaurant operations intelligence platform using software, data, ML forecasting, and AI agents.
 
-This is currently a solo capstone project in the initial setup stage. No application features have been built yet.
+This team capstone contains a React/TypeScript frontend, FastAPI restaurant and
+ingredient/inventory/menu/recipe APIs, PostgreSQL models and migrations, and offline ML
+forecasting code. The frontend has been recovered into this checkout; most screens
+still use synthetic fixtures, and the assistant is scripted. A live end-to-end
+application is the next milestone, not a completed feature.
+
+## Run the frontend demo
+
+Use Node.js 24 (see `frontend/.nvmrc`). From this repository:
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. The demo needs no database or AI key.
+**Live inventory** (`/inventory/live`) reads restaurants, ingredients and saved
+balances from the API. The Backend connection screen provides a separate explicit
+**Test connection** check. Both require the separately configured API/database and CORS.
+Keep `VITE_DATA_MODE=demo` until the analytics contracts are implemented. Never put
+database credentials or AI keys in frontend environment variables.
+
+## Project guides
+
+- [Frontend setup and checks](frontend/README.md)
+- [Frontend recovery handoff and remaining work](docs/frontend-handoff.md)
+- [Frontend demo checklist](docs/frontend-demo.md)
+- [Milestone roadmap](docs/milestone-roadmap.md)
+- [Repository review at the pre-recovery snapshot](docs/repository-review-2026-09-22.md)
+- [Database setup and operations](docs/database-operations.md)
+- [Database schema](docs/database-schema.md)
+- [Restaurant API handoff](docs/restaurant-api-handoff.md)
+- [Ingredient read contract](docs/ingredient-api-contract.md)
+- [Inventory read contract](docs/inventory-api-contract.md)
+- [ML setup and checks](ml/README.md)
+
+Database setup, migrations and seeding are separate steps documented in the
+database runbook. They are not required to explore the frontend demo. A local
+Ollama/LangGraph agent prototype exists separately and uses a synthetic sales tool;
+it is not connected to the frontend assistant. Cloud deployment remains future
+work; see the roadmap for owners and acceptance criteria.

@@ -1,0 +1,1828 @@
+{
+  "dashboards": {
+    "7d": {
+      "period_label": "Sep 16 \u2013 22, 2026",
+      "comparison_label": "vs. previous 7 days",
+      "updated_at": "2026-09-22T14:30:00Z",
+      "metrics": [
+        {
+          "label": "Total revenue",
+          "value": "$29,750",
+          "change": "8.1%",
+          "direction": "up",
+          "positive": true,
+          "description": "Compared with the previous period"
+        },
+        {
+          "label": "Total orders",
+          "value": "1,199",
+          "change": "8.2%",
+          "direction": "up",
+          "positive": true,
+          "description": "Compared with the previous period"
+        },
+        {
+          "label": "Operating profit",
+          "value": "$7,142",
+          "change": "16.4%",
+          "direction": "up",
+          "positive": true,
+          "description": "Compared with the previous period"
+        },
+        {
+          "label": "Food cost",
+          "value": "29.4%",
+          "change": "2.1 pp",
+          "direction": "down",
+          "positive": true,
+          "description": "Compared with the previous period"
+        }
+      ],
+      "trend": [
+        {
+          "date": "2026-09-16",
+          "revenue": 3940,
+          "previous": 3700,
+          "profit": 946,
+          "orders": 159
+        },
+        {
+          "date": "2026-09-17",
+          "revenue": 3820,
+          "previous": 3400,
+          "profit": 917,
+          "orders": 154
+        },
+        {
+          "date": "2026-09-18",
+          "revenue": 4320,
+          "previous": 3990,
+          "profit": 1037,
+          "orders": 174
+        },
+        {
+          "date": "2026-09-19",
+          "revenue": 5240,
+          "previous": 5000,
+          "profit": 1258,
+          "orders": 211
+        },
+        {
+          "date": "2026-09-20",
+          "revenue": 4920,
+          "previous": 4500,
+          "profit": 1181,
+          "orders": 198
+        },
+        {
+          "date": "2026-09-21",
+          "revenue": 3640,
+          "previous": 3310,
+          "profit": 874,
+          "orders": 147
+        },
+        {
+          "date": "2026-09-22",
+          "revenue": 3870,
+          "previous": 3630,
+          "profit": 929,
+          "orders": 156
+        }
+      ],
+      "channels": [
+        {
+          "name": "Dine-in",
+          "value": 62,
+          "revenue": "18445.00",
+          "color": "#22786f"
+        },
+        {
+          "name": "Takeaway",
+          "value": 24,
+          "revenue": "7140.00",
+          "color": "#f28b70"
+        },
+        {
+          "name": "Delivery",
+          "value": 14,
+          "revenue": "4165.00",
+          "color": "#e8c982"
+        }
+      ],
+      "top_items": [
+        {
+          "id": 1,
+          "name": "Margherita Pizza",
+          "category": "Pizza",
+          "price": "16.00",
+          "food_cost": "4.80",
+          "contribution": "11.20",
+          "margin": 70.0,
+          "sold": 186,
+          "revenue": "2976.00",
+          "status": "Star",
+          "color": "#f0b889",
+          "ingredients": [
+            "Pizza dough \u00b7 250 g",
+            "Mozzarella \u00b7 100 g",
+            "Tomato sauce \u00b7 80 g",
+            "Fresh basil \u00b7 5 g"
+          ]
+        },
+        {
+          "id": 2,
+          "name": "Truffle Mushroom Pasta",
+          "category": "Pasta",
+          "price": "22.00",
+          "food_cost": "7.20",
+          "contribution": "14.80",
+          "margin": 67.3,
+          "sold": 124,
+          "revenue": "2728.00",
+          "status": "Star",
+          "color": "#bcc8a1",
+          "ingredients": [
+            "Tagliatelle \u00b7 150 g",
+            "Mushrooms \u00b7 80 g",
+            "Cream \u00b7 60 ml",
+            "Truffle oil \u00b7 5 ml"
+          ]
+        },
+        {
+          "id": 3,
+          "name": "Classic Cheeseburger",
+          "category": "Burgers",
+          "price": "18.00",
+          "food_cost": "6.10",
+          "contribution": "11.90",
+          "margin": 66.1,
+          "sold": 112,
+          "revenue": "2016.00",
+          "status": "Popular",
+          "color": "#d0a573",
+          "ingredients": [
+            "Brioche bun \u00b7 1 unit",
+            "Beef patty \u00b7 150 g",
+            "Cheddar \u00b7 30 g",
+            "Lettuce \u00b7 20 g"
+          ]
+        },
+        {
+          "id": 4,
+          "name": "Caesar Salad",
+          "category": "Salads",
+          "price": "14.00",
+          "food_cost": "3.90",
+          "contribution": "10.10",
+          "margin": 72.1,
+          "sold": 98,
+          "revenue": "1372.00",
+          "status": "Star",
+          "color": "#a8bf9b",
+          "ingredients": [
+            "Romaine \u00b7 120 g",
+            "Parmesan \u00b7 20 g",
+            "Croutons \u00b7 30 g",
+            "Caesar dressing \u00b7 40 ml"
+          ]
+        }
+      ],
+      "alerts": [
+        {
+          "id": 1,
+          "title": "3 ingredients need attention",
+          "detail": "Mozzarella is below its safety stock.",
+          "severity": "warning",
+          "href": "/inventory?status=attention"
+        },
+        {
+          "id": 2,
+          "title": "Get ahead of the weekend",
+          "detail": "Saturday demand is forecast to reach 218 orders.",
+          "severity": "info",
+          "href": "/forecast"
+        }
+      ]
+    },
+    "30d": {
+      "period_label": "Aug 24 \u2013 Sep 22, 2026",
+      "comparison_label": "vs. previous 30 days",
+      "updated_at": "2026-09-22T14:30:00Z",
+      "metrics": [
+        {
+          "label": "Total revenue",
+          "value": "$111,350",
+          "change": "9.8%",
+          "direction": "up",
+          "positive": true,
+          "description": "Compared with the previous period"
+        },
+        {
+          "label": "Total orders",
+          "value": "4,489",
+          "change": "8.2%",
+          "direction": "up",
+          "positive": true,
+          "description": "Compared with the previous period"
+        },
+        {
+          "label": "Operating profit",
+          "value": "$26,728",
+          "change": "16.4%",
+          "direction": "up",
+          "positive": true,
+          "description": "Compared with the previous period"
+        },
+        {
+          "label": "Food cost",
+          "value": "29.4%",
+          "change": "2.1 pp",
+          "direction": "down",
+          "positive": true,
+          "description": "Compared with the previous period"
+        }
+      ],
+      "trend": [
+        {
+          "date": "2026-08-24",
+          "revenue": 2540,
+          "previous": 2120,
+          "profit": 610,
+          "orders": 102
+        },
+        {
+          "date": "2026-08-25",
+          "revenue": 2820,
+          "previous": 2490,
+          "profit": 677,
+          "orders": 114
+        },
+        {
+          "date": "2026-08-26",
+          "revenue": 3100,
+          "previous": 2860,
+          "profit": 744,
+          "orders": 125
+        },
+        {
+          "date": "2026-08-27",
+          "revenue": 2650,
+          "previous": 2230,
+          "profit": 636,
+          "orders": 107
+        },
+        {
+          "date": "2026-08-28",
+          "revenue": 3320,
+          "previous": 2990,
+          "profit": 797,
+          "orders": 134
+        },
+        {
+          "date": "2026-08-29",
+          "revenue": 4260,
+          "previous": 4020,
+          "profit": 1022,
+          "orders": 172
+        },
+        {
+          "date": "2026-08-30",
+          "revenue": 3970,
+          "previous": 3550,
+          "profit": 953,
+          "orders": 160
+        },
+        {
+          "date": "2026-08-31",
+          "revenue": 2840,
+          "previous": 2510,
+          "profit": 682,
+          "orders": 115
+        },
+        {
+          "date": "2026-09-01",
+          "revenue": 3010,
+          "previous": 2770,
+          "profit": 722,
+          "orders": 121
+        },
+        {
+          "date": "2026-09-02",
+          "revenue": 3430,
+          "previous": 3010,
+          "profit": 823,
+          "orders": 138
+        },
+        {
+          "date": "2026-09-03",
+          "revenue": 3190,
+          "previous": 2860,
+          "profit": 766,
+          "orders": 129
+        },
+        {
+          "date": "2026-09-04",
+          "revenue": 3540,
+          "previous": 3300,
+          "profit": 850,
+          "orders": 143
+        },
+        {
+          "date": "2026-09-05",
+          "revenue": 4470,
+          "previous": 4050,
+          "profit": 1073,
+          "orders": 180
+        },
+        {
+          "date": "2026-09-06",
+          "revenue": 4220,
+          "previous": 3890,
+          "profit": 1013,
+          "orders": 170
+        },
+        {
+          "date": "2026-09-07",
+          "revenue": 3170,
+          "previous": 2930,
+          "profit": 761,
+          "orders": 128
+        },
+        {
+          "date": "2026-09-08",
+          "revenue": 3250,
+          "previous": 2830,
+          "profit": 780,
+          "orders": 131
+        },
+        {
+          "date": "2026-09-09",
+          "revenue": 3720,
+          "previous": 3390,
+          "profit": 893,
+          "orders": 150
+        },
+        {
+          "date": "2026-09-10",
+          "revenue": 3460,
+          "previous": 3220,
+          "profit": 830,
+          "orders": 140
+        },
+        {
+          "date": "2026-09-11",
+          "revenue": 3980,
+          "previous": 3560,
+          "profit": 955,
+          "orders": 160
+        },
+        {
+          "date": "2026-09-12",
+          "revenue": 4990,
+          "previous": 4660,
+          "profit": 1198,
+          "orders": 201
+        },
+        {
+          "date": "2026-09-13",
+          "revenue": 4670,
+          "previous": 4430,
+          "profit": 1121,
+          "orders": 188
+        },
+        {
+          "date": "2026-09-14",
+          "revenue": 3380,
+          "previous": 2960,
+          "profit": 811,
+          "orders": 136
+        },
+        {
+          "date": "2026-09-15",
+          "revenue": 3620,
+          "previous": 3290,
+          "profit": 869,
+          "orders": 146
+        },
+        {
+          "date": "2026-09-16",
+          "revenue": 3940,
+          "previous": 3700,
+          "profit": 946,
+          "orders": 159
+        },
+        {
+          "date": "2026-09-17",
+          "revenue": 3820,
+          "previous": 3400,
+          "profit": 917,
+          "orders": 154
+        },
+        {
+          "date": "2026-09-18",
+          "revenue": 4320,
+          "previous": 3990,
+          "profit": 1037,
+          "orders": 174
+        },
+        {
+          "date": "2026-09-19",
+          "revenue": 5240,
+          "previous": 5000,
+          "profit": 1258,
+          "orders": 211
+        },
+        {
+          "date": "2026-09-20",
+          "revenue": 4920,
+          "previous": 4500,
+          "profit": 1181,
+          "orders": 198
+        },
+        {
+          "date": "2026-09-21",
+          "revenue": 3640,
+          "previous": 3310,
+          "profit": 874,
+          "orders": 147
+        },
+        {
+          "date": "2026-09-22",
+          "revenue": 3870,
+          "previous": 3630,
+          "profit": 929,
+          "orders": 156
+        }
+      ],
+      "channels": [
+        {
+          "name": "Dine-in",
+          "value": 62,
+          "revenue": "69037.00",
+          "color": "#22786f"
+        },
+        {
+          "name": "Takeaway",
+          "value": 24,
+          "revenue": "26724.00",
+          "color": "#f28b70"
+        },
+        {
+          "name": "Delivery",
+          "value": 14,
+          "revenue": "15589.00",
+          "color": "#e8c982"
+        }
+      ],
+      "top_items": [
+        {
+          "id": 1,
+          "name": "Margherita Pizza",
+          "category": "Pizza",
+          "price": "16.00",
+          "food_cost": "4.80",
+          "contribution": "11.20",
+          "margin": 70.0,
+          "sold": 186,
+          "revenue": "2976.00",
+          "status": "Star",
+          "color": "#f0b889",
+          "ingredients": [
+            "Pizza dough \u00b7 250 g",
+            "Mozzarella \u00b7 100 g",
+            "Tomato sauce \u00b7 80 g",
+            "Fresh basil \u00b7 5 g"
+          ]
+        },
+        {
+          "id": 2,
+          "name": "Truffle Mushroom Pasta",
+          "category": "Pasta",
+          "price": "22.00",
+          "food_cost": "7.20",
+          "contribution": "14.80",
+          "margin": 67.3,
+          "sold": 124,
+          "revenue": "2728.00",
+          "status": "Star",
+          "color": "#bcc8a1",
+          "ingredients": [
+            "Tagliatelle \u00b7 150 g",
+            "Mushrooms \u00b7 80 g",
+            "Cream \u00b7 60 ml",
+            "Truffle oil \u00b7 5 ml"
+          ]
+        },
+        {
+          "id": 3,
+          "name": "Classic Cheeseburger",
+          "category": "Burgers",
+          "price": "18.00",
+          "food_cost": "6.10",
+          "contribution": "11.90",
+          "margin": 66.1,
+          "sold": 112,
+          "revenue": "2016.00",
+          "status": "Popular",
+          "color": "#d0a573",
+          "ingredients": [
+            "Brioche bun \u00b7 1 unit",
+            "Beef patty \u00b7 150 g",
+            "Cheddar \u00b7 30 g",
+            "Lettuce \u00b7 20 g"
+          ]
+        },
+        {
+          "id": 4,
+          "name": "Caesar Salad",
+          "category": "Salads",
+          "price": "14.00",
+          "food_cost": "3.90",
+          "contribution": "10.10",
+          "margin": 72.1,
+          "sold": 98,
+          "revenue": "1372.00",
+          "status": "Star",
+          "color": "#a8bf9b",
+          "ingredients": [
+            "Romaine \u00b7 120 g",
+            "Parmesan \u00b7 20 g",
+            "Croutons \u00b7 30 g",
+            "Caesar dressing \u00b7 40 ml"
+          ]
+        }
+      ],
+      "alerts": [
+        {
+          "id": 1,
+          "title": "3 ingredients need attention",
+          "detail": "Mozzarella is below its safety stock.",
+          "severity": "warning",
+          "href": "/inventory?status=attention"
+        },
+        {
+          "id": 2,
+          "title": "Get ahead of the weekend",
+          "detail": "Saturday demand is forecast to reach 218 orders.",
+          "severity": "info",
+          "href": "/forecast"
+        }
+      ]
+    }
+  },
+  "finances": {
+    "7d": {
+      "metrics": [
+        {
+          "label": "Total revenue",
+          "value": "$29,750",
+          "change": "8.1%",
+          "direction": "up",
+          "positive": true,
+          "description": "Compared with the previous period"
+        },
+        {
+          "label": "Gross profit",
+          "value": "$21,004",
+          "change": "11.2%",
+          "direction": "up",
+          "positive": true,
+          "description": "Compared with the previous period"
+        },
+        {
+          "label": "Operating profit",
+          "value": "$7,142",
+          "change": "16.4%",
+          "direction": "up",
+          "positive": true,
+          "description": "Compared with the previous period"
+        },
+        {
+          "label": "Operating margin",
+          "value": "24.0%",
+          "change": "1.8 pp",
+          "direction": "up",
+          "positive": true,
+          "description": "Compared with the previous period"
+        }
+      ],
+      "trend": [
+        {
+          "date": "2026-09-16",
+          "revenue": 3940,
+          "previous": 3700,
+          "profit": 946,
+          "orders": 159
+        },
+        {
+          "date": "2026-09-17",
+          "revenue": 3820,
+          "previous": 3400,
+          "profit": 917,
+          "orders": 154
+        },
+        {
+          "date": "2026-09-18",
+          "revenue": 4320,
+          "previous": 3990,
+          "profit": 1037,
+          "orders": 174
+        },
+        {
+          "date": "2026-09-19",
+          "revenue": 5240,
+          "previous": 5000,
+          "profit": 1258,
+          "orders": 211
+        },
+        {
+          "date": "2026-09-20",
+          "revenue": 4920,
+          "previous": 4500,
+          "profit": 1181,
+          "orders": 198
+        },
+        {
+          "date": "2026-09-21",
+          "revenue": 3640,
+          "previous": 3310,
+          "profit": 874,
+          "orders": 147
+        },
+        {
+          "date": "2026-09-22",
+          "revenue": 3870,
+          "previous": 3630,
+          "profit": 929,
+          "orders": 156
+        }
+      ],
+      "revenue": "29750.00",
+      "food_cost": "8746.00",
+      "gross_profit": "21004.00",
+      "operating_expenses": "13862.00",
+      "operating_profit": "7142.00",
+      "expenses": [
+        {
+          "id": 1,
+          "category": "Labor",
+          "description": "Kitchen & service team",
+          "amount": "7208.00",
+          "date": "2026-09-22",
+          "share": 52,
+          "color": "#22786f"
+        },
+        {
+          "id": 2,
+          "category": "Occupancy",
+          "description": "Rent & utilities",
+          "amount": "4020.00",
+          "date": "2026-09-22",
+          "share": 29,
+          "color": "#f28b70"
+        },
+        {
+          "id": 3,
+          "category": "Operations",
+          "description": "Supplies & maintenance",
+          "amount": "2634.00",
+          "date": "2026-09-22",
+          "share": 19,
+          "color": "#e8c982"
+        }
+      ]
+    },
+    "30d": {
+      "metrics": [
+        {
+          "label": "Total revenue",
+          "value": "$111,350",
+          "change": "9.8%",
+          "direction": "up",
+          "positive": true,
+          "description": "Compared with the previous period"
+        },
+        {
+          "label": "Gross profit",
+          "value": "$78,613",
+          "change": "11.2%",
+          "direction": "up",
+          "positive": true,
+          "description": "Compared with the previous period"
+        },
+        {
+          "label": "Operating profit",
+          "value": "$26,728",
+          "change": "16.4%",
+          "direction": "up",
+          "positive": true,
+          "description": "Compared with the previous period"
+        },
+        {
+          "label": "Operating margin",
+          "value": "24.0%",
+          "change": "1.8 pp",
+          "direction": "up",
+          "positive": true,
+          "description": "Compared with the previous period"
+        }
+      ],
+      "trend": [
+        {
+          "date": "2026-08-24",
+          "revenue": 2540,
+          "previous": 2120,
+          "profit": 610,
+          "orders": 102
+        },
+        {
+          "date": "2026-08-25",
+          "revenue": 2820,
+          "previous": 2490,
+          "profit": 677,
+          "orders": 114
+        },
+        {
+          "date": "2026-08-26",
+          "revenue": 3100,
+          "previous": 2860,
+          "profit": 744,
+          "orders": 125
+        },
+        {
+          "date": "2026-08-27",
+          "revenue": 2650,
+          "previous": 2230,
+          "profit": 636,
+          "orders": 107
+        },
+        {
+          "date": "2026-08-28",
+          "revenue": 3320,
+          "previous": 2990,
+          "profit": 797,
+          "orders": 134
+        },
+        {
+          "date": "2026-08-29",
+          "revenue": 4260,
+          "previous": 4020,
+          "profit": 1022,
+          "orders": 172
+        },
+        {
+          "date": "2026-08-30",
+          "revenue": 3970,
+          "previous": 3550,
+          "profit": 953,
+          "orders": 160
+        },
+        {
+          "date": "2026-08-31",
+          "revenue": 2840,
+          "previous": 2510,
+          "profit": 682,
+          "orders": 115
+        },
+        {
+          "date": "2026-09-01",
+          "revenue": 3010,
+          "previous": 2770,
+          "profit": 722,
+          "orders": 121
+        },
+        {
+          "date": "2026-09-02",
+          "revenue": 3430,
+          "previous": 3010,
+          "profit": 823,
+          "orders": 138
+        },
+        {
+          "date": "2026-09-03",
+          "revenue": 3190,
+          "previous": 2860,
+          "profit": 766,
+          "orders": 129
+        },
+        {
+          "date": "2026-09-04",
+          "revenue": 3540,
+          "previous": 3300,
+          "profit": 850,
+          "orders": 143
+        },
+        {
+          "date": "2026-09-05",
+          "revenue": 4470,
+          "previous": 4050,
+          "profit": 1073,
+          "orders": 180
+        },
+        {
+          "date": "2026-09-06",
+          "revenue": 4220,
+          "previous": 3890,
+          "profit": 1013,
+          "orders": 170
+        },
+        {
+          "date": "2026-09-07",
+          "revenue": 3170,
+          "previous": 2930,
+          "profit": 761,
+          "orders": 128
+        },
+        {
+          "date": "2026-09-08",
+          "revenue": 3250,
+          "previous": 2830,
+          "profit": 780,
+          "orders": 131
+        },
+        {
+          "date": "2026-09-09",
+          "revenue": 3720,
+          "previous": 3390,
+          "profit": 893,
+          "orders": 150
+        },
+        {
+          "date": "2026-09-10",
+          "revenue": 3460,
+          "previous": 3220,
+          "profit": 830,
+          "orders": 140
+        },
+        {
+          "date": "2026-09-11",
+          "revenue": 3980,
+          "previous": 3560,
+          "profit": 955,
+          "orders": 160
+        },
+        {
+          "date": "2026-09-12",
+          "revenue": 4990,
+          "previous": 4660,
+          "profit": 1198,
+          "orders": 201
+        },
+        {
+          "date": "2026-09-13",
+          "revenue": 4670,
+          "previous": 4430,
+          "profit": 1121,
+          "orders": 188
+        },
+        {
+          "date": "2026-09-14",
+          "revenue": 3380,
+          "previous": 2960,
+          "profit": 811,
+          "orders": 136
+        },
+        {
+          "date": "2026-09-15",
+          "revenue": 3620,
+          "previous": 3290,
+          "profit": 869,
+          "orders": 146
+        },
+        {
+          "date": "2026-09-16",
+          "revenue": 3940,
+          "previous": 3700,
+          "profit": 946,
+          "orders": 159
+        },
+        {
+          "date": "2026-09-17",
+          "revenue": 3820,
+          "previous": 3400,
+          "profit": 917,
+          "orders": 154
+        },
+        {
+          "date": "2026-09-18",
+          "revenue": 4320,
+          "previous": 3990,
+          "profit": 1037,
+          "orders": 174
+        },
+        {
+          "date": "2026-09-19",
+          "revenue": 5240,
+          "previous": 5000,
+          "profit": 1258,
+          "orders": 211
+        },
+        {
+          "date": "2026-09-20",
+          "revenue": 4920,
+          "previous": 4500,
+          "profit": 1181,
+          "orders": 198
+        },
+        {
+          "date": "2026-09-21",
+          "revenue": 3640,
+          "previous": 3310,
+          "profit": 874,
+          "orders": 147
+        },
+        {
+          "date": "2026-09-22",
+          "revenue": 3870,
+          "previous": 3630,
+          "profit": 929,
+          "orders": 156
+        }
+      ],
+      "revenue": "111350.00",
+      "food_cost": "32737.00",
+      "gross_profit": "78613.00",
+      "operating_expenses": "51885.00",
+      "operating_profit": "26728.00",
+      "expenses": [
+        {
+          "id": 1,
+          "category": "Labor",
+          "description": "Kitchen & service team",
+          "amount": "26980.00",
+          "date": "2026-09-22",
+          "share": 52,
+          "color": "#22786f"
+        },
+        {
+          "id": 2,
+          "category": "Occupancy",
+          "description": "Rent & utilities",
+          "amount": "15047.00",
+          "date": "2026-09-22",
+          "share": 29,
+          "color": "#f28b70"
+        },
+        {
+          "id": 3,
+          "category": "Operations",
+          "description": "Supplies & maintenance",
+          "amount": "9858.00",
+          "date": "2026-09-22",
+          "share": 19,
+          "color": "#e8c982"
+        }
+      ]
+    }
+  },
+  "inventory": [
+    {
+      "id": 1,
+      "ingredient_name": "Mozzarella",
+      "category": "Dairy",
+      "quantity": 8,
+      "unit": "kg",
+      "low_stock": true,
+      "status": "Critical",
+      "minimum": 12,
+      "capacity": 30,
+      "usage": 14.5,
+      "waste": 0.4,
+      "required": 18,
+      "shortage": 10,
+      "supplier": "Valley Dairy Co.",
+      "updated_at": "2026-09-22T14:30:00Z"
+    },
+    {
+      "id": 2,
+      "ingredient_name": "Tomatoes",
+      "category": "Produce",
+      "quantity": 12,
+      "unit": "kg",
+      "low_stock": true,
+      "status": "Low stock",
+      "minimum": 15,
+      "capacity": 40,
+      "usage": 22.0,
+      "waste": 1.2,
+      "required": 16,
+      "shortage": 4,
+      "supplier": "Greenfield Produce",
+      "updated_at": "2026-09-22T14:30:00Z"
+    },
+    {
+      "id": 3,
+      "ingredient_name": "Fresh basil",
+      "category": "Produce",
+      "quantity": 0.8,
+      "unit": "kg",
+      "low_stock": true,
+      "status": "Low stock",
+      "minimum": 1,
+      "capacity": 3,
+      "usage": 1.4,
+      "waste": 0.1,
+      "required": 1.2,
+      "shortage": 0.4,
+      "supplier": "Greenfield Produce",
+      "updated_at": "2026-09-22T14:30:00Z"
+    },
+    {
+      "id": 4,
+      "ingredient_name": "Pizza dough",
+      "category": "Bakery",
+      "quantity": 38,
+      "unit": "kg",
+      "low_stock": false,
+      "status": "Healthy",
+      "minimum": 20,
+      "capacity": 50,
+      "usage": 26.0,
+      "waste": 0.8,
+      "required": 32,
+      "shortage": 0,
+      "supplier": "House-made",
+      "updated_at": "2026-09-22T14:30:00Z"
+    },
+    {
+      "id": 5,
+      "ingredient_name": "Beef patties",
+      "category": "Protein",
+      "quantity": 64,
+      "unit": "units",
+      "low_stock": false,
+      "status": "Healthy",
+      "minimum": 30,
+      "capacity": 100,
+      "usage": 51,
+      "waste": 2,
+      "required": 58,
+      "shortage": 0,
+      "supplier": "Summit Meats",
+      "updated_at": "2026-09-22T14:30:00Z"
+    },
+    {
+      "id": 6,
+      "ingredient_name": "Salmon fillets",
+      "category": "Protein",
+      "quantity": 18,
+      "unit": "kg",
+      "low_stock": false,
+      "status": "Healthy",
+      "minimum": 8,
+      "capacity": 25,
+      "usage": 9.5,
+      "waste": 0.3,
+      "required": 12,
+      "shortage": 0,
+      "supplier": "Coastal Seafood",
+      "updated_at": "2026-09-22T14:30:00Z"
+    },
+    {
+      "id": 7,
+      "ingredient_name": "Tagliatelle",
+      "category": "Dry goods",
+      "quantity": 24,
+      "unit": "kg",
+      "low_stock": false,
+      "status": "Healthy",
+      "minimum": 10,
+      "capacity": 40,
+      "usage": 18.6,
+      "waste": 0.2,
+      "required": 21,
+      "shortage": 0,
+      "supplier": "Pantry Collective",
+      "updated_at": "2026-09-22T14:30:00Z"
+    },
+    {
+      "id": 8,
+      "ingredient_name": "Heavy cream",
+      "category": "Dairy",
+      "quantity": 14,
+      "unit": "L",
+      "low_stock": false,
+      "status": "Healthy",
+      "minimum": 6,
+      "capacity": 20,
+      "usage": 7.4,
+      "waste": 0.2,
+      "required": 9,
+      "shortage": 0,
+      "supplier": "Valley Dairy Co.",
+      "updated_at": "2026-09-22T14:30:00Z"
+    },
+    {
+      "id": 9,
+      "ingredient_name": "Romaine lettuce",
+      "category": "Produce",
+      "quantity": 9,
+      "unit": "kg",
+      "low_stock": false,
+      "status": "Healthy",
+      "minimum": 5,
+      "capacity": 15,
+      "usage": 11.8,
+      "waste": 0.9,
+      "required": 8,
+      "shortage": 0,
+      "supplier": "Greenfield Produce",
+      "updated_at": "2026-09-22T14:30:00Z"
+    },
+    {
+      "id": 10,
+      "ingredient_name": "Parmesan",
+      "category": "Dairy",
+      "quantity": 6,
+      "unit": "kg",
+      "low_stock": false,
+      "status": "Healthy",
+      "minimum": 3,
+      "capacity": 12,
+      "usage": 3.2,
+      "waste": 0.1,
+      "required": 4,
+      "shortage": 0,
+      "supplier": "Valley Dairy Co.",
+      "updated_at": "2026-09-22T14:30:00Z"
+    }
+  ],
+  "menu": [
+    {
+      "id": 1,
+      "name": "Margherita Pizza",
+      "category": "Pizza",
+      "price": "16.00",
+      "food_cost": "4.80",
+      "contribution": "11.20",
+      "margin": 70.0,
+      "sold": 186,
+      "revenue": "2976.00",
+      "status": "Star",
+      "color": "#f0b889",
+      "ingredients": [
+        "Pizza dough \u00b7 250 g",
+        "Mozzarella \u00b7 100 g",
+        "Tomato sauce \u00b7 80 g",
+        "Fresh basil \u00b7 5 g"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Truffle Mushroom Pasta",
+      "category": "Pasta",
+      "price": "22.00",
+      "food_cost": "7.20",
+      "contribution": "14.80",
+      "margin": 67.3,
+      "sold": 124,
+      "revenue": "2728.00",
+      "status": "Star",
+      "color": "#bcc8a1",
+      "ingredients": [
+        "Tagliatelle \u00b7 150 g",
+        "Mushrooms \u00b7 80 g",
+        "Cream \u00b7 60 ml",
+        "Truffle oil \u00b7 5 ml"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Classic Cheeseburger",
+      "category": "Burgers",
+      "price": "18.00",
+      "food_cost": "6.10",
+      "contribution": "11.90",
+      "margin": 66.1,
+      "sold": 112,
+      "revenue": "2016.00",
+      "status": "Popular",
+      "color": "#d0a573",
+      "ingredients": [
+        "Brioche bun \u00b7 1 unit",
+        "Beef patty \u00b7 150 g",
+        "Cheddar \u00b7 30 g",
+        "Lettuce \u00b7 20 g"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Caesar Salad",
+      "category": "Salads",
+      "price": "14.00",
+      "food_cost": "3.90",
+      "contribution": "10.10",
+      "margin": 72.1,
+      "sold": 98,
+      "revenue": "1372.00",
+      "status": "Star",
+      "color": "#a8bf9b",
+      "ingredients": [
+        "Romaine \u00b7 120 g",
+        "Parmesan \u00b7 20 g",
+        "Croutons \u00b7 30 g",
+        "Caesar dressing \u00b7 40 ml"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Grilled Salmon",
+      "category": "Mains",
+      "price": "28.00",
+      "food_cost": "12.40",
+      "contribution": "15.60",
+      "margin": 55.7,
+      "sold": 65,
+      "revenue": "1820.00",
+      "status": "Opportunity",
+      "color": "#e0a69c",
+      "ingredients": [
+        "Salmon fillet \u00b7 180 g",
+        "Seasonal greens \u00b7 100 g",
+        "Lemon \u00b7 0.5 unit"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Tiramisu",
+      "category": "Desserts",
+      "price": "9.00",
+      "food_cost": "2.30",
+      "contribution": "6.70",
+      "margin": 74.4,
+      "sold": 82,
+      "revenue": "738.00",
+      "status": "Popular",
+      "color": "#bea393",
+      "ingredients": [
+        "Mascarpone \u00b7 60 g",
+        "Espresso \u00b7 30 ml",
+        "Ladyfingers \u00b7 40 g"
+      ]
+    }
+  ],
+  "orders": [
+    {
+      "id": "RP-1048",
+      "placed_at": "2026-09-22T14:00:00Z",
+      "channel": "Dine-in",
+      "items": [
+        {
+          "name": "Margherita Pizza",
+          "quantity": 1
+        }
+      ],
+      "total": "16.00",
+      "status": "Preparing"
+    },
+    {
+      "id": "RP-1047",
+      "placed_at": "2026-09-22T13:07:00Z",
+      "channel": "Takeaway",
+      "items": [
+        {
+          "name": "Truffle Mushroom Pasta",
+          "quantity": 2
+        }
+      ],
+      "total": "44.00",
+      "status": "Preparing"
+    },
+    {
+      "id": "RP-1046",
+      "placed_at": "2026-09-22T12:14:00Z",
+      "channel": "Delivery",
+      "items": [
+        {
+          "name": "Classic Cheeseburger",
+          "quantity": 3
+        }
+      ],
+      "total": "54.00",
+      "status": "Preparing"
+    },
+    {
+      "id": "RP-1045",
+      "placed_at": "2026-09-22T11:21:00Z",
+      "channel": "Dine-in",
+      "items": [
+        {
+          "name": "Caesar Salad",
+          "quantity": 1
+        }
+      ],
+      "total": "14.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1044",
+      "placed_at": "2026-09-22T10:28:00Z",
+      "channel": "Takeaway",
+      "items": [
+        {
+          "name": "Grilled Salmon",
+          "quantity": 2
+        }
+      ],
+      "total": "56.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1043",
+      "placed_at": "2026-09-22T09:35:00Z",
+      "channel": "Delivery",
+      "items": [
+        {
+          "name": "Tiramisu",
+          "quantity": 3
+        }
+      ],
+      "total": "27.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1042",
+      "placed_at": "2026-09-21T14:42:00Z",
+      "channel": "Dine-in",
+      "items": [
+        {
+          "name": "Margherita Pizza",
+          "quantity": 1
+        }
+      ],
+      "total": "16.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1041",
+      "placed_at": "2026-09-21T13:49:00Z",
+      "channel": "Takeaway",
+      "items": [
+        {
+          "name": "Truffle Mushroom Pasta",
+          "quantity": 2
+        }
+      ],
+      "total": "44.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1040",
+      "placed_at": "2026-09-21T12:56:00Z",
+      "channel": "Delivery",
+      "items": [
+        {
+          "name": "Classic Cheeseburger",
+          "quantity": 3
+        }
+      ],
+      "total": "54.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1039",
+      "placed_at": "2026-09-21T11:03:00Z",
+      "channel": "Dine-in",
+      "items": [
+        {
+          "name": "Caesar Salad",
+          "quantity": 1
+        }
+      ],
+      "total": "14.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1038",
+      "placed_at": "2026-09-21T10:10:00Z",
+      "channel": "Takeaway",
+      "items": [
+        {
+          "name": "Grilled Salmon",
+          "quantity": 2
+        }
+      ],
+      "total": "56.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1037",
+      "placed_at": "2026-09-21T09:17:00Z",
+      "channel": "Delivery",
+      "items": [
+        {
+          "name": "Tiramisu",
+          "quantity": 3
+        }
+      ],
+      "total": "27.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1036",
+      "placed_at": "2026-09-20T14:24:00Z",
+      "channel": "Dine-in",
+      "items": [
+        {
+          "name": "Margherita Pizza",
+          "quantity": 1
+        }
+      ],
+      "total": "16.00",
+      "status": "Cancelled"
+    },
+    {
+      "id": "RP-1035",
+      "placed_at": "2026-09-20T13:31:00Z",
+      "channel": "Takeaway",
+      "items": [
+        {
+          "name": "Truffle Mushroom Pasta",
+          "quantity": 2
+        }
+      ],
+      "total": "44.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1034",
+      "placed_at": "2026-09-20T12:38:00Z",
+      "channel": "Delivery",
+      "items": [
+        {
+          "name": "Classic Cheeseburger",
+          "quantity": 3
+        }
+      ],
+      "total": "54.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1033",
+      "placed_at": "2026-09-20T11:45:00Z",
+      "channel": "Dine-in",
+      "items": [
+        {
+          "name": "Caesar Salad",
+          "quantity": 1
+        }
+      ],
+      "total": "14.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1032",
+      "placed_at": "2026-09-20T10:52:00Z",
+      "channel": "Takeaway",
+      "items": [
+        {
+          "name": "Grilled Salmon",
+          "quantity": 2
+        }
+      ],
+      "total": "56.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1031",
+      "placed_at": "2026-09-20T09:59:00Z",
+      "channel": "Delivery",
+      "items": [
+        {
+          "name": "Tiramisu",
+          "quantity": 3
+        }
+      ],
+      "total": "27.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1030",
+      "placed_at": "2026-09-19T14:06:00Z",
+      "channel": "Dine-in",
+      "items": [
+        {
+          "name": "Margherita Pizza",
+          "quantity": 1
+        }
+      ],
+      "total": "16.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1029",
+      "placed_at": "2026-09-19T13:13:00Z",
+      "channel": "Takeaway",
+      "items": [
+        {
+          "name": "Truffle Mushroom Pasta",
+          "quantity": 2
+        }
+      ],
+      "total": "44.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1028",
+      "placed_at": "2026-09-19T12:20:00Z",
+      "channel": "Delivery",
+      "items": [
+        {
+          "name": "Classic Cheeseburger",
+          "quantity": 3
+        }
+      ],
+      "total": "54.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1027",
+      "placed_at": "2026-09-19T11:27:00Z",
+      "channel": "Dine-in",
+      "items": [
+        {
+          "name": "Caesar Salad",
+          "quantity": 1
+        }
+      ],
+      "total": "14.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1026",
+      "placed_at": "2026-09-19T10:34:00Z",
+      "channel": "Takeaway",
+      "items": [
+        {
+          "name": "Grilled Salmon",
+          "quantity": 2
+        }
+      ],
+      "total": "56.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1025",
+      "placed_at": "2026-09-19T09:41:00Z",
+      "channel": "Delivery",
+      "items": [
+        {
+          "name": "Tiramisu",
+          "quantity": 3
+        }
+      ],
+      "total": "27.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1024",
+      "placed_at": "2026-09-18T14:48:00Z",
+      "channel": "Dine-in",
+      "items": [
+        {
+          "name": "Margherita Pizza",
+          "quantity": 1
+        }
+      ],
+      "total": "16.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1023",
+      "placed_at": "2026-09-18T13:55:00Z",
+      "channel": "Takeaway",
+      "items": [
+        {
+          "name": "Truffle Mushroom Pasta",
+          "quantity": 2
+        }
+      ],
+      "total": "44.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1022",
+      "placed_at": "2026-09-18T12:02:00Z",
+      "channel": "Delivery",
+      "items": [
+        {
+          "name": "Classic Cheeseburger",
+          "quantity": 3
+        }
+      ],
+      "total": "54.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1021",
+      "placed_at": "2026-09-18T11:09:00Z",
+      "channel": "Dine-in",
+      "items": [
+        {
+          "name": "Caesar Salad",
+          "quantity": 1
+        }
+      ],
+      "total": "14.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1020",
+      "placed_at": "2026-09-18T10:16:00Z",
+      "channel": "Takeaway",
+      "items": [
+        {
+          "name": "Grilled Salmon",
+          "quantity": 2
+        }
+      ],
+      "total": "56.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1019",
+      "placed_at": "2026-09-18T09:23:00Z",
+      "channel": "Delivery",
+      "items": [
+        {
+          "name": "Tiramisu",
+          "quantity": 3
+        }
+      ],
+      "total": "27.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1018",
+      "placed_at": "2026-09-17T14:30:00Z",
+      "channel": "Dine-in",
+      "items": [
+        {
+          "name": "Margherita Pizza",
+          "quantity": 1
+        }
+      ],
+      "total": "16.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1017",
+      "placed_at": "2026-09-17T13:37:00Z",
+      "channel": "Takeaway",
+      "items": [
+        {
+          "name": "Truffle Mushroom Pasta",
+          "quantity": 2
+        }
+      ],
+      "total": "44.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1016",
+      "placed_at": "2026-09-17T12:44:00Z",
+      "channel": "Delivery",
+      "items": [
+        {
+          "name": "Classic Cheeseburger",
+          "quantity": 3
+        }
+      ],
+      "total": "54.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1015",
+      "placed_at": "2026-09-17T11:51:00Z",
+      "channel": "Dine-in",
+      "items": [
+        {
+          "name": "Caesar Salad",
+          "quantity": 1
+        }
+      ],
+      "total": "14.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1014",
+      "placed_at": "2026-09-17T10:58:00Z",
+      "channel": "Takeaway",
+      "items": [
+        {
+          "name": "Grilled Salmon",
+          "quantity": 2
+        }
+      ],
+      "total": "56.00",
+      "status": "Completed"
+    },
+    {
+      "id": "RP-1013",
+      "placed_at": "2026-09-17T09:05:00Z",
+      "channel": "Delivery",
+      "items": [
+        {
+          "name": "Tiramisu",
+          "quantity": 3
+        }
+      ],
+      "total": "27.00",
+      "status": "Completed"
+    }
+  ],
+  "forecast": {
+    "model_version": "demo-demand-v1",
+    "generated_at": "2026-09-22T14:30:00Z",
+    "training_range": "Mar 1 \u2013 Aug 31, 2026",
+    "evaluation_range": "Sep 1 \u2013 14, 2026",
+    "mae": 12.4,
+    "baseline_mae": 19.8,
+    "mape": 8.6,
+    "total_orders": 1128,
+    "peak_day": "Saturday",
+    "peak_orders": 218,
+    "change": "+14.2%",
+    "series": [
+      {
+        "date": "2026-09-23",
+        "historical": 124,
+        "predicted": 138,
+        "lower": 116,
+        "upper": 160
+      },
+      {
+        "date": "2026-09-24",
+        "historical": 132,
+        "predicted": 146,
+        "lower": 124,
+        "upper": 168
+      },
+      {
+        "date": "2026-09-25",
+        "historical": 166,
+        "predicted": 184,
+        "lower": 162,
+        "upper": 206
+      },
+      {
+        "date": "2026-09-26",
+        "historical": 191,
+        "predicted": 218,
+        "lower": 196,
+        "upper": 240
+      },
+      {
+        "date": "2026-09-27",
+        "historical": 180,
+        "predicted": 204,
+        "lower": 182,
+        "upper": 226
+      },
+      {
+        "date": "2026-09-28",
+        "historical": 105,
+        "predicted": 114,
+        "lower": 92,
+        "upper": 136
+      },
+      {
+        "date": "2026-09-29",
+        "historical": 110,
+        "predicted": 124,
+        "lower": 102,
+        "upper": 146
+      }
+    ],
+    "requirements": [
+      {
+        "ingredient_name": "Mozzarella",
+        "required": 18,
+        "available": 8,
+        "shortage": 10,
+        "unit": "kg"
+      },
+      {
+        "ingredient_name": "Tomatoes",
+        "required": 16,
+        "available": 12,
+        "shortage": 4,
+        "unit": "kg"
+      },
+      {
+        "ingredient_name": "Fresh basil",
+        "required": 1.2,
+        "available": 0.8,
+        "shortage": 0.4,
+        "unit": "kg"
+      },
+      {
+        "ingredient_name": "Pizza dough",
+        "required": 32,
+        "available": 38,
+        "shortage": 0,
+        "unit": "kg"
+      }
+    ]
+  }
+}
