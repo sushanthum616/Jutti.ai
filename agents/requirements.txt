@@ -1,3 +1,8 @@
 # Direct AI dependencies for the root .venv (Python 3.10).
 openai-agents==0.22.2
 python-dotenv==1.2.3
+
+# Local LLM orchestration (Ollama + LangGraph agent layer)
+langgraph==1.2.12
+langchain-ollama==1.1.0
+langchain-core==1.6.4
