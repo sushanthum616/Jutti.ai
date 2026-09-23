@@ -5,6 +5,7 @@ from app.api.expenses import router as expenses_router
 from app.api.ingredients import router as ingredients_router
 from app.api.inventory import router as inventory_router
 from app.api.menu_items import router as menu_items_router
+from app.api.orders import router as orders_router
 from app.api.recipe_items import router as recipe_items_router
 from app.api.restaurants import router as restaurants_router
 from app.core.config import CorsSettings, get_cors_settings
@@ -26,6 +27,7 @@ def create_app(cors_settings: CorsSettings | None = None) -> FastAPI:
     application.include_router(expenses_router)
     application.include_router(menu_items_router)
     application.include_router(recipe_items_router)
+    application.include_router(orders_router)
 
     @application.get("/health")
     def health():
