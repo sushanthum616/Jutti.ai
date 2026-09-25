@@ -1,0 +1,197 @@
+# Dashboard sales summary API contract
+
+## Status and purpose
+
+**Proposed for review — not implemented.** This contract defines the first small
+dashboard summary slice on `feature/dashboard-summary-api`, based on the existing
+Restaurant, Order, OrderItem, and MenuItem models at commit `6a36070`.
+
+It supports the project's **Milestone #1 — working DB → FastAPI → React dashboard**.
+It does not declare that milestone or a project stage complete. The protected
+backend progress tracker still contains historical pre-migration status and is
+not updated by this document.
+
+The proposed response supplies only completed-order count and recorded sales
+revenue. Existing saved-record APIs remain unchanged. No models, migrations,
+dependencies, frontend code, or database data are changed by this proposal.
+
+## Proposed request
+
+`GET /api/v1/restaurants/{restaurant_id}/dashboard/summary?start_date=2026-01-15&end_date=2026-01-15`
+
+| Input | Proposed rule |
+| --- | --- |
+| `restaurant_id` | Integer from 1 through 2147483647; existing restaurant scope |
+| `start_date` | Required calendar date, exactly `YYYY-MM-DD`; inclusive |
+| `end_date` | Required calendar date, exactly `YYYY-MM-DD`; inclusive |
+
+Both dates use the restaurant's saved timezone. There is no implicit current-day
+default, UTC-date interpretation, client-supplied timezone, or `period=7d/30d`
+alias in this first slice. Explicit dates make historical seed demonstrations
+and tests reproducible.
+
+Proposed validation:
+
+- Reject missing or malformed dates, timestamps in place of dates, and impossible dates.
+- Require `start_date <= end_date`.
+- Limit the inclusive range to **366 calendar days**, allowing a full leap year
+  while bounding the reporting window. This is a proposed product limit.
+- Reject unknown or repeated query parameters instead of silently accepting an
+  unsupported period, status, or timezone override.
+- Reject an unrepresentable timezone/date conversion without returning a partial total.
+
+## Proposed response
+
+`200 OK` returns one object. All fields are required and non-nullable.
+
+| Field | Meaning / JSON representation |
+| --- | --- |
+| `restaurant_id` | Requested restaurant ID; integer |
+| `currency` | Restaurant's saved three-letter uppercase currency code |
+| `timezone` | Restaurant's saved recognized timezone identifier |
+| `start_date` | Requested inclusive local start date, `YYYY-MM-DD` |
+| `end_date` | Requested inclusive local end date, `YYYY-MM-DD` |
+| `completed_order_count` | Nonnegative integer count of qualifying orders, not lines or units |
+| `sales_revenue` | Nonnegative decimal string with exactly two fractional digits |
+
+Illustrative result for the unchanged synthetic seed, not a response from an
+implemented endpoint:
+
+```json
+{
+  "restaurant_id": 1,
+  "currency": "USD",
+  "timezone": "America/Los_Angeles",
+  "start_date": "2026-01-15",
+  "end_date": "2026-01-15",
+  "completed_order_count": 1,
+  "sales_revenue": "27.00"
+}
+```
+
+An existing restaurant with no qualifying completed orders returns count `0`
+and revenue `"0.00"`, with the same context fields. This means no qualifying
+sales are recorded; it does not prove the restaurant had no real-world sales or
+that ingestion/history is complete. A missing restaurant returns `404`, not zeros.
+
+## Calculation and period rules
+
+1. Consider only orders owned by the requested restaurant whose saved status is
+   exactly `completed`. Exclude `open` and `cancelled` orders.
+2. Use **`completed_at`**, not `created_at`, to assign the sale to a reporting day.
+   Convert each completion instant to the restaurant timezone and compare its
+   calendar date with the inclusive requested dates.
+3. Count each qualifying order once, regardless of its number of lines.
+4. Sum `OrderItem.quantity * OrderItem.sale_price` for every line of each
+   qualifying order. Repeated menu-item lines remain separate contributions.
+5. Use captured `sale_price`, never the current MenuItem price. Inactive menu
+   items remain part of historical sales. Zero-price lines are valid and their
+   orders still count.
+6. Use Decimal or PostgreSQL exact Numeric arithmetic, with enough precision
+   for products and aggregate sums. Do not use floating point or apply the
+   individual `Numeric(10, 2)` price ceiling to the aggregate.
+7. Two-place prices multiplied by integer quantities produce exact cents.
+   Serialize two decimal places without silently rounding malformed data;
+   normalize zero to `"0.00"`.
+8. Derive count and revenue from the same selected order/item dataset. Do not
+   count joined lines as orders or let inconsistent rows disappear through joins.
+
+For ordinary day boundaries, this is equivalent to a half-open interval from
+local midnight on `start_date` through local midnight after `end_date`.
+Use timezone-aware calendar semantics, not fixed 24-hour UTC increments.
+For example, March 8, 2026 in America/Los_Angeles spans 23 hours; November 1
+spans 25 hours. Completion exactly at the next local day's boundary is excluded.
+
+The output is a **recorded completed-sale subtotal**, not profit, recognized
+accounting revenue, or payment reconciliation. Taxes, tips, refunds, discounts,
+costs, expenses, and currency conversion are not modeled here. All amounts use
+the restaurant's currency convention; the model has no per-sale currency history.
+
+## Proposed integrity and error policy
+
+Do not turn uncertain or inconsistent data into a successful zero or partial sum:
+
+- A completed order belonging to the restaurant with `completed_at = null`
+  makes its reporting period unknowable. Fail the summary even if other completed
+  orders fall outside the requested range; do not substitute creation time.
+- Every qualifying order must have at least one item. The current schema permits
+  legacy empty orders, but an empty completed order fails this summary.
+- Each included item must belong to its parent order's restaurant, and its menu
+  item must exist and belong to that restaurant. Inspect all items of each
+  qualifying order so a tenant filter cannot silently hide an inconsistent line.
+- Reject invalid stored quantities/prices or invalid restaurant reporting context.
+  Do not repair records or change existing raw-read behavior.
+- Recorder identity is not used in this calculation; recorder ownership and order
+  lifecycle enforcement remain separate work.
+
+| Status | Proposed behavior |
+| --- | --- |
+| `404` | `{"detail": "Restaurant not found."}` |
+| `422` | Invalid path/query values; FastAPI-style validation error list in `detail` |
+| `500` | Database failure, invalid stored reporting context, or inconsistent qualifying data: `{"detail": "Unable to load dashboard summary."}` |
+
+Validate request shape and range before application data queries. Never expose
+SQL, database connection details, credentials, or raw exception messages.
+Follow the existing exception-class-only logging convention.
+
+This is a read-only service contract. It performs no commits, order transitions,
+inventory consumption, or schema changes. Ordinary foreign keys are unchanged;
+the reporting checks do not enforce integrity for arbitrary writes.
+Restaurant scoping is not authentication or authorization. Separate restaurant
+lookup and reporting reads do not promise a transaction-wide snapshot during
+concurrent writes.
+
+The time basis, 366-day limit, strict query validation, and fail-on-inconsistent-data
+rules above are proposed decisions to review before implementing this endpoint.
+
+## Frontend compatibility
+
+The existing frontend `dashboardSchema` and `getDashboard(period)` propose an
+unscoped `/dashboard/summary?period=7d|30d` with display-ready metrics, comparisons,
+trends, channels, menu analytics, and alerts. This smaller backend contract is
+**not a drop-in replacement**.
+
+A later coordinated frontend slice must use the selected restaurant, explicit
+dates, and a matching response schema for these two metrics. Do not map missing
+profit, cost, trend, comparison, or channel fields to fabricated zeros.
+Do not calculate official revenue independently in the browser. This proposal
+does not authorize changing frontend, ML, or agent code.
+
+## Planned acceptance checks
+
+These are future implementation tests, not checks claimed to have passed.
+
+| Scenario | Expected result |
+| --- | --- |
+| Seed completed order: 2 × 11.50 plus 1 × 4.00 | Count 1; revenue `"27.00"` |
+| Seed open order: 1 × 12.00 | Excluded; completed result remains `"27.00"` |
+| Two completed orders with several/repeated lines | Count 2; sum each captured line once |
+| Completed order with one zero-price line | Count 1; revenue `"0.00"` |
+| No qualifying completed orders | Count 0; revenue `"0.00"` |
+| Current menu price changes or menu item becomes inactive | Captured-price result unchanged |
+| Decimal example: 3 × 0.10 plus 1 × 0.20 | Exactly `"0.50"` |
+| Large valid quantity and captured price | Exact total beyond a single-price column's range |
+| Completion differs from creation day | Completion's restaurant-local date wins |
+| Local boundary instants, spring/fall DST, same-day range | Correct inclusive local dates |
+| Missing completion time, empty completed order, inconsistent item/menu ownership | Sanitized 500; no partial totals or repairs |
+| Another restaurant's orders | Excluded without leaking or counting them |
+| Missing restaurant, invalid dates/range/IDs, unsupported queries | Correct 404/422 behavior |
+| Query failure and retry | Sanitized failure followed by a valid read; no invented zeros |
+| Read preservation | No writes/commits; records and sequences unchanged |
+
+Start with request/response schema tests, then deterministic calculation/service
+and HTTP tests following existing layers. PostgreSQL integration tests require
+separate authorization for a uniquely named temporary test database; never use
+the development database as a writable test fixture. Existing models and the
+initial migration should need no changes for this read-only slice.
+
+## Next task
+
+Review the proposed decisions, then implement only the request/response schemas
+and their focused tests as the next small step. Keep later repository/service,
+router, and integration work on this feature branch as separate reviewed steps.
+
+References: [approved core model](core-data-model.md),
+[order API contract](order-api-contract.md),
+[order-item API contract](order-item-api-contract.md),
+[frontend handoff](frontend-handoff.md).
