@@ -2,11 +2,11 @@
 
 ## Status and purpose
 
-**Contract accepted for the schema step; endpoint not implemented.** This contract
+**Contract accepted; calculation implemented; endpoint not implemented.** This contract
 defines the first small dashboard summary slice on `feature/dashboard-summary-api`,
 based on the existing Restaurant, Order, OrderItem, and MenuItem models at commit
-`6a36070`. Request/response schemas and database-free schema tests now exist;
-calculation, database reads, HTTP routing, and frontend integration remain pending.
+`6a36070`. Request/response schemas and the database-free calculation now exist.
+Database reads, HTTP routing, and frontend integration remain pending.
 
 It supports the project's **Milestone #1 — working DB → FastAPI → React dashboard**.
 It does not declare that milestone or a project stage complete. The protected
@@ -14,9 +14,9 @@ backend progress tracker still contains historical pre-migration status and is
 not updated by this document.
 
 The response contract supplies only completed-order count and recorded sales
-revenue. Existing saved-record APIs remain unchanged. This step adds schemas and
-tests only; no models, migrations, dependencies, frontend code, or database data
-are changed.
+revenue. Existing saved-record APIs remain unchanged. The implementation so far
+adds schemas, a calculation service, and tests; no models, migrations, dependencies,
+frontend code, or database data are changed.
 
 ## Request contract
 
@@ -144,8 +144,9 @@ Restaurant scoping is not authentication or authorization. Separate restaurant
 lookup and reporting reads do not promise a transaction-wide snapshot during
 concurrent writes.
 
-The accepted time basis and integrity policy above remain requirements for the
-service/HTTP implementation. Schemas alone do not establish reporting correctness.
+The calculation enforces the accepted time basis and integrity policy over the
+rows supplied by its caller. Repository completeness and HTTP behavior remain
+requirements for the next implementation steps.
 
 ## Frontend compatibility
 
@@ -172,7 +173,8 @@ is checked without depending on the ambient Decimal context, including large sum
 Unknown fields are rejected by the query schema. Repeated HTTP parameter detection
 must still be implemented before a query multidict is flattened; a Pydantic model
 cannot recover duplicate keys lost by HTTP parsing. Timezone conversion, data
-integrity, totals, database failures, and 404/422/500 routing remain unimplemented.
+integrity, and totals are now tested in the calculation function described below.
+Database failures and 404/422/500 routing remain unimplemented.
 
 From `backend/`, the focused database-free schema check is:
 
@@ -186,9 +188,51 @@ warnings**. The warnings concern Starlette/httpx and an AnyIO alias; no dependen
 were changed. PostgreSQL was not accessed, and this was not a full backend or
 HTTP integration test run.
 
+## Calculation verification
+
+`app.services.dashboard_summary.calculate_dashboard_summary` accepts a loaded
+Restaurant, a validated DashboardSummaryQuery, and order/item rows containing
+`(Order, OrderItem | None, menu_restaurant_id | None)`. It returns
+DashboardSummaryRead without a session, engine, queries, or record mutations.
+This row shape follows the existing order-item ownership-check pattern.
+
+The caller must provide the complete relevant dataset, including completed orders
+with unknown completion times and all items for qualifying orders. Outer joins
+must preserve absent items/menu links; filtering those out could hide corruption.
+The calculator cannot prove whether a caller omitted an order or item. Repository
+completeness will need separate tests when the read layer is added.
+
+The function selects by restaurant-local completion date, excludes other
+restaurants and non-completed statuses, counts distinct orders, and sums captured
+prices. Invalid stored data raises DashboardSummaryConsistencyError without a
+record payload. Duplicate item rows fail rather than inflate revenue. This is
+not yet an HTTP 500 response; mapping the exception belongs to the future router.
+
+Arithmetic uses a fresh Decimal context with precision 40 and an Inexact trap.
+The current signed 32-bit item IDs/quantities and Numeric(10, 2) price bounds keep
+the maximum unique-item aggregate below 30 significant digits. The headroom avoids
+ambient-context rounding; tests also verify the caller's context stays unchanged.
+Revisit this bound if the underlying schema limits change.
+
+From `backend/`, with no database required:
+
+```sh
+.venv/bin/python -B -m pytest -p no:cacheprovider tests/test_dashboard_summary_calculations.py tests/test_dashboard_summary_schemas.py -q
+```
+
+**Result: 161 passed.** Calculation coverage includes the independently expected
+seed subtotal/count, repeated menu lines and multiple orders, zero sales/free
+orders, exclusions, exact cents/large aggregates, current-price independence,
+local midnight boundaries, spring/fall DST and repeated hours, fractional-offset
+timezones, completion rather than creation date, missing/invalid completion,
+unrepresentable local dates, empty orders, inconsistent ownership, invalid prices
+and quantities, duplicate input lines, and unchanged inputs. No PostgreSQL access,
+endpoint verification, or migration test is claimed by this run.
+
 ## Planned endpoint acceptance checks
 
-These are future endpoint/service tests, not checks claimed to have passed.
+These remain endpoint acceptance scenarios. The calculation-only coverage above
+does not establish repository completeness, HTTP semantics, or PostgreSQL success.
 
 | Scenario | Expected result |
 | --- | --- |
@@ -208,17 +252,17 @@ These are future endpoint/service tests, not checks claimed to have passed.
 | Query failure and retry | Sanitized failure followed by a valid read; no invented zeros |
 | Read preservation | No writes/commits; records and sequences unchanged |
 
-Start with request/response schema tests, then deterministic calculation/service
-and HTTP tests following existing layers. PostgreSQL integration tests require
+Schema and calculation tests are implemented. Add repository/service wiring and
+HTTP tests following existing layers. PostgreSQL integration tests require
 separate authorization for a uniquely named temporary test database; never use
 the development database as a writable test fixture. Existing models and the
 initial migration should need no changes for this read-only slice.
 
 ## Next task
 
-Implement the deterministic calculation and restaurant-local period rules with
-independently calculated golden tests. Then add repository/service wiring, router,
-and authorized integration verification as separate steps on this feature branch.
+Implement the repository read and service orchestration that supply complete
+order/item/menu-ownership rows to the tested calculator. Keep the router and
+authorized PostgreSQL integration verification as later steps on this branch.
 
 References: [approved core model](core-data-model.md),
 [order API contract](order-api-contract.md),
