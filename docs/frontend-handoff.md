@@ -1,6 +1,15 @@
 # Frontend integration handoff
 
-## Delivery and integration status
+## Current handoff checkpoint
+
+The dashboard sales-summary backend is merged and verified; its React consumer
+is still pending. See [the dashboard handoff below](#dashboard-sales-summary-handoff--backend-ready-frontend-pending).
+Earlier frontend recovery and quality results below are historical; later live
+inventory evidence is recorded in [the verification report](live-inventory-verification.md).
+The protected backend progress tracker still describes an older migration blocker
+and is unchanged by this documentation task.
+
+## Frontend recovery checkpoint (historical)
 
 The earlier frontend has now been recovered into the actual team checkout from
 `/Users/sameerkhadka/Documents/Codex/2026-09-19/i-a/outputs/RestroPilot/frontend`.
@@ -81,6 +90,143 @@ Existing Restaurant CRUD endpoints are not exposed as write controls in this
 frontend; the user requested a dashboard, and operational writes need authorization.
 The current backend has no auth. Do not present the manager avatar as a login.
 
+## Dashboard sales summary handoff — backend ready, frontend pending
+
+**Checkpoint: 2026-09-25; backend merged in PR #28 at `d82f9e6`.**
+Sushant owns the backend/database contract; Samir owns the frontend adapter and
+display work. The current target is **Milestone #1 — working DB → FastAPI → React
+dashboard**. This handoff supports the backend-to-frontend transition; it does not
+mark a project stage or the overall team milestone complete.
+
+The [canonical dashboard contract](dashboard-summary-api-contract.md) contains
+the complete calculation, validation, integrity, and verification rules. Its
+isolated PostgreSQL run passed **993 backend tests, including 17 dashboard
+integration cases**, with two warnings and no skips. The temporary database was
+deleted and development data was unchanged. These are recorded backend results,
+not a fresh test run or browser-dashboard verification in this documentation task.
+The earlier [live inventory verification](live-inventory-verification.md) proves
+a separate inventory flow; it does not prove this dashboard flow.
+
+### Request and exact response
+
+Use:
+
+```text
+GET /api/v1/restaurants/{restaurant_id}/dashboard/summary
+    ?start_date=YYYY-MM-DD&end_date=YYYY-MM-DD
+```
+
+Choose `restaurant_id` from `GET /api/v1/restaurants`; do not hard-code a seed ID.
+The valid integer range is 1–2147483647. Both dates are required, inclusive
+restaurant-local calendar dates, with start no later than end and at most 366
+days including both endpoints. Send exactly one of each date parameter, with no
+extra keys. There is no `period`, `status`, or timezone override.
+
+The response has seven required, non-null fields. For the unchanged synthetic
+demo on January 15, 2026, with an illustrative returned restaurant ID of 1:
+
+```json
+{
+  "restaurant_id": 1,
+  "currency": "USD",
+  "timezone": "America/Los_Angeles",
+  "start_date": "2026-01-15",
+  "end_date": "2026-01-15",
+  "completed_order_count": 1,
+  "sales_revenue": "27.00"
+}
+```
+
+The expected subtotal is `2 × 11.50 + 1 × 4.00 = 27.00`; the open order is
+excluded. The count is completed orders, not items or units. The backend assigns
+sales by `completed_at` in the restaurant timezone and uses captured sale prices,
+not current menu prices. Revenue is a nonnegative decimal **string with exactly
+two fractional digits**, and can exceed a JavaScript safe numeric range. Preserve
+it through validation/display; do not use `Number`/`parseFloat` or recalculate
+official totals in React. Display the returned currency, timezone, and date range.
+
+With an already configured, migrated, seeded local backend running, a read-only
+manual check is:
+
+```bash
+curl --fail-with-body 'http://127.0.0.1:8000/api/v1/restaurants'
+# Use the ID actually returned for the synthetic restaurant:
+RESTAURANT_ID=1
+curl --fail-with-body --get \
+  "http://127.0.0.1:8000/api/v1/restaurants/$RESTAURANT_ID/dashboard/summary" \
+  --data-urlencode 'start_date=2026-01-15' \
+  --data-urlencode 'end_date=2026-01-15'
+```
+
+These commands are instructions for a later check, not evidence they ran here.
+Do not reseed, reset, or modify development records to force the example result.
+Use the selected dataset's actual dates; a current-day query need not include
+the historical seed. Backend startup and exact-origin CORS instructions are in
+[the existing backend handoff](restaurant-api-handoff.md#configure-browser-origins).
+A successful `/health` response alone does not prove database readiness.
+
+### Required frontend adaptation
+
+The current `frontend/src/features/dashboard/api.ts` calls
+`/dashboard/summary?period=7d|30d` and validates `dashboardSchema` from
+`frontend/src/types/contracts.ts`. That proposal expects metrics, comparisons,
+trends, channels, top items, and alerts. It is **not compatible** with this endpoint.
+
+For the first live slice:
+
+- Add a matching response validator and scoped request adapter using the existing
+  HTTP client. With `VITE_API_BASE_URL=http://localhost:8000/api/v1`, the relative
+  path starts `/restaurants/{id}/dashboard/summary`; do not repeat `/api/v1`.
+- Reuse the selected restaurant context. Start with explicit calendar-date inputs;
+  do not shift those date strings through UTC conversion or silently translate the
+  old period selector into a new reporting policy.
+- Show only **Completed orders** and **Recorded sales revenue** as live metrics.
+  Keep other demo widgets visibly separate or unavailable. Missing profit, trends,
+  comparisons, and forecasts must not become fabricated zeros.
+- Keep the existing demo behavior and live inventory flow intact. Merely setting
+  `VITE_DATA_MODE=api` does not fix the old adapter/schema, and switching the entire
+  app would route other unsupported analytics requests to the backend.
+- Validate returned restaurant/date context against the active request. Cancel or
+  ignore obsolete requests after restaurant/date changes so late responses cannot
+  replace the current result.
+
+### Loading, empty, and failure behavior
+
+| Result | Frontend behavior |
+| --- | --- |
+| Loading or selection changes | Show pending state; do not present an old scope/period's totals as current |
+| 200 with count 0 and revenue `"0.00"` | Show “No completed sales recorded for this period”; retain restaurant/date context |
+| 404 with `{"detail":"Restaurant not found."}` | Refresh restaurant selection; distinguish from an unknown API route |
+| 422 with a validation-error list in `detail` | Show input guidance; retain dates for correction |
+| 500 with `{"detail":"Unable to load dashboard summary."}` | Show unavailable/error state with retry; never substitute zero or demo totals |
+| Network/CORS/timeout, invalid JSON, or wrong response shape | Show an explicit connection/contract error; preserve no fabricated success |
+
+A completed order with zero-price lines may legitimately have positive count and
+zero revenue. Missing completion times, empty completed orders, or inconsistent
+restaurant ownership may yield 500; the UI must not repair data. Restaurant
+scoping and CORS are not authentication.
+
+### Frontend acceptance checklist — not yet verified
+
+- [ ] Load restaurants and request the selected ID with explicit local dates.
+- [ ] Validate all seven response fields and reject wrong scope/date context.
+- [ ] Show the synthetic day's count 1 and exact `"27.00"` from the real API,
+  with USD and America/Los_Angeles context; no intercepted success or fixture fallback.
+- [ ] Cover loading, zero sales, missing restaurant, invalid dates, server/network
+  failure, malformed responses, and successful retry. Use controlled mocks or an
+  authorized isolated database for scenarios absent from development data.
+- [ ] Verify selection/date changes, late-response protection, and exact large
+  decimal display; preserve existing live inventory behavior.
+- [ ] Run the existing frontend quality checks and record a real browser → FastAPI
+  → PostgreSQL demonstration, including actual request/response and rendered metrics.
+- [ ] Record what was tested and remaining limits before requesting team milestone
+  sign-off. A backend-only test or this handoff does not complete Milestone #1.
+
+**Single next implementation task for Samir:** add the typed, restaurant-scoped
+dashboard summary adapter and its contract tests before wiring the live metrics.
+Frontend implementation, service startup, and database operations are outside
+this documentation change.
+
 ## Proposed endpoints — not implemented or approved by backend yet
 
 All paths below are relative to `VITE_API_BASE_URL` (`/api/v1` by default).
@@ -90,7 +236,7 @@ These are reviewable frontend proposals, not replacements for existing contracts
 
 | Method and path | Response schema | Owner |
 | --- | --- | --- |
-| GET `/dashboard/summary?period=7d\|30d` | `dashboardSchema` | Backend + data |
+| GET `/dashboard/summary?period=7d\|30d` (legacy proposal; use the scoped contract above for the first live slice) | `dashboardSchema` (demo shape only) | Backend + frontend |
 | GET `/inventory-items` | `inventorySchema[]` (enriched view) | Backend |
 | GET `/orders` | `orderSchema[]` | Backend |
 | GET `/menu-items` | `menuSchema[]` (menu analytics) | Backend |
@@ -128,9 +274,9 @@ forecasting and measured model evaluation belong to services. Return money as
 fixed decimal strings, keep timestamps UTC, and validate response shapes. Provide
 authentication/authorization before deployment; CORS is not authorization.
 
-## Quality evidence
+## Quality evidence from frontend recovery (historical)
 
-Fresh checks in this checkout, using Node.js 24.14.0 and the original frontend's
+Checks recorded at the frontend recovery checkpoint, using Node.js 24.14.0 and the original frontend's
 existing dependency directory through a temporary local symlink:
 
 | Check | Result |
@@ -179,7 +325,12 @@ visually inspected; the mobile table scrolls inside its panel without page overf
 The in-app browser automation tool itself failed to initialize on this host;
 the successful checks used Playwright and the installed Chrome instead.
 
-## Next frontend work
+## Frontend roadmap context from recovery (historical)
+
+The numbered list below preserves the earlier recovery plan. Live inventory has
+since been verified locally, and the sales-summary backend is now merged. Use
+the current dashboard handoff above for the next scoped integration task; this
+document does not redefine the team milestone numbering.
 
 The feature branch was brought up to fetched `origin/main` at `19bf2a3` before
 publication. Upstream now includes scoped menu-item/recipe-item read APIs and a
@@ -199,7 +350,7 @@ remains an assessment of its original `0309b2b` snapshot.
 
 For the live proof, follow [the manual checklist](frontend-demo.md#live-inventory-integration-check).
 
-## Suggested pull request
+## Original frontend recovery pull request text (historical)
 
 Title: `feat: restore frontend and connect named inventory reads`
 
