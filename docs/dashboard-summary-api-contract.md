@@ -2,24 +2,27 @@
 
 ## Status and purpose
 
-**Proposed for review — not implemented.** This contract defines the first small
-dashboard summary slice on `feature/dashboard-summary-api`, based on the existing
-Restaurant, Order, OrderItem, and MenuItem models at commit `6a36070`.
+**Contract accepted for the schema step; endpoint not implemented.** This contract
+defines the first small dashboard summary slice on `feature/dashboard-summary-api`,
+based on the existing Restaurant, Order, OrderItem, and MenuItem models at commit
+`6a36070`. Request/response schemas and database-free schema tests now exist;
+calculation, database reads, HTTP routing, and frontend integration remain pending.
 
 It supports the project's **Milestone #1 — working DB → FastAPI → React dashboard**.
 It does not declare that milestone or a project stage complete. The protected
 backend progress tracker still contains historical pre-migration status and is
 not updated by this document.
 
-The proposed response supplies only completed-order count and recorded sales
-revenue. Existing saved-record APIs remain unchanged. No models, migrations,
-dependencies, frontend code, or database data are changed by this proposal.
+The response contract supplies only completed-order count and recorded sales
+revenue. Existing saved-record APIs remain unchanged. This step adds schemas and
+tests only; no models, migrations, dependencies, frontend code, or database data
+are changed.
 
-## Proposed request
+## Request contract
 
 `GET /api/v1/restaurants/{restaurant_id}/dashboard/summary?start_date=2026-01-15&end_date=2026-01-15`
 
-| Input | Proposed rule |
+| Input | Rule |
 | --- | --- |
 | `restaurant_id` | Integer from 1 through 2147483647; existing restaurant scope |
 | `start_date` | Required calendar date, exactly `YYYY-MM-DD`; inclusive |
@@ -30,17 +33,17 @@ default, UTC-date interpretation, client-supplied timezone, or `period=7d/30d`
 alias in this first slice. Explicit dates make historical seed demonstrations
 and tests reproducible.
 
-Proposed validation:
+Validation rules:
 
 - Reject missing or malformed dates, timestamps in place of dates, and impossible dates.
 - Require `start_date <= end_date`.
 - Limit the inclusive range to **366 calendar days**, allowing a full leap year
-  while bounding the reporting window. This is a proposed product limit.
+  while bounding the reporting window. This is the agreed reporting-window limit.
 - Reject unknown or repeated query parameters instead of silently accepting an
   unsupported period, status, or timezone override.
 - Reject an unrepresentable timezone/date conversion without returning a partial total.
 
-## Proposed response
+## Response contract
 
 `200 OK` returns one object. All fields are required and non-nullable.
 
@@ -107,7 +110,7 @@ accounting revenue, or payment reconciliation. Taxes, tips, refunds, discounts,
 costs, expenses, and currency conversion are not modeled here. All amounts use
 the restaurant's currency convention; the model has no per-sale currency history.
 
-## Proposed integrity and error policy
+## Integrity and error policy for implementation
 
 Do not turn uncertain or inconsistent data into a successful zero or partial sum:
 
@@ -124,7 +127,7 @@ Do not turn uncertain or inconsistent data into a successful zero or partial sum
 - Recorder identity is not used in this calculation; recorder ownership and order
   lifecycle enforcement remain separate work.
 
-| Status | Proposed behavior |
+| Status | Required behavior |
 | --- | --- |
 | `404` | `{"detail": "Restaurant not found."}` |
 | `422` | Invalid path/query values; FastAPI-style validation error list in `detail` |
@@ -141,8 +144,8 @@ Restaurant scoping is not authentication or authorization. Separate restaurant
 lookup and reporting reads do not promise a transaction-wide snapshot during
 concurrent writes.
 
-The time basis, 366-day limit, strict query validation, and fail-on-inconsistent-data
-rules above are proposed decisions to review before implementing this endpoint.
+The accepted time basis and integrity policy above remain requirements for the
+service/HTTP implementation. Schemas alone do not establish reporting correctness.
 
 ## Frontend compatibility
 
@@ -157,9 +160,35 @@ profit, cost, trend, comparison, or channel fields to fabricated zeros.
 Do not calculate official revenue independently in the browser. This proposal
 does not authorize changing frontend, ML, or agent code.
 
-## Planned acceptance checks
+## Schema verification
 
-These are future implementation tests, not checks claimed to have passed.
+`DashboardSummaryQuery` and `DashboardSummaryRead` are exported from `app.schemas`.
+The query schema accepts canonical date strings or Python date objects, rejects
+extra fields and date coercion, and checks the inclusive range. The response
+reuses Restaurant currency/timezone validation, requires strict integer IDs/counts
+and Decimal revenue, and serializes revenue to exactly two places. Cent precision
+is checked without depending on the ambient Decimal context, including large sums.
+
+Unknown fields are rejected by the query schema. Repeated HTTP parameter detection
+must still be implemented before a query multidict is flattened; a Pydantic model
+cannot recover duplicate keys lost by HTTP parsing. Timezone conversion, data
+integrity, totals, database failures, and 404/422/500 routing remain unimplemented.
+
+From `backend/`, the focused database-free schema check is:
+
+```sh
+.venv/bin/python -B -m pytest -p no:cacheprovider tests/test_dashboard_summary_schemas.py -v
+```
+
+The new tests plus all existing `tests/test_*_schemas.py` tests and
+`tests/test_health.py` passed together: **618 passed, 2 dependency deprecation
+warnings**. The warnings concern Starlette/httpx and an AnyIO alias; no dependencies
+were changed. PostgreSQL was not accessed, and this was not a full backend or
+HTTP integration test run.
+
+## Planned endpoint acceptance checks
+
+These are future endpoint/service tests, not checks claimed to have passed.
 
 | Scenario | Expected result |
 | --- | --- |
@@ -187,9 +216,9 @@ initial migration should need no changes for this read-only slice.
 
 ## Next task
 
-Review the proposed decisions, then implement only the request/response schemas
-and their focused tests as the next small step. Keep later repository/service,
-router, and integration work on this feature branch as separate reviewed steps.
+Implement the deterministic calculation and restaurant-local period rules with
+independently calculated golden tests. Then add repository/service wiring, router,
+and authorized integration verification as separate steps on this feature branch.
 
 References: [approved core model](core-data-model.md),
 [order API contract](order-api-contract.md),
