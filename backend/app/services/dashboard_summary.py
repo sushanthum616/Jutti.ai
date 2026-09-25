@@ -5,8 +5,11 @@ from decimal import Context, Decimal, DecimalException, Inexact, localcontext
 from zoneinfo import ZoneInfo
 
 from pydantic import ValidationError
+from sqlalchemy.orm import Session
 
 from app.models import Order, OrderItem, Restaurant
+from app.repositories.dashboard_summary import get_dashboard_order_rows
+from app.repositories.restaurants import get_restaurant_by_id
 from app.schemas import (
     DashboardSummaryQuery,
     DashboardSummaryRead,
@@ -84,3 +87,15 @@ def calculate_dashboard_summary(
     except (ValidationError, ValueError, OverflowError, DecimalException):
         # The router can later map this to one safe error without exposing rows.
         raise DashboardSummaryConsistencyError() from None
+
+
+def get_dashboard_summary(
+    session: Session, restaurant_id: int, period: DashboardSummaryQuery
+) -> DashboardSummaryRead | None:
+    """Return None only for a missing restaurant; preserve read/consistency errors."""
+    with session.no_autoflush:
+        restaurant = get_restaurant_by_id(session, restaurant_id)
+        if restaurant is None:
+            return None
+        rows = get_dashboard_order_rows(session, restaurant_id)
+        return calculate_dashboard_summary(restaurant, period, rows)

@@ -2,11 +2,12 @@
 
 ## Status and purpose
 
-**Contract accepted; calculation implemented; endpoint not implemented.** This contract
+**Contract accepted; repository/service wired; endpoint not implemented.** This contract
 defines the first small dashboard summary slice on `feature/dashboard-summary-api`,
 based on the existing Restaurant, Order, OrderItem, and MenuItem models at commit
-`6a36070`. Request/response schemas and the database-free calculation now exist.
-Database reads, HTTP routing, and frontend integration remain pending.
+`6a36070`. Request/response schemas, calculation, and repository/service wiring
+now exist. HTTP routing, PostgreSQL runtime verification of this query, and
+frontend integration remain pending.
 
 It supports the project's **Milestone #1 — working DB → FastAPI → React dashboard**.
 It does not declare that milestone or a project stage complete. The protected
@@ -15,8 +16,8 @@ not updated by this document.
 
 The response contract supplies only completed-order count and recorded sales
 revenue. Existing saved-record APIs remain unchanged. The implementation so far
-adds schemas, a calculation service, and tests; no models, migrations, dependencies,
-frontend code, or database data are changed.
+adds schemas, a calculation service, repository/service wiring, and tests; no
+models, migrations, dependencies, frontend code, or database data are changed.
 
 ## Request contract
 
@@ -145,8 +146,8 @@ lookup and reporting reads do not promise a transaction-wide snapshot during
 concurrent writes.
 
 The calculation enforces the accepted time basis and integrity policy over the
-rows supplied by its caller. Repository completeness and HTTP behavior remain
-requirements for the next implementation steps.
+rows supplied by its caller. Repository query shape and orchestration now have
+database-free checks; PostgreSQL results and HTTP behavior remain unverified.
 
 ## Frontend compatibility
 
@@ -199,8 +200,9 @@ This row shape follows the existing order-item ownership-check pattern.
 The caller must provide the complete relevant dataset, including completed orders
 with unknown completion times and all items for qualifying orders. Outer joins
 must preserve absent items/menu links; filtering those out could hide corruption.
-The calculator cannot prove whether a caller omitted an order or item. Repository
-completeness will need separate tests when the read layer is added.
+The calculator cannot prove whether a caller omitted an order or item. The
+repository shape checks below guard against omissions from filtering/join changes;
+actual PostgreSQL results still require an authorized integration test.
 
 The function selects by restaurant-local completion date, excludes other
 restaurants and non-completed statuses, counts distinct orders, and sums captured
@@ -229,10 +231,57 @@ unrepresentable local dates, empty orders, inconsistent ownership, invalid price
 and quantities, duplicate input lines, and unchanged inputs. No PostgreSQL access,
 endpoint verification, or migration test is claimed by this run.
 
+## Repository and service verification
+
+`app.repositories.dashboard_summary.get_dashboard_order_rows` performs one ordered
+SELECT of Order, optional OrderItem, and the menu item's restaurant ID. It scopes
+by the parent Order's restaurant and completed status, with LEFT OUTER JOINs to
+OrderItem and MenuItem. It does not filter by item/menu ownership or active state,
+completion timestamp, or reporting dates. Missing items/menu links and unknown
+completion times remain visible to the calculator rather than disappearing.
+
+`app.services.dashboard_summary.get_dashboard_summary` reuses the existing
+restaurant lookup, returns None only when the restaurant is missing, and otherwise
+passes the complete query result to the calculator. An existing restaurant with
+no rows produces a zero summary. The service disables autoflush for its read path,
+does not commit/repair records, and leaves SQLAlchemy and consistency errors for
+the future router to map safely. It uses the existing request-session pattern;
+there is no new engine, session factory, or cache.
+
+There is one restaurant lookup and one joined summary query, not a separate item
+query for every order. Count and revenue use the same materialized result set.
+The restaurant lookup remains separate, so this does not promise a transaction-wide
+snapshot under concurrent writes.
+
+**Current limit:** All completed order/item rows for the restaurant are loaded,
+then the calculator applies the local date window. The 366-day request limit bounds
+the reported period, not the number of historical rows read. This deliberately
+preserves the fail-on-unknown-completion rule for the small MVP dataset; large
+histories will need an optimized read with equivalent integrity checks before
+claiming production-scale performance.
+
+From `backend/`, without a database:
+
+```sh
+.venv/bin/python -B -m pytest -p no:cacheprovider tests/test_dashboard_summary_service.py tests/test_dashboard_summary_calculations.py tests/test_dashboard_summary_schemas.py -q
+```
+
+**Result: 180 passed.** The new tests compile the SELECT using SQLAlchemy's
+PostgreSQL dialect and exercise the real repository, service, and calculator with
+a read-only session double. They cover parent scoping, outer joins, absence of
+filters that hide inconsistent children/null completion times, preserved rows,
+missing-parent short-circuiting, zero versus missing results, multi-line totals,
+date selection, propagated consistency/database errors, recovery, disabled
+autoflush, no per-order queries, and unchanged loaded input values.
+
+These tests do not execute SQL or verify PostgreSQL's returned rows, a real
+session's behavior, HTTP responses, or database snapshots. No database was accessed
+or changed during this step. Those runtime checks remain pending.
+
 ## Planned endpoint acceptance checks
 
-These remain endpoint acceptance scenarios. The calculation-only coverage above
-does not establish repository completeness, HTTP semantics, or PostgreSQL success.
+These remain endpoint acceptance scenarios. The database-free coverage above
+does not establish HTTP semantics or PostgreSQL execution success.
 
 | Scenario | Expected result |
 | --- | --- |
@@ -252,17 +301,18 @@ does not establish repository completeness, HTTP semantics, or PostgreSQL succes
 | Query failure and retry | Sanitized failure followed by a valid read; no invented zeros |
 | Read preservation | No writes/commits; records and sequences unchanged |
 
-Schema and calculation tests are implemented. Add repository/service wiring and
-HTTP tests following existing layers. PostgreSQL integration tests require
+Schema, calculation, and repository/service tests are implemented. Add HTTP tests
+following existing layers. PostgreSQL integration tests require
 separate authorization for a uniquely named temporary test database; never use
 the development database as a writable test fixture. Existing models and the
 initial migration should need no changes for this read-only slice.
 
 ## Next task
 
-Implement the repository read and service orchestration that supply complete
-order/item/menu-ownership rows to the tested calculator. Keep the router and
-authorized PostgreSQL integration verification as later steps on this branch.
+Add and register the read-only HTTP endpoint, including strict query parsing,
+repeated-parameter rejection, and sanitized 404/422/500 handling, with database-free
+HTTP tests. Keep authorized PostgreSQL integration verification as the next gate
+after the endpoint is ready.
 
 References: [approved core model](core-data-model.md),
 [order API contract](order-api-contract.md),
