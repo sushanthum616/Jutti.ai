@@ -2,12 +2,12 @@
 
 ## Status and purpose
 
-**HTTP endpoint implemented; PostgreSQL integration verification pending.** This contract
+**Backend endpoint and isolated PostgreSQL integration verified.** This contract
 defines the first small dashboard summary slice on `feature/dashboard-summary-api`,
 based on the existing Restaurant, Order, OrderItem, and MenuItem models at commit
 `6a36070`. Request/response schemas, calculation, repository/service wiring, and
-HTTP routing now exist. PostgreSQL runtime verification of this query and
-frontend integration remain pending.
+HTTP routing now exist. The endpoint has been verified against an isolated,
+migrated PostgreSQL database. Frontend integration remains pending.
 
 It supports the project's **Milestone #1 — working DB → FastAPI → React dashboard**.
 It does not declare that milestone or a project stage complete. The protected
@@ -17,8 +17,9 @@ not updated by this document.
 The response contract supplies only completed-order count and recorded sales
 revenue. Existing saved-record APIs remain unchanged. The implementation so far
 adds schemas, a calculation service, repository/service wiring, HTTP routing, and
-tests; no models, migrations, dependencies, frontend code, or database data are
-changed.
+tests; no models, migrations, dependencies, or frontend code are changed.
+Integration fixtures wrote only to the authorized temporary database, which was
+deleted afterward. The development database was verified unchanged.
 
 ## Request contract
 
@@ -59,8 +60,8 @@ Validation rules:
 | `completed_order_count` | Nonnegative integer count of qualifying orders, not lines or units |
 | `sales_revenue` | Nonnegative decimal string with exactly two fractional digits |
 
-Expected result for the synthetic seed, also verified through the endpoint with
-a session double. This is not yet a live PostgreSQL response:
+Result for the synthetic seed, verified through the FastAPI endpoint with both
+a session double and real PostgreSQL sessions in the isolated test database:
 
 ```json
 {
@@ -148,7 +149,8 @@ concurrent writes.
 
 The calculation enforces the accepted time basis and integrity policy over the
 rows supplied by its caller. Repository query shape and orchestration now have
-database-free checks, including HTTP behavior; PostgreSQL results remain unverified.
+database-free checks, including HTTP behavior, plus the isolated PostgreSQL
+verification recorded below.
 
 ## Frontend compatibility
 
@@ -203,7 +205,7 @@ with unknown completion times and all items for qualifying orders. Outer joins
 must preserve absent items/menu links; filtering those out could hide corruption.
 The calculator cannot prove whether a caller omitted an order or item. The
 repository shape checks below guard against omissions from filtering/join changes;
-actual PostgreSQL results still require an authorized integration test.
+actual PostgreSQL results are covered by the isolated integration tests below.
 
 The function selects by restaurant-local completion date, excludes other
 restaurants and non-completed statuses, counts distinct orders, and sums captured
@@ -277,14 +279,14 @@ autoflush, no per-order queries, and unchanged loaded input values.
 
 These tests do not execute SQL or verify PostgreSQL's returned rows, a real
 session's behavior, HTTP responses, or database snapshots. No database was accessed
-or changed during that step. PostgreSQL and real-session checks remain pending;
-HTTP verification is recorded below.
+or changed during that step. HTTP and real PostgreSQL verification are recorded
+in the later sections below.
 
 ## Acceptance scenarios
 
-The schema, calculation, service, and HTTP tests cover these behaviors using
-constructed records and session doubles. PostgreSQL execution and database/sequence
-preservation still require isolated integration verification.
+Schema, calculation, service, and HTTP tests cover these behaviors using
+constructed records and session doubles. The isolated PostgreSQL tests also
+verify real query results, request-session cleanup, and record/sequence preservation.
 
 | Scenario | Expected result |
 | --- | --- |
@@ -304,10 +306,10 @@ preservation still require isolated integration verification.
 | Query failure and retry | Sanitized failure followed by a valid read; no invented zeros |
 | Read preservation | No writes/commits; records and sequences unchanged |
 
-Schema, calculation, repository/service, and HTTP tests are implemented.
-PostgreSQL integration tests require separate authorization for a uniquely named temporary test database; never use
-the development database as a writable test fixture. Existing models and the
-initial migration should need no changes for this read-only slice.
+Schema, calculation, repository/service, HTTP, and opt-in PostgreSQL integration
+tests are implemented. Future integration runs require authorization for a
+uniquely named temporary database; never use development as a writable fixture.
+The existing models and initial migration required no changes.
 
 ## HTTP verification
 
@@ -342,14 +344,85 @@ SQL, inspect live records/sequences, or establish PostgreSQL integration success
 No database was accessed or changed. This was a focused run, not the full backend
 suite.
 
+## Isolated PostgreSQL verification
+
+Verified on **2026-09-25**, following authorization for this integration step.
+The existing stopped Compose `db` container was resumed with `docker compose
+start --wait db`; its existing volume was retained and PostgreSQL became healthy.
+No development database reset, migration, seed, or table modification was performed.
+
+- Temporary database: `restropilot_seed_test_fe7a2f8568f5`.
+- Applied the unchanged migration `21719c1643d3` to that database only.
+- Verified all nine application tables plus `alembic_version`, with the expected
+  revision. Alembic metadata comparison found no differences with type and server
+  default comparison enabled. Primary keys, named checks, and named unique
+  constraints were also inspected.
+- Ran the complete backend suite against that temporary database:
+  **993 passed, 2 warnings, no skips (31.00 seconds)**.
+- This includes **17 new dashboard PostgreSQL integration cases** in
+  `tests/test_dashboard_summary_postgres.py`.
+- `pip check`: **No broken requirements found.** No packages were installed.
+- Confirmed fixture records were cleaned up, then deleted only the temporary
+  database and verified its absence.
+
+The new tests exercise the actual HTTP router, service, repository, PostgreSQL
+query, and `get_db` session lifecycle. Only the session factory is redirected to
+the authorized test database; no HTTP dependency or repository result is mocked.
+Coverage includes the seed's `27.00` subtotal, restaurant isolation, zero versus
+missing restaurants, historical prices/inactive menus, repeated lines, free orders,
+status exclusions, normal/local-midnight and 23/25-hour DST boundaries, large
+exact Numeric values, and invalid queries without SQL execution.
+
+Tests also cover database-permitted inconsistent records: null completion, empty
+completed orders, cross-restaurant item/menu references, and an invalid saved
+timezone. These fail safely without partial totals or repairs. A test hook
+substitutes a division-by-zero SELECT for the summary query to cause a real
+PostgreSQL transaction error; the response/logs stay sanitized, the request
+releases its connection, and the next request succeeds.
+
+Each dashboard GET compares all nine tables' records and sequence state before
+and after, rejects commits/non-SELECT statements, and checks that connections
+return to the pool. Fixture setup/cleanup writes occur only in the scratch DB.
+The full suite also runs the existing database-backed tests against that DB.
+
+Development snapshots before and after matched for public table definitions,
+keys/constraints/indexes, records, sequence definitions/values, and revision:
+
+- Revision: `21719c1643d3` both times.
+- Application records: **21** both times, plus one Alembic revision row.
+- Snapshot SHA-256 both times:
+  `4d6dd3ec9d6e180d23845b3ab8d90f6a015220e3bc25523a26410702f373bd50`.
+
+The protected `AGENTS.md`, `docs/backend-progress.md`, and presentation file
+remained unchanged. No Git mutations were performed. This verifies the backend
+slice using in-process HTTP requests and real local PostgreSQL; it does not
+establish browser/frontend integration, authentication, concurrency guarantees,
+or production-scale performance.
+
+To reproduce after separately authorizing/provisioning an empty migrated local
+scratch DB, supply `RESTROPILOT_TEST_DATABASE_URL` securely in the process
+environment, and point `DATABASE_URL` at that same scratch DB. Do not print or
+commit either value. Tests skip without the opt-in variable and reject nonlocal
+or non-`restropilot_seed_test_*` targets. From `backend/`:
+
+```sh
+.venv/bin/python -B -m pytest -p no:cacheprovider tests/test_dashboard_summary_postgres.py -v
+.venv/bin/python -B -m pytest -p no:cacheprovider tests -q
+.venv/bin/python -m pip check
+```
+
+The recorded run used the full-suite command once; the focused command is a
+reproduction option. Database creation, migration, development-state comparison,
+and removal are the operator's separately authorized responsibilities, not
+implicit actions of these test fixtures.
+
 ## Next task
 
-After the local commit checkpoint, obtain authorization for isolated PostgreSQL
-integration verification of this endpoint against the existing migration and
-synthetic data. Preserve and compare development database state, use only one
-uniquely named temporary test database, and remove only that test database after
-verification. Do not apply migrations or create a test database without that
-authorization. Frontend integration remains a later coordinated task.
+Complete the user's Git checkpoint and review this backend feature through a PR
+into `main`. After merge, coordinate the frontend consumer against this explicit
+restaurant/date contract. Milestone #1 remains incomplete until the corresponding
+real PostgreSQL → FastAPI → React dashboard flow is verified; no team milestone or
+project-stage completion is claimed here.
 
 References: [approved core model](core-data-model.md),
 [order API contract](order-api-contract.md),
