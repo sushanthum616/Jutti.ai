@@ -2,11 +2,11 @@
 
 ## Status and purpose
 
-**Contract accepted; repository/service wired; endpoint not implemented.** This contract
+**HTTP endpoint implemented; PostgreSQL integration verification pending.** This contract
 defines the first small dashboard summary slice on `feature/dashboard-summary-api`,
 based on the existing Restaurant, Order, OrderItem, and MenuItem models at commit
-`6a36070`. Request/response schemas, calculation, and repository/service wiring
-now exist. HTTP routing, PostgreSQL runtime verification of this query, and
+`6a36070`. Request/response schemas, calculation, repository/service wiring, and
+HTTP routing now exist. PostgreSQL runtime verification of this query and
 frontend integration remain pending.
 
 It supports the project's **Milestone #1 — working DB → FastAPI → React dashboard**.
@@ -16,8 +16,9 @@ not updated by this document.
 
 The response contract supplies only completed-order count and recorded sales
 revenue. Existing saved-record APIs remain unchanged. The implementation so far
-adds schemas, a calculation service, repository/service wiring, and tests; no
-models, migrations, dependencies, frontend code, or database data are changed.
+adds schemas, a calculation service, repository/service wiring, HTTP routing, and
+tests; no models, migrations, dependencies, frontend code, or database data are
+changed.
 
 ## Request contract
 
@@ -58,8 +59,8 @@ Validation rules:
 | `completed_order_count` | Nonnegative integer count of qualifying orders, not lines or units |
 | `sales_revenue` | Nonnegative decimal string with exactly two fractional digits |
 
-Illustrative result for the unchanged synthetic seed, not a response from an
-implemented endpoint:
+Expected result for the synthetic seed, also verified through the endpoint with
+a session double. This is not yet a live PostgreSQL response:
 
 ```json
 {
@@ -111,7 +112,7 @@ accounting revenue, or payment reconciliation. Taxes, tips, refunds, discounts,
 costs, expenses, and currency conversion are not modeled here. All amounts use
 the restaurant's currency convention; the model has no per-sale currency history.
 
-## Integrity and error policy for implementation
+## Integrity and error policy
 
 Do not turn uncertain or inconsistent data into a successful zero or partial sum:
 
@@ -147,7 +148,7 @@ concurrent writes.
 
 The calculation enforces the accepted time basis and integrity policy over the
 rows supplied by its caller. Repository query shape and orchestration now have
-database-free checks; PostgreSQL results and HTTP behavior remain unverified.
+database-free checks, including HTTP behavior; PostgreSQL results remain unverified.
 
 ## Frontend compatibility
 
@@ -171,11 +172,11 @@ reuses Restaurant currency/timezone validation, requires strict integer IDs/coun
 and Decimal revenue, and serializes revenue to exactly two places. Cent precision
 is checked without depending on the ambient Decimal context, including large sums.
 
-Unknown fields are rejected by the query schema. Repeated HTTP parameter detection
-must still be implemented before a query multidict is flattened; a Pydantic model
-cannot recover duplicate keys lost by HTTP parsing. Timezone conversion, data
-integrity, and totals are now tested in the calculation function described below.
-Database failures and 404/422/500 routing remain unimplemented.
+Unknown fields are rejected by the query schema. The router detects repeated
+HTTP parameters before the query multidict is flattened; a Pydantic model cannot
+recover duplicate keys lost by HTTP parsing. Timezone conversion, data integrity,
+and totals are tested in the calculation function described below. HTTP error
+mapping is covered by the endpoint tests described later.
 
 From `backend/`, the focused database-free schema check is:
 
@@ -208,7 +209,7 @@ The function selects by restaurant-local completion date, excludes other
 restaurants and non-completed statuses, counts distinct orders, and sums captured
 prices. Invalid stored data raises DashboardSummaryConsistencyError without a
 record payload. Duplicate item rows fail rather than inflate revenue. This is
-not yet an HTTP 500 response; mapping the exception belongs to the future router.
+mapped to a sanitized HTTP 500 response by the router.
 
 Arithmetic uses a fresh Decimal context with precision 40 and an Inexact trap.
 The current signed 32-bit item IDs/quantities and Numeric(10, 2) price bounds keep
@@ -245,7 +246,7 @@ restaurant lookup, returns None only when the restaurant is missing, and otherwi
 passes the complete query result to the calculator. An existing restaurant with
 no rows produces a zero summary. The service disables autoflush for its read path,
 does not commit/repair records, and leaves SQLAlchemy and consistency errors for
-the future router to map safely. It uses the existing request-session pattern;
+the router to map safely. It uses the existing request-session pattern;
 there is no new engine, session factory, or cache.
 
 There is one restaurant lookup and one joined summary query, not a separate item
@@ -276,12 +277,14 @@ autoflush, no per-order queries, and unchanged loaded input values.
 
 These tests do not execute SQL or verify PostgreSQL's returned rows, a real
 session's behavior, HTTP responses, or database snapshots. No database was accessed
-or changed during this step. Those runtime checks remain pending.
+or changed during that step. PostgreSQL and real-session checks remain pending;
+HTTP verification is recorded below.
 
-## Planned endpoint acceptance checks
+## Acceptance scenarios
 
-These remain endpoint acceptance scenarios. The database-free coverage above
-does not establish HTTP semantics or PostgreSQL execution success.
+The schema, calculation, service, and HTTP tests cover these behaviors using
+constructed records and session doubles. PostgreSQL execution and database/sequence
+preservation still require isolated integration verification.
 
 | Scenario | Expected result |
 | --- | --- |
@@ -301,18 +304,52 @@ does not establish HTTP semantics or PostgreSQL execution success.
 | Query failure and retry | Sanitized failure followed by a valid read; no invented zeros |
 | Read preservation | No writes/commits; records and sequences unchanged |
 
-Schema, calculation, and repository/service tests are implemented. Add HTTP tests
-following existing layers. PostgreSQL integration tests require
-separate authorization for a uniquely named temporary test database; never use
+Schema, calculation, repository/service, and HTTP tests are implemented.
+PostgreSQL integration tests require separate authorization for a uniquely named temporary test database; never use
 the development database as a writable test fixture. Existing models and the
 initial migration should need no changes for this read-only slice.
 
+## HTTP verification
+
+`app.api.dashboard_summary` registers the GET endpoint through the existing app
+factory. FastAPI binds the query model and validates the restaurant ID; a route
+dependency rejects repeated parameters before extraction, including identical
+values. Invalid path/query inputs cause no application data queries. Only GET is
+exposed, and the existing configured CORS policy is preserved.
+
+The router maps missing restaurants to 404 and SQLAlchemy/consistency failures to
+sanitized 500 responses with exception-class-only logging. It returns the typed
+response with revenue serialized as a decimal string. It reuses `get_db` and adds
+no business calculations or database writes at the HTTP boundary.
+
+From `backend/`, without a database:
+
+```sh
+.venv/bin/python -B -m pytest -p no:cacheprovider tests/test_dashboard_summary_api.py tests/test_dashboard_summary_service.py tests/test_dashboard_summary_calculations.py tests/test_dashboard_summary_schemas.py tests/test_health.py tests/test_cors.py -q
+```
+
+**Result: 264 passed, 2 dependency deprecation warnings.** Warnings concern
+Starlette's httpx TestClient and an AnyIO alias; no dependencies were changed.
+HTTP coverage includes exact responses, zero versus missing restaurants,
+required/canonical dates and range limits, invalid IDs, unknown/repeated query
+parameters, large exact totals, safe stored-data/database failures and recovery,
+CORS, unsupported methods, and OpenAPI schema registration.
+
+The HTTP fixture runs the real router/repository/service/calculator with a
+read-only session double. It checks cleanup of the overridden dependency and
+unchanged input values; it does not verify the real session's lifecycle, execute
+SQL, inspect live records/sequences, or establish PostgreSQL integration success.
+No database was accessed or changed. This was a focused run, not the full backend
+suite.
+
 ## Next task
 
-Add and register the read-only HTTP endpoint, including strict query parsing,
-repeated-parameter rejection, and sanitized 404/422/500 handling, with database-free
-HTTP tests. Keep authorized PostgreSQL integration verification as the next gate
-after the endpoint is ready.
+After the local commit checkpoint, obtain authorization for isolated PostgreSQL
+integration verification of this endpoint against the existing migration and
+synthetic data. Preserve and compare development database state, use only one
+uniquely named temporary test database, and remove only that test database after
+verification. Do not apply migrations or create a test database without that
+authorization. Frontend integration remains a later coordinated task.
 
 References: [approved core model](core-data-model.md),
 [order API contract](order-api-contract.md),
