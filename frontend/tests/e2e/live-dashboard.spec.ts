@@ -37,7 +37,11 @@ test('live dashboard requests explicit local dates and preserves a large exact s
   await expect(
     page.getByText('USD 9007199254740993.01', { exact: true }),
   ).toBeVisible();
-  expect(requests).toEqual([
+  // Development StrictMode replays effect setup; the cancelled read may still
+  // reach interception. Check every URL while allowing that single replay.
+  expect(requests.length).toBeGreaterThanOrEqual(1);
+  expect(requests.length).toBeLessThanOrEqual(2);
+  expect([...new Set(requests)]).toEqual([
     '/api/v1/restaurants/7/dashboard/summary?start_date=2026-03-08&end_date=2026-03-08',
   ]);
   await expect(

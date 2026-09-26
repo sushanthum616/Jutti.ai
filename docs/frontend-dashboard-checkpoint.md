@@ -48,7 +48,8 @@ fields, invalid money/count/context, date boundaries (including leap year and DS
 calendar dates), zero versus free sales, wrong restaurant/period, 404/422/500,
 network errors, malformed JSON, retry, shared restaurant selection and late results.
 
-All 18 browser tests passed in installed Chrome, covering desktop (1440 × 1000)
+The initial 18 browser tests passed against a production preview in installed
+Chrome, covering desktop (1440 × 1000)
 and mobile (390 × 844) viewports. Dashboard checks cover the exact scoped request,
 large decimal strings, date/restaurant changes, failed versus zero-sales responses,
 retry, horizontal overflow and automated axe WCAG 2 A/AA checks. The existing
@@ -58,7 +59,27 @@ screenshots were visually inspected; controls and metrics fit both layouts.
 Browser tests intercept API requests with controlled JSON. They are evidence of
 consumer behavior and layout, not a real PostgreSQL → FastAPI → React dashboard
 run. This was not a clean dependency installation, a Safari run or a full manual
-accessibility audit. Remote CI still needs to run on the pull request.
+accessibility audit.
+
+### CI follow-up: development Strict Mode
+
+GitHub's first frontend run failed the exact-request-count assertion on both
+viewports: the development server's React Strict Mode effect replay produced two
+identical summary requests. The same failure was reproduced locally against the
+development server. The hook already aborts requests on effect cleanup; no
+application change is needed for this test mismatch.
+
+The assertion now permits one request or the single development replay and
+requires every captured URL to match the exact restaurant/date contract. The
+pre-submit no-request check and all rendered-value/error checks remain intact.
+Follow-up validation uses the development server, matching CI's serving mode;
+the local browser is installed Chrome rather than CI's downloaded Chromium.
+
+Follow-up result: **18 passed (37.6 seconds), one worker, retries disabled**, with
+`CI=1` and Strict Mode enabled. Formatting, ESLint and TypeScript also passed.
+Only the browser assertion and this verification record changed; the earlier
+70-test component/contract run and build still describe the unchanged application.
+GitHub's rerun must confirm the result in its Linux/Chromium environment.
 
 ## Remaining real-data demonstration
 
