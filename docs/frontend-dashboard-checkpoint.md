@@ -3,6 +3,10 @@
 ## Scope
 
 Branch: `feature/dashboard-summary-frontend`, based on `origin/main` at `46c96fa`.
+Merged through [PR #31](https://github.com/sushanthum616/RestroPilot/pull/31)
+at `e71e4d2`. Follow-up verification uses `test/live-dashboard-verification`.
+The real dashboard/database flow subsequently passed on September 26; see
+[the verification report and local restart instructions](live-dashboard-verification.md).
 The frontend now consumes the [dashboard summary contract](dashboard-summary-api-contract.md)
 at `/dashboard/live`. This is the first dashboard reporting consumer, not completion
 of the team's overall Milestone #1.
@@ -79,14 +83,48 @@ Follow-up result: **18 passed (37.6 seconds), one worker, retries disabled**, wi
 `CI=1` and Strict Mode enabled. Formatting, ESLint and TypeScript also passed.
 Only the browser assertion and this verification record changed; the earlier
 70-test component/contract run and build still describe the unchanged application.
-GitHub's rerun must confirm the result in its Linux/Chromium environment.
+GitHub's rerun for `fcb78b0` passed:
+[frontend Linux/Chromium checks](https://github.com/sushanthum616/RestroPilot/actions/runs/36255748651)
+in 2m29s and [backend PostgreSQL checks](https://github.com/sushanthum616/RestroPilot/actions/runs/36255748626)
+in 51s. This includes a clean frontend dependency installation in CI, not on this Mac.
 
-## Real-data demonstration checklist (from the frontend checkpoint)
+## Local verification preflight
 
-Use a teammate's reachable API or a separately approved local setup. The current
-Mac checkout has no configured Python environment or `.env`; starting from the
-recorded teammate environment avoids unnecessary duplicate setup. Do not alter or
-reseed development data to manufacture an expected result.
+Checked on September 26, 2026, from merged `main` at `e71e4d2`, before any
+installation, service creation, migration or seed operation:
+
+| Prerequisite | Observed on this Mac |
+| --- | --- |
+| `http://127.0.0.1:8000/health` | Connection refused, including a check outside the network sandbox |
+| Root `.env` and `backend/.venv/bin/python` | Absent |
+| Process `DATABASE_URL` | Not set; no credential value was printed |
+| Docker / Podman / PostgreSQL executables | Not found on PATH; Docker.app and standard Homebrew PostgreSQL 16 paths also absent |
+| Frontend dependency directory in this checkout | Absent; earlier local checks temporarily reused the external frontend dependencies |
+
+The linked backend runbook assumes an existing WSL/Linux environment with its
+database and dependencies configured. Its localhost address refers to the machine
+running that service; the handoff is not evidence that a teammate's service is
+reachable from this Mac. The separate September 24 inventory proof remains valid
+for its recorded environment.
+
+**Resolved after authorization:** the user approved the recommended local setup.
+PostgreSQL 16.15, a Python 3.12 environment with pinned direct dependencies, and
+frontend dependencies from the lockfile were installed. A new private, ignored
+cluster on loopback port 55432 received the existing migration and synthetic seed.
+The API used a dedicated SELECT-only role with read-only transactions. No existing
+development database was changed. Native PostgreSQL on macOS is a local setup
+alternative, not verification of the team's Docker runtime.
+
+The initial approval-review rejection occurred before any install executed;
+installation proceeded only after the subsequent user authorization. The
+[live verification report](live-dashboard-verification.md) records the successful
+database/API/browser comparison, preserved records and retained local setup.
+
+## Real-data demonstration procedure
+
+The following procedure has now been completed in the authorized local synthetic
+environment. It remains useful when demonstrating against a teammate's dataset.
+Do not alter or reseed existing development data to manufacture an expected result.
 
 1. Confirm the API URL, dataset/date and exact frontend CORS origin. Keep
    `VITE_DATA_MODE=demo`; `/dashboard/live` uses real HTTP independently. Never put
@@ -104,9 +142,16 @@ reseed development data to manufacture an expected result.
    results, browser/viewports and limitations. Obtain teammate review and inspect
    clean CI before requesting milestone sign-off.
 
-The real dashboard/database demonstration was pending at the frontend checkpoint.
-It was subsequently verified locally on 2026-09-26 as recorded below. Earlier
-backend-only results and the separate inventory verification remain distinct evidence.
+The local real dashboard/database demonstration passed. Team review and overall
+Milestone #1 sign-off remain pending; this result does not establish deployed or
+authenticated operation, or complete advanced analytics/agent features.
+
+## Separate teammate verification
+
+While the Mac setup was in progress, [PR #32](https://github.com/sushanthum616/RestroPilot/pull/32)
+merged a separate Windows/Compose verification. Its original evidence is preserved
+below. The Mac setup and restart instructions are in [the local verification report](live-dashboard-verification.md);
+its environment, snapshots and checks must not be conflated with the teammate run.
 
 ## Real PostgreSQL → FastAPI → React verification — 2026-09-26
 

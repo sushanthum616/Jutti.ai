@@ -2,10 +2,13 @@
 
 ## Current handoff checkpoint
 
-The dashboard sales-summary backend is merged and verified. Its React consumer
-is now implemented on `feature/dashboard-summary-frontend`; the real dashboard
-browser/database demonstration remains pending. See [the frontend checkpoint](frontend-dashboard-checkpoint.md)
-and [the original backend handoff below](#dashboard-sales-summary-handoff--backend-ready-frontend-pending).
+The dashboard sales-summary backend and React consumer are merged. Frontend
+[PR #31](https://github.com/sushanthum616/RestroPilot/pull/31) merged at `e71e4d2`;
+its final commit `fcb78b0` passed frontend and backend GitHub CI. The real dashboard
+browser/database demonstration passed on September 26 using an isolated local
+synthetic database; see [the live verification report](live-dashboard-verification.md).
+Team review and overall milestone sign-off remain separate. See [the frontend checkpoint](frontend-dashboard-checkpoint.md)
+and [the backend handoff below](#dashboard-sales-summary-handoff).
 Earlier frontend recovery and quality results below are historical; later live
 inventory evidence is recorded in [the verification report](live-inventory-verification.md).
 The protected backend progress tracker still describes an older migration blocker
@@ -92,7 +95,7 @@ Existing Restaurant CRUD endpoints are not exposed as write controls in this
 frontend; the user requested a dashboard, and operational writes need authorization.
 The current backend has no auth. Do not present the manager avatar as a login.
 
-## Dashboard sales summary handoff — backend ready, frontend pending
+## Dashboard sales summary handoff
 
 **Checkpoint: 2026-09-25; backend merged in PR #28 at `d82f9e6`.**
 Sushant owns the backend/database contract; Samir owns the frontend adapter and
@@ -208,30 +211,36 @@ zero revenue. Missing completion times, empty completed orders, or inconsistent
 restaurant ownership may yield 500; the UI must not repair data. Restaurant
 scoping and CORS are not authentication.
 
-### Frontend acceptance checklist — original handoff
+### Frontend acceptance checklist — post-merge status
 
-This checklist describes the backend handoff at its original checkpoint. Current
-frontend implementation/test evidence and the remaining live check are tracked
-in [the frontend checkpoint](frontend-dashboard-checkpoint.md).
+Implementation and controlled-test evidence are recorded in
+[the frontend checkpoint](frontend-dashboard-checkpoint.md); the separate
+[live verification report](live-dashboard-verification.md) now records the real
+PostgreSQL → FastAPI → React run and its limits.
 
-- [ ] Load restaurants and request the selected ID with explicit local dates.
-- [ ] Validate all seven response fields and reject wrong scope/date context.
-- [ ] Show the synthetic day's count 1 and exact `"27.00"` from the real API,
+- [x] Load restaurants and request the selected ID with explicit local dates.
+- [x] Validate all seven response fields and reject wrong scope/date context.
+- [x] Show the synthetic day's count 1 and exact `"27.00"` from the real API,
   with USD and America/Los_Angeles context; no intercepted success or fixture fallback.
-- [ ] Cover loading, zero sales, missing restaurant, invalid dates, server/network
+- [x] Cover loading, zero sales, missing restaurant, invalid dates, server/network
   failure, malformed responses, and successful retry. Use controlled mocks or an
   authorized isolated database for scenarios absent from development data.
-- [ ] Verify selection/date changes, late-response protection, and exact large
+- [x] Verify selection/date changes, late-response protection, and exact large
   decimal display; preserve existing live inventory behavior.
-- [ ] Run the existing frontend quality checks and record a real browser → FastAPI
-  → PostgreSQL demonstration, including actual request/response and rendered metrics.
-- [ ] Record what was tested and remaining limits before requesting team milestone
-  sign-off. A backend-only test or this handoff does not complete Milestone #1.
+- [x] Run the existing frontend quality checks and confirm passing GitHub CI.
+- [x] Record a real browser → FastAPI → PostgreSQL demonstration, including actual
+  request/response and rendered metrics.
+- [x] Record what was tested and remaining limits before requesting team milestone
+  sign-off.
+- [ ] Obtain teammate review and team milestone sign-off. This local dashboard
+  verification does not independently mark the overall milestone complete.
 
-**Single next implementation task for Samir:** add the typed, restaurant-scoped
-dashboard summary adapter and its contract tests before wiring the live metrics.
-Frontend implementation, service startup, and database operations are outside
-this documentation change.
+**Next task for Samir:** review the real dashboard evidence with Sushant and
+demonstrate the slice using [the restart instructions](live-dashboard-verification.md#restart-this-macs-local-demo).
+The adapter, contract tests, live metrics and local read-only integration are
+verified. Agree any remaining team-wide milestone gates before starting the next
+frontend/API contract. The initial Mac setup blocker was resolved through an
+authorized isolated PostgreSQL setup; no existing development database was reset.
 
 ## Proposed endpoints — not implemented or approved by backend yet
 
