@@ -2,8 +2,10 @@
 
 ## Current handoff checkpoint
 
-The dashboard sales-summary backend is merged and verified; its React consumer
-is still pending. See [the dashboard handoff below](#dashboard-sales-summary-handoff--backend-ready-frontend-pending).
+The dashboard sales-summary backend is merged and verified. Its React consumer
+is now implemented on `feature/dashboard-summary-frontend`; the real dashboard
+browser/database demonstration remains pending. See [the frontend checkpoint](frontend-dashboard-checkpoint.md)
+and [the original backend handoff below](#dashboard-sales-summary-handoff--backend-ready-frontend-pending).
 Earlier frontend recovery and quality results below are historical; later live
 inventory evidence is recorded in [the verification report](live-inventory-verification.md).
 The protected backend progress tracker still describes an older migration blocker
@@ -206,7 +208,11 @@ zero revenue. Missing completion times, empty completed orders, or inconsistent
 restaurant ownership may yield 500; the UI must not repair data. Restaurant
 scoping and CORS are not authentication.
 
-### Frontend acceptance checklist — not yet verified
+### Frontend acceptance checklist — original handoff
+
+This checklist describes the backend handoff at its original checkpoint. Current
+frontend implementation/test evidence and the remaining live check are tracked
+in [the frontend checkpoint](frontend-dashboard-checkpoint.md).
 
 - [ ] Load restaurants and request the selected ID with explicit local dates.
 - [ ] Validate all seven response fields and reject wrong scope/date context.

@@ -3,6 +3,9 @@ import { BrowserRouter, Route, Routes, Link } from 'react-router-dom';
 import Shell from './Shell';
 import RestaurantProvider from './RestaurantProvider';
 const Dashboard = lazy(() => import('../features/dashboard/DashboardPage'));
+const LiveDashboard = lazy(
+  () => import('../features/dashboard/LiveDashboardPage'),
+);
 const Inventory = lazy(() => import('../features/inventory/InventoryPage'));
 const LiveInventory = lazy(
   () => import('../features/inventory/LiveInventoryPage'),
@@ -50,6 +53,7 @@ export default function App() {
             <Routes>
               <Route element={<Shell />}>
                 <Route index element={<Dashboard />} />
+                <Route path="dashboard/live" element={<LiveDashboard />} />
                 <Route path="inventory" element={<Inventory />} />
                 <Route path="inventory/live" element={<LiveInventory />} />
                 <Route path="finance" element={<Finance />} />
