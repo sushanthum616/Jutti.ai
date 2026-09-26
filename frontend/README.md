@@ -21,7 +21,10 @@ for `npm ci`; fonts and fixtures then load locally.
 
 ## Screens and interactions
 
-- **Overview:** 7-/30-day reporting, revenue/order charts, chart data table,
+- **Live dashboard** (`/dashboard/live`): selected restaurant and explicit local
+  dates, completed-order count and exact recorded sales revenue, zero-sales state,
+  safe failures and retry. No profit, trend or comparison values are invented.
+- **Overview demo:** 7-/30-day reporting, revenue/order charts, chart data table,
   channel breakdown, menu snapshot, stock alerts, CSV export.
 - **Sales & orders:** dish/order search, channel/status filters, pagination,
   order detail dialog, export of filtered results.
@@ -55,9 +58,12 @@ Recent orders and menu performance are illustrative subsets, not the complete
 ledger behind the dashboard aggregates. Fixture comparisons and model evaluation
 values are demonstrations, not measured production performance.
 
-**Live inventory and Backend connection always call the real API**, even in demo mode.
+**Live dashboard, Live inventory and Backend connection always call the real API**, even in demo mode.
 Live inventory loads the restaurant list on entry, then loads ingredients and
 balances after selection. Connection starts only after **Test connection**.
+Live dashboard waits for a restaurant and both date inputs before requesting a
+summary. Dates are inclusive local calendar dates, with a maximum range of 366
+days. Editing dates clears previous totals; switching restaurants resets dates.
 Selection is shared between these screens for the current page session; reloading
 the browser clears it. Analytics remain in their separate demo context.
 The URL defaults
@@ -87,7 +93,9 @@ not a production login system.
 
 **Do not switch the entire workspace to `VITE_DATA_MODE=api` yet.** The current
 repository implements restaurants, ingredient reads, and basic inventory reads.
-The live inventory screen consumes all three read contracts. The backend also has
+The live inventory screen consumes all three read contracts. Live dashboard uses
+the scoped `/restaurants/{id}/dashboard/summary?start_date=...&end_date=...` contract
+without replacing the legacy demo overview adapter. The backend also has
 scoped menu-item and recipe-item reads; these have not been connected to the demo
 menu analytics. The analytics and assistant endpoints remain proposed contracts.
 See `../docs/frontend-handoff.md` for the work
@@ -110,7 +118,9 @@ src/
 No SQL, secret keys, forecasting, or restaurant financial formulas run in the
 frontend. Values such as margins and shortages are supplied by services (fixtures
 in demo mode). Stock bars and currency formatting are display transformations.
-The current proposed analytics contracts use USD and UTC dates; agree currency,
+The live summary displays the returned currency/timezone and preserves money as
+an exact decimal string, including amounts beyond JavaScript's safe integer range.
+The other proposed analytics contracts use USD and UTC dates; agree currency,
 restaurant scope, and reporting timezone before introducing real analytics.
 
 ## Quality checks

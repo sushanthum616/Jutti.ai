@@ -25,7 +25,8 @@ import { isDemo } from '../services/apiClient';
 import { usePeriod } from './period';
 import { useRestaurant } from './restaurantContext';
 const navigation = [
-  { to: '/', label: 'Overview', icon: LayoutDashboard },
+  { to: '/dashboard/live', label: 'Live dashboard', icon: LayoutDashboard },
+  { to: '/', label: 'Overview demo', icon: LayoutDashboard },
   { to: '/orders', label: 'Sales & orders', icon: ShoppingBag },
   { to: '/inventory/live', label: 'Live inventory', icon: Package },
   { to: '/inventory', label: 'Inventory demo', icon: Package },
@@ -41,9 +42,11 @@ export default function Shell() {
   const [guide, setGuide] = useState(false);
   const location = useLocation();
   const { restaurant } = useRestaurant();
-  const liveView = ['/inventory/live', '/connection'].includes(
-    location.pathname,
-  );
+  const liveView = [
+    '/dashboard/live',
+    '/inventory/live',
+    '/connection',
+  ].includes(location.pathname);
   const navigate = useNavigate();
   const [period, setPeriod] = usePeriod();
   useEffect(() => {

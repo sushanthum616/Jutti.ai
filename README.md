@@ -19,9 +19,11 @@ npm run dev
 ```
 
 Open the local URL printed by Vite. The demo needs no database or AI key.
+**Live dashboard** (`/dashboard/live`) reads the selected restaurant's completed
+order count and exact recorded sales revenue for explicit local dates.
 **Live inventory** (`/inventory/live`) reads restaurants, ingredients and saved
 balances from the API. The Backend connection screen provides a separate explicit
-**Test connection** check. Both require the separately configured API/database and CORS.
+**Test connection** check. These live screens require the separately configured API/database and CORS.
 Keep `VITE_DATA_MODE=demo` until the analytics contracts are implemented. Never put
 database credentials or AI keys in frontend environment variables.
 
@@ -30,6 +32,7 @@ database credentials or AI keys in frontend environment variables.
 - [Frontend setup and checks](frontend/README.md)
 - [Frontend recovery handoff and remaining work](docs/frontend-handoff.md)
 - [Frontend demo checklist](docs/frontend-demo.md)
+- [Live dashboard frontend checkpoint and real-data checklist](docs/frontend-dashboard-checkpoint.md)
 - [Milestone roadmap](docs/milestone-roadmap.md)
 - [Repository review at the pre-recovery snapshot](docs/repository-review-2026-09-22.md)
 - [Database setup and operations](docs/database-operations.md)

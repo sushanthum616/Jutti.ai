@@ -22,6 +22,38 @@
     gap: 8px;
     max-width: 100%;
 }
+.live-summary-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 16px;
+    padding: 20px 23px;
+}
+.live-summary-form label {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+}
+.live-summary-form input {
+    max-width: 100%;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: white;
+    color: inherit;
+}
+.live-summary-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 16px;
+    padding: 0 23px 23px;
+}
+.live-summary-value {
+    font-size: clamp(22px, 3vw, 34px);
+    font-weight: 650;
+    margin: 16px 0;
+    overflow-wrap: anywhere;
+}
 .live-restaurant-picker select {
     max-width: 100%;
 }
