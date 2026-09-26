@@ -81,7 +81,7 @@ Only the browser assertion and this verification record changed; the earlier
 70-test component/contract run and build still describe the unchanged application.
 GitHub's rerun must confirm the result in its Linux/Chromium environment.
 
-## Remaining real-data demonstration
+## Real-data demonstration checklist (from the frontend checkpoint)
 
 Use a teammate's reachable API or a separately approved local setup. The current
 Mac checkout has no configured Python environment or `.env`; starting from the
@@ -104,5 +104,152 @@ reseed development data to manufacture an expected result.
    results, browser/viewports and limitations. Obtain teammate review and inspect
    clean CI before requesting milestone sign-off.
 
-The real dashboard/database demonstration is still pending. Earlier backend-only
-results and the separate inventory verification must not be substituted for it.
+The real dashboard/database demonstration was pending at the frontend checkpoint.
+It was subsequently verified locally on 2026-09-26 as recorded below. Earlier
+backend-only results and the separate inventory verification remain distinct evidence.
+
+## Real PostgreSQL → FastAPI → React verification — 2026-09-26
+
+**Result: the live sales-summary flow passed locally on desktop and mobile.**
+This supplements the earlier mocked frontend checks; it does not replace their
+broader contract/error coverage or declare the entire team milestone complete.
+
+### Environment and source confirmation
+
+- Verification branch: `test/live-dashboard-integration`.
+- Shared backend/frontend checkout: `e71e4d2` (merge of PR #31).
+- Frontend correction included: `fcb78b0`; backend summary merge: `d82f9e6`.
+- Frontend: Vite development server at `http://127.0.0.1:5173/dashboard/live`,
+  with `VITE_DATA_MODE=demo` and
+  `VITE_API_BASE_URL=http://127.0.0.1:8000/api/v1`.
+  The live page uses real HTTP independently of the demo overview.
+- FastAPI: `http://127.0.0.1:8000`, with the exact frontend origin allowed.
+  Verification-process `PGOPTIONS=-c default_transaction_read_only=on` enforced
+  PostgreSQL read-only transactions; a connection check confirmed this before
+  serving requests. No root environment file was edited.
+- PostgreSQL: existing Compose `db` service, PostgreSQL 16. Its stopped container
+  was resumed without recreating the database or volume; it became healthy.
+- Browser: installed Windows Chrome **153.0.8010.53**, automated headlessly with
+  the project's existing Playwright package. Desktop viewport **1440 × 1000**;
+  mobile viewport **390 × 844** with touch/mobile emulation, not a physical phone.
+
+Read-only SQL confirmed the actual returned restaurant ID was **1**, with
+USD and America/Los_Angeles reporting context. This was discovered from the
+synthetic restaurant record, not assumed as a portable seed ID.
+
+The completed order has two lines: `2 × 11.50` and `1 × 4.00`. An independent
+SQL aggregate used completed status, captured prices, restaurant scope, and the
+restaurant-local completion date. Expected values were established before the
+browser run:
+
+| Local date | Completed orders | Recorded sales revenue |
+| --- | --- | --- |
+| 2026-01-15 | 1 | `"27.00"` |
+| 2026-01-16 | 0 | `"0.00"` |
+
+### Request, response, and rendered values
+
+The successful browser path had no API response interception or fixture fallback.
+Each captured summary URL used the selected restaurant and exactly the two date
+parameters. The January 15 request was:
+
+```text
+GET /api/v1/restaurants/1/dashboard/summary?start_date=2026-01-15&end_date=2026-01-15
+```
+
+Its real API response was:
+
+```json
+{
+  "restaurant_id": 1,
+  "currency": "USD",
+  "timezone": "America/Los_Angeles",
+  "start_date": "2026-01-15",
+  "end_date": "2026-01-15",
+  "completed_order_count": 1,
+  "sales_revenue": "27.00"
+}
+```
+
+Both viewports displayed **Completed orders: 1** and **Recorded sales revenue:
+USD 27.00**, with the matching inclusive dates and timezone. January 16 returned
+and displayed count 0 and USD 0.00 with the explicit no-completed-sales message.
+Successful summary responses carried
+`Access-Control-Allow-Origin: http://127.0.0.1:5173`.
+
+### Browser checks
+
+**30 check groups passed: 15 on each viewport.** Six successful real summary
+responses were captured per viewport across submissions, refresh, retry, and
+reselection.
+
+| Check on both viewports | Result |
+| --- | --- |
+| No summary request before submitting restaurant and dates | Passed |
+| Exact subtotal, order count, currency, dates, and timezone | Passed |
+| API requests use GET only; correct scope and two query keys | Passed |
+| Exact CORS response origin | Passed |
+| Refresh retrieves the real summary again | Passed |
+| Editing dates clears the previous result before resubmission | Passed |
+| Existing zero-sales period shows real zeros and the empty-state message | Passed |
+| Browser-local network failure shows an error, not stale totals or zeros | Passed |
+| Both date inputs survive that error | Passed |
+| Retry after restoring connectivity retrieves the real subtotal | Passed |
+| Clearing/reselecting the restaurant clears totals and resets dates | Passed |
+| Full reload clears selected restaurant and displayed summary | Passed |
+| No document-level horizontal overflow | Passed |
+| No browser page errors | Passed |
+| Captured response fields match independently confirmed database expectations | Passed |
+
+The outage check used only the disposable browser context's offline setting.
+It did not stop PostgreSQL, change machine-wide networking, intercept successful
+responses, or simulate a real server/database failure. Connectivity was restored
+before retrying against the actual API.
+
+Desktop and mobile full-page screenshots were captured and visually inspected.
+Both showed readable controls, date inputs, context, and exact metrics; the mobile
+layout stacked the metrics without page overflow. Session artifacts are
+`desktop.png`, `mobile.png`, and `report.json` under the temporary
+`restropilot-live-dashboard-wMu3Zw` evidence directory. They are not committed
+assets or permanent documentation dependencies.
+
+### Database preservation and cleanup
+
+Before/after read-only snapshots matched for all public tables, schema metadata
+(columns, primary/foreign keys, uniqueness, checks and indexes), row counts/content,
+sequence definitions/state, and Alembic revision.
+
+- Revision: `21719c1643d3` before and after.
+- Nine application tables with **21 total application records**, plus the single
+  `alembic_version` row.
+- Matching snapshot SHA-256:
+  `4d6dd3ec9d6e180d23845b3ab8d90f6a015220e3bc25523a26410702f373bd50`.
+- No application writes, seed/reset, migration, downgrade, or table creation.
+- Temporary API/frontend processes were stopped after verification.
+  The existing PostgreSQL service was left healthy and running.
+
+### Limits and follow-up
+
+The in-app browser automation tool failed to initialize twice. Playwright's
+default Linux browser revision was unavailable, and the older installed Linux
+Chromium did not launch. The successful run used existing Windows Chrome;
+no browser or dependency packages were installed and no application fixes were
+needed. Vite used installed dependencies and its normal ignored cache.
+
+This was an ad hoc live verification, not a new committed automated browser test.
+No full backend suite, frontend component suite, build, lint, or axe scan was rerun
+during this checkpoint. Earlier test evidence remains separately attributed;
+green PR CI for `fcb78b0` was reported in the supplied PR update, not independently
+queried during this local run.
+
+Only one restaurant existed in development. Switching between different real
+restaurants, malformed records/responses, server-side failures, large totals,
+and race conditions remain covered by the earlier isolated/mocked tests where
+documented; none were manufactured in development for this demonstration.
+This is not Safari, physical-device, full accessibility, authentication,
+concurrency, deployment, or production-scale verification.
+
+The core **PostgreSQL → FastAPI → React sales-summary flow is now verified
+locally**. The next task is teammate review of this evidence and the remaining
+shared acceptance criteria before team Milestone #1 sign-off. The protected
+backend progress tracker and presentation directory remain untouched.
