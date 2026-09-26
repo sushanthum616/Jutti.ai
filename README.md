@@ -44,6 +44,7 @@ database credentials or AI keys in frontend environment variables.
 
 Database setup, migrations and seeding are separate steps documented in the
 database runbook. They are not required to explore the frontend demo. A local
-Ollama/LangGraph agent prototype exists separately and uses a synthetic sales tool;
-it is not connected to the frontend assistant. Cloud deployment remains future
+Ollama/LangGraph agent prototype reads real sales totals from the backend's dashboard
+summary API (see [agents/README.md](agents/README.md)); it is not connected to the
+frontend assistant. Cloud deployment remains future
 work; see the roadmap for owners and acceptance criteria.
