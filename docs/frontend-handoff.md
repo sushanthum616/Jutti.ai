@@ -2,14 +2,17 @@
 
 ## Current handoff checkpoint
 
-The dashboard sales-summary backend is merged and verified. Its React consumer
-is now implemented on `feature/dashboard-summary-frontend`; the real dashboard
-browser/database demonstration remains pending. See [the frontend checkpoint](frontend-dashboard-checkpoint.md)
-and [the original backend handoff below](#dashboard-sales-summary-handoff--backend-ready-frontend-pending).
-Earlier frontend recovery and quality results below are historical; later live
-inventory evidence is recorded in [the verification report](live-inventory-verification.md).
-The protected backend progress tracker still describes an older migration blocker
-and is unchanged by this documentation task.
+**2026-09-27:** The team has confirmed Milestone #1 accepted. The backend's
+consumption estimate and planned-demand shortage preview are now merged and
+verified. Their frontend and agent consumers remain pending; use the
+[inventory intelligence handoff](inventory-intelligence-handoff.md) for the next
+scoped integration task, owner responsibilities and acceptance checks.
+
+The recovery/dashboard sections below preserve earlier checkpoints and their
+then-pending work; they are not current claims that M1 remains incomplete.
+Keep existing live dashboard and live inventory behavior intact while adding the
+new consumers. The protected local backend progress tracker still describes an
+older migration blocker and remains unchanged by this documentation task.
 
 ## Frontend recovery checkpoint (historical)
 

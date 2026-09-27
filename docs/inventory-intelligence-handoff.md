@@ -1,0 +1,270 @@
+# Inventory intelligence integration handoff
+
+## Current checkpoint
+
+Reviewed against main at b0b3b96 (PR #36), 2026-09-27.
+
+- Milestone #1 was verified and accepted by the team, as confirmed by the project
+  owner. This document does not rerun that acceptance.
+- Current working label: Milestone #2A — Inventory Intelligence, Week 5.
+- Backend consumption estimates and planned-demand shortage previews are merged
+  and verified. Frontend and agent consumers for these endpoints are not implemented.
+- The repository roadmap calls the broader inventory work M3. This handoff uses
+  the team's current #2A label without renumbering the roadmap or declaring its
+  ledger, waste, thresholds, or operational-write requirements complete.
+- The protected local backend-progress.md still describes an older Week 2 blocker.
+  It is not evidence of the current implementation and was not edited here.
+
+Canonical sources:
+[consumption contract](ingredient-consumption-api-contract.md),
+[shortage contract](inventory-shortage-api-contract.md),
+[menu-item contract](menu-item-api-contract.md), and
+[broader roadmap](milestone-roadmap.md).
+
+## Ownership and smallest next slice
+
+| Owner | Contribution / next responsibility |
+| --- | --- |
+| Sushant Humagain — Backend / Database | Contracts and deterministic calculations delivered; support consumer questions and independently verify source records for the live demonstration. |
+| Samir Khadka — Frontend | First add a validated consumption adapter and tests using the existing selected restaurant and date conventions. Then integrate its display, followed by an explicit-plan shortage preview. |
+| Ronish Shrestha — AI / Agents | Add bounded, typed tools using these APIs when scheduled; preserve scope, input context, exact quantities and unavailable-data states. |
+| Swagat Neupane — ML / Data | Independently check recipe/stock examples. A fractional forecast-to-plan policy is future coordination, not supplied by this API. |
+
+One task at a time: the recommended next consumer task is Samir's consumption
+adapter and contract tests. No frontend, agent or ML implementation is included
+in this handoff, and no teammate has been messaged automatically.
+
+## Two different questions
+
+All paths below include the API prefix.
+
+| Question | Endpoint | Input | Meaning |
+| --- | --- | --- | --- |
+| What ingredients do completed sales imply? | GET /api/v1/restaurants/{restaurant_id}/inventory/consumption | Explicit start_date and end_date | Current-recipe estimate for completed orders in that local-date window. |
+| What would this menu-item plan require, and what would be short? | POST /api/v1/restaurants/{restaurant_id}/inventory/shortages/preview | JSON items list | Undated what-if comparison of current recipes with saved stock. |
+
+Neither endpoint changes inventory, orders or sequences. The POST does not create
+a saved resource or reserve stock. Never subtract the consumption estimate from
+saved inventory again. Neither output is an ML forecast or evidence of historical
+stock movements. Separate reads do not promise an atomic snapshot.
+
+Get the restaurant from GET /api/v1/restaurants. For plan selection, get its menu
+items from GET /api/v1/restaurants/{restaurant_id}/menu-items. Do not use IDs from
+frontend demo fixtures, menu names as keys, or assumed seed IDs. Inactive flags
+remain visible; they do not change the backend arithmetic or authorize a sale.
+
+## Consumption integration
+
+Send exactly one start_date and one end_date, canonical YYYY-MM-DD. Both are
+required, start must not exceed end, and the range is at most 366 inclusive days.
+Dates mean restaurant-local calendar days using order completed_at; do not shift
+date inputs through UTC or silently choose a reporting window. Open/cancelled
+orders are excluded.
+
+Example request suffix:
+inventory/consumption?start_date=2026-01-15&end_date=2026-01-15.
+
+Illustrative unchanged synthetic-seed response; resolve actual IDs first:
+
+```json
+{
+  "restaurant_id": 1,
+  "timezone": "America/Los_Angeles",
+  "start_date": "2026-01-15",
+  "end_date": "2026-01-15",
+  "calculation_basis": "current_recipes",
+  "ingredients": [
+    {"ingredient_id": 1, "name": "Rice", "unit": "grams", "estimated_quantity": "400.0000"},
+    {"ingredient_id": 2, "name": "Chickpeas", "unit": "grams", "estimated_quantity": "200.0000"},
+    {"ingredient_id": 3, "name": "Tomato", "unit": "grams", "estimated_quantity": "100.0000"}
+  ]
+}
+```
+
+Validate all six top-level fields, returned restaurant/dates against the submitted
+request, recognized timezone, literal calculation_basis, unique positive Int32
+ingredient IDs, saved text/unit fields and positive four-place quantity strings.
+An existing restaurant with no qualifying usage returns ingredients: []; show
+"No completed-order usage for this period", not fabricated zero rows.
+An error is unavailable data, never that empty success.
+
+Suggested label: **Estimated ingredient usage — current recipes**. Show restaurant,
+returned timezone and dates. Recipe edits can change the estimate for old periods;
+it is not a historical consumption ledger.
+
+## Shortage-preview integration
+
+Submit a JSON body with 1–100 distinct menu-item IDs and positive whole quantities.
+IDs and quantities must be integers between 1 and 2147483647. Reject duplicate IDs,
+unknown fields and fractional quantities; do not round ML forecasts into this
+contract. No query parameters or dates are accepted.
+
+Illustrative single-menu request, using the ID returned for the synthetic Rice Side:
+
+```json
+{
+  "items": [{"menu_item_id": 2, "quantity": 60}]
+}
+```
+
+Illustrative response:
+
+```json
+{
+  "restaurant_id": 1,
+  "calculation_basis": "current_recipes_and_saved_stock",
+  "items": [{"menu_item_id": 2, "quantity": 60}],
+  "ingredients": [
+    {
+      "ingredient_id": 1,
+      "name": "Rice",
+      "unit": "grams",
+      "required_quantity": "6000.0000",
+      "quantity_on_hand": "5000.0000",
+      "shortage_quantity": "1000.0000",
+      "stock_updated_at": "2026-01-15T18:00:00Z",
+      "status": "shortage"
+    }
+  ]
+}
+```
+
+Validate all four top-level fields, literal calculation_basis, matching restaurant,
+and the echoed items list against the submitted plan, including order and quantities.
+Require a nonempty list with unique ingredient IDs and all eight fields per row.
+A valid nonempty plan with an entirely missing recipe fails; an empty list is not
+a successful shortage preview.
+
+| Status | Display / validation |
+| --- | --- |
+| sufficient | Known stock, zero shortage, saved timestamp. Say "Sufficient for this plan", not guaranteed availability. |
+| shortage | Known stock, positive shortage, saved timestamp. Recorded zero stock is known and remains a shortage. |
+| unknown_stock | quantity_on_hand, shortage_quantity and stock_updated_at are explicitly null. Display required quantity and "Stock unknown"; never mark it sufficient or invent zero stock. |
+
+Suggested label: **Planned-demand shortage preview — current recipes and saved stock**.
+Show the submitted menu plan, ingredient units and each returned stock timestamp.
+The preview has no reporting timezone field; reuse the selected restaurant's
+timezone when displaying timestamps. A recent request does not make an old saved
+balance fresh. Do not show automatic purchase, deduction, waste or reservation controls.
+
+## Shared consumer rules
+
+- Keep quantities as exact decimal strings with four fractional places. Aggregated
+  requirements, usage and shortages can exceed eight integer digits; do not reuse
+  the saved-balance regex's size limit for those aggregates.
+- Do not pass quantities through Number/parseFloat or recalculate official totals
+  in React, agent prompts or tools. Use string-preserving display; comparisons
+  needed for validation must use an exact decimal representation.
+- Preserve canonical units and join by IDs. Do not combine same-named ingredients,
+  convert units, infer missing recipes or silently drop rows.
+- Incomplete recipes or inconsistent links fail the whole report. A partly missing
+  recipe cannot be inferred; completeness of saved recipes is a data prerequisite.
+- No authentication was added. Configuration/restaurant selection is not an
+  authorization system. These are local development consumers, not production access control.
+
+### Samir: reuse the current frontend patterns
+
+The existing shared client is frontend/src/services/apiClient.ts. Its configured
+base already ends in /api/v1; pass /restaurants/... paths without duplicating that
+prefix. Reuse request(), ApiError, Zod runtime validation, cancellation and timeout
+handling. POST options are method: "POST" and body: JSON.stringify(validatedPlan);
+the client supplies Content-Type: application/json and omits credentials.
+
+Reuse selected-restaurant context and the reporting-date conventions in
+frontend/src/features/dashboard/summaryApi.ts. Keep existing Live inventory reads
+and demo views intact. New live consumers must not substitute demo results on failure
+or require switching every screen into API mode.
+
+Only submit after valid explicit inputs. Clear old results and cancel/ignore stale
+requests when the restaurant, dates or plan change. Keep inputs for correction or
+retry after failures; never label a response for an older plan as current.
+Use semantic labels plus text for statuses, keyboard-accessible controls and
+readable desktop/mobile layouts.
+
+### Ronish: extend the current read-only tool approach
+
+The current agents/tools/sales_tools.py calls the backend sales-summary API;
+no inventory-intelligence tool is implemented. Reuse its HTTP/typed-response
+approach, not its sales-specific response schema or blanket 404 explanation.
+
+Select restaurant scope from trusted application configuration/context, not an
+LLM-supplied restaurant ID or URL. Use validated explicit dates or menu IDs/whole
+quantities. Ambiguous requests require clarification, not invented plans.
+Validate echoed restaurant, dates/plan and every response field. Return evidence
+with exact numbers, units, calculation basis, dates or submitted plan, and saved
+stock timestamps. Preserve unknown-stock rows and typed errors. Do not query SQL,
+duplicate arithmetic, invent forecasts or claim a purchase was placed.
+
+## Error and empty-state handling
+
+| Situation | Expected consumer behavior |
+| --- | --- |
+| Consumption 200 with ingredients: [] | Valid empty-period state, not an error. |
+| Shortage 200 with unknown_stock | Successful calculation with incomplete stock evidence. Preserve null fields. |
+| 404, detail "Restaurant not found." | Refresh/reselect restaurant; clear stale results. |
+| Preview 404, detail "One or more planned menu items were not found in this restaurant." | Refresh scoped menu choices; preserve the plan for correction. |
+| Generic/unknown 404 | Endpoint/environment problem; do not claim the restaurant or menu was deleted. |
+| 422 | Explain invalid dates/plan/extra fields; retain inputs. |
+| 500, network failure or malformed/mismatched response | Unavailable result with retry; no zero/empty/demo fallback. |
+
+The safe 500 details are "Unable to load ingredient consumption." and
+"Unable to calculate inventory shortages." Do not expose raw exception messages,
+SQL, keys or connection strings in UI/tool responses.
+
+## Acceptance checks and evidence to collect
+
+These are pending consumer checks, not completion claims.
+
+- [ ] Samir: adapter tests reject malformed fields, context mismatches, duplicate
+  ingredients, invalid statuses/nullability, and preserve large exact strings.
+- [ ] Samir: component/browser checks cover loading, valid empty consumption,
+  zero versus unknown stock, 404/422/500, retries, edits and late responses;
+  verify keyboard use, desktop/mobile readability and real API CORS.
+- [ ] Ronish: tool tests prove correct scoped requests, validated responses and
+  factual evidence; ambiguous plans, malformed data, timeout/error and unknown
+  stock do not turn into invented quantities or confident purchase advice.
+- [ ] Sushant with consumer owners: demonstrate actual requests against an agreed
+  migrated dataset, confirm source records independently, capture exact response
+  and rendered/tool output, and confirm records remain unchanged.
+- [ ] Record commit IDs, owner/date, dataset provenance, returned IDs, inputs,
+  expected/actual values, screenshots or tool traces, test results and limitations.
+  Label intercepted browser/tool tests separately from live database evidence.
+
+For the unchanged synthetic dataset, independent golden cases are:
+
+| Scenario | Rice | Chickpeas | Tomato |
+| --- | --- | --- | --- |
+| Jan 15 completed-order usage estimate | 400 g | 200 g | 100 g |
+| Plan 40 bowls + 10 rice sides: required | 7000 g | 4000 g | 2000 g |
+| Saved inventory | 5000 g | 3000 g | 2000 g |
+| Same plan: shortage | 2000 g | 1000 g | 0 g |
+
+Do not overwrite/reseed development data to force these expectations. If existing
+records differ, document their actual values and recalculate independent expected
+results. Missing/zero/corrupt-stock demonstrations needing fixture changes belong
+in an explicitly authorized scratch database, not normal development data.
+
+For local live proof, agree the reachable backend URL, dataset and exact frontend
+origin first. Follow the [frontend setup](../frontend/README.md) and
+[database runbook](database-operations.md). Only a public API base URL belongs in
+VITE_* variables; database and LLM secrets remain server-side. Starting services,
+installing dependencies and changing database data are not performed by this
+documentation task.
+
+## Existing verification versus remaining work
+
+Recorded backend evidence (not rerun for this documentation change):
+
+- Consumption: 23 PostgreSQL cases passed at its feature checkpoint.
+- Shortage preview: 20 PostgreSQL cases passed; latest full backend suite at
+  PR #36's verification checkpoint: 1,519 passed, zero failures/skips.
+- Existing revision 21719c1643d3 and all nine application tables verified;
+  temporary test database removed; development data unchanged.
+- pip check passed; two existing dependency deprecation warnings remain.
+- GitHub CI results for this documentation PR must be checked separately.
+
+Backend readiness is not consumer completion. The whole inventory milestone
+still includes separately agreed stock-authority/ledger, thresholds, waste,
+write authorization and operational acceptance work described in the roadmap.
+No stock movements, waste metrics, purchasing, forecast-to-plan conversion,
+frontend/agent integration or overall milestone sign-off is claimed here.
