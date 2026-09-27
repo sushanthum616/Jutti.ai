@@ -2,8 +2,9 @@
 
 ## Status and purpose
 
-The request/response schemas, pure calculator and their tests are implemented.
-Database reads and the HTTP route are pending. No live shortage preview is exposed yet.
+The request/response schemas, pure calculator and scoped database-read service
+are implemented with focused tests. The HTTP route and live PostgreSQL verification
+are pending. No live shortage preview is exposed yet.
 
 This preview answers: "With the saved stock we have, what ingredients would this
 explicit menu-item plan require, and what would be short?" It does not infer
@@ -158,7 +159,7 @@ first preview. Do not expose a cost estimate or mutate stock as a side effect.
 From backend:
 
 ```sh
-.venv/bin/python -B -m pytest -p no:cacheprovider tests/test_inventory_shortage_schemas.py tests/test_inventory_shortage_calculations.py -v
+.venv/bin/python -B -m pytest -p no:cacheprovider tests/test_inventory_shortage_schemas.py tests/test_inventory_shortage_calculations.py tests/test_inventory_shortage_service.py -v
 ```
 
 Tests cover plan bounds, strict IDs/quantities, duplicate rejection, exact decimal
@@ -172,5 +173,29 @@ The pure calculator accepts fully loaded menus, recipe/ingredient pairs and stoc
 rows. Callers must provide complete, restaurant-scoped inputs; unexpected records
 are rejected. Missing planned menus raise a distinct internal not-found error.
 Other inconsistent inputs fail with an empty consistency error, without exposing
-stored values. The future repository/service must preserve missing ingredient
-links and cannot filter away corrupt child records or omit stock rows.
+stored values. The repository/service preserves missing ingredient links and does not filter
+away corrupt child records. It must receive complete results from its queries.
+
+## Implemented read service
+
+get_inventory_shortages performs one restaurant lookup followed by three bulk
+SELECTs for an existing restaurant: selected menus, current recipes with
+outer-joined ingredients, and inventory for the required ingredient IDs. Query
+count does not grow per menu or ingredient. There is no active-status filter.
+
+Menu ownership and the submitted IDs scope the reads. Child restaurant IDs are
+validated by the calculator, not filtered away by SQL. A balance pointing at a
+required ingredient with the wrong restaurant is an error, not unknown stock.
+IN subqueries avoid multiplying recipe/stock rows for shared ingredients;
+duplicates actually returned by the database remain visible to validation.
+
+A missing restaurant returns None before child queries. A missing requested
+menu raises the distinct internal not-found error. Database failures propagate
+for safe handling by the future API; they do not become empty/unknown stock.
+The service suppresses autoflush and never adds, updates, flushes, commits,
+rolls back or closes the caller's session. Separate reads do not guarantee a
+transaction-wide snapshot.
+
+Service tests use a read-only session double, the real repositories/calculator,
+and PostgreSQL SQL compilation. These checks confirm orchestration and query
+structure, not successful execution against a live PostgreSQL database.

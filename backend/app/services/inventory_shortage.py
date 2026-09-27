@@ -1,11 +1,16 @@
-"""Pure planned-demand calculation using fully loaded recipe and stock records."""
+"""Planned-demand calculator and read service; neither changes stock."""
 
 from collections.abc import Iterable
 from decimal import Context, Decimal, DecimalException, Inexact, localcontext
 
 from pydantic import TypeAdapter, ValidationError
+from sqlalchemy.orm import Session
 
 from app.models import Ingredient, Inventory, MenuItem, RecipeItem
+from app.repositories.inventory_shortage import (
+    get_shortage_inventory_rows, get_shortage_menu_items, get_shortage_recipe_rows,
+)
+from app.repositories.restaurants import get_restaurant_by_id
 from app.schemas import IngredientRead, InventoryRead, MenuItemRead, RecipeItemRead
 from app.schemas.ingredient import IngredientIdentifier
 from app.schemas.inventory_shortage import (
@@ -139,3 +144,33 @@ def calculate_inventory_shortages(
     except (ValidationError, ValueError, OverflowError, DecimalException):
         # Do not expose stored data or exception messages to the eventual API.
         raise InventoryShortageConsistencyError() from None
+
+
+def get_inventory_shortages(
+    session: Session, restaurant_id: int, plan: InventoryShortageRequest
+) -> InventoryShortageRead | None:
+    """Load a complete scoped plan and calculate without flushing or committing.
+
+    None means a missing restaurant. Missing planned menus use the calculator's
+    distinct not-found error; incomplete recipes and corrupt child links fail.
+    Database errors propagate for the future API boundary to handle safely.
+    The caller owns session lifetime. Separate reads do not guarantee an atomic
+    snapshot under concurrent changes. No inventory is reserved or deducted.
+    """
+    try:
+        restaurant_id = TypeAdapter(IngredientIdentifier).validate_python(restaurant_id)
+        plan = InventoryShortageRequest.model_validate(plan.model_dump())
+    except (ValidationError, ValueError):
+        raise InventoryShortageConsistencyError() from None
+
+    menu_item_ids = [item.menu_item_id for item in plan.items]
+    with session.no_autoflush:
+        restaurant = get_restaurant_by_id(session, restaurant_id)
+        if restaurant is None:
+            return None
+        if type(restaurant.id) is not int or restaurant.id != restaurant_id:
+            raise InventoryShortageConsistencyError()
+        menus = get_shortage_menu_items(session, restaurant_id, menu_item_ids)
+        recipes = get_shortage_recipe_rows(session, restaurant_id, menu_item_ids)
+        inventory = get_shortage_inventory_rows(session, restaurant_id, menu_item_ids)
+        return calculate_inventory_shortages(restaurant_id, plan, menus, recipes, inventory)
