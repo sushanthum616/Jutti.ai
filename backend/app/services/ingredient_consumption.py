@@ -17,6 +17,7 @@ from app.repositories.dashboard_summary import get_dashboard_order_rows
 from app.repositories.ingredient_consumption import get_consumption_recipe_rows
 from app.repositories.restaurants import get_restaurant_by_id
 from app.schemas import DashboardSummaryQuery, IngredientRead, OrderItemRead, OrderRead, RecipeItemRead
+from app.schemas.ingredient_consumption import IngredientConsumptionRead
 from app.schemas.ingredient import IngredientIdentifier
 from app.schemas.restaurant import RestaurantTimezone
 
@@ -148,11 +149,11 @@ def calculate_ingredient_consumption(
 
 def get_ingredient_consumption(
     session: Session, restaurant_id: int, period: DashboardSummaryQuery
-) -> list[IngredientConsumption] | None:
+) -> IngredientConsumptionRead | None:
     """Load inputs and estimate usage; None means only a missing restaurant.
 
     Reuse the dashboard's complete order-row query without changing its contract.
-    A missing recipe or inconsistent link fails; an empty period returns [].
+    A missing recipe or inconsistent link fails; an empty period has ingredients=[].
     Reads suppress autoflush and never commit, repair records or update stock.
     Separate reads do not promise a transaction-wide snapshot under concurrent
     changes. The caller owns session lifetime and database-error handling.
@@ -165,4 +166,14 @@ def get_ingredient_consumption(
         recipe_rows = (
             get_consumption_recipe_rows(session, restaurant_id) if order_rows else []
         )
-        return calculate_ingredient_consumption(restaurant, period, order_rows, recipe_rows)
+        ingredients = calculate_ingredient_consumption(restaurant, period, order_rows, recipe_rows)
+        try:
+            return IngredientConsumptionRead(
+                restaurant_id=restaurant.id,
+                timezone=restaurant.timezone,
+                **period.model_dump(),
+                calculation_basis="current_recipes",
+                ingredients=ingredients,
+            )
+        except ValidationError:
+            raise IngredientConsumptionConsistencyError() from None

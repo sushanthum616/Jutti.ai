@@ -144,7 +144,7 @@ def test_missing_restaurant_short_circuits_without_order_or_recipe_queries(perio
 def test_no_completed_orders_returns_empty_not_missing_and_skips_recipe_query(records, period):
     restaurant, _, _ = records
     session = ReadSession(restaurant)
-    assert get_ingredient_consumption(session, 1, period) == []
+    assert get_ingredient_consumption(session, 1, period).ingredients == []
     assert session.lookups == [1]
     assert len(session.statements) == 1
     assert not session.autoflush_disabled
@@ -157,7 +157,7 @@ def test_real_repository_and_calculator_produce_seed_totals_without_mutation(rec
                *(row[0] for row in recipes), *(row[1] for row in recipes)]
     before = [dict(vars(row)) for row in objects]
     result = get_ingredient_consumption(session, 1, period)
-    assert [(r.name, r.unit, str(r.estimated_quantity)) for r in result] == [
+    assert [(r.name, r.unit, str(r.estimated_quantity)) for r in result.ingredients] == [
         ("Rice", "grams", "400.0000"),
         ("Chickpeas", "grams", "200.0000"),
         ("Tomato", "grams", "100.0000"),
@@ -178,7 +178,7 @@ def test_recipe_query_count_does_not_grow_per_order_or_line(records, period):
         ), 1))
     session = ReadSession(restaurant, orders, recipes)
     result = get_ingredient_consumption(session, 1, period)
-    assert [r.estimated_quantity for r in result] == [
+    assert [r.estimated_quantity for r in result.ingredients] == [
         Decimal("3400"), Decimal("2200"), Decimal("1100"),
     ]
     assert len(session.statements) == 2
@@ -189,7 +189,7 @@ def test_local_period_selection_remains_in_calculator(records, period):
     orders[0][0].completed_at = datetime(2026, 1, 16, 8, tzinfo=timezone.utc)
     # A missing recipe outside the reporting period is not a partial in-period result.
     session = ReadSession(restaurant, orders, [])
-    assert get_ingredient_consumption(session, 1, period) == []
+    assert get_ingredient_consumption(session, 1, period).ingredients == []
     assert len(session.statements) == 2
 
 
@@ -236,7 +236,7 @@ def test_database_errors_propagate_instead_of_looking_like_zero_usage(records, p
         get_ingredient_consumption(session, 1, period)
     assert not session.autoflush_disabled
     assert len(session.statements) == {"lookup": 0, "orders": 1, "recipes": 2}[failure]
-    assert get_ingredient_consumption(ReadSession(restaurant), 1, period) == []
+    assert get_ingredient_consumption(ReadSession(restaurant), 1, period).ingredients == []
 
 
 def test_invalid_context_is_checked_even_with_no_orders(records, period):

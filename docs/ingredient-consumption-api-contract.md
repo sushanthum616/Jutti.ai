@@ -2,11 +2,11 @@
 
 ## Implementation status
 
-The calculator, database read service, and request/response schemas are implemented.
-The HTTP endpoint is **not registered yet**. PostgreSQL integration verification
-is pending; database-free tests and SQL compilation do not prove live execution.
+The calculator, database read service, request/response schemas, and read-only
+HTTP endpoint are implemented. PostgreSQL integration verification is pending;
+database-free HTTP tests and SQL compilation do not prove live execution.
 
-Planned read route:
+Read route:
 
 ```text
 GET /api/v1/restaurants/{restaurant_id}/inventory/consumption
@@ -41,9 +41,9 @@ values are inferred.
 - Start must not exceed end; maximum range is 366 inclusive calendar days.
 - Reuse the dashboard's date validation, including leap-year and DST semantics.
 - Open and cancelled orders do not contribute.
-- Unknown query keys are rejected by the schema. The future HTTP handler must
-  additionally reject repeated query keys; a parsed Python mapping cannot detect
-  duplicate HTTP parameters.
+- Unknown query keys are rejected by the schema. The HTTP handler also rejects
+  repeated query keys, including identical repeated values, before opening the
+  session dependency.
 
 ## Response
 
@@ -96,18 +96,23 @@ Independent expectations: two bowls use 300 g rice, 200 g chickpeas, and 100 g
 tomato; one rice side adds 100 g rice. The open bowl order is excluded.
 Current saved inventory balances are independent and remain unchanged.
 
-## Completeness and planned HTTP errors
+## Completeness and HTTP errors
 
-The service distinguishes a missing restaurant (None) from no usage ([]).
-Database exceptions and IngredientConsumptionConsistencyError propagate for the
-future router to map to safe responses.
+The service distinguishes a missing restaurant (None) from an existing restaurant
+whose report has ingredients: []. It returns the validated report with restaurant
+and date context. The router maps database exceptions and
+IngredientConsumptionConsistencyError to safe responses.
 
-Planned HTTP behavior, not an implemented endpoint yet:
+HTTP behavior:
 
-- 404 for a missing restaurant.
+- 404 for a missing restaurant: {"detail": "Restaurant not found."}.
 - 422 for invalid path IDs, dates, range, extra or repeated query parameters.
-- 500 for database failures or inconsistent data, without exposing stored values,
-  SQL parameters, credentials, or raw exception messages.
+- 500 for database failures or inconsistent data:
+  {"detail": "Unable to load ingredient consumption."}. Logs contain only the
+  exception class, not stored values, SQL parameters, credentials, or raw exception
+  messages. The dependency releases the session after success or failure.
+- POST, PUT, PATCH and DELETE are not supported (405). Existing application CORS
+  applies, including safe error responses; credentials are not enabled.
 
 Missing recipes on sold items, empty completed orders, unknown completion times,
 duplicate input rows, missing linked ingredients/menus, invalid quantities, and
@@ -126,9 +131,12 @@ not introduced by this report.
 From backend, the database-free checks are:
 
 ```sh
-.venv/bin/python -B -m pytest -p no:cacheprovider tests/test_ingredient_consumption.py tests/test_ingredient_consumption_service.py tests/test_ingredient_consumption_schemas.py -v
+.venv/bin/python -B -m pytest -p no:cacheprovider tests/test_ingredient_consumption.py tests/test_ingredient_consumption_service.py tests/test_ingredient_consumption_schemas.py tests/test_ingredient_consumption_api.py -v
 ```
 
 These cover the calculation, data-read orchestration, query shape, date and unit
 rules, exact quantity serialization, response completeness, and safe failures.
-HTTP tests and authorized isolated PostgreSQL checks remain later steps.
+HTTP tests also cover exact JSON, empty/missing results, invalid and repeated
+queries, sanitized failures, recovery, session cleanup, GET-only routing, CORS and
+OpenAPI. They use session doubles with the real service and calculator, not a
+live database. Authorized isolated PostgreSQL verification remains the next gate.
