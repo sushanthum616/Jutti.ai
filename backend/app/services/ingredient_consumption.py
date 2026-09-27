@@ -1,7 +1,7 @@
 """Estimate completed-order ingredient usage using current recipes.
 
-No database queries or stock updates occur here. Recipes are not versioned, so
-these results are not historical consumption or a reconstructed inventory ledger.
+The calculator performs no queries; the read service only loads inputs. Neither
+updates stock. Current recipes cannot reconstruct historical consumption.
 """
 
 from collections.abc import Iterable
@@ -10,8 +10,12 @@ from decimal import Context, Decimal, DecimalException, Inexact, localcontext
 from zoneinfo import ZoneInfo
 
 from pydantic import TypeAdapter, ValidationError
+from sqlalchemy.orm import Session
 
 from app.models import Ingredient, Order, OrderItem, RecipeItem, Restaurant
+from app.repositories.dashboard_summary import get_dashboard_order_rows
+from app.repositories.ingredient_consumption import get_consumption_recipe_rows
+from app.repositories.restaurants import get_restaurant_by_id
 from app.schemas import DashboardSummaryQuery, IngredientRead, OrderItemRead, OrderRead, RecipeItemRead
 from app.schemas.ingredient import IngredientIdentifier
 from app.schemas.restaurant import RestaurantTimezone
@@ -140,3 +144,25 @@ def calculate_ingredient_consumption(
     except (ValidationError, ValueError, OverflowError, DecimalException):
         # No stored values or exception messages escape in a consistency error.
         raise IngredientConsumptionConsistencyError() from None
+
+
+def get_ingredient_consumption(
+    session: Session, restaurant_id: int, period: DashboardSummaryQuery
+) -> list[IngredientConsumption] | None:
+    """Load inputs and estimate usage; None means only a missing restaurant.
+
+    Reuse the dashboard's complete order-row query without changing its contract.
+    A missing recipe or inconsistent link fails; an empty period returns [].
+    Reads suppress autoflush and never commit, repair records or update stock.
+    Separate reads do not promise a transaction-wide snapshot under concurrent
+    changes. The caller owns session lifetime and database-error handling.
+    """
+    with session.no_autoflush:
+        restaurant = get_restaurant_by_id(session, restaurant_id)
+        if restaurant is None:
+            return None
+        order_rows = get_dashboard_order_rows(session, restaurant_id)
+        recipe_rows = (
+            get_consumption_recipe_rows(session, restaurant_id) if order_rows else []
+        )
+        return calculate_ingredient_consumption(restaurant, period, order_rows, recipe_rows)
