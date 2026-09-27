@@ -2,15 +2,15 @@
 
 ## Status and purpose
 
-The request/response schemas, pure calculator and scoped database-read service
-are implemented with focused tests. The HTTP route and live PostgreSQL verification
-are pending. No live shortage preview is exposed yet.
+The request/response schemas, calculator, scoped read service and POST route
+are implemented. HTTP tests exercise the real service and calculator with a
+read-only session double. Live PostgreSQL verification remains pending.
 
 This preview answers: "With the saved stock we have, what ingredients would this
 explicit menu-item plan require, and what would be short?" It does not infer
 future demand from historical consumption or claim an ML forecast.
 
-Planned route (not registered yet):
+Registered route:
 
 ```text
 POST /api/v1/restaurants/{restaurant_id}/inventory/shortages/preview
@@ -39,6 +39,7 @@ Body:
 - Quantity means whole menu-item units. Fractional forecast quantities need a
   separately agreed future contract; they are not rounded into this request.
 - Duplicate menu-item IDs, empty plans and unknown fields are rejected.
+- No query parameters are accepted; supply the plan in the JSON body.
 - The restaurant is selected by the path, not by a second body field.
 - Clients do not supply recipes, ingredient units, stock balances or costs.
 - No dates are inferred. This is an undated what-if plan evaluated against
@@ -140,13 +141,14 @@ If that ingredient has no inventory record, keep required_quantity and change
 status to unknown_stock; quantity_on_hand, shortage_quantity and stock_updated_at
 must all be null. A client must not render that row as stock sufficient.
 
-## Planned HTTP behavior
+## HTTP behavior
 
-These are contract intentions, not implemented route behavior:
+The route returns:
 
 - 200: successful preview, including explicit unknown-stock rows.
 - 404: restaurant missing, or a requested menu item absent from that restaurant.
-- 422: invalid path, invalid plan or unsupported request fields.
+- 422: invalid path, invalid/missing JSON plan, unsupported body fields or any
+  query parameters. Invalid requests do not read database records.
 - 500: database failure or incomplete/inconsistent recipe/stock data, with a safe
   message and exception-class-only logging.
 
@@ -159,7 +161,7 @@ first preview. Do not expose a cost estimate or mutate stock as a side effect.
 From backend:
 
 ```sh
-.venv/bin/python -B -m pytest -p no:cacheprovider tests/test_inventory_shortage_schemas.py tests/test_inventory_shortage_calculations.py tests/test_inventory_shortage_service.py -v
+.venv/bin/python -B -m pytest -p no:cacheprovider tests/test_inventory_shortage_schemas.py tests/test_inventory_shortage_calculations.py tests/test_inventory_shortage_service.py tests/test_inventory_shortage_api.py -v
 ```
 
 Tests cover plan bounds, strict IDs/quantities, duplicate rejection, exact decimal
@@ -167,7 +169,9 @@ serialization, unknown versus zero balances, required null fields, timestamps an
 status consistency. Calculator tests cover shared ingredients, exact shortage
 arithmetic, sufficient/zero/unknown stock, missing menus/recipes, ownership and
 duplicate validation, inactive records, unchanged inputs and Decimal-context
-isolation. These tests do not query PostgreSQL or prove the eventual HTTP integration.
+isolation. HTTP tests cover exact responses, missing records, validation, safe
+errors, CORS, OpenAPI, repeated previews and dependency cleanup. These tests do
+not query PostgreSQL or prove live database integration.
 
 The pure calculator accepts fully loaded menus, recipe/ingredient pairs and stock
 rows. Callers must provide complete, restaurant-scoped inputs; unexpected records
@@ -191,7 +195,7 @@ duplicates actually returned by the database remain visible to validation.
 
 A missing restaurant returns None before child queries. A missing requested
 menu raises the distinct internal not-found error. Database failures propagate
-for safe handling by the future API; they do not become empty/unknown stock.
+for safe handling by the API; they do not become empty/unknown stock.
 The service suppresses autoflush and never adds, updates, flushes, commits,
 rolls back or closes the caller's session. Separate reads do not guarantee a
 transaction-wide snapshot.
@@ -199,3 +203,14 @@ transaction-wide snapshot.
 Service tests use a read-only session double, the real repositories/calculator,
 and PostgreSQL SQL compilation. These checks confirm orchestration and query
 structure, not successful execution against a live PostgreSQL database.
+
+## Error responses
+
+- Missing restaurant: 404 with detail "Restaurant not found.".
+- Missing planned menu: 404 with detail "One or more planned menu items were not found in this restaurant.".
+- Database or consistency failure: 500 with detail "Unable to calculate inventory shortages.".
+
+Only the exception class is logged for database/consistency failures. No SQL
+parameters, connection details or stored values are included. The POST returns
+200 for a successful calculation; it does not create a resource. The service
+never commits, and the request dependency releases the session after the request.
