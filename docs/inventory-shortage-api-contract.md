@@ -4,7 +4,7 @@
 
 The request/response schemas, calculator, scoped read service and POST route
 are implemented. HTTP tests exercise the real service and calculator with a
-read-only session double. Live PostgreSQL verification remains pending.
+read-only session double; isolated PostgreSQL verification also passed (see below).
 
 This preview answers: "With the saved stock we have, what ingredients would this
 explicit menu-item plan require, and what would be short?" It does not infer
@@ -214,3 +214,37 @@ Only the exception class is logged for database/consistency failures. No SQL
 parameters, connection details or stored values are included. The POST returns
 200 for a successful calculation; it does not create a resource. The service
 never commits, and the request dependency releases the session after the request.
+
+## Verified PostgreSQL checkpoint — 2026-09-27
+
+- Temporary local database: restropilot_seed_test_shortage_1bf5ee02e5b2.
+- Existing Alembic revision applied: 21719c1643d3. No migration was changed.
+- Verified all nine application tables plus alembic_version. Alembic metadata
+  comparison found zero differences with type and server-default comparison enabled.
+- Shortage PostgreSQL integration tests: 20 passed, zero failures/skips.
+- Full backend suite: 1,519 passed, zero failures/skips.
+- pip check: no broken requirements.
+- Two existing dependency deprecation warnings remain (Starlette TestClient/httpx
+  and AnyIO BlockingPortal); no dependencies were installed or changed.
+
+Each integration preview used the real FastAPI dependency, SQLAlchemy queries,
+service and calculator. Checks confirmed SELECT-only execution, no commit,
+released request sessions, and unchanged application rows and sequences before
+and after each request. Cases covered exact shared-ingredient totals, repeated
+previews, unknown/zero/sufficient stock, restaurant scoping, current recipes,
+inactive records, large decimals, inconsistent child links and PostgreSQL error
+recovery.
+
+The first run exposed two test-only fault-injection matchers that also intercepted
+the safety snapshot queries. The matchers were narrowed to the API queries;
+all integration tests and the full suite then passed. No application code, model,
+migration or database constraint was changed to make the tests pass.
+
+Development database snapshots before and after testing matched: schema, all
+21 application records, sequence state and revision were unchanged. Only the
+uniquely named scratch database was populated and removed. Its deletion was
+verified after both runs; the retry reused the same scratch name.
+
+These results complete the backend shortage-preview verification checkpoint.
+They do not establish frontend/ML/agent integration or completion of the whole
+Inventory Intelligence milestone.
