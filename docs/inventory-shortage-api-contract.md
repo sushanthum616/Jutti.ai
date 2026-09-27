@@ -2,8 +2,8 @@
 
 ## Status and purpose
 
-Only the request/response schemas and their tests are implemented at this
-checkpoint. The calculator, database reads and HTTP route are pending.
+The request/response schemas, pure calculator and their tests are implemented.
+Database reads and the HTTP route are pending. No live shortage preview is exposed yet.
 
 This preview answers: "With the saved stock we have, what ingredients would this
 explicit menu-item plan require, and what would be short?" It does not infer
@@ -43,7 +43,7 @@ Body:
 - No dates are inferred. This is an undated what-if plan evaluated against
   current recipes and saved stock, not a dated demand forecast or stock reservation.
 
-## Calculation rules for the next implementation
+## Implemented calculation rules
 
 For each required ingredient:
 
@@ -99,7 +99,7 @@ stock_updated_at is a timezone-aware timestamp normalized to UTC, or an explicit
 null for missing stock. Null fields are required, not silently omitted.
 
 Schemas enforce completeness, unique IDs, numeric precision and consistent
-status/nullability. The service will own the exact recipe and shortage formulas;
+status/nullability. The pure calculator owns the exact recipe and shortage formulas;
 schema validation does not recompute the business result.
 
 ## Independent examples
@@ -158,10 +158,19 @@ first preview. Do not expose a cost estimate or mutate stock as a side effect.
 From backend:
 
 ```sh
-.venv/bin/python -B -m pytest -p no:cacheprovider tests/test_inventory_shortage_schemas.py -v
+.venv/bin/python -B -m pytest -p no:cacheprovider tests/test_inventory_shortage_schemas.py tests/test_inventory_shortage_calculations.py -v
 ```
 
 Tests cover plan bounds, strict IDs/quantities, duplicate rejection, exact decimal
 serialization, unknown versus zero balances, required null fields, timestamps and
-status consistency. They do not execute a calculator, query PostgreSQL, or prove
-the eventual HTTP integration.
+status consistency. Calculator tests cover shared ingredients, exact shortage
+arithmetic, sufficient/zero/unknown stock, missing menus/recipes, ownership and
+duplicate validation, inactive records, unchanged inputs and Decimal-context
+isolation. These tests do not query PostgreSQL or prove the eventual HTTP integration.
+
+The pure calculator accepts fully loaded menus, recipe/ingredient pairs and stock
+rows. Callers must provide complete, restaurant-scoped inputs; unexpected records
+are rejected. Missing planned menus raise a distinct internal not-found error.
+Other inconsistent inputs fail with an empty consistency error, without exposing
+stored values. The future repository/service must preserve missing ingredient
+links and cannot filter away corrupt child records or omit stock rows.
