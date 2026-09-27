@@ -3,8 +3,9 @@
 ## Implementation status
 
 The calculator, database read service, request/response schemas, and read-only
-HTTP endpoint are implemented. PostgreSQL integration verification is pending;
-database-free HTTP tests and SQL compilation do not prove live execution.
+HTTP endpoint are implemented. Isolated PostgreSQL integration verification has
+passed as recorded below. Database-free tests and SQL compilation remain separate
+evidence from real database execution.
 
 Read route:
 
@@ -139,4 +140,67 @@ rules, exact quantity serialization, response completeness, and safe failures.
 HTTP tests also cover exact JSON, empty/missing results, invalid and repeated
 queries, sanitized failures, recovery, session cleanup, GET-only routing, CORS and
 OpenAPI. They use session doubles with the real service and calculator, not a
-live database. Authorized isolated PostgreSQL verification remains the next gate.
+live database. The separately executed PostgreSQL checks are recorded below.
+
+
+## Isolated PostgreSQL verification
+
+Verified on feature/ingredient-consumption, with application code at 3840e29
+and the new integration tests in this checkpoint.
+
+- Temporary database: restropilot_seed_test_consumption_72b1ba4f466a.
+- Applied the existing migration to that database only: 21719c1643d3.
+- Verified all nine application tables: restaurants, users, menu_items,
+  ingredients, recipe_items, inventory, orders, order_items, expenses; plus
+  alembic_version containing the expected revision.
+- Focused PostgreSQL run: **23 passed**, zero skips/failures.
+- Full backend suite against the same isolated target: **1,252 passed**, zero
+  skips/failures. JUnit reports independently checked for failures and skips.
+- pip check: no broken requirements found. No dependencies installed or changed.
+- Both test runs reported the existing Starlette/httpx TestClient deprecation
+  and AnyIO BlockingPortal alias deprecation. These were warnings, not failures.
+
+The HTTP integration tests use the real request session lifecycle, repositories,
+and calculator. They cover independent seed expectations, restaurant scope,
+empty versus missing results, shared/repeated menu lines without recipe join
+multiplication, inactive records, price/cost independence, current-recipe changes,
+absence of inventory balances, local midnight/DST windows, missing recipes and
+inconsistent restaurant links, exact large aggregates, rejected requests, a real
+PostgreSQL query failure, and successful recovery on a later request.
+
+Every integration GET compared all application records and sequence values before
+and after, checked that executed statements were SELECTs only, rejected commits,
+and verified that the connection was released. Fixture inserts, changes and
+cleanup occurred only inside the guarded temporary database.
+
+The normal development database remained unchanged: revision 21719c1643d3,
+21 application records, and matching before/after fingerprints covering public
+table data, column/key/check/index metadata and sequence definitions/state:
+
+```text
+0485492054dfae6d319e02fd7d8024a7588b274a5e11f2fff2ab2063873bb1bd
+```
+
+The temporary database was successfully deleted and its absence verified.
+The existing PostgreSQL container was resumed from stopped state without
+recreation and left running. Existing model/migration files and protected local
+progress/presentation files were unchanged.
+
+To rerun the focused tests, first authorize and prepare an empty, migrated local
+PostgreSQL database named restropilot_seed_test_<unique_suffix>. Privately set
+DATABASE_URL and RESTROPILOT_TEST_DATABASE_URL to that same test database; never
+point these tests at normal development data. Then, from backend:
+
+```sh
+.venv/bin/python -B -m pytest -p no:cacheprovider tests/test_ingredient_consumption_postgres.py -v
+```
+
+The fixture skips without the test URL and rejects nonlocal/unapproved names,
+unexpected schema/revision, or nonempty application tables. Its record cleanup
+is limited to the verified scratch database. Database creation, migration and
+deletion are separate authorized operations, not actions performed by the tests.
+
+This verifies the backend endpoint locally. It does not establish frontend or
+agent integration, stock deductions, historical recipe accuracy, authentication,
+production-scale performance, concurrent snapshot consistency, or completion of
+Milestone #2A as a whole.
