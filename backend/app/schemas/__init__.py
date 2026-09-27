@@ -1,6 +1,9 @@
 from app.schemas.dashboard_summary import DashboardSummaryQuery, DashboardSummaryRead
 from app.schemas.expense import ExpenseRead
 from app.schemas.ingredient import IngredientRead
+from app.schemas.ingredient_consumption import (
+    IngredientConsumptionItem, IngredientConsumptionQuery, IngredientConsumptionRead,
+)
 from app.schemas.inventory import InventoryRead
 from app.schemas.menu_item import MenuItemRead
 from app.schemas.order import OrderRead
@@ -10,6 +13,7 @@ from app.schemas.restaurant import RestaurantCreate, RestaurantRead, RestaurantU
 
 __all__ = [
     "DashboardSummaryQuery", "DashboardSummaryRead",
+    "IngredientConsumptionItem", "IngredientConsumptionQuery", "IngredientConsumptionRead",
     "ExpenseRead", "IngredientRead", "InventoryRead", "MenuItemRead", "OrderRead", "OrderItemRead", "RecipeItemRead",
     "RestaurantCreate", "RestaurantRead", "RestaurantUpdate",
 ]
