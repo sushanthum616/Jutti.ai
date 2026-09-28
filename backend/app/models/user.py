@@ -9,6 +9,7 @@ from app.models.base import Base
 class User(Base):
     __tablename__ = "users"
     __table_args__ = (
+        UniqueConstraint("restaurant_id", "id", name="uq_users_restaurant_id_id"),
         UniqueConstraint("restaurant_id", "email", name="uq_users_restaurant_id_email"),
     )
 
