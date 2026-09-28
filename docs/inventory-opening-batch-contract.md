@@ -4,9 +4,9 @@
 
 Milestone #2A — Inventory Intelligence, project stage Week 5.
 
-Implemented on `feature/inventory-opening-batch`: batch input validation only.
-No batch transaction, HTTP endpoint, activation command, migration or database
-change is included in this checkpoint.
+Implemented on `feature/inventory-opening-batch`: reviewed batch validation and
+an internal atomic batch-opening service. No HTTP endpoint, activation CLI,
+migration or development-data activation is included.
 
 The existing [single-opening contract](inventory-opening-contract.md) remains
 compatible. Its opening transaction and reconciliation tests were completed
@@ -42,27 +42,54 @@ ownership, authorization, snapshot freshness or ledger readiness. Consumers must
 revalidate the complete batch at the transaction boundary because Pydantic
 `model_construct` and `model_copy` can bypass ordinary model validation.
 
-## Next implementation step
+## Atomic batch service
 
-The batch service must reuse the existing opening checks inside **one**
-transaction. It must not loop over `record_inventory_opening`, which commits
-each call independently.
+`record_inventory_opening_batch(session, restaurant_id, recorded_by_user_id, request)`
+reuses the single-opening eligibility, retry and snapshot checks inside **one**
+transaction. It never loops over the independently committing single-item service.
+It returns an immutable tuple of original `InventoryOpeningResult` records in
+request order.
 
-Acceptance criteria for the next service slice:
+Implemented behavior:
 
-- Validate trusted actor eligibility and every reviewed item.
-- Use deterministic key-claim and ingredient/balance lock ordering.
-- Preserve saved quantities and timestamps.
+- Revalidate the complete batch and check active same-restaurant owner/manager eligibility.
+- Claim all keys in UUID integer order, then lock all ingredients by ID, then
+  their balances by ingredient ID. No ingredient locks are taken until all keys
+  have been claimed. Caller order does not determine lock order.
+- Preserve saved quantities, timestamps, ingredients and order records.
 - Return original results for valid per-item retries; reject conflicting keys.
-- Roll back every new operation/movement if any selected item fails.
+- Roll back every new operation/movement if any selected item fails, including
+  a failure after some movements have been inserted or during commit.
 - Preserve compatibility with concurrent single-opening calls.
-- Reconcile affected balances before successful activation is reported.
+- Reconcile every selected balance while retaining its ingredient/balance locks
+  before committing. This includes replayed items. A discrepancy or structural
+  history error raises `reconciliation_failed` and rolls back all new writes.
 - Verify rollback and concurrency only in an isolated PostgreSQL test database.
 
 A retry key identifies an ingredient opening, not batch membership. Previously
 committed valid openings are not undone if another item in a later batch fails.
 The all-or-nothing guarantee applies to new writes in the current transaction.
-No development-data activation is authorized by validating a batch request.
+The batch requires the same fresh, engine-bound PostgreSQL Session and explicit
+READ COMMITTED transaction as the single-opening service. It rejects caller-owned
+transactions, pending ORM work and autocommit. Actor IDs must come from a trusted
+internal caller; an eligibility check is not authentication.
+
+Original per-item snapshots are checked for new openings. Valid retries retain
+the original result even after later legitimate stock operations, but the batch
+also requires the current ledger to reconcile. This is intentionally stricter
+than replaying a single opening, which returns its original result without a
+current ledger audit. Previously committed rows are never repaired or removed.
+
+Reconciliation reuses the existing complete-input loader and pure calculator in
+the write transaction. It does not invoke the standalone reader, which owns and
+rolls back a different read transaction. The normal stock-writer lock protocol
+must be followed by future writers; arbitrary administrator SQL is outside that
+guarantee. Deadlocks, timeouts and connectivity errors roll back and propagate;
+no automatic retry loop is added.
+
+Single-opening fingerprints, results and error behavior remain compatible.
+No batch entity, operation kind, schema revision, public API or permission model
+has been introduced. Development activation remains separately authorized work.
 
 ## Validation checkpoint
 
@@ -76,3 +103,37 @@ Command from `backend/`:
 ```bash
 .venv/bin/python -B -m pytest -p no:cacheprovider tests/test_inventory_opening_batch_schemas.py tests/test_inventory_opening_schemas.py tests/test_inventory_reconciliation.py tests/test_health.py -q
 ```
+
+## Atomic execution verification — 2026-09-28
+
+- Branch: `feature/inventory-opening-batch`, after input-contract commit `e6804a0`.
+- Isolated batch PostgreSQL tests: **25 passed**.
+- Full backend suite: **1,843 passed**, no failures or skips; two existing
+  Starlette/httpx and AnyIO dependency deprecation warnings.
+- Verified one commit, unchanged existing records, result order, exact retries,
+  reordered retries and mixed previously committed/new openings.
+- Verified whole-batch rollback for stale/missing stock, conflicting keys,
+  existing history, reconciliation failures, second-movement insertion failure
+  and failure before commit.
+- Verified sorted key/ingredient/balance acquisition and concurrent reversed,
+  overlapping and crossed-key batches, plus concurrent single-opening calls.
+- Scratch database: `restropilot_seed_test_batch_b313e1d6bdba`; revision
+  `0278b1d6bd85`; all 11 application tables verified.
+- Scratch database was empty after test cleanup and successfully deleted.
+- Development remained at `21719c1643d3` with 21 application records. Schema,
+  records, revision and sequence state were unchanged.
+
+Development before/after snapshot SHA-256:
+
+`9cc1838f89aaa21dfbc4613ffae95980de7238be379c6986eb9e3bbb249cf5cf`
+
+Commands from `backend/`, with both database URLs privately set to scratch:
+
+```bash
+.venv/bin/python -B -m pytest -p no:cacheprovider tests/test_inventory_opening_batch_postgres.py -q --tb=short
+.venv/bin/python -B -m pytest -p no:cacheprovider -q --tb=short
+```
+
+Local artifacts: `/tmp/restropilot-batch-verification-ox54gpwx`.
+No development migration or activation was performed. Protected local progress
+and presentation files were not edited.
