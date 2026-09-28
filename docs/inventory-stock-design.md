@@ -46,7 +46,7 @@ See the [inventory contract](inventory-api-contract.md),
 | --- | --- |
 | Source of stock history | Append-only movements after an explicit opening checkpoint. |
 | Current balance | Keep Inventory as the transactionally updated balance projection for current reads. Never offer an independent direct-balance edit path after activation. |
-| Unknown versus zero | Missing/uninitialized balance is unknown. Opening zero is explicit and auditable. |
+| Unknown versus zero | A missing Inventory row is unknown. An existing balance remains known even before ledger initialization; stock writes require its opening checkpoint. Opening zero is explicit and auditable. |
 | Units | One canonical ingredient unit; Decimal arithmetic and four-place precision. No implicit conversions. |
 | Receipts and waste | Explicit positive input quantities; receipts add stock and waste subtracts stock. Neither creates an Expense or supplier purchase. |
 | Adjustments | Explicit signed delta with a required reason. No silent overwrite or absolute recount endpoint in the first slice. |
@@ -160,6 +160,12 @@ Proposed activation procedure, separately authorized and tested before use:
    consume or reverse them. A completed order without a saved consumption operation
    is not evidence that stock was deducted.
 
+Keep balance availability separate from ledger readiness. Existing Inventory rows
+without an opening movement are known saved balances and must continue to appear
+in the current read APIs. They are not yet eligible for ordinary ledger-backed
+stock mutations. Check readiness from the opening movement, not from a zero
+quantity or the presence of an Inventory row alone.
+
 For initialized stock:
 current quantity = sum of opening and all subsequent signed movement deltas.
 
@@ -177,16 +183,22 @@ Every stock mutation should follow one shared service protocol:
    unique constraint. On conflict, read the committed original operation:
    equivalent canonical input returns that operation; different input returns a
    conflict. Do not continue in an aborted SQLAlchemy transaction.
-3. For an order operation, lock its Order row first. Lock affected MenuItem rows
-   in ID order while reading the complete current recipes. All future order-item
-   and recipe-edit paths must use the compatible parent-lock protocol; otherwise
-   concurrent edits would invalidate the snapshot assumption.
+3. For an order-related operation, lock its Order row first. For a new order
+   completion, lock affected MenuItem rows in ID order while reading complete
+   current recipes. All future order-item and recipe-edit paths must use the
+   compatible parent-lock protocol; otherwise concurrent edits would invalidate
+   the snapshot assumption. For a reversal, validate and lock the original
+   operation, then use its immutable movement ingredients, units and deltas;
+   do not read current recipes or require them to remain complete. All reversal
+   paths must use this same order-before-operation lock order when an order exists.
 4. Lock affected Ingredient rows in ID order, then read/lock their Inventory rows.
    The parent ingredient lock also serializes initialization when no Inventory
    row exists. Every stock writer must follow this protocol.
-5. Validate same-restaurant links, complete recipes, initialized balances and
-   canonical units. Aggregate exact requirements. Reject missing stock, an
-   insufficient ingredient, or any result outside the Inventory numeric range.
+5. Validate same-restaurant links, initialized balances and canonical units.
+   For a new completion, require complete recipes and aggregate exact requirements.
+   For a reversal, validate the original movement set and negate its recorded
+   deltas instead. Reject missing stock, an insufficient ingredient, or any result
+   outside the Inventory numeric range.
 6. Insert the operation's movement rows, update all affected balances/timestamps,
    and perform the authorized order-state transition in the same transaction.
 7. Commit once at the operation boundary. Any failure rolls back the operation,
@@ -264,7 +276,7 @@ All cases below are proposed verification, not executed tests:
 
 | Case | Required result |
 | --- | --- |
-| Existing balance activation | Exact quantities retained; one auditable opening per initialized ingredient; missing stock stays unknown. |
+| Existing balance activation | Exact quantities retained; one auditable opening per initialized ingredient; missing stock stays unknown. Existing uninitialized balances remain readable but reject ordinary stock mutations. |
 | Two bowls + one rice side | From 5000/3000/2000 g, deduct 400/200/100 g, leaving 4600/2800/1900 g. One movement per ingredient. |
 | Receipt, waste, adjustment | Record correct signed delta and reason; balance equals ledger sum. Unknown balance rejects ordinary mutation. |
 | Retry, same key/input | Same operation returned; no extra movement or deduction, including concurrent attempts and lost-response retry. |
@@ -275,7 +287,7 @@ All cases below are proposed verification, not executed tests:
 | Concurrent completions | Locked balance never goes below zero; reconciliation remains exact. |
 | Concurrent recipe edit | Agreed parent locks yield a coherent recipe snapshot, not mixed old/new rows. |
 | Cross-restaurant links | New compound constraints and service validation reject the mutation. |
-| Recipe edited before reversal | Invert recorded movement deltas, not the new recipe quantities. |
+| Recipe edited or removed before reversal | Invert recorded movement deltas using their ingredient set; do not require a current recipe or substitute its quantities. |
 | Cancellation without restock | No automatic positive stock movement. |
 | Reversal retry / second reversal | No repeated restoration; legacy/no-consumption reversal rejected. |
 | Decimal bounds and units | Exact four-place arithmetic; reject extra precision, overflow and incompatible/changed units. |
