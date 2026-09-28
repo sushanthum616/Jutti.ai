@@ -3,12 +3,12 @@
 from datetime import datetime, timezone
 from decimal import Decimal
 import re
-from typing import Annotated
+from typing import Annotated, Self
 from uuid import UUID
 
 from pydantic import (
     AwareDatetime, BaseModel, BeforeValidator, ConfigDict, Field, StrictStr,
-    field_validator,
+    field_validator, model_validator,
 )
 
 from app.schemas.ingredient import IngredientIdentifier
@@ -84,3 +84,48 @@ class InventoryOpeningRequest(BaseModel):
     @classmethod
     def normalize_timestamp(cls, value: datetime) -> datetime:
         return value.astimezone(timezone.utc)
+
+
+MAX_OPENING_BATCH_ITEMS = 100
+
+
+class InventoryOpeningBatchRequest(BaseModel):
+    """Bounded reviewed inputs, not permission to activate stock.
+
+    Per-item keys retain the existing single-opening retry identity. The future
+    batch service must revalidate this object, lock deterministically and use one
+    transaction; looping over the committing single-item service is not atomic.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    items: tuple[InventoryOpeningRequest, ...] = Field(
+        min_length=1, max_length=MAX_OPENING_BATCH_ITEMS,
+    )
+
+    @field_validator("items", mode="before")
+    @classmethod
+    def revalidate_reviewed_items(cls, value: object) -> object:
+        if not isinstance(value, (list, tuple)):
+            raise ValueError("Opening items must be a list or tuple")
+        if not 1 <= len(value) <= MAX_OPENING_BATCH_ITEMS:
+            raise ValueError("An opening batch requires between 1 and 100 items")
+        # Existing nested model instances may have bypassed validation via
+        # model_construct/model_copy. Feed raw fields back through the validators.
+        return tuple(
+            {
+                name: getattr(item, name)
+                for name in InventoryOpeningRequest.model_fields if hasattr(item, name)
+            } if isinstance(item, InventoryOpeningRequest) else item
+            for item in value
+        )
+
+    @model_validator(mode="after")
+    def require_unique_ingredients_and_keys(self) -> Self:
+        ingredient_ids = [item.ingredient_id for item in self.items]
+        keys = [item.idempotency_key for item in self.items]
+        if len(set(ingredient_ids)) != len(ingredient_ids):
+            raise ValueError("Each ingredient must appear only once")
+        if len(set(keys)) != len(keys):
+            raise ValueError("Each opening item must use a distinct idempotency key")
+        return self
