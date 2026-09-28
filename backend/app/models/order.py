@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, func
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
@@ -9,6 +9,7 @@ from app.models.base import Base
 class Order(Base):
     __tablename__ = "orders"
     __table_args__ = (
+        UniqueConstraint("restaurant_id", "id", name="uq_orders_restaurant_id_id"),
         CheckConstraint(
             "status IN ('open', 'completed', 'cancelled')",
             name="ck_orders_status",

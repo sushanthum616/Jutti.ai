@@ -1,11 +1,14 @@
 """Opt-in ingredient-consumption HTTP checks against an empty, migrated scratch PostgreSQL DB."""
 
 import os
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from types import SimpleNamespace
 
 import pytest
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, delete, event, func, inspect, select, text
 from sqlalchemy.engine import make_url
@@ -49,11 +52,15 @@ def consumption_db(monkeypatch):
     ):
         pytest.fail("Refusing to test outside a local restropilot_seed_test_* database.", pytrace=False)
 
+    config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
+    expected_revision = ScriptDirectory.from_config(config).get_current_head()
+    assert expected_revision is not None
+
     engine = create_engine(url, hide_parameters=True)
     try:
         with engine.connect() as connection:
             assert connection.scalar(text("SELECT current_database()")) == url.database
-            assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "21719c1643d3"
+            assert connection.scalar(text("SELECT version_num FROM alembic_version")) == expected_revision
             assert set(inspect(connection).get_table_names()) == set(Base.metadata.tables) | {"alembic_version"}
             for table in Base.metadata.sorted_tables:
                 if connection.scalar(select(func.count()).select_from(table)):
