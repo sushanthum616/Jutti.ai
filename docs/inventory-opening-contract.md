@@ -5,10 +5,10 @@
 Milestone #2A — Inventory Intelligence, project stage Week 5.
 
 Implemented on `feature/inventory-opening`: request validation, deterministic
-retry fingerprints and an internal single-balance opening transaction.
+retry fingerprints, an internal single-balance opening transaction and read-only
+single-ingredient reconciliation.
 
-There is no opening HTTP endpoint, batch activation command or reconciliation
-service yet. Development-data activation has not been performed. The stock models
+There is no opening HTTP endpoint or batch activation command. Development-data activation has not been performed. The stock models
 and migration were verified separately; see [stock schema verification](inventory-stock-verification.md).
 
 ## Reviewed input for one existing balance
@@ -127,9 +127,9 @@ This service commits one ingredient opening per call. Do not loop over calls and
 claim a multi-ingredient batch is atomic. A future selected batch needs a separate
 transaction boundary, deterministic lock order and all-or-nothing tests.
 
-Next: read-only reconciliation that compares saved balances with valid movement
-history, distinguishes unknown and uninitialized stock, and reports discrepancies
-without repairing them. A successful opening or replay is not a full ledger audit.
+Read-only single-ingredient reconciliation is implemented below. A successful
+opening or replay alone is not a full ledger audit. Atomic multi-ingredient
+activation remains separate work.
 
 Public stock-write APIs remain unavailable until trusted identity and
 restaurant-scoped authorization are implemented. Development migration/activation
@@ -169,5 +169,73 @@ pointing to the scratch database:
 Local execution artifacts: `/tmp/restropilot-opening-verification-g28c6me8`.
 Temporary execution files are not durable backups.
 
-Reconciliation, atomic multi-ingredient activation, other stock operations and
-public authorization remain outside this verified single-opening checkpoint.
+At the single-opening checkpoint above, reconciliation had not yet been
+implemented. Its separate verification is recorded below. Atomic multi-ingredient
+activation, other stock operations and public authorization remain pending.
+
+## Read-only single-ingredient reconciliation
+
+`reconcile_inventory(session, restaurant_id, ingredient_id)` reads a complete
+single-ingredient snapshot from PostgreSQL. It requires a fresh engine-bound
+session without pending work. It sets REPEATABLE READ before the first query and
+uses PostgreSQL READ ONLY enforcement. It performs no row locking, flush, commit,
+repair or stock operation; its read transaction is always rolled back. The caller
+must supply trusted restaurant context. No public endpoint is provided.
+
+The immutable result contains restaurant_id, ingredient_id, unit, status,
+quantity_on_hand, ledger_quantity, difference, stock_updated_at, movement_count
+and opening_operation_id. `difference` means **saved balance minus ledger sum**.
+Amounts are exact Decimal values; the internal result is not an HTTP schema.
+
+| Status | Meaning |
+| --- | --- |
+| unknown_stock | No saved balance and no movements. Quantity, ledger, difference and timestamp are null. |
+| uninitialized | A saved balance exists but there are no movements. Ledger, difference and opening operation are null; zero is still a known saved balance. |
+| reconciled | Structurally checked history contains one opening and its sum equals the saved balance. |
+| discrepancy | Structurally checked history contains one opening but its sum differs from the saved balance. No repair occurs. |
+
+Duplicate or cross-restaurant links, missing parents, history without stock,
+missing/multiple openings, invalid quantities, inconsistent opening markers,
+unit changes, wrong receipt/waste/consumption signs, duplicate order consumption
+and invalid reversal references are structural errors. They raise
+`InventoryReconciliationError` with a safe code rather than report a misleading
+reconciled status. Reversals must exactly negate the original movement for this
+ingredient, retain its order reference and never reverse an opening, another
+reversal or an already reversed operation.
+
+All ingredient child rows are inspected without a restaurant filter that could
+hide inconsistent ownership. The pure calculator requires complete input from
+one snapshot; it cannot infer omitted movement records. The database reader
+loads those records directly rather than reuse potentially stale ORM entities.
+
+The scope is this ingredient's balance and referenced history. It is not a full
+cross-ingredient operation audit, an authorization audit, an order-state audit,
+or detection of orphan operations with no movements. It does not reconstruct
+historical physical stock or prove that every intermediate balance was valid.
+Future write services must enforce their own transactional business rules.
+
+### Reconciliation verification — 2026-09-28
+
+- Pure reconciliation tests: **44 passed** as part of the verified suite.
+- PostgreSQL reconciliation tests: **12 passed**.
+- Full backend suite: **1,775 passed**, no failures or skips; two existing
+  Starlette/httpx and AnyIO dependency deprecation warnings.
+- Verified PostgreSQL READ ONLY / REPEATABLE READ settings, no flush/commit,
+  consistent results while another connection commits a receipt between reads,
+  and database rejection of an injected write attempt.
+- Temporary database: `restropilot_seed_test_reconcile_d7bbe58cf7e9`, migrated
+  to `0278b1d6bd85`; all 11 application tables verified.
+- Temporary database cleanup and deletion succeeded.
+- Development remained at `21719c1643d3` with 21 application records. Its schema,
+  records, revision and sequence fingerprints were identical before and after:
+  `9cc1838f89aaa21dfbc4613ffae95980de7238be379c6986eb9e3bbb249cf5cf`.
+
+Executed from `backend/` with database URLs privately pointing to scratch:
+
+```bash
+.venv/bin/python -B -m pytest -p no:cacheprovider tests/test_inventory_reconciliation_postgres.py -q --tb=short
+.venv/bin/python -B -m pytest -p no:cacheprovider -q --tb=short
+```
+
+Local run artifacts: `/tmp/restropilot-reconciliation-verification-292vcr92`.
+No development migration, activation, schema repair or balance repair occurred.
