@@ -4,12 +4,12 @@
 
 Milestone #2A — Inventory Intelligence, project stage Week 5.
 
-This is the first implementation slice on `feature/inventory-opening`:
-request validation and deterministic retry fingerprints only.
+Implemented on `feature/inventory-opening`: request validation, deterministic
+retry fingerprints and an internal single-balance opening transaction.
 
-There is no opening endpoint, transaction service, database reader, reconciliation
-implementation or development-data activation in this slice. The stock models and
-migration were verified separately; see [stock schema verification](inventory-stock-verification.md).
+There is no opening HTTP endpoint, batch activation command or reconciliation
+service yet. Development-data activation has not been performed. The stock models
+and migration were verified separately; see [stock schema verification](inventory-stock-verification.md).
 
 ## Reviewed input for one existing balance
 
@@ -52,28 +52,122 @@ returns a SHA-256 digest of a versioned canonical payload containing:
 Equivalent Decimal representations and timezone offsets produce the same hash.
 Changing a review field, restaurant or actor produces a different hash.
 The idempotency key is deliberately excluded: it locates an operation, while the
-fingerprint compares that operation's inputs. The future transaction service must
-reject an existing key with different content.
+fingerprint compares that operation's inputs. The transaction service rejects
+an existing key with different content.
 
 Request fields are revalidated before hashing, including objects created with
 Pydantic validation-bypass APIs. Hashing performs no database reads or writes.
 A valid ID and fingerprint do not authenticate a person or authorize stock changes.
 
-## Required next service behavior
+## Internal transaction service
 
-The transaction service must verify trusted execution context and actor eligibility,
-then compare the reviewed snapshot with locked same-restaurant records before
-writing. The schema cannot verify existence, ownership, authorization or freshness.
+`record_inventory_opening(session, restaurant_id, recorded_by_user_id, request)`
+requires a fresh engine-bound PostgreSQL Session with no active transaction or
+pending ORM changes. It rejects AUTOCOMMIT and non-READ-COMMITTED isolation.
+It owns one transaction and commits once on success; an exception rolls it back.
+It never commits a caller-owned transaction or savepoint.
 
-Opening must preserve quantity_on_hand and updated_at, record one explicit opening
-movement for known stock, and leave unknown stock unknown. Retries must verify
-existing operation identity and content rather than write another opening.
-A future selected batch must share one transaction so failures cannot partially
-activate its balances.
+The caller must be trusted internal code that has established the actor's identity.
+The service checks an active same-restaurant User whose role is exactly `owner`
+or `manager`, including on retries. This eligibility check is not authentication.
+No route or CLI currently invokes the service. Do not expose it directly to
+untrusted callers merely because it checks a supplied user ID.
 
-Reconciliation must compare saved balances with valid movement history and report
-discrepancies without repairing them. None of this runtime behavior is claimed
-complete by the validation tests.
+For a new request:
 
-No public stock-write API should be added before trusted identity and
-restaurant-scoped authorization are implemented.
+1. Hold a shared lock on the actor while checking eligibility.
+2. Claim the restaurant-scoped idempotency key using PostgreSQL uniqueness.
+3. Lock the Ingredient, then all Inventory rows referencing that ingredient.
+4. Reject missing, duplicated or inconsistent stock ownership. Missing stock is
+   unknown; the service does not create an Inventory record.
+5. Compare the exact saved quantity, canonical unit and timestamp with the review.
+6. Reject any existing movement history rather than repairing or reopening it.
+7. Insert one opening movement, including explicit zero, with the saved quantity.
+8. Commit the operation and movement together.
+
+The existing quantity_on_hand, updated_at, ingredient and order records remain
+unchanged. Inactive ingredients can still have their existing stock audited;
+that does not authorize a sale or another stock operation.
+
+A same-key/same-input retry returns the original operation/movement identity and
+opening quantity, even if a subsequent legitimate stock operation changed the
+balance. It checks that the saved opening has exactly one matching movement.
+It does not mislabel a current balance as the original response. A different key
+cannot create a second opening for the same ingredient.
+
+The result is an immutable `InventoryOpeningResult` containing restaurant_id,
+ingredient_id, operation_id, movement_id, opening_quantity, unit and created_at.
+No current-balance field is returned.
+
+### Failures and concurrency
+
+`InventoryOpeningError.code` contains a safe rejection code without stored record
+contents. Relevant codes include actor_not_eligible, ingredient_not_found,
+unknown_stock, stock_ownership_inconsistent, saved_stock_invalid,
+review_snapshot_changed, stock_history_already_exists, idempotency_conflict,
+opening_history_inconsistent and retry_conflict. Session/configuration guard
+failures also use explicit codes. Input validation raises Pydantic ValidationError.
+
+Database failures propagate to the internal caller after rollback. Do not log raw
+database exception messages or expose them through a future API. No automatic
+retry policy for deadlocks, lock timeouts or connectivity failures is implemented.
+A caller may retry a reviewed request with the same key after resolving the cause.
+Sequence values can advance for rolled-back inserts or duplicate-key attempts;
+record and balance preservation does not imply gap-free IDs.
+
+Same-key concurrent calls serialize through the unique operation key. Different
+keys for the same ingredient serialize through its row lock. Future stock writers
+must follow the compatible ingredient-before-inventory lock protocol. Immutable
+history and canonical units still require application discipline; this service is
+not protection against arbitrary administrator SQL.
+
+## Remaining scope
+
+This service commits one ingredient opening per call. Do not loop over calls and
+claim a multi-ingredient batch is atomic. A future selected batch needs a separate
+transaction boundary, deterministic lock order and all-or-nothing tests.
+
+Next: read-only reconciliation that compares saved balances with valid movement
+history, distinguishes unknown and uninitialized stock, and reports discrepancies
+without repairing them. A successful opening or replay is not a full ledger audit.
+
+Public stock-write APIs remain unavailable until trusted identity and
+restaurant-scoped authorization are implemented. Development migration/activation
+and a production authentication policy require separate work.
+
+## Verification checkpoint — 2026-09-28
+
+- Branch: `feature/inventory-opening`, after input-contract commit `a7bf4c1`.
+- Temporary database: `restropilot_seed_test_opening_a4bf6b982210`.
+- Scratch migration revision: `0278b1d6bd85`; all 11 application tables verified.
+- Opening PostgreSQL tests: **37 passed**.
+- Full backend suite: **1,719 passed**, no failures or skips.
+- Two existing dependency deprecation warnings (Starlette/httpx and AnyIO).
+- Verified successful/zero openings, exact balance and timestamp preservation,
+  same-key replay, changed-payload conflicts, actor eligibility on retry, stale
+  reviews, unknown stock, inconsistent ownership/history, and restrictive session
+  configuration.
+- Injected failures after movement insertion and before commit rolled back both
+  new records. Concurrent same-key, different-key and conflicting-payload requests
+  never produced duplicate openings.
+- The temporary database was empty after test cleanup and successfully deleted.
+- Development remained at `21719c1643d3` with 21 application records; schema, records,
+  revision and sequence state were unchanged. No development upgrade or activation.
+
+Development before/after snapshot SHA-256:
+
+`9cc1838f89aaa21dfbc4613ffae95980de7238be379c6986eb9e3bbb249cf5cf`
+
+Executed from `backend/`, with both database environment variables privately
+pointing to the scratch database:
+
+```bash
+.venv/bin/python -B -m pytest -p no:cacheprovider tests/test_inventory_opening_postgres.py -q --tb=short
+.venv/bin/python -B -m pytest -p no:cacheprovider -q --tb=short
+```
+
+Local execution artifacts: `/tmp/restropilot-opening-verification-g28c6me8`.
+Temporary execution files are not durable backups.
+
+Reconciliation, atomic multi-ingredient activation, other stock operations and
+public authorization remain outside this verified single-opening checkpoint.
