@@ -124,12 +124,13 @@ not protection against arbitrary administrator SQL.
 ## Remaining scope
 
 This service commits one ingredient opening per call. Do not loop over calls and
-claim a multi-ingredient batch is atomic. A future selected batch needs a separate
-transaction boundary, deterministic lock order and all-or-nothing tests.
+claim a multi-ingredient batch is atomic. Use the [atomic batch service](inventory-opening-batch-contract.md) for a selected
+batch; it provides a separate transaction boundary, deterministic lock order
+and all-or-nothing tests.
 
 Read-only single-ingredient reconciliation is implemented below. A successful
-opening or replay alone is not a full ledger audit. Atomic multi-ingredient
-activation remains separate work.
+opening or replay alone is not a full ledger audit. The internal atomic batch service is documented separately; development
+activation still requires separate authorization.
 
 Public stock-write APIs remain unavailable until trusted identity and
 restaurant-scoped authorization are implemented. Development migration/activation
