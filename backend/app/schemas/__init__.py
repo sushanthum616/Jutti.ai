@@ -6,6 +6,7 @@ from app.schemas.ingredient_consumption import (
 )
 from app.schemas.inventory import InventoryRead
 from app.schemas.inventory_receipt import InventoryReceiptRequest
+from app.schemas.inventory_waste import InventoryWasteRequest
 from app.schemas.inventory_opening import InventoryOpeningBatchRequest, InventoryOpeningRequest
 from app.schemas.inventory_shortage import (
     InventoryShortageItem, InventoryShortageRead, InventoryShortageRequest, PlannedMenuItem,
@@ -17,6 +18,7 @@ from app.schemas.recipe_item import RecipeItemRead
 from app.schemas.restaurant import RestaurantCreate, RestaurantRead, RestaurantUpdate
 
 __all__ = [
+    "InventoryWasteRequest",
     "InventoryReceiptRequest",
     "InventoryOpeningBatchRequest", "InventoryOpeningRequest",
     "InventoryShortageItem", "InventoryShortageRead", "InventoryShortageRequest", "PlannedMenuItem",
