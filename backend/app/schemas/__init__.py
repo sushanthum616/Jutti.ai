@@ -1,3 +1,4 @@
+from app.schemas.inventory_adjustment import InventoryAdjustmentRequest
 from app.schemas.dashboard_summary import DashboardSummaryQuery, DashboardSummaryRead
 from app.schemas.expense import ExpenseRead
 from app.schemas.ingredient import IngredientRead
@@ -18,6 +19,7 @@ from app.schemas.recipe_item import RecipeItemRead
 from app.schemas.restaurant import RestaurantCreate, RestaurantRead, RestaurantUpdate
 
 __all__ = [
+    "InventoryAdjustmentRequest",
     "InventoryWasteRequest",
     "InventoryReceiptRequest",
     "InventoryOpeningBatchRequest", "InventoryOpeningRequest",
