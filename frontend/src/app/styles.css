@@ -34,7 +34,9 @@
     gap: 8px;
     min-width: 0;
 }
-.live-summary-form input {
+.live-summary-form input,
+.shortage-plan-row input,
+.shortage-plan-form select {
     max-width: 100%;
     padding: 10px;
     border: 1px solid var(--line);
