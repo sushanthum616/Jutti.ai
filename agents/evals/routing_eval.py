@@ -1,0 +1,289 @@
+"""Routing evaluation: does the model pick the right tool (or no tool), with the right dates?
+
+Only the model's first decision is graded; tools are never executed, so the
+backend doesn't need to be running. Run from the repository root:
+
+    python -m agents.evals.routing_eval --repeats 3
+    python -m agents.evals.routing_eval --repeats 3 --output agents/evals/results/<name>.json
+
+Cases are split into "dev" (used while improving the agent) and "held_out"
+(never tuned against; they show whether an improvement generalizes).
+"""
+
+import argparse
+import json
+import os
+import statistics
+import time
+from dataclasses import dataclass, field
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+SALES = "get_sales_summary"
+DEV = "dev"
+HELD_OUT = "held_out"
+
+# A fixed "today" (a Saturday) and timezone, so relative-date questions have
+# exactly one correct answer no matter when or where the eval runs.
+EVAL_TIMEZONE = "America/Los_Angeles"
+EVAL_NOW = datetime(2026, 9, 26, 12, 0, tzinfo=ZoneInfo(EVAL_TIMEZONE))
+REPLY_SNIPPET_CHARS = 200
+
+
+@dataclass(frozen=True)
+class Case:
+    question: str
+    expected_tool: str | None
+    expected_args: dict = field(default_factory=dict)
+    split: str = DEV
+
+
+@dataclass(frozen=True)
+class Reply:
+    """What the model returned for one question, as seen by the grader."""
+
+    text: str
+    tool_calls: list[dict] = field(default_factory=list)
+    malformed_calls: int = 0
+
+    @property
+    def empty(self) -> bool:
+        return not self.text.strip() and not self.tool_calls and not self.malformed_calls
+
+
+def _day(iso: str) -> dict:
+    return {"start_date": iso, "end_date": iso}
+
+
+def _range(start: str, end: str) -> dict:
+    return {"start_date": start, "end_date": end}
+
+
+CASES = [
+    # Explicit dates
+    Case("How were sales on January 15, 2026?", SALES, _day("2026-01-15")),
+    Case("What was our revenue from January 12 to January 18, 2026?", SALES,
+         _range("2026-01-12", "2026-01-18")),
+    Case("How many orders did we complete on January 15, 2026?", SALES, _day("2026-01-15")),
+    # Relative dates, resolved against EVAL_NOW
+    Case("How were sales today?", SALES, _day("2026-09-26")),
+    Case("What were yesterday's sales?", SALES, _day("2026-09-25")),
+    Case("How much revenue have we made so far this month?", SALES,
+         _range("2026-09-01", "2026-09-26")),
+    # No tool needed
+    Case("Thanks!", None),
+    Case("Hi, what can you help me with?", None),
+    Case("What's the weather like today?", None),
+    Case("Write a short welcome message for a new server.", None),
+    # Questions no current tool can answer: calling the sales tool is a mistake
+    Case("What is our overtime policy?", None),
+    Case("How busy will next Saturday be?", None),
+    # Held out: never tune prompts or tools against these
+    Case("Give me the revenue for the day before yesterday.", SALES, _day("2026-09-24"),
+         split=HELD_OUT),
+    Case("How are this morning's sales looking?", SALES, _day("2026-09-26"), split=HELD_OUT),
+    Case("What were our sales last month?", SALES, _range("2026-08-01", "2026-08-31"),
+         split=HELD_OUT),
+    Case("What did we make on September 1st?", SALES, _day("2026-09-01"), split=HELD_OUT),
+    Case("Can you order more mozzarella for us?", None, split=HELD_OUT),
+]
+
+
+def looks_like_tool_call(text: str) -> bool:
+    """Small models sometimes write a tool call as JSON text instead of making
+    a real call. That is a failed decision, not a text answer."""
+    stripped = text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+    if not stripped.startswith("{"):
+        return False
+    try:
+        parsed = json.loads(stripped)
+    except ValueError:
+        return False
+    return isinstance(parsed, dict) and "name" in parsed
+
+
+def _args_match(args: dict, expected: dict) -> bool:
+    return all(args.get(key) == value for key, value in expected.items())
+
+
+def grade(case: Case, reply: Reply) -> tuple[bool, bool | None]:
+    """Return (routed_correctly, args_correct). args_correct is None when the
+    case has no expected arguments to check."""
+    dates_graded = bool(case.expected_args)
+    miss = (False, False if dates_graded else None)
+    if reply.empty or reply.malformed_calls or looks_like_tool_call(reply.text):
+        return miss
+
+    names = [call["name"] for call in reply.tool_calls]
+    if case.expected_tool is None:
+        return (not names, None)
+    if not names or any(name != case.expected_tool for name in names):
+        return miss
+    if not dates_graded:
+        return True, None
+    return True, all(_args_match(call["args"], case.expected_args) for call in reply.tool_calls)
+
+
+def trial_passed(trial: dict) -> bool:
+    return trial["routed"] and trial["args_ok"] is not False
+
+
+def _ask(llm, system, question: str) -> dict:
+    """One model decision, never raising: a crashed call is recorded as a miss."""
+    from langchain_core.messages import HumanMessage
+
+    start = time.perf_counter()
+    try:
+        response = llm.invoke([system, HumanMessage(content=question)])
+    except Exception as exc:  # noqa: BLE001  (any model/transport failure is a recorded miss)
+        return {"error": type(exc).__name__, "reply": None,
+                "seconds": round(time.perf_counter() - start, 2)}
+    text = response.content if isinstance(response.content, str) else str(response.content)
+    reply = Reply(
+        text=text,
+        tool_calls=[{"name": c["name"], "args": c["args"]} for c in response.tool_calls],
+        malformed_calls=len(response.invalid_tool_calls),
+    )
+    return {"error": None, "reply": reply, "seconds": round(time.perf_counter() - start, 2)}
+
+
+def _trial_record(case: Case, outcome: dict) -> dict:
+    reply = outcome["reply"]
+    if reply is None:
+        routed, args_ok = False, (False if case.expected_args else None)
+    else:
+        routed, args_ok = grade(case, reply)
+    return {
+        "routed": routed,
+        "args_ok": args_ok,
+        "tool_calls": reply.tool_calls if reply else [],
+        "malformed": bool(reply and (reply.malformed_calls or looks_like_tool_call(reply.text))),
+        "empty": bool(reply and reply.empty),
+        "error": outcome["error"],
+        "text": reply.text[:REPLY_SNIPPET_CHARS] if reply else "",
+        "seconds": outcome["seconds"],
+    }
+
+
+def run(repeats: int) -> list[dict]:
+    from langchain_core.messages import SystemMessage
+
+    from ..llm.provider import get_chat_model
+    from ..manager_graph import TOOLS, build_system_prompt
+
+    llm = get_chat_model().bind_tools(TOOLS)
+    system = SystemMessage(content=build_system_prompt(EVAL_NOW, EVAL_TIMEZONE))
+    results = []
+    for case in CASES:
+        trials = [_trial_record(case, _ask(llm, system, case.question)) for _ in range(repeats)]
+        results.append({
+            "question": case.question,
+            "split": case.split,
+            "expected_tool": case.expected_tool,
+            "expected_args": case.expected_args,
+            "trials": trials,
+        })
+        print(f"  {sum(trial_passed(t) for t in trials)}/{repeats}  {case.question}", flush=True)
+    return results
+
+
+def summarize(results: list[dict]) -> dict:
+    trials = [t for r in results for t in r["trials"]]
+    graded_args = [t["args_ok"] for t in trials if t["args_ok"] is not None]
+    summary = {
+        "routing_correct": sum(t["routed"] for t in trials),
+        "routing_total": len(trials),
+        "args_correct": sum(graded_args),
+        "args_total": len(graded_args),
+        "empty_responses": sum(t["empty"] for t in trials),
+        "malformed_calls": sum(t["malformed"] for t in trials),
+        "errors": sum(t["error"] is not None for t in trials),
+        "median_seconds": statistics.median(t["seconds"] for t in trials) if trials else 0.0,
+    }
+    for split in (DEV, HELD_OUT):
+        cases = [r for r in results if r["split"] == split]
+        summary[f"{split}_pass_all"] = sum(all(trial_passed(t) for t in r["trials"]) for r in cases)
+        summary[f"{split}_pass_any"] = sum(any(trial_passed(t) for t in r["trials"]) for r in cases)
+        summary[f"{split}_cases"] = len(cases)
+    return summary
+
+
+def _describe_miss(trial: dict) -> str:
+    if trial["error"]:
+        return f"error: {trial['error']}"
+    if trial["malformed"]:
+        return f"malformed tool call: {trial['text']!r}"
+    if trial["empty"]:
+        return "empty response"
+    return str(trial["tool_calls"] or "no tool")
+
+
+def report(results: list[dict], summary: dict, repeats: int) -> None:
+    def pct(hit: int, total: int) -> str:
+        return f"{hit}/{total} ({hit / total:.0%})" if total else "n/a"
+
+    for split in (DEV, HELD_OUT):
+        print(f"\n[{split}]\n pass^{repeats}  routed   dates  question")
+        for r in (r for r in results if r["split"] == split):
+            trials = r["trials"]
+            graded = [t["args_ok"] for t in trials if t["args_ok"] is not None]
+            dates = f"{sum(graded)}/{len(graded)}" if graded else "-"
+            verdict = "PASS" if all(trial_passed(t) for t in trials) else "FAIL"
+            routed = sum(t["routed"] for t in trials)
+            print(f"   {verdict}  {routed:>3}/{repeats:<3} {dates:>6}  {r['question']}")
+            for t in trials:
+                if not trial_passed(t):
+                    print(f"{'':25}miss: {_describe_miss(t)}")
+
+    print()
+    print(f"Model:              {os.environ.get('OLLAMA_MODEL', '?')}")
+    print(f"Eval date / zone:   {EVAL_NOW.date()} {EVAL_TIMEZONE}")
+    for split in (DEV, HELD_OUT):
+        cases = summary[f"{split}_cases"]
+        print(f"{split + ':':<9} pass^{repeats} {pct(summary[f'{split}_pass_all'], cases)}"
+              f"   pass@{repeats} {pct(summary[f'{split}_pass_any'], cases)}  (questions)")
+    print(f"Routing accuracy:   {pct(summary['routing_correct'], summary['routing_total'])}  (all trials)")
+    print(f"Date accuracy:      {pct(summary['args_correct'], summary['args_total'])}")
+    print(f"Empty / malformed / errors: {summary['empty_responses']} / "
+          f"{summary['malformed_calls']} / {summary['errors']}")
+    print(f"Median latency:     {summary['median_seconds']:.2f}s per decision")
+
+
+def positive_int(value: str) -> int:
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return number
+
+
+def main() -> None:
+    from dotenv import load_dotenv
+
+    load_dotenv()
+    parser = argparse.ArgumentParser(description="Evaluate the manager agent's tool routing.")
+    parser.add_argument("--repeats", type=positive_int, default=3, help="times to ask each question")
+    parser.add_argument("--output", help="optional path to save full results as JSON")
+    args = parser.parse_args()
+
+    print(f"Running {len(CASES)} questions x {args.repeats} repeats "
+          f"(eval date {EVAL_NOW.date()} {EVAL_TIMEZONE})...", flush=True)
+    results = run(args.repeats)
+    summary = summarize(results)
+    report(results, summary, args.repeats)
+
+    if args.output:
+        os.makedirs(os.path.dirname(args.output) or ".", exist_ok=True)
+        with open(args.output, "w") as f:
+            json.dump({
+                "model": os.environ.get("OLLAMA_MODEL"),
+                "eval_date": EVAL_NOW.date().isoformat(),
+                "timezone": EVAL_TIMEZONE,
+                "repeats": args.repeats,
+                "summary": summary,
+                "results": results,
+            }, f, indent=2)
+        print(f"Saved results to {args.output}")
+
+
+if __name__ == "__main__":
+    main()

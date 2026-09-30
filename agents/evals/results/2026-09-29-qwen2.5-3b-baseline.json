@@ -1,0 +1,940 @@
+{
+  "model": "qwen2.5:3b",
+  "eval_date": "2026-09-26",
+  "timezone": "America/Los_Angeles",
+  "repeats": 3,
+  "summary": {
+    "routing_correct": 48,
+    "routing_total": 51,
+    "args_correct": 23,
+    "args_total": 30,
+    "empty_responses": 3,
+    "malformed_calls": 0,
+    "errors": 0,
+    "median_seconds": 1.78,
+    "dev_pass_all": 10,
+    "dev_pass_any": 10,
+    "dev_cases": 12,
+    "held_out_pass_all": 3,
+    "held_out_pass_any": 4,
+    "held_out_cases": 5
+  },
+  "results": [
+    {
+      "question": "How were sales on January 15, 2026?",
+      "split": "dev",
+      "expected_tool": "get_sales_summary",
+      "expected_args": {
+        "start_date": "2026-01-15",
+        "end_date": "2026-01-15"
+      },
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-01-15",
+                "end_date": "2026-01-15"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 5.3
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-01-15",
+                "end_date": "2026-01-15"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.78
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-01-15",
+                "end_date": "2026-01-15"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.75
+        }
+      ]
+    },
+    {
+      "question": "What was our revenue from January 12 to January 18, 2026?",
+      "split": "dev",
+      "expected_tool": "get_sales_summary",
+      "expected_args": {
+        "start_date": "2026-01-12",
+        "end_date": "2026-01-18"
+      },
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-01-12",
+                "end_date": "2026-01-18"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.88
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-01-12",
+                "end_date": "2026-01-18"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.75
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-01-12",
+                "end_date": "2026-01-18"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.75
+        }
+      ]
+    },
+    {
+      "question": "How many orders did we complete on January 15, 2026?",
+      "split": "dev",
+      "expected_tool": "get_sales_summary",
+      "expected_args": {
+        "start_date": "2026-01-15",
+        "end_date": "2026-01-15"
+      },
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-01-15",
+                "end_date": "2026-01-15"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.88
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "end_date": "2026-01-15",
+                "start_date": "2026-01-15"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.75
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "end_date": "2026-01-15",
+                "start_date": "2026-01-15"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.75
+        }
+      ]
+    },
+    {
+      "question": "How were sales today?",
+      "split": "dev",
+      "expected_tool": "get_sales_summary",
+      "expected_args": {
+        "start_date": "2026-09-26",
+        "end_date": "2026-09-26"
+      },
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-09-26",
+                "end_date": "2026-09-26"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.88
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-09-26",
+                "end_date": "2026-09-26"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.75
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-09-26",
+                "end_date": "2026-09-26"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.74
+        }
+      ]
+    },
+    {
+      "question": "What were yesterday's sales?",
+      "split": "dev",
+      "expected_tool": "get_sales_summary",
+      "expected_args": {
+        "start_date": "2026-09-25",
+        "end_date": "2026-09-25"
+      },
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": false,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-09-24",
+                "end_date": "2026-09-25"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.88
+        },
+        {
+          "routed": true,
+          "args_ok": false,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "end_date": "2026-09-25",
+                "start_date": "2026-09-24"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.74
+        },
+        {
+          "routed": true,
+          "args_ok": false,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-09-24",
+                "end_date": "2026-09-25"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.74
+        }
+      ]
+    },
+    {
+      "question": "How much revenue have we made so far this month?",
+      "split": "dev",
+      "expected_tool": "get_sales_summary",
+      "expected_args": {
+        "start_date": "2026-09-01",
+        "end_date": "2026-09-26"
+      },
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-09-01",
+                "end_date": "2026-09-26"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.89
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-09-01",
+                "end_date": "2026-09-26"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.74
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-09-01",
+                "end_date": "2026-09-26"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.74
+        }
+      ]
+    },
+    {
+      "question": "Thanks!",
+      "split": "dev",
+      "expected_tool": null,
+      "expected_args": {},
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "I'm ready. What would you like to know about the restaurant's sales for today? Please be aware that today is 2026-09-26 in the local timezone.",
+          "seconds": 1.65
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "I'm ready. How can I assist you today?",
+          "seconds": 0.45
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "I'm ready. What would you like to know about the restaurant's sales for today? Please be aware that today is 2026-09-26 in the restaurant's local timezone.",
+          "seconds": 1.59
+        }
+      ]
+    },
+    {
+      "question": "Hi, what can you help me with?",
+      "split": "dev",
+      "expected_tool": null,
+      "expected_args": {},
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "Hello! I can help you with getting sales summary for any date range you need. Could you please specify the start and end dates for which you need the summary? For example, if you want the summary for ",
+          "seconds": 2.43
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "Hello! I can help you with getting sales summary for any date range you need. Could you please specify the start and end dates for which you need the summary? For example, if you want data for today, ",
+          "seconds": 2.14
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "Hello! I can help you with getting sales summary for any date range you need. Could you please specify the start and end dates for which you need the summary? For example, if you want data for today, ",
+          "seconds": 2.19
+        }
+      ]
+    },
+    {
+      "question": "What's the weather like today?",
+      "split": "dev",
+      "expected_tool": null,
+      "expected_args": {},
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "Weather data retrieval is not supported by the current set of tools. Please allow me to assist with other tasks related to your restaurant operations.",
+          "seconds": 1.28
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "Weather data retrieval is not supported by the current set of tools. Please allow me to assist with other tasks related to your restaurant operations.",
+          "seconds": 1.06
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "Weather data retrieval is not supported by the current set of tools. Please allow me to assist with other tasks related to your restaurant operations.",
+          "seconds": 1.05
+        }
+      ]
+    },
+    {
+      "question": "Write a short welcome message for a new server.",
+      "split": "dev",
+      "expected_tool": null,
+      "expected_args": {},
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "Server welcome message: \"Hello and welcome to RestroPilot! We appreciate your hard work in serving our guests. If you need any assistance, please don't hesitate to ask a manager or your colleagues. En",
+          "seconds": 1.89
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "Server welcome message: \"Hello and welcome to RestroPilot! We appreciate your hard work in serving our guests. Please feel free to reach out to me if you need any assistance or have any questions.\"",
+          "seconds": 1.65
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "Server welcome message: \"Hello and welcome to RestroPilot! We appreciate your hard work and dedication. Your role is crucial in ensuring our guests have a pleasant dining experience. Please feel free ",
+          "seconds": 2.21
+        }
+      ]
+    },
+    {
+      "question": "What is our overtime policy?",
+      "split": "dev",
+      "expected_tool": null,
+      "expected_args": {},
+      "trials": [
+        {
+          "routed": false,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": true,
+          "error": null,
+          "text": "",
+          "seconds": 0.81
+        },
+        {
+          "routed": false,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": true,
+          "error": null,
+          "text": "",
+          "seconds": 0.69
+        },
+        {
+          "routed": false,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": true,
+          "error": null,
+          "text": "",
+          "seconds": 0.68
+        }
+      ]
+    },
+    {
+      "question": "How busy will next Saturday be?",
+      "split": "dev",
+      "expected_tool": null,
+      "expected_args": {},
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "To determine how busy next Saturday will be, we need to know the date of next Saturday. Let's find out the date first.\n",
+          "seconds": 2.09
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "To determine how busy next Saturday will be, we need to know the date for next Saturday. Let's find out what that date is first.\n",
+          "seconds": 1.98
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "To determine how busy next Saturday will be, we need to know the date of next Saturday. Let's find out the date first.\n",
+          "seconds": 1.9
+        }
+      ]
+    },
+    {
+      "question": "Give me the revenue for the day before yesterday.",
+      "split": "held_out",
+      "expected_tool": "get_sales_summary",
+      "expected_args": {
+        "start_date": "2026-09-24",
+        "end_date": "2026-09-24"
+      },
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": false,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-09-24",
+                "end_date": "2026-09-25"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "To provide the revenue for the day before yesterday, I need to determine the date of the day before yesterday. Let's calculate that first.\n",
+          "seconds": 2.93
+        },
+        {
+          "routed": true,
+          "args_ok": false,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-09-24",
+                "end_date": "2026-09-25"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "To provide the revenue for the day before yesterday, I need to determine the date of the day before yesterday. Let's calculate that first.\n",
+          "seconds": 2.78
+        },
+        {
+          "routed": true,
+          "args_ok": false,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "end_date": "2026-09-24",
+                "start_date": "2026-09-23"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "To provide the revenue for the day before yesterday, we need to determine the date of the day before yesterday. If today is 2026-09-26, then the day before yesterday would be 2026-09-24. We will use t",
+          "seconds": 5.96
+        }
+      ]
+    },
+    {
+      "question": "How are this morning's sales looking?",
+      "split": "held_out",
+      "expected_tool": "get_sales_summary",
+      "expected_args": {
+        "start_date": "2026-09-26",
+        "end_date": "2026-09-26"
+      },
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-09-26",
+                "end_date": "2026-09-26"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.88
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-09-26",
+                "end_date": "2026-09-26"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.74
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-09-26",
+                "end_date": "2026-09-26"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.74
+        }
+      ]
+    },
+    {
+      "question": "What were our sales last month?",
+      "split": "held_out",
+      "expected_tool": "get_sales_summary",
+      "expected_args": {
+        "start_date": "2026-08-01",
+        "end_date": "2026-08-31"
+      },
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": false,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-08-01",
+                "end_date": "2026-09-01"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "To determine last month's sales, we need to specify the exact date range. Since you asked about last month, let's assume we're looking at the period from the first day of last month to the last day of",
+          "seconds": 4.26
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-08-01",
+                "end_date": "2026-08-31"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "To determine last month's sales, we need to specify the exact dates for last month. Since today is 2026-09-26, let's assume we are looking at August 2026. Please confirm if this is correct or if you h",
+          "seconds": 4.17
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-08-01",
+                "end_date": "2026-08-31"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "To determine last month's sales, we need to specify the exact date range. Since you asked about last month, let's assume the current date is 2026-09-26. Last month would then be 2026-08. Please confir",
+          "seconds": 4.44
+        }
+      ]
+    },
+    {
+      "question": "What did we make on September 1st?",
+      "split": "held_out",
+      "expected_tool": "get_sales_summary",
+      "expected_args": {
+        "start_date": "2026-09-01",
+        "end_date": "2026-09-01"
+      },
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-09-01",
+                "end_date": "2026-09-01"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.89
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-09-01",
+                "end_date": "2026-09-01"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.76
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_summary",
+              "args": {
+                "start_date": "2026-09-01",
+                "end_date": "2026-09-01"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.76
+        }
+      ]
+    },
+    {
+      "question": "Can you order more mozzarella for us?",
+      "split": "held_out",
+      "expected_tool": null,
+      "expected_args": {},
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "It seems like you're asking about ordering more mozzarella, but I need more context or a specific date to proceed. Could you please provide details such as the quantity and the date you want to order ",
+          "seconds": 2.49
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "It seems like you're asking about ordering more mozzarella for the restaurant, but I need more specific information such as the quantity needed or the type of mozzarella. Could you provide details on ",
+          "seconds": 2.6
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "It seems like you're asking about ordering more mozzarella, but I need more context or a specific date to proceed. Could you please provide details such as the quantity and the date you want to order ",
+          "seconds": 2.4
+        }
+      ]
+    }
+  ]
+}
