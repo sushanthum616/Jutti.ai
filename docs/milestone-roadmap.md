@@ -2,7 +2,22 @@
 
 Based on the [September 22 repository review](repository-review-2026-09-22.md), HEAD `0309b2be089df298c9ff22777dd2725179fd2822`.
 
-## Recommendation and planning assumptions
+## Current navigation — September 29, 2026
+
+M1 was accepted by the team per the September 27 handoff. Live dashboard,
+inventory, consumption and manual shortage preview are now merged with recorded
+verification. Use [the current review packet](inventory-intelligence-review.md)
+for evidence and teammate acceptance; its next recommended frontend implementation
+is scoped live orders/order-item adapters using existing routes. This does not
+close broader inventory operations, finance, forecasting or assistant milestones.
+
+The original recommendation/progress paragraphs below are historical planning
+snapshots. In particular, their “M1 remains open” wording is not current status.
+Retain the roadmap's M3 inventory numbering alongside the team's M2A working label
+until the team explicitly reconciles them; no deadlines or scope reductions are
+inferred here.
+
+## Original recommendation and planning assumptions (historical)
 
 **Start with M1: restore the existing frontend and prove a named inventory read from PostgreSQL through FastAPI to React.** It uses available backend capabilities and produces a small working product quickly. M2 then delivers the playbook's real dashboard/orders experience. Forecasting and agents come after reliable data and deterministic services.
 
