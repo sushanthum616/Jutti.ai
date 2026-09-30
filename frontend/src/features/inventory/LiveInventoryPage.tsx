@@ -221,6 +221,12 @@ export default function LiveInventoryPage() {
       </Panel>
       {selected && <SavedInventory key={selected.id} restaurant={selected} />}
       <p className="connection-note">
+        <Link className="text-link" to="/inventory/consumption">
+          Estimate ingredient usage from completed orders
+        </Link>{' '}
+        using current recipes. This does not change saved stock.
+      </p>
+      <p className="connection-note">
         Looking for the sample analytics?{' '}
         <Link className="text-link" to="/inventory">
           Open inventory demo

@@ -1,6 +1,59 @@
 # Inventory intelligence integration handoff
 
-## Current checkpoint
+## Frontend usage UI checkpoint — September 29, 2026
+
+The consumption adapter now feeds the **Estimated usage** screen at
+`/inventory/consumption`, linked from navigation and Live inventory. It shares
+restaurant selection, requires explicit local dates, preserves exact quantities
+and saved units, and labels the result as a current-recipe estimate. Date edits
+and restaurant changes clear obsolete results and cancel pending requests.
+Loading, valid empty periods, failures, retry and refresh have distinct states.
+The screen does not deduct stock or claim historical ledger accuracy.
+
+Implementation checkpoint: `051b537`; browser tests: `be0f07f`; mobile unit
+readability fix: `7d5cade`. Validation: **138 tests across eight files passed**,
+formatting, ESLint, TypeScript and production build passed. All **22 desktop/mobile
+browser tests passed** using installed Chrome and the Vite development server;
+after the mobile fix all four consumption browser cases passed again. The new
+screen passed axe WCAG 2 A/AA checks, keyboard submission and table scrolling,
+and desktop/mobile screenshot inspection. Browser responses were intercepted
+contract fixtures, including huge quantities and duplicate ingredient names.
+
+**Next checkpoint:** verify PostgreSQL → FastAPI → this screen against an agreed,
+current migrated dataset, including exact independently calculated quantities,
+CORS, empty periods and unchanged records. This UI checkpoint did not start the
+backend or database, migrate or reseed data, or install dependencies. The retained
+local demo's earlier verification used revision `21719c1643d3`; current source
+includes the later `0278b1d6bd85` migration. Check the actual database revision
+before claiming current-schema integration. Live consumption verification remains
+pending. Shortage-preview UI and agent consumers remain separate work.
+`AGENTS.md` is excluded from commits.
+
+## Frontend adapter checkpoint — September 29, 2026 (historical)
+
+On `feature/consumption-adapter`, based on main at `4cfeead`, the first frontend
+slice adds [the consumption adapter](../frontend/src/features/inventory/consumptionApi.ts)
+and [its contract tests](../frontend/tests/ingredientConsumption.test.ts).
+`getIngredientConsumption(restaurantId, period, signal)` reuses the dashboard's
+explicit date validator and the shared HTTP client. It validates all six response
+fields, unique ingredient IDs, matching restaurant/dates, saved text/units and
+positive four-place decimal strings without imposing a saved-balance size limit.
+Empty usage remains a valid contextual result; failed reads never become empty
+or demo data. Caller cancellation and the shared 15-second timeout are covered.
+
+Validation: **55 new tests; 125 total tests across seven files passed**, plus
+formatting, ESLint, TypeScript and the production build. Responses were controlled
+test fixtures; this is not evidence of live API/database integration. Existing
+UI/client code, dependencies, backend and database were unchanged; no services
+were started or packages installed for this slice. `AGENTS.md` is excluded.
+
+**Next frontend step at that checkpoint (now implemented above):** wire this adapter to an explicitly labelled current-recipe
+usage view with shared restaurant selection, date inputs, loading/empty/error
+states, retry and stale-request protection. Then verify the real API flow. The
+shortage-preview adapter/UI and agent consumers remain pending. The checklist
+below spans both endpoints and is not complete merely because this adapter passes.
+
+## Backend handoff checkpoint — September 27, 2026 (historical)
 
 Reviewed against main at b0b3b96 (PR #36), 2026-09-27.
 

@@ -29,6 +29,7 @@ const navigation = [
   { to: '/', label: 'Overview demo', icon: LayoutDashboard },
   { to: '/orders', label: 'Sales & orders', icon: ShoppingBag },
   { to: '/inventory/live', label: 'Live inventory', icon: Package },
+  { to: '/inventory/consumption', label: 'Estimated usage', icon: BarChart3 },
   { to: '/inventory', label: 'Inventory demo', icon: Package },
   { to: '/finance', label: 'Finance', icon: Wallet },
   { to: '/forecast', label: 'Demand forecast', icon: BarChart3 },
@@ -45,6 +46,7 @@ export default function Shell() {
   const liveView = [
     '/dashboard/live',
     '/inventory/live',
+    '/inventory/consumption',
     '/connection',
   ].includes(location.pathname);
   const navigate = useNavigate();

@@ -31,6 +31,10 @@ for `npm ci`; fonts and fixtures then load locally.
 - **Live inventory** (`/inventory/live`): real restaurant/ingredient/balance reads,
   shared restaurant selection, exact quantities and units, active/inactive state,
   search/refresh, missing-record warnings, and timestamps in restaurant local time.
+- **Estimated usage** (`/inventory/consumption`): explicit restaurant-local dates,
+  exact ingredient quantities and saved units from completed orders using current
+  recipes. Includes loading, empty, error, retry and refresh states; editing context
+  clears obsolete results. This estimate never deducts saved stock.
 - **Inventory demo** (`/inventory`): search, category and attention filters, stock/usage/waste tabs,
   ingredient detail, projected shortage, export.
 - **Finance:** revenue, gross/operating profit, period comparison, expense mix,
@@ -58,12 +62,13 @@ Recent orders and menu performance are illustrative subsets, not the complete
 ledger behind the dashboard aggregates. Fixture comparisons and model evaluation
 values are demonstrations, not measured production performance.
 
-**Live dashboard, Live inventory and Backend connection always call the real API**, even in demo mode.
+**Live dashboard, Live inventory, Estimated usage and Backend connection always call the real API**, even in demo mode.
 Live inventory loads the restaurant list on entry, then loads ingredients and
 balances after selection. Connection starts only after **Test connection**.
 Live dashboard waits for a restaurant and both date inputs before requesting a
 summary. Dates are inclusive local calendar dates, with a maximum range of 366
 days. Editing dates clears previous totals; switching restaurants resets dates.
+Estimated usage uses the same date rules and waits for explicit submission.
 Selection is shared between these screens for the current page session; reloading
 the browser clears it. Analytics remain in their separate demo context.
 The URL defaults
@@ -146,6 +151,10 @@ scan. See [the handoff](../docs/frontend-handoff.md) for current verification
 results and remaining browser checks. Live inventory browser tests intercept
 requests with contract-shaped responses; they cover scoped reads, exact values,
 missing/empty/error states, search, selection and an axe accessibility scan.
+Consumption browser tests also cover explicit requests, exact aggregate strings,
+context changes, empty/error/retry states, keyboard use and axe accessibility on
+desktop/mobile. See [the inventory intelligence handoff](../docs/inventory-intelligence-handoff.md)
+for the current UI checkpoint and pending live verification.
 Neither these mocks nor the jsdom suite prove a real
 PostgreSQL → FastAPI → browser round trip.
 
