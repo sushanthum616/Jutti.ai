@@ -1,5 +1,9 @@
 # Frontend integration handoff
 
+Latest order-read work: [frontend orders adapter checkpoint](frontend-orders-checkpoint.md).
+The scoped adapters and contract tests are implemented; the live order list/detail
+UI and real order API demonstration remain the next step.
+
 ## Current handoff checkpoint
 
 **2026-09-27:** The team has confirmed Milestone #1 accepted. The backend's
