@@ -1,5 +1,10 @@
 # ML development environment
 
+The approved two-item backend-aligned synthetic dataset has a separate reproducible
+experiment: `python -m ml.src.training.train_aligned_demo`. It refuses existing
+output directories and preserves the original fixture/model. See
+[dataset specification, results and handoff](../docs/ml-aligned-demo.md).
+
 Use Python 3.12 and a repository-root `.venv`. Run these commands from the
 repository root using a Python 3.12 installation:
 
