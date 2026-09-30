@@ -1,5 +1,10 @@
 # Live dashboard frontend checkpoint
 
+> Subsequent status: the team confirmed Milestone #1 accepted on September 27.
+> See the [inventory intelligence handoff](inventory-intelligence-handoff.md) for
+> the current next task. Pending-sign-off statements below describe the earlier
+> verification checkpoint; this conflict resolution does not rerun that verification.
+
 ## Scope
 
 Branch: `feature/dashboard-summary-frontend`, based on `origin/main` at `46c96fa`.

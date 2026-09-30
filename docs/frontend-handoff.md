@@ -2,17 +2,26 @@
 
 ## Current handoff checkpoint
 
-The dashboard sales-summary backend and React consumer are merged. Frontend
-[PR #31](https://github.com/sushanthum616/RestroPilot/pull/31) merged at `e71e4d2`;
-its final commit `fcb78b0` passed frontend and backend GitHub CI. The real dashboard
-browser/database demonstration passed on September 26 using an isolated local
-synthetic database; see [the live verification report](live-dashboard-verification.md).
-Team review and overall milestone sign-off remain separate. See [the frontend checkpoint](frontend-dashboard-checkpoint.md)
-and [the backend handoff below](#dashboard-sales-summary-handoff).
-Earlier frontend recovery and quality results below are historical; later live
-inventory evidence is recorded in [the verification report](live-inventory-verification.md).
-The protected backend progress tracker still describes an older migration blocker
-and is unchanged by this documentation task.
+**2026-09-27:** The team has confirmed Milestone #1 accepted. The backend's
+consumption estimate and planned-demand shortage preview are now merged and
+verified. Their frontend and agent consumers remain pending; use the
+[inventory intelligence handoff](inventory-intelligence-handoff.md) for the next
+scoped integration task, owner responsibilities and acceptance checks.
+
+The recovery/dashboard sections below preserve earlier checkpoints and their
+then-pending work; they are not current claims that M1 remains incomplete.
+Keep existing live dashboard and live inventory behavior intact while adding the
+new consumers. The protected local backend progress tracker still describes an
+older migration blocker and remains unchanged by this documentation task.
+
+The dashboard backend and React consumer merged through
+[PR #31](https://github.com/sushanthum616/RestroPilot/pull/31). Its final feature
+commit `fcb78b0` passed frontend and backend CI. The September 26 Mac verification
+is recorded in [the live verification report](live-dashboard-verification.md);
+the separate Windows/Compose evidence is preserved in
+[the frontend checkpoint](frontend-dashboard-checkpoint.md). Earlier inventory
+verification is recorded in [the inventory report](live-inventory-verification.md).
+
 
 ## Frontend recovery checkpoint (historical)
 
@@ -232,15 +241,16 @@ PostgreSQL → FastAPI → React run and its limits.
   request/response and rendered metrics.
 - [x] Record what was tested and remaining limits before requesting team milestone
   sign-off.
-- [ ] Obtain teammate review and team milestone sign-off. This local dashboard
-  verification does not independently mark the overall milestone complete.
+- [x] Team Milestone #1 acceptance was confirmed on September 27, as recorded in
+  [the current inventory intelligence handoff](inventory-intelligence-handoff.md).
+  That later team decision is separate from the September 26 local verification.
 
-**Next task for Samir:** review the real dashboard evidence with Sushant and
-demonstrate the slice using [the restart instructions](live-dashboard-verification.md#restart-this-macs-local-demo).
-The adapter, contract tests, live metrics and local read-only integration are
-verified. Agree any remaining team-wide milestone gates before starting the next
-frontend/API contract. The initial Mac setup blocker was resolved through an
-authorized isolated PostgreSQL setup; no existing development database was reset.
+**Next task for Samir:** add the validated consumption adapter and contract tests
+specified in [the inventory intelligence handoff](inventory-intelligence-handoff.md).
+Preserve the existing live dashboard and inventory flows. The September 26 Mac
+verification and [restart instructions](live-dashboard-verification.md#restart-this-macs-local-demo)
+remain available as evidence and a local demo setup; they describe the tested
+checkpoint, not validation of newer backend changes.
 
 ## Proposed endpoints — not implemented or approved by backend yet
 

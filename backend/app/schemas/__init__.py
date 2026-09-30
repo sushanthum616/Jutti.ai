@@ -1,7 +1,17 @@
+from app.schemas.inventory_adjustment import InventoryAdjustmentRequest
 from app.schemas.dashboard_summary import DashboardSummaryQuery, DashboardSummaryRead
 from app.schemas.expense import ExpenseRead
 from app.schemas.ingredient import IngredientRead
+from app.schemas.ingredient_consumption import (
+    IngredientConsumptionItem, IngredientConsumptionQuery, IngredientConsumptionRead,
+)
 from app.schemas.inventory import InventoryRead
+from app.schemas.inventory_receipt import InventoryReceiptRequest
+from app.schemas.inventory_waste import InventoryWasteRequest
+from app.schemas.inventory_opening import InventoryOpeningBatchRequest, InventoryOpeningRequest
+from app.schemas.inventory_shortage import (
+    InventoryShortageItem, InventoryShortageRead, InventoryShortageRequest, PlannedMenuItem,
+)
 from app.schemas.menu_item import MenuItemRead
 from app.schemas.order import OrderRead
 from app.schemas.order_item import OrderItemRead
@@ -9,7 +19,13 @@ from app.schemas.recipe_item import RecipeItemRead
 from app.schemas.restaurant import RestaurantCreate, RestaurantRead, RestaurantUpdate
 
 __all__ = [
+    "InventoryAdjustmentRequest",
+    "InventoryWasteRequest",
+    "InventoryReceiptRequest",
+    "InventoryOpeningBatchRequest", "InventoryOpeningRequest",
+    "InventoryShortageItem", "InventoryShortageRead", "InventoryShortageRequest", "PlannedMenuItem",
     "DashboardSummaryQuery", "DashboardSummaryRead",
+    "IngredientConsumptionItem", "IngredientConsumptionQuery", "IngredientConsumptionRead",
     "ExpenseRead", "IngredientRead", "InventoryRead", "MenuItemRead", "OrderRead", "OrderItemRead", "RecipeItemRead",
     "RestaurantCreate", "RestaurantRead", "RestaurantUpdate",
 ]

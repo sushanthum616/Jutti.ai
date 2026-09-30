@@ -1,5 +1,10 @@
 # Live dashboard integration verification
 
+> Subsequent status: the team confirmed Milestone #1 accepted on September 27.
+> See the [inventory intelligence handoff](inventory-intelligence-handoff.md) for
+> the current next task. Pending-sign-off statements below describe the earlier
+> verification checkpoint; this conflict resolution does not rerun that verification.
+
 ## Checkpoint
 
 - Date: September 26, 2026.

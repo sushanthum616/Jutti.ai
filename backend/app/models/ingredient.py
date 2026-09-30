@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from sqlalchemy import Boolean, CheckConstraint, ForeignKey, Numeric, String, true
+from sqlalchemy import Boolean, CheckConstraint, ForeignKey, Numeric, String, UniqueConstraint, true
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
@@ -9,6 +9,7 @@ from app.models.base import Base
 class Ingredient(Base):
     __tablename__ = "ingredients"
     __table_args__ = (
+        UniqueConstraint("restaurant_id", "id", name="uq_ingredients_restaurant_id_id"),
         CheckConstraint("unit_cost >= 0", name="ck_ingredients_unit_cost_nonnegative"),
     )
 

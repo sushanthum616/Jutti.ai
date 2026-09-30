@@ -3,8 +3,10 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.dashboard_summary import router as dashboard_summary_router
 from app.api.expenses import router as expenses_router
+from app.api.ingredient_consumption import router as ingredient_consumption_router
 from app.api.ingredients import router as ingredients_router
 from app.api.inventory import router as inventory_router
+from app.api.inventory_shortage import router as inventory_shortage_router
 from app.api.menu_items import router as menu_items_router
 from app.api.order_items import router as order_items_router
 from app.api.orders import router as orders_router
@@ -25,6 +27,7 @@ def create_app(cors_settings: CorsSettings | None = None) -> FastAPI:
     )
     application.include_router(restaurants_router)
     application.include_router(inventory_router)
+    application.include_router(inventory_shortage_router)
     application.include_router(ingredients_router)
     application.include_router(expenses_router)
     application.include_router(menu_items_router)
@@ -32,6 +35,7 @@ def create_app(cors_settings: CorsSettings | None = None) -> FastAPI:
     application.include_router(orders_router)
     application.include_router(order_items_router)
     application.include_router(dashboard_summary_router)
+    application.include_router(ingredient_consumption_router)
 
     @application.get("/health")
     def health():
