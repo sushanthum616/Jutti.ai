@@ -1,0 +1,314 @@
+{
+  "verification": {
+    "temporary_database": "restropilot_seed_test_consumption_060cc941311e",
+    "development_before": {
+      "sha256": "3c0eb450a4acc0fdb2dedafd4b912e880bd85e6f214ce0e4e46c99b57d240942",
+      "revision": [
+        "21719c1643d3"
+      ],
+      "application_records": 21,
+      "tables": [
+        "alembic_version",
+        "expenses",
+        "ingredients",
+        "inventory",
+        "menu_items",
+        "order_items",
+        "orders",
+        "recipe_items",
+        "restaurants",
+        "users"
+      ]
+    },
+    "migration": {
+      "exit_code": 0,
+      "summary": []
+    },
+    "revision": "0278b1d6bd85",
+    "tables": [
+      "expenses",
+      "ingredients",
+      "inventory",
+      "inventory_movements",
+      "inventory_operations",
+      "menu_items",
+      "order_items",
+      "orders",
+      "recipe_items",
+      "restaurants",
+      "users"
+    ],
+    "consumption_tests": {
+      "exit_code": 0,
+      "summary": [
+        "259 passed, 2 warnings in 5.43s"
+      ]
+    },
+    "seed": {
+      "exit_code": 0,
+      "summary": []
+    },
+    "scratch_before_reads": {
+      "sha256": "45f507560993f9a90d54f4290d56c159b1704b39a2f25c1e6d44af9c1e22b2c2",
+      "revision": [
+        "0278b1d6bd85"
+      ],
+      "application_records": 21,
+      "tables": [
+        "alembic_version",
+        "expenses",
+        "ingredients",
+        "inventory",
+        "inventory_movements",
+        "inventory_operations",
+        "menu_items",
+        "order_items",
+        "orders",
+        "recipe_items",
+        "restaurants",
+        "users"
+      ]
+    },
+    "expected": [
+      {
+        "ingredient_id": 71,
+        "name": "Rice",
+        "unit": "grams",
+        "estimated_quantity": "400.0000"
+      },
+      {
+        "ingredient_id": 72,
+        "name": "Chickpeas",
+        "unit": "grams",
+        "estimated_quantity": "200.0000"
+      },
+      {
+        "ingredient_id": 73,
+        "name": "Tomato",
+        "unit": "grams",
+        "estimated_quantity": "100.0000"
+      }
+    ],
+    "restaurant": {
+      "id": 30,
+      "name": "RestroPilot Demo (Synthetic)",
+      "timezone": "America/Los_Angeles"
+    },
+    "source_lines": [
+      {
+        "status": "completed",
+        "menu_item_id": 48,
+        "quantity": 2
+      },
+      {
+        "status": "completed",
+        "menu_item_id": 49,
+        "quantity": 1
+      },
+      {
+        "status": "open",
+        "menu_item_id": 48,
+        "quantity": 1
+      }
+    ],
+    "usage_response": {
+      "start_date": "2026-01-15",
+      "end_date": "2026-01-15",
+      "restaurant_id": 30,
+      "timezone": "America/Los_Angeles",
+      "calculation_basis": "current_recipes",
+      "ingredients": [
+        {
+          "ingredient_id": 71,
+          "name": "Rice",
+          "unit": "grams",
+          "estimated_quantity": "400.0000"
+        },
+        {
+          "ingredient_id": 72,
+          "name": "Chickpeas",
+          "unit": "grams",
+          "estimated_quantity": "200.0000"
+        },
+        {
+          "ingredient_id": 73,
+          "name": "Tomato",
+          "unit": "grams",
+          "estimated_quantity": "100.0000"
+        }
+      ]
+    },
+    "empty_response": {
+      "start_date": "2026-01-16",
+      "end_date": "2026-01-16",
+      "restaurant_id": 30,
+      "timezone": "America/Los_Angeles",
+      "calculation_basis": "current_recipes",
+      "ingredients": []
+    },
+    "cors_verified": true,
+    "ready": true,
+    "servers_stopped": true,
+    "scratch_after_reads": {
+      "sha256": "45f507560993f9a90d54f4290d56c159b1704b39a2f25c1e6d44af9c1e22b2c2",
+      "revision": [
+        "0278b1d6bd85"
+      ],
+      "application_records": 21,
+      "tables": [
+        "alembic_version",
+        "expenses",
+        "ingredients",
+        "inventory",
+        "inventory_movements",
+        "inventory_operations",
+        "menu_items",
+        "order_items",
+        "orders",
+        "recipe_items",
+        "restaurants",
+        "users"
+      ]
+    },
+    "scratch_unchanged_by_reads": true,
+    "temporary_deleted": true,
+    "development_after": {
+      "sha256": "3c0eb450a4acc0fdb2dedafd4b912e880bd85e6f214ce0e4e46c99b57d240942",
+      "revision": [
+        "21719c1643d3"
+      ],
+      "application_records": 21,
+      "tables": [
+        "alembic_version",
+        "expenses",
+        "ingredients",
+        "inventory",
+        "menu_items",
+        "order_items",
+        "orders",
+        "recipe_items",
+        "restaurants",
+        "users"
+      ]
+    },
+    "development_unchanged": true
+  },
+  "browser": {
+    "browser": "Installed Windows Chrome",
+    "mockedResponses": false,
+    "results": [
+      {
+        "viewport": "desktop",
+        "rows": [
+          "RiceIngredient #71400.0000grams",
+          "ChickpeasIngredient #72200.0000grams",
+          "TomatoIngredient #73100.0000grams"
+        ],
+        "responses": [
+          {
+            "url": "http://127.0.0.1:8001/api/v1/restaurants/30/inventory/consumption?start_date=2026-01-15&end_date=2026-01-15",
+            "status": 200,
+            "body": {
+              "start_date": "2026-01-15",
+              "end_date": "2026-01-15",
+              "restaurant_id": 30,
+              "timezone": "America/Los_Angeles",
+              "calculation_basis": "current_recipes",
+              "ingredients": [
+                {
+                  "ingredient_id": 71,
+                  "name": "Rice",
+                  "unit": "grams",
+                  "estimated_quantity": "400.0000"
+                },
+                {
+                  "ingredient_id": 72,
+                  "name": "Chickpeas",
+                  "unit": "grams",
+                  "estimated_quantity": "200.0000"
+                },
+                {
+                  "ingredient_id": 73,
+                  "name": "Tomato",
+                  "unit": "grams",
+                  "estimated_quantity": "100.0000"
+                }
+              ]
+            }
+          },
+          {
+            "url": "http://127.0.0.1:8001/api/v1/restaurants/30/inventory/consumption?start_date=2026-01-16&end_date=2026-01-16",
+            "status": 200,
+            "body": {
+              "start_date": "2026-01-16",
+              "end_date": "2026-01-16",
+              "restaurant_id": 30,
+              "timezone": "America/Los_Angeles",
+              "calculation_basis": "current_recipes",
+              "ingredients": []
+            }
+          }
+        ],
+        "pageErrors": [],
+        "horizontalPageOverflow": false,
+        "passed": true
+      },
+      {
+        "viewport": "mobile",
+        "rows": [
+          "RiceIngredient #71400.0000grams",
+          "ChickpeasIngredient #72200.0000grams",
+          "TomatoIngredient #73100.0000grams"
+        ],
+        "responses": [
+          {
+            "url": "http://127.0.0.1:8001/api/v1/restaurants/30/inventory/consumption?start_date=2026-01-15&end_date=2026-01-15",
+            "status": 200,
+            "body": {
+              "start_date": "2026-01-15",
+              "end_date": "2026-01-15",
+              "restaurant_id": 30,
+              "timezone": "America/Los_Angeles",
+              "calculation_basis": "current_recipes",
+              "ingredients": [
+                {
+                  "ingredient_id": 71,
+                  "name": "Rice",
+                  "unit": "grams",
+                  "estimated_quantity": "400.0000"
+                },
+                {
+                  "ingredient_id": 72,
+                  "name": "Chickpeas",
+                  "unit": "grams",
+                  "estimated_quantity": "200.0000"
+                },
+                {
+                  "ingredient_id": 73,
+                  "name": "Tomato",
+                  "unit": "grams",
+                  "estimated_quantity": "100.0000"
+                }
+              ]
+            }
+          },
+          {
+            "url": "http://127.0.0.1:8001/api/v1/restaurants/30/inventory/consumption?start_date=2026-01-16&end_date=2026-01-16",
+            "status": 200,
+            "body": {
+              "start_date": "2026-01-16",
+              "end_date": "2026-01-16",
+              "restaurant_id": 30,
+              "timezone": "America/Los_Angeles",
+              "calculation_basis": "current_recipes",
+              "ingredients": []
+            }
+          }
+        ],
+        "pageErrors": [],
+        "horizontalPageOverflow": false,
+        "passed": true
+      }
+    ]
+  }
+}
