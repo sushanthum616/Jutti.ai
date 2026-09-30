@@ -71,9 +71,7 @@ function UsageResult({ id, period }: { id: number; period: SummaryPeriod }) {
                       <td className="text-strong">
                         {ingredient.estimated_quantity}
                       </td>
-                      <td className="live-ingredient-name">
-                        {ingredient.unit}
-                      </td>
+                      <td style={{ whiteSpace: 'pre' }}>{ingredient.unit}</td>
                     </tr>
                   ))}
                 </tbody>
