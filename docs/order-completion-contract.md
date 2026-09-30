@@ -1,6 +1,69 @@
 # Internal order-completion contract
 
-## Schema checkpoint — September 29, 2026
+## Pure-calculation checkpoint — September 29, 2026
+
+Implemented `calculate_order_requirements` in
+`app.services.order_completion`, following schema commit `9c24c0d`.
+
+The function accepts trusted restaurant context and fully loaded mappings for one
+order, all its lines, each referenced menu, and complete recipe/ingredient rows.
+It performs no queries or writes and returns an immutable tuple of
+`OrderIngredientRequirement`, ordered by ingredient ID. Each requirement contains
+ingredient_id, preserved canonical unit, and a positive exact four-place Decimal.
+
+It validates an open order with no completion timestamp, nonempty unique order
+lines, strict saved field representations, same-restaurant relationships, complete
+menu/recipe coverage, active menus/ingredients, unique recipe IDs/pairs and
+consistent repeated ingredient records. Duplicate menu lines are allowed and their
+quantities are combined. Duplicate ingredient names do not merge distinct IDs.
+
+Each requirement sums line quantities multiplied by current recipe quantities.
+Arithmetic uses a private precision-40 Decimal context with inexact results
+rejected; the caller's context is preserved. Per-ingredient totals must remain
+below 100000000 to fit a single negative Numeric(12,4) movement. Overflow fails;
+requirements are never split to bypass movement uniqueness. The read-only
+shortage preview's 100-menu limit is not imposed on saved orders.
+
+The approved two-bowl/one-rice-side example produces 400.0000 grams of rice,
+200.0000 grams of chickpeas and 100.0000 grams of tomato. Saved sale prices are
+validated and preserved but do not affect ingredient arithmetic.
+
+The calculator accepts mappings rather than ORM instances, so it does not trigger
+lazy ORM loads. Callers must supply the intended order and every relevant child;
+the function cannot infer an omitted line or a partially omitted recipe. The
+future transaction service owns compatible locks and snapshot completeness.
+
+Safe `OrderCompletionError.code` values distinguish invalid loaded data, ineligible
+order state, missing/inconsistent/inactive records and quantity overflow without
+printing saved values or validation details. No actor eligibility, stock sufficiency,
+ledger reconciliation, retry fingerprint, database repository, transaction, endpoint
+or completion timestamp assignment is implemented in this slice. Never use the
+calculator to reconstruct an already completed operation during replay.
+
+Verification:
+
+- 85 new calculation cases; calculator plus completion schemas: **252 passed**.
+- All schema files, completion/shortage/consumption calculation tests and health:
+  **1,683 passed**, with two existing dependency warnings.
+- Tests verify exact boundaries, whole-calculation failures, no input mutation,
+  deterministic ordering, immutable results, no database calls, and unchanged
+  ambient Decimal context.
+- No PostgreSQL or full database integration suite was run. No application data,
+  migration, model, frontend, ML, agent or protected local tracker changed.
+
+From backend:
+
+```bash
+.venv/bin/python -B -m pytest -p no:cacheprovider tests/test_order_completion_calculations.py tests/test_order_completion_schemas.py -q
+.venv/bin/python -B -m pytest -p no:cacheprovider tests/test_*schemas.py tests/test_order_completion_calculations.py tests/test_inventory_shortage_calculations.py tests/test_ingredient_consumption.py tests/test_health.py -q
+```
+
+**Next task:** implement the internal atomic completion transaction around these
+validated requirements, including scoped retry handling and deterministic locks,
+then verify it in an authorized isolated PostgreSQL database. No public endpoint
+or development stock activation is included.
+
+## Schema checkpoint — September 29, 2026 (historical)
 
 Branch: `feature/order-completion`, based on `a8a58a6`.  
 Approved design: [order-completion-design.md](order-completion-design.md).  
