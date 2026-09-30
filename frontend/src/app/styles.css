@@ -3045,3 +3045,36 @@ td {
 .chart-details summary:hover {
     text-decoration: underline;
 }
+
+.shortage-plan-form {
+    padding: 0 23px 23px;
+}
+.shortage-plan-form .live-summary-form {
+    padding: 20px 0;
+}
+.shortage-plan-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid #eef0e9;
+}
+.shortage-plan-row > div {
+    flex: 1 1 180px;
+    min-width: 0;
+}
+.shortage-plan-row label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.shortage-plan-row input {
+    width: 160px;
+}
+.shortage-plan-form select {
+    max-width: 100%;
+}
+.shortage-plan-form .live-summary-form label {
+    max-width: 100%;
+}

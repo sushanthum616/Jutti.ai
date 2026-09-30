@@ -1,0 +1,55 @@
+export const menus = [
+  {
+    id: 2,
+    restaurant_id: 7,
+    name: 'Rice side',
+    category: 'Sides',
+    price: '4.00',
+    is_active: true,
+  },
+  {
+    id: 4,
+    restaurant_id: 7,
+    name: 'Rice side',
+    category: '',
+    price: '5.00',
+    is_active: false,
+  },
+];
+export const preview = {
+  restaurant_id: 7,
+  calculation_basis: 'current_recipes_and_saved_stock',
+  items: [{ menu_item_id: 2, quantity: 60 }],
+  ingredients: [
+    {
+      ingredient_id: 3,
+      name: 'Rice',
+      unit: 'grams',
+      required_quantity: '9007199254740993.0001',
+      quantity_on_hand: '0.0000',
+      shortage_quantity: '9007199254740993.0001',
+      stock_updated_at: '2026-01-15T00:30:00Z',
+      status: 'shortage',
+    },
+    {
+      ingredient_id: 5,
+      name: 'Rice',
+      unit: 'bags',
+      required_quantity: '2.0000',
+      quantity_on_hand: null,
+      shortage_quantity: null,
+      stock_updated_at: null,
+      status: 'unknown_stock',
+    },
+    {
+      ingredient_id: 8,
+      name: 'Tomato',
+      unit: 'grams',
+      required_quantity: '10.0000',
+      quantity_on_hand: '15.0000',
+      shortage_quantity: '0.0000',
+      stock_updated_at: '2026-01-15T00:30:00Z',
+      status: 'sufficient',
+    },
+  ],
+};
