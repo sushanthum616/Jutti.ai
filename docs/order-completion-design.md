@@ -1,6 +1,6 @@
-# Order completion and stock consumption — design proposal
+# Order completion and stock consumption — approved internal design
 
-Status: **Proposed; not approved for implementation.**  
+Status: **Approved by the project owner for incremental internal implementation on September 29, 2026.**
 Reviewed: September 29, 2026, application checkpoint `a08f019`.  
 Owner: Sushant Humagain — Backend / Database.  
 Working milestone: #2A — Inventory Intelligence; project stage: Week 5.
@@ -9,12 +9,12 @@ Working milestone: #2A — Inventory Intelligence; project stage: Week 5.
 
 Define the smallest internal transaction that changes an existing open order to
 completed and deducts its full ingredient requirements exactly once. This is a
-proposal for review, not an implemented service, an HTTP contract, authorization
+approved internal design, not an implemented service, an HTTP contract, authorization
 to change development data, or a milestone-completion claim.
 
 The [stock design](inventory-stock-design.md) establishes ledger-backed writes.
 Opening, receipt, waste, adjustment and non-order reversal services now exist.
-Order completion is the next proposed transaction. The
+Order completion is the next approved internal transaction. The
 [consumption report](ingredient-consumption-api-contract.md) and
 [shortage preview](inventory-shortage-api-contract.md) remain read-only estimates;
 their calculations must never themselves trigger deductions.
@@ -50,15 +50,19 @@ No model or migration change is assumed necessary for this first contract. If
 implementation discovers a real schema mismatch, stop and report it rather than
 silently expanding scope.
 
-## Decisions requiring approval
+## Approved decisions
 
-| Decision | Recommendation for the first internal slice | Status |
+The project owner approved all five recommendations on September 29, 2026.
+Implementation starts with request/result schemas and validation tests. This
+approval does not authorize public endpoints or changes to development data.
+
+| Decision | Approved rule for the first internal slice | Status |
 | --- | --- | --- |
-| Actor eligibility | Active same-restaurant owner or manager only; no staff permission yet. | Pending |
-| Order content semantics | Complete the current contents read under the order lock, not a client-supplied plan or an earlier preview. No claim of optimistic stale-review detection. | Pending |
-| Inactive menu/ingredient | Reject a new completion if any referenced menu or ingredient is inactive. Do not reject an otherwise valid replay solely for later inactivation. | Pending |
-| Completion time | Server/database-assigned aware timestamp at the successful completion update; no caller backdating. | Pending |
-| Replay after later changes | Return original movement evidence after current eligibility, order/history and ledger checks. Do not recalculate old consumption from current recipes. | Pending |
+| Actor eligibility | Active same-restaurant owner or manager only; no staff permission yet. | Approved |
+| Order content semantics | Complete the current contents read under the order lock, not a client-supplied plan or an earlier preview. No claim of optimistic stale-review detection. | Approved |
+| Inactive menu/ingredient | Reject a new completion if any referenced menu or ingredient is inactive. Do not reject an otherwise valid replay solely for later inactivation. | Approved |
+| Completion time | Server/database-assigned aware timestamp at the successful completion update; no caller backdating. | Approved |
+| Replay after later changes | Return original movement evidence after current eligibility, order/history and ledger checks. Do not recalculate old consumption from current recipes. | Approved |
 
 If the team requires completion of an explicitly reviewed item/recipe snapshot,
 agree a version or digest contract before implementation. A client retry key alone
@@ -68,9 +72,9 @@ Trusted restaurant/actor IDs are internal execution context, not authentication.
 Public write routes remain blocked until identity and restaurant authorization
 are separately implemented and approved. Agents remain read-only.
 
-## Proposed internal request and result
+## Internal request and result
 
-Proposed request fields:
+Request fields:
 
 | Field | Requirement |
 | --- | --- |
@@ -87,7 +91,7 @@ order ID and exact reason. Exclude the retry key. Use the existing deterministic
 sorted JSON/SHA-256 convention. Do not include mutable current balances, recipes
 or generated timestamps; that would break legitimate replay after later changes.
 
-Proposed immutable result: restaurant_id, order_id, operation_id, completed_at,
+Immutable result: restaurant_id, order_id, operation_id, completed_at,
 operation created_at and movements ordered by ingredient ID. Each movement carries
 movement_id, ingredient_id, exact negative four-place quantity_delta and saved unit.
 It describes the original completion evidence, never an original/current balance
@@ -133,7 +137,7 @@ Missing stock is unknown, not zero. Reject insufficient stock for any ingredient
 do not complete partially or allow negative stock. Units must match saved ledger
 units; no conversion or implicit opening/receipt is allowed.
 
-## Proposed transaction and lock protocol
+## Transaction and lock protocol
 
 One invocation operates on one order. No outer transaction, pending ORM work,
 connection-bound session, autocommit or unsupported isolation level is accepted.
@@ -250,9 +254,9 @@ development state before/after, delete only the created scratch database and run
 relevant unit/schema/API regressions plus the backend suite at the feature gate.
 Do not change migrations to force a test pass.
 
-## Proposed implementation sequence
+## Implementation sequence
 
-1. Review the pending decisions above and record explicit approval.
+1. Completed: project owner approved the five decisions above on September 29, 2026.
 2. Define the request/result contract and validation tests.
 3. Implement the smallest internal repository/service slice, reuse existing
    primitives where semantics match, and verify arithmetic/rollback.
@@ -260,6 +264,6 @@ Do not change migrations to force a test pass.
 5. Document the implemented contract and stop for the user's Git checkpoint.
 
 No public endpoint, auth implementation, development migration/activation,
-frontend/ML/agent change or Git operation is authorized by this proposal.
+frontend/ML/agent change or Git operation is authorized by this design.
 The protected local backend-progress.md remains unchanged and describes an obsolete
-Week 2 checkpoint; it is not the status source for this proposed Week 5 task.
+Week 2 checkpoint; it is not the status source for this Week 5 task.
