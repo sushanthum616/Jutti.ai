@@ -1,6 +1,40 @@
 # Inventory intelligence integration handoff
 
-## Live consumption checkpoint — September 29, 2026
+## Shortage adapter checkpoint — September 29, 2026
+
+On `feature/shortage-preview-adapter`, based on main at `3a15c0b`,
+[the new adapter](../frontend/src/features/inventory/shortageApi.ts) provides
+`getMenuItems(restaurantId, signal)` for scoped menu choices and
+`previewShortages(restaurantId, plan, signal)` for the calculation-only POST.
+The interactive menu-selection and preview UI are not implemented in this slice.
+
+The menu loader preserves inactive records, duplicate names under distinct IDs,
+saved text/category and exact prices. It rejects duplicate IDs and foreign scopes.
+The preview validates 1–100 distinct menu IDs and positive Int32 whole quantities
+before HTTP, then checks all returned fields and the exact echoed plan/order.
+It preserves large four-place aggregate strings, saved-stock bounds, UTC timestamps
+and explicit unknown-stock nulls. BigInt comparisons enforce stock/status consistency
+without rounding values or recomputing the backend's shortage formula. Empty
+ingredient lists and malformed responses fail rather than become an empty success.
+Both calls reuse the shared timeout/cancellation and safe HTTP error handling.
+
+Validation: **91 new contract tests; all 229 tests across nine files passed**,
+plus formatting, ESLint, TypeScript and production build. Tests use controlled
+responses, including malformed fields, wrong scope/plan, unknown versus zero stock,
+large decimals, invalid plans, HTTP errors, network/JSON failures, retry,
+cancellation and timeout. No browser UI changed; browser tests were not rerun
+locally. No live menu/shortage API verification is claimed for this checkpoint.
+No services, databases, dependencies or `AGENTS.md` were changed.
+
+**Next frontend step:** build the explicit manual menu plan using these scoped
+choices, show inactive status, validate whole quantities, and render sufficient,
+shortage and unknown stock distinctly. Keep submitted plan and saved timestamps
+visible. Clear results/cancel pending requests on restaurant or plan edits;
+preserve inputs for error correction and retry. Then add component/browser checks
+and separately verify the real API/dataset. Do not add dates, inferred forecasts,
+stock deductions, automatic purchases or menu prices as shortage costs.
+
+## Live consumption checkpoint — September 29, 2026 (historical)
 
 The merged usage screen passed real PostgreSQL → FastAPI → browser verification
 on desktop/mobile Chrome at application commit `d7040f3`. Exact quantities matched
