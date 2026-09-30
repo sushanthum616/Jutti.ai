@@ -1,4 +1,18 @@
-# Five-minute frontend capstone demo
+# Frontend capstone demonstrations
+
+## Current live review — September 29, 2026
+
+Start with [the inventory intelligence review walkthrough](inventory-intelligence-review.md#a-repeatable-review-demonstration).
+It covers real saved inventory, completed-sales summary, current-recipe usage and
+manual shortage preview, with source-value checks and a pending teammate review
+record.
+
+These four screens have recorded live verification; the sections below retain
+the earlier synthetic presentation and original inventory checklist. Forecast,
+finance, menu analytics and assistant views remain demos. A manual shortage plan
+is not an ML forecast, and a successful preview does not deduct stock.
+
+## Historical synthetic five-minute walkthrough
 
 Start in demo mode. Say: “This is the frontend checkpoint. Business screens use
 synthetic fixtures; the assistant is scripted. The backend connection screen uses
@@ -38,10 +52,11 @@ backend is not available, demonstrate the honest error/retry state instead.
 - [ ] Errors are never displayed as zero balances or empty successful results.
 - [ ] No secrets, private data, or generated dependency folders enter the PR.
 
-## Live inventory integration check
+## Original live inventory integration checklist (historical)
 
-This is a separate M1 check from the synthetic analytics walkthrough. It has not
-yet been run against a real database. Agree the intended local API/database with
+This checklist was written before live verification. Its original pending state
+is superseded by [the inventory report](live-inventory-verification.md) and the
+[current review packet](inventory-intelligence-review.md). Agree the intended local API/database with
 the backend owner before using it; no schema change or operational write is needed.
 
 1. Confirm backend startup, an intended restaurant/dataset, and CORS for the exact
