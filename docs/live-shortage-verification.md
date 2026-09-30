@@ -4,7 +4,11 @@
 
 Frontend implementation: `a8f4436`; browser/layout checkpoint: `0c2c448`, on
 `feature/shortage-preview-adapter` based on main `3a15c0b`. PR #50 remained open,
-so related UI work continued on that same feature branch.
+so related UI work continued on that same feature branch. It merged during this
+work; the three new checkpoints were preserved on `feature/shortage-preview-ui`,
+local main was fast-forwarded to `a08f019`, and that main was merged into the new
+branch. Upstream changes were consumption evidence/docs; tested application files
+were unchanged by synchronization.
 
 The new `/inventory/shortages` screen provides a manual menu plan, whole-quantity
 validation, add/remove controls, explicit inactive status and a calculation-only
