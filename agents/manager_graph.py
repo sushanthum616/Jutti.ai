@@ -20,10 +20,10 @@ EMPTY_RESPONSE_FALLBACK = (
 )
 
 
-def build_system_prompt(now: datetime | None = None) -> str:
+def build_system_prompt(now: datetime | None = None, timezone: str | None = None) -> str:
     """Rebuilt on every turn so the date is always current. The model has no
     clock of its own; without this it can't resolve "today" or "last week"."""
-    tz = ZoneInfo(os.environ.get("RESTROPILOT_TIMEZONE", "America/Los_Angeles"))
+    tz = ZoneInfo(timezone or os.environ.get("RESTROPILOT_TIMEZONE", "America/Los_Angeles"))
     today = (now or datetime.now(tz)).astimezone(tz).date()
     return (
         "You are RestroPilot's restaurant manager assistant.\n"

@@ -47,3 +47,26 @@ python -B -m pytest -p no:cacheprovider agents/tests -q
 
 Unit tests fake the backend with `httpx.MockTransport`; they need neither the
 database nor Ollama, and do not prove live integration.
+
+## Routing evaluation
+
+Measures whether the model picks the right tool (or no tool) with the right
+dates, over a fixed set of labeled questions. It needs Ollama but not the
+backend: only the model's first decision is graded, and tools are never executed.
+
+```sh
+python -m agents.evals.routing_eval --repeats 3
+python -m agents.evals.routing_eval --repeats 3 --output agents/evals/results/<name>.json
+```
+
+- **pass^k**: the question was answered correctly in all k repeats. This is the
+  reliability bar that matters for a manager-facing answer.
+- **pass@k**: correct in at least one repeat.
+- **dev** questions may be used to guide improvements. **held_out** questions
+  must never be tuned against; they show whether an improvement generalizes.
+- "Today" is fixed to Saturday 2026-09-26 in America/Los_Angeles, so results
+  are comparable across runs and machines.
+- Empty replies, malformed tool calls (including tool-call JSON written as
+  text), and model errors all count as misses and are reported separately.
+
+Saved runs in `agents/evals/results/` are baselines for before/after comparisons.
