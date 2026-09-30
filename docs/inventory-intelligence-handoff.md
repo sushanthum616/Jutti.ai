@@ -1,6 +1,24 @@
 # Inventory intelligence integration handoff
 
-## Shortage adapter checkpoint — September 29, 2026
+## Shortage UI and live verification — September 29, 2026
+
+The `/inventory/shortages` screen now consumes the validated menu/preview adapters:
+manual add/remove plan, whole quantities, inactive labels, explicit submitted plan,
+exact requirements/balances/shortages and saved timestamps. Unknown stock remains
+unknown. Edits and restaurant changes invalidate old results; failures preserve
+inputs and offer retry. All 244 frontend tests and 26 desktop/mobile browser tests
+passed, with axe checks and screenshot inspection.
+
+Real PostgreSQL → FastAPI → browser verification also passed on both viewports
+using the unchanged migrated synthetic demo: 60 Rice Sides required 6000.0000 g
+rice against 5000.0000 g saved stock, producing 1000.0000 g shortage. Database
+snapshots matched before/after. See [the evidence and limitations](live-shortage-verification.md).
+
+Next: teammate review and demonstration of consumption plus shortage preview,
+then agree the next scoped integration. Agent consumers and overall milestone
+acceptance remain separate. Earlier sections below preserve historical status.
+
+## Shortage adapter checkpoint — September 29, 2026 (historical)
 
 On `feature/shortage-preview-adapter`, based on main at `3a15c0b`,
 [the new adapter](../frontend/src/features/inventory/shortageApi.ts) provides

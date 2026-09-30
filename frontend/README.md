@@ -35,6 +35,10 @@ for `npm ci`; fonts and fixtures then load locally.
   exact ingredient quantities and saved units from completed orders using current
   recipes. Includes loading, empty, error, retry and refresh states; editing context
   clears obsolete results. This estimate never deducts saved stock.
+- **Shortage preview** (`/inventory/shortages`): manual scoped menu selection,
+  whole quantities and exact ingredient requirements compared with saved stock.
+  Shows sufficient/shortage/unknown status and saved timestamps; never reserves
+  or deducts stock. Edits clear results; failures retain the plan for retry.
 - **Inventory demo** (`/inventory`): search, category and attention filters, stock/usage/waste tabs,
   ingredient detail, projected shortage, export.
 - **Finance:** revenue, gross/operating profit, period comparison, expense mix,
@@ -62,13 +66,17 @@ Recent orders and menu performance are illustrative subsets, not the complete
 ledger behind the dashboard aggregates. Fixture comparisons and model evaluation
 values are demonstrations, not measured production performance.
 
-**Live dashboard, Live inventory, Estimated usage and Backend connection always call the real API**, even in demo mode.
+**Live dashboard, Live inventory, Estimated usage, Shortage preview and Backend connection always call the real API**, even in demo mode.
 Live inventory loads the restaurant list on entry, then loads ingredients and
 balances after selection. Connection starts only after **Test connection**.
 Live dashboard waits for a restaurant and both date inputs before requesting a
 summary. Dates are inclusive local calendar dates, with a maximum range of 366
 days. Editing dates clears previous totals; switching restaurants resets dates.
 Estimated usage uses the same date rules and waits for explicit submission.
+Shortage preview loads scoped menu choices after restaurant selection, then sends
+its calculation-only POST only after an explicit valid manual plan. It has no dates
+or forecast inference. Results use current recipes and saved balances, which may
+be old; unknown stock never becomes zero. See [the live shortage evidence](../docs/live-shortage-verification.md).
 Selection is shared between these screens for the current page session; reloading
 the browser clears it. Analytics remain in their separate demo context.
 The URL defaults
