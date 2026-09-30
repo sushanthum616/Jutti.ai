@@ -1,5 +1,29 @@
 # Inventory intelligence integration handoff
 
+## Frontend adapter checkpoint — September 29, 2026
+
+On `feature/consumption-adapter`, based on main at `4cfeead`, the first frontend
+slice adds [the consumption adapter](../frontend/src/features/inventory/consumptionApi.ts)
+and [its contract tests](../frontend/tests/ingredientConsumption.test.ts).
+`getIngredientConsumption(restaurantId, period, signal)` reuses the dashboard's
+explicit date validator and the shared HTTP client. It validates all six response
+fields, unique ingredient IDs, matching restaurant/dates, saved text/units and
+positive four-place decimal strings without imposing a saved-balance size limit.
+Empty usage remains a valid contextual result; failed reads never become empty
+or demo data. Caller cancellation and the shared 15-second timeout are covered.
+
+Validation: **55 new tests; 125 total tests across seven files passed**, plus
+formatting, ESLint, TypeScript and the production build. Responses were controlled
+test fixtures; this is not evidence of live API/database integration. Existing
+UI/client code, dependencies, backend and database were unchanged; no services
+were started or packages installed for this slice. `AGENTS.md` is excluded.
+
+**Next frontend step:** wire this adapter to an explicitly labelled current-recipe
+usage view with shared restaurant selection, date inputs, loading/empty/error
+states, retry and stale-request protection. Then verify the real API flow. The
+shortage-preview adapter/UI and agent consumers remain pending. The checklist
+below spans both endpoints and is not complete merely because this adapter passes.
+
 ## Current checkpoint
 
 Reviewed against main at b0b3b96 (PR #36), 2026-09-27.
