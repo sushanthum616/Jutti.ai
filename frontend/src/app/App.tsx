@@ -14,6 +14,9 @@ const Finance = lazy(() => import('../features/finance/FinancePage'));
 const LiveConsumption = lazy(
   () => import('../features/inventory/LiveConsumptionPage'),
 );
+const LiveShortage = lazy(
+  () => import('../features/inventory/LiveShortagePage'),
+);
 const Forecast = lazy(() => import('../features/forecast/ForecastPage'));
 const Menu = lazy(() => import('../features/menu/MenuPage'));
 const Orders = lazy(() => import('../features/orders/OrdersPage'));
@@ -63,6 +66,7 @@ export default function App() {
                   path="inventory/consumption"
                   element={<LiveConsumption />}
                 />
+                <Route path="inventory/shortages" element={<LiveShortage />} />
                 <Route path="finance" element={<Finance />} />
                 <Route path="forecast" element={<Forecast />} />
                 <Route path="menu" element={<Menu />} />
