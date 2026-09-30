@@ -1,6 +1,19 @@
 # Inventory intelligence integration handoff
 
-## Frontend usage UI checkpoint — September 29, 2026
+## Live consumption checkpoint — September 29, 2026
+
+The merged usage screen passed real PostgreSQL → FastAPI → browser verification
+on desktop/mobile Chrome at application commit `d7040f3`. Exact quantities matched
+independent SQL; CORS, refresh, empty periods, error/retry and shared selection
+passed. All database records/schema/sequences were unchanged during the browser
+check. The isolated demo was first upgraded to `0278b1d6bd85`, preserving its 21
+synthetic records. See [the complete evidence and limits](live-consumption-verification.md).
+
+Next frontend slice: the planned-demand shortage-preview adapter and scoped menu
+selection, followed by its UI. Agent consumers and overall milestone acceptance
+remain separate. Earlier checkpoints below preserve historical status.
+
+## Frontend usage UI checkpoint — September 29, 2026 (historical)
 
 The consumption adapter now feeds the **Estimated usage** screen at
 `/inventory/consumption`, linked from navigation and Live inventory. It shares
