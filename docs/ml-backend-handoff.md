@@ -6,6 +6,14 @@ Backend coordination: Sushant Humagain
 Reviewed implementation checkpoint: `019d44d` (PR #44)  
 Status: **Proposal for teammate review; dataset and API decisions are pending.**
 
+**September 29 update:** The backend owner approved the separate 2025 synthetic
+dataset using restaurant 1 and items 1–2, America/Los_Angeles dates, complete daily
+coverage and the specified seeded process. Generation and evaluation are now
+recorded in [the aligned dataset delivery](ml-aligned-demo.md). That delivery
+supersedes the pending synthetic-dataset choices below; the original proposal is
+retained as history. Real-data coverage, forecast API and forecast-to-plan policy
+remain pending. Backend owns the future PostgreSQL export; ML adds no DB adapter.
+
 ## Purpose and first delivery
 
 Connect the existing offline model to trustworthy restaurant sales history and
@@ -193,4 +201,3 @@ Forecast API agreement reviewer/date: **Pending**
 - [Inventory intelligence handoff](inventory-intelligence-handoff.md)
 - [Shortage-preview contract](inventory-shortage-api-contract.md)
 - [ML setup and commands](../ml/README.md)
-
