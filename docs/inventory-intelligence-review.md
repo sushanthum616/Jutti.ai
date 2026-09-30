@@ -2,6 +2,7 @@
 
 Prepared September 29, 2026 against main `a8a58a6`, after pulling the merged
 [shortage UI PR #52](https://github.com/sushanthum616/RestroPilot/pull/52).
+Synchronized with main `8886b61` after the aligned ML dataset delivery merged.
 This is a review packet, not a record of teammate approval. No meeting, message,
 GitHub issue or milestone has been created by preparing it.
 
@@ -112,9 +113,11 @@ order UI requires its own component/browser and live evidence.
 - **Backend/database:** existing order/item reads have no server pagination,
   date/status filters, embedded names or totals. Confirm dataset/CORS for the live
   check; agree a new contract before presenting filtered server coverage or totals.
-- **ML/data + backend:** [forecast integration](ml-backend-handoff.md) still needs
-  mapped data/history, provenance and a forecast HTTP contract. Do not round
-  fractional model predictions into the manual shortage plan automatically.
+- **ML/data + backend:** the approved two-item synthetic dataset and offline
+  evaluation are now delivered in [the aligned dataset report](ml-aligned-demo.md).
+  [Forecast integration](ml-backend-handoff.md) still needs the HTTP contract,
+  serving/history lifecycle, real-data coverage and forecast-to-plan policy.
+  Do not round fractional predictions into the manual shortage plan automatically.
 - **Backend/database:** [order completion](order-completion-design.md) is approved
   internal design; `backend/app/main.py` currently registers order reads, not a
   public completion endpoint. Other stock writers are internal services. Public
