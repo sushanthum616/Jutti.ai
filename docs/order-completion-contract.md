@@ -1,6 +1,133 @@
 # Internal order-completion contract
 
-## Pure-calculation checkpoint — September 29, 2026
+## Atomic transaction checkpoint — September 30, 2026
+
+Branch: `feature/order-completion`. Milestone #2A — Inventory Intelligence;
+project stage Week 5. Implements the approved internal design in
+[order-completion-design.md](order-completion-design.md).
+
+**Implemented:** `record_order_completion(session, restaurant_id,
+recorded_by_user_id, request)` in `app.services.order_completion`, with SQL in
+`app.repositories.order_completion`. This is a trusted internal service, not a
+public API or an authentication mechanism.
+
+### Transaction behavior
+
+- Requires a fresh engine-bound PostgreSQL session and owns one READ COMMITTED
+  transaction. Rejects pending ORM work, outer transactions, connection-bound
+  sessions, autocommit and unsupported isolation. Revalidates strict context IDs
+  and the request before writes.
+- Requires an active same-restaurant owner or manager. Claims a scoped retry key
+  before ingredient locks; the existing partial order-consumption uniqueness also
+  prevents a second completion under another key.
+- Locks the actor FOR SHARE and the order FOR NO KEY UPDATE. For a new completion,
+  loads every order line, locks referenced menu parents in increasing ID order,
+  loads their recipes, then locks all ingredient parents followed by their balances
+  in deterministic order. Children are not filtered by tenant in ways that hide
+  inconsistent scope.
+- Uses the current locked order and recipes, exact Decimal requirements and
+  reviewed, initialized, reconciled stock. Rejects inactive menus/ingredients,
+  unknown stock, inconsistent records and any insufficient ingredient. Validates
+  the full balance set before applying deductions.
+- Writes one negative movement per ingredient, updates balances and timestamps,
+  and marks the order completed with database `clock_timestamp()`. Preserves
+  order attribution, order lines and sale prices. Reconciles again and validates
+  the result before one commit. Any failure rolls back the whole transaction.
+
+Compatible future order-line writers must lock the Order parent before changing
+children; recipe writers must lock the MenuItem parent. These locks do not protect
+against arbitrary SQL that ignores the protocol. There is no optimistic check
+against an earlier reviewed preview.
+
+### Retry and errors
+
+The version-1 SHA-256 fingerprint binds the kind, restaurant, actor, order and exact
+reason, excluding the retry key. A matching retry returns original saved IDs,
+timestamps and negative movements after current eligibility, order/history and
+ledger checks. It does not recalculate edited recipes or deduct stock again.
+Later menu/ingredient inactivation alone does not reject a valid replay.
+
+Changed content under the same key is `idempotency_conflict`; another key for an
+already consumed order is `already_consumed`. Legacy completed orders, cancelled
+orders, malformed history and ledger discrepancies are rejected without repair.
+Current non-order reversal services continue rejecting order consumption.
+
+Database deadlocks, serialization failures and lock timeouts become the safe
+`transaction_retry_required` code after rollback. Other DBAPI failures become
+`database_error`. No raw database exception is exposed by the service and no
+automatic retry runs. A caller can deliberately retry a transient failure using
+the same key. Invalid request/context representations raise Pydantic validation
+errors; a future HTTP boundary must map these without disclosing internal inputs.
+
+Saved movements are the evidence. The schema does not independently prove that
+administrative tampering has not removed movements and repaired balances.
+
+### Verified examples and limits
+
+The synthetic two-bowl/one-rice-side completion deducts 400.0000/200.0000/100.0000
+grams from 5000/3000/2000, leaving 4600/2800/1900. Exact depletion to zero is
+permitted. Replays remain valid after later stock use makes another deduction
+impossible.
+
+The report-compatibility case preserves the fixture's recorded prices (two bowls
+at 12.00 and one side at 4.00): one completed order and 28.00 recorded revenue on
+the completion's local calendar day. Read-only sales and usage requests cause no
+further deduction. Current-recipe usage estimates can later differ from immutable
+ledger evidence after recipe edits.
+
+No public completion endpoint, authentication, order cancellation/return workflow,
+development database upgrade or stock activation is included. No model, migration,
+dependency, frontend, ML or agent files changed. This does not complete Milestone
+#2A. The protected local progress tracker and presentations remain untouched.
+
+### Verification
+
+Final isolated database: `restropilot_seed_test_completion_d97b6ea9b31e`.
+The existing migrations applied successfully through `0278b1d6bd85`.
+Verified all 11 application tables: restaurants, users, menu_items, ingredients,
+recipe_items, inventory, orders, order_items, expenses, inventory_operations and
+inventory_movements, plus migration metadata in alembic_version.
+
+- Completion PostgreSQL cases: **66 passed in 32.16 seconds**.
+- Full backend suite: **2,854 passed, 2 warnings in 175.07 seconds**.
+- Coverage includes exact deductions, replay after recipe/eligibility/stock changes,
+  key conflicts, foreign-scoped records, unknown/uninitialized/insufficient stock,
+  corrupt history, transaction-boundary failures, concurrent completions and other
+  stock writers, compatible parent-locked edits, safe lock-timeout rollback/retry,
+  hostile Decimal contexts and read-only report compatibility.
+- The two existing warnings concern Starlette's httpx TestClient integration and
+  the deprecated AnyIO BlockingPortal alias. No dependency was changed.
+- The scratch application tables were empty after tests. The runner deleted only
+  its own temporary database and confirmed its absence.
+- Development remained at `21719c1643d3`, with nine application tables and
+  21 application records. Its before/after schema, record and sequence-state
+  fingerprint was identical:
+  `3c0eb450a4acc0fdb2dedafd4b912e880bd85e6f214ce0e4e46c99b57d240942`.
+  Development was not upgraded, seeded, opened for stock writes or otherwise changed.
+- An earlier full run exceeded the verifier's five-minute timeout; its scratch
+  database was cleaned and development rechecked. A subsequent earlier-code run
+  passed 2,849 tests. The final run above includes all five added safe-error tests.
+  One final-run launcher attempt omitted the backend import path and exited before
+  database work; setting PYTHONPATH corrected that invocation.
+
+Run from backend with a separately authorized, freshly migrated, empty local
+scratch database configured privately as RESTROPILOT_TEST_DATABASE_URL:
+
+```bash
+.venv/bin/python -B -m pytest -p no:cacheprovider tests/test_order_completion_postgres.py -q
+.venv/bin/python -B -m pytest -p no:cacheprovider -q
+```
+
+The PostgreSQL fixture requires a local database name beginning
+`restropilot_seed_test_`, matching migration/schema and empty application tables.
+It must never target development. Without that test URL, PostgreSQL tests skip;
+such a run alone is not this integration evidence.
+
+**Next:** owner reviews and commits this verified internal feature, then pushes
+the coherent feature branch for PR review. No Git operations were performed by
+the assistant.
+
+## Pure-calculation checkpoint — September 29, 2026 (historical)
 
 Implemented `calculate_order_requirements` in
 `app.services.order_completion`, following schema commit `9c24c0d`.
