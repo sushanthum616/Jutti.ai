@@ -1,5 +1,15 @@
 # Live orders frontend checkpoint
 
+## Synchronization — October 3, 2026
+
+Pulled main `256d5d0` after review PR #55 and internal order-completion PR #56
+merged, then merged it into `feature/live-orders-adapter` without conflicts or
+rewriting history. The two existing adapter/documentation commits were preserved.
+The read schemas/routes remain unchanged. [Internal order completion](order-completion-contract.md)
+is now implemented, but no public completion route is registered; this frontend
+slice still performs only reads. The full frontend quality checks below were
+rerun after synchronization and passed again.
+
 ## Adapter delivery — September 29, 2026
 
 Branch: `feature/live-orders-adapter`, based on main `8886b61`.
@@ -72,6 +82,6 @@ and label controlled tests separately from live evidence.
 
 Backend coordination remains required for any richer response, server pagination,
 filters, totals or public order-completion route. Existing endpoints have none of
-those capabilities. The approved internal completion design does not itself
+those capabilities. The implemented internal completion service does not itself
 provide a frontend write contract. Team review of the inventory slice remains
 separate from this next frontend task.
