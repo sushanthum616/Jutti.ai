@@ -103,7 +103,12 @@ export default function ForecastPage() {
               <ForecastChart data={data.series} />
               <details className="chart-details">
                 <summary>View forecast data</summary>
-                <div className="table-scroll">
+                <div
+                  className="table-scroll"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Forecast details"
+                >
                   <table>
                     <thead>
                       <tr>
@@ -185,7 +190,12 @@ export default function ForecastPage() {
               </Link>
             }
           >
-            <div className="table-scroll">
+            <div
+              className="table-scroll"
+              tabIndex={0}
+              role="region"
+              aria-label="Forecast details"
+            >
               <table>
                 <thead>
                   <tr>

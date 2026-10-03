@@ -33,7 +33,7 @@ export default function DashboardPage() {
       <PageHeading
         eyebrow="YOUR RESTAURANT, AT A GLANCE"
         title="A fresh perspective on your day."
-        description="Less guesswork. More good decisions. Here’s how things are looking."
+        description="Track sales, review your menu, and prepare for service. This overview uses sample data."
         action={
           <button
             className="button"
@@ -75,12 +75,14 @@ export default function DashboardPage() {
               action={
                 <div className="segmented" aria-label="Chart metric">
                   <button
+                    aria-pressed={metric === 'revenue'}
                     className={metric === 'revenue' ? 'selected' : ''}
                     onClick={() => setMetric('revenue')}
                   >
                     Revenue
                   </button>
                   <button
+                    aria-pressed={metric === 'orders'}
                     className={metric === 'orders' ? 'selected' : ''}
                     onClick={() => setMetric('orders')}
                   >
@@ -148,7 +150,9 @@ export default function DashboardPage() {
                       <th>Orders</th>
                       <th>Revenue</th>
                       <th>Margin</th>
-                      <th aria-label="Details" />
+                      <th>
+                        <span className="sr-only">Details</span>
+                      </th>
                     </tr>
                   </thead>
                   <tbody>

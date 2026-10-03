@@ -18,9 +18,9 @@ import {
   Sparkles,
   UtensilsCrossed,
   Wallet,
-  X,
 } from 'lucide-react';
 import { Badge, Modal, SearchInput } from '../components/UI';
+import ThemeSelect from './ThemeSelect';
 import { isDemo } from '../services/apiClient';
 import { usePeriod } from './period';
 import { useRestaurant } from './restaurantContext';
@@ -38,6 +38,18 @@ const navigation = [
 ];
 export default function Shell() {
   const [mobile, setMobile] = useState(false);
+  const [compact, setCompact] = useState(
+    () => window.matchMedia('(max-width: 1024px)').matches,
+  );
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 1024px)');
+    const update = () => {
+      setCompact(media.matches);
+      setMobile(false);
+    };
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
   const [search, setSearch] = useState(false);
   const [query, setQuery] = useState('');
   const [notifications, setNotifications] = useState(false);
@@ -81,131 +93,135 @@ export default function Shell() {
     setSearch(false);
     setNotifications(false);
   };
+  const sidebarContent = (
+    <>
+      <NavLink to="/" className="brand" onClick={() => setMobile(false)}>
+        <span className="brand-icon">
+          <UtensilsCrossed size={21} />
+        </span>
+        <span>
+          restro<span className="brand-light">pilot</span>
+          <span className="brand-dot">.</span>
+        </span>
+      </NavLink>
+      <div className="workspace">
+        <div className="restaurant-icon">
+          <UtensilsCrossed size={18} />
+        </div>
+        <div>
+          <strong>
+            {liveView
+              ? (restaurant?.name ?? 'Choose a restaurant')
+              : isDemo
+                ? 'The Olive Table'
+                : 'Restaurant workspace'}
+          </strong>
+          <small>
+            {liveView
+              ? 'Read-only backend data'
+              : isDemo
+                ? 'Demo restaurant'
+                : 'Backend integration'}
+          </small>
+        </div>
+        <span className="workspace-dot" />
+      </div>
+      <p className="nav-label">WORKSPACE</p>
+      <nav aria-label="Main navigation">
+        {navigation.map((n) => (
+          <NavLink
+            end
+            to={n.to}
+            key={n.to}
+            onClick={() => setMobile(false)}
+            className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+          >
+            <n.icon size={18} />
+            <span>{n.label}</span>
+            {n.to === '/inventory' && isDemo && (
+              <span className="nav-count">3</span>
+            )}
+          </NavLink>
+        ))}
+      </nav>
+      <p className="nav-label intelligence-label">INTELLIGENCE</p>
+      <NavLink
+        to="/assistant"
+        onClick={() => setMobile(false)}
+        className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+      >
+        <Sparkles size={18} />
+        <span>Ask RestroPilot</span>
+        <span className="ai-tag">AI</span>
+      </NavLink>
+      <div className="sidebar-bottom">
+        <div className="sidebar-note">
+          <span className="tiny-spark">
+            <Sparkles size={16} />
+          </span>
+          <strong>A little clarity. A better day.</strong>
+          <p>Your restaurant’s next good decision starts here.</p>
+          <button onClick={() => go('/assistant')}>
+            Let’s take a look <ArrowUpRight size={15} />
+          </button>
+        </div>
+        <button
+          className="nav-link"
+          onClick={() => {
+            setMobile(false);
+            setGuide(true);
+          }}
+        >
+          <BookOpen size={18} />
+          Getting started
+        </button>
+        <NavLink
+          to="/connection"
+          onClick={() => setMobile(false)}
+          className="nav-link"
+        >
+          <Database size={18} />
+          Backend connection
+        </NavLink>
+        <div className="profile">
+          <span className="avatar">RP</span>
+          <div>
+            <strong>Restaurant manager</strong>
+            <small>
+              {liveView
+                ? 'Local workspace'
+                : isDemo
+                  ? 'Demo workspace'
+                  : 'Local workspace'}
+            </small>
+          </div>
+        </div>
+      </div>
+    </>
+  );
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
-      {mobile && (
-        <button
-          className="sidebar-backdrop"
-          aria-label="Close navigation"
-          onClick={() => setMobile(false)}
-        />
+      {!compact && <aside className="sidebar">{sidebarContent}</aside>}
+      {compact && mobile && (
+        <Modal
+          title="Navigation"
+          className="navigation-drawer"
+          onClose={() => setMobile(false)}
+        >
+          <div className="sidebar-mobile-content">{sidebarContent}</div>
+        </Modal>
       )}
-      <aside className={`sidebar ${mobile ? 'open' : ''}`}>
-        <NavLink to="/" className="brand" onClick={() => setMobile(false)}>
-          <span className="brand-icon">
-            <UtensilsCrossed size={21} />
-          </span>
-          <span>
-            restro<span className="brand-light">pilot</span>
-            <span className="brand-dot">.</span>
-          </span>
-        </NavLink>
-        <button
-          className="mobile-close icon-button"
-          onClick={() => setMobile(false)}
-          aria-label="Close navigation"
-        >
-          <X />
-        </button>
-        <div className="workspace">
-          <div className="restaurant-icon">
-            <UtensilsCrossed size={18} />
-          </div>
-          <div>
-            <strong>
-              {liveView
-                ? (restaurant?.name ?? 'Choose a restaurant')
-                : isDemo
-                  ? 'The Olive Table'
-                  : 'Restaurant workspace'}
-            </strong>
-            <small>
-              {liveView
-                ? 'Read-only backend data'
-                : isDemo
-                  ? 'Demo restaurant'
-                  : 'Backend integration'}
-            </small>
-          </div>
-          <span className="workspace-dot" />
-        </div>
-        <p className="nav-label">WORKSPACE</p>
-        <nav aria-label="Main navigation">
-          {navigation.map((n) => (
-            <NavLink
-              end
-              to={n.to}
-              key={n.to}
-              onClick={() => setMobile(false)}
-              className={({ isActive }) =>
-                `nav-link ${isActive ? 'active' : ''}`
-              }
-            >
-              <n.icon size={18} />
-              <span>{n.label}</span>
-              {n.to === '/inventory' && isDemo && (
-                <span className="nav-count">3</span>
-              )}
-            </NavLink>
-          ))}
-        </nav>
-        <p className="nav-label intelligence-label">INTELLIGENCE</p>
-        <NavLink
-          to="/assistant"
-          onClick={() => setMobile(false)}
-          className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-        >
-          <Sparkles size={18} />
-          <span>Ask RestroPilot</span>
-          <span className="ai-tag">AI</span>
-        </NavLink>
-        <div className="sidebar-bottom">
-          <div className="sidebar-note">
-            <span className="tiny-spark">
-              <Sparkles size={16} />
-            </span>
-            <strong>A little clarity. A better day.</strong>
-            <p>Your restaurant’s next good decision starts here.</p>
-            <button onClick={() => go('/assistant')}>
-              Let’s take a look <ArrowUpRight size={15} />
-            </button>
-          </div>
-          <button className="nav-link" onClick={() => setGuide(true)}>
-            <BookOpen size={18} />
-            Getting started
-          </button>
-          <NavLink
-            to="/connection"
-            onClick={() => setMobile(false)}
-            className="nav-link"
-          >
-            <Database size={18} />
-            Backend connection
-          </NavLink>
-          <div className="profile">
-            <span className="avatar">RP</span>
-            <div>
-              <strong>Restaurant manager</strong>
-              <small>
-                {liveView
-                  ? 'Local workspace'
-                  : isDemo
-                    ? 'Demo workspace'
-                    : 'Local workspace'}
-              </small>
-            </div>
-          </div>
-        </div>
-      </aside>
       <div className="main-shell">
         <header className="topbar">
           <div className="breadcrumb">
             <button
               className="icon-button mobile-menu"
               aria-label="Open navigation"
+              aria-expanded={mobile}
+              aria-haspopup="dialog"
               onClick={() => setMobile(true)}
             >
               <Menu size={20} />
@@ -215,6 +231,7 @@ export default function Shell() {
             <strong>{active}</strong>
           </div>
           <div className="topbar-actions">
+            <ThemeSelect />
             <button
               className="global-search"
               aria-label="Search workspace"
@@ -238,7 +255,7 @@ export default function Shell() {
             <span className="avatar small">RP</span>
           </div>
         </header>
-        <main id="main-content">
+        <main id="main-content" tabIndex={-1}>
           <div className="context-row">
             <span className="context-label">
               <span className="live-dot" />

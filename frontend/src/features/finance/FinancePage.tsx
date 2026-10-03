@@ -92,7 +92,12 @@ export default function FinancePage() {
               title="Operating expenses"
               subtitle="The costs behind your service"
             >
-              <div className="table-scroll">
+              <div
+                className="table-scroll"
+                tabIndex={0}
+                role="region"
+                aria-label="Profit and loss details"
+              >
                 <table>
                   <thead>
                     <tr>

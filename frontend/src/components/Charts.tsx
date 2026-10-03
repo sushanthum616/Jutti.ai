@@ -16,8 +16,15 @@ import {
 } from 'recharts';
 import type { Dashboard, Forecast } from '../types/contracts';
 import { compactCurrency, shortDate, currency } from '../utils/format';
-const grid = '#eeefeb';
-const tick = { fontSize: 11, fill: '#697565' };
+const grid = 'var(--chart-grid)';
+const tick = { fontSize: 12, fill: 'var(--muted)' };
+const tooltipStyle = {
+  backgroundColor: 'var(--surface)',
+  color: 'var(--text)',
+  border: '1px solid var(--line)',
+  borderRadius: 12,
+  fontSize: 12,
+};
 export function RevenueChart({
   data,
   metric = 'revenue',
@@ -64,18 +71,14 @@ export function RevenueChart({
               metric === 'orders' ? v : currency(Number(v)),
               name,
             ]}
-            contentStyle={{
-              borderRadius: 12,
-              border: '1px solid #e6e8e1',
-              fontSize: 12,
-            }}
+            contentStyle={tooltipStyle}
           />
           {metric === 'revenue' && (
             <Area
               type="monotone"
               dataKey="previous"
               name="Previous period"
-              stroke="#b8c5c0"
+              stroke="var(--chart-previous)"
               strokeWidth={2}
               strokeDasharray="5 5"
               fill="transparent"
@@ -123,10 +126,7 @@ export function ChannelChart({
                 <Cell fill={d.color} key={d.name} />
               ))}
             </Pie>
-            <Tooltip
-              formatter={(v) => `${v}%`}
-              contentStyle={{ borderRadius: 10, fontSize: 12 }}
-            />
+            <Tooltip formatter={(v) => `${v}%`} contentStyle={tooltipStyle} />
           </PieChart>
         </ResponsiveContainer>
         <div className="donut-center">
@@ -174,12 +174,12 @@ export function ForecastChart({ data }: { data: Forecast['series'] }) {
           <YAxis tick={tick} axisLine={false} tickLine={false} />
           <Tooltip
             labelFormatter={(v) => shortDate(String(v))}
-            contentStyle={{ borderRadius: 12, fontSize: 12 }}
+            contentStyle={tooltipStyle}
           />
           <Bar
             dataKey="historical"
             name="Last week"
-            fill="#e7ece7"
+            fill="var(--chart-bar)"
             radius={[5, 5, 0, 0]}
             barSize={36}
           />
@@ -216,7 +216,11 @@ export function ExpenseChart({
   data: { category: string; amount: string; color: string }[];
 }) {
   return (
-    <div className="expense-chart" aria-label="Operating expenses by category">
+    <div
+      className="expense-chart"
+      role="group"
+      aria-label="Operating expenses by category"
+    >
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={data.map((d) => ({ ...d, amount: Number(d.amount) }))}
@@ -232,7 +236,10 @@ export function ExpenseChart({
             tick={tick}
             width={80}
           />
-          <Tooltip formatter={(v) => currency(Number(v))} />
+          <Tooltip
+            contentStyle={tooltipStyle}
+            formatter={(v) => currency(Number(v))}
+          />
           <Bar dataKey="amount" barSize={22} radius={[0, 5, 5, 0]}>
             {data.map((d) => (
               <Cell key={d.category} fill={d.color} />
@@ -247,7 +254,12 @@ export function TrendData({ data }: { data: Dashboard['trend'] }) {
   return (
     <details className="chart-details">
       <summary>View chart data</summary>
-      <div className="table-scroll">
+      <div
+        className="table-scroll"
+        tabIndex={0}
+        role="region"
+        aria-label="Chart data"
+      >
         <table>
           <thead>
             <tr>
