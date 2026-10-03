@@ -1,5 +1,9 @@
 # Inventory intelligence integration handoff
 
+Current teammate review: [walkthrough, acceptance record and next frontend scope](inventory-intelligence-review.md).
+The read-only consumers are merged; team review entries remain pending until the
+people named in that record confirm them.
+
 ## Shortage UI and live verification — September 29, 2026
 
 The `/inventory/shortages` screen now consumes the validated menu/preview adapters:

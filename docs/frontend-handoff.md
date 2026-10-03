@@ -6,17 +6,18 @@ UI and real order API demonstration remain the next step.
 
 ## Current handoff checkpoint
 
-**2026-09-27:** The team has confirmed Milestone #1 accepted. The backend's
-consumption estimate and planned-demand shortage preview are now merged and
-verified. Their frontend and agent consumers remain pending; use the
-[inventory intelligence handoff](inventory-intelligence-handoff.md) for the next
-scoped integration task, owner responsibilities and acceptance checks.
+**2026-09-29, main `a8a58a6`:** Consumption and manual shortage preview frontend
+consumers are merged and have recorded live database/API/browser verification.
+[PR #52](https://github.com/sushanthum616/RestroPilot/pull/52) passed frontend and
+backend CI. Use the [review packet](inventory-intelligence-review.md) for a repeatable
+team demonstration, pending owner decisions and the next live-orders adapter scope.
+The [inventory intelligence handoff](inventory-intelligence-handoff.md) preserves
+contracts and detailed implementation checkpoints.
 
-The recovery/dashboard sections below preserve earlier checkpoints and their
-then-pending work; they are not current claims that M1 remains incomplete.
-Keep existing live dashboard and live inventory behavior intact while adding the
-new consumers. The protected local backend progress tracker still describes an
-older migration blocker and remains unchanged by this documentation task.
+M1 was accepted by the team on September 27. Acceptance of the broader inventory
+milestone and agent consumers is separate; neither is established by the frontend
+PR merge. Recovery/dashboard sections below are historical, including their
+then-pending work. The protected local backend progress tracker remains unchanged.
 
 The dashboard backend and React consumer merged through
 [PR #31](https://github.com/sushanthum616/RestroPilot/pull/31). Its final feature
