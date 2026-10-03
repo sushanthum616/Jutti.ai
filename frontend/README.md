@@ -58,6 +58,16 @@ Navigation adapts to smaller screens. Tables scroll within their own containers.
 Dialogs use native focus management and Escape dismissal. Search supports Cmd/Ctrl+K.
 An explicit chart data table provides an alternative to the visual trend charts.
 
+## Appearance and device layouts
+
+Choose **System**, **Light**, or **Dark** in the top-bar Color theme selector.
+System follows your device setting; explicit choices persist locally across reloads.
+Phones and tablets (up to 1024px wide) use a dismissible navigation drawer, while
+cards and charts rearrange for the available space. Shared buttons provide larger
+touch targets, and wide tables scroll within their panels.
+
+See [the visual comparison and validation report](../docs/frontend-responsive-themes.md).
+
 ## Data modes — read before integrating
 
 Default: `VITE_DATA_MODE=demo`. Analytics and assistant screens use intentionally synthetic
