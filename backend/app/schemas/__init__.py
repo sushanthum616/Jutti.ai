@@ -1,3 +1,4 @@
+from app.schemas.order_cancellation import OrderCancellationRequest, OrderCancellationResult
 from app.schemas.order_completion import (
     OrderCompletionMovement, OrderCompletionRequest, OrderCompletionResult,
 )
@@ -23,6 +24,7 @@ from app.schemas.recipe_item import RecipeItemRead
 from app.schemas.restaurant import RestaurantCreate, RestaurantRead, RestaurantUpdate
 
 __all__ = [
+    "OrderCancellationRequest", "OrderCancellationResult",
     "OrderCompletionMovement", "OrderCompletionRequest", "OrderCompletionResult",
     "InventoryReversalRequest",
     "InventoryAdjustmentRequest",

@@ -38,12 +38,12 @@ def checks(table):
     }
 
 
-def test_all_eleven_models_register_and_configure_without_relationships():
+def test_all_twelve_models_register_and_configure_without_relationships():
     configure_mappers()
     assert set(Base.metadata.tables) == {
         "restaurants", "users", "menu_items", "ingredients", "recipe_items",
         "inventory", "orders", "order_items", "expenses",
-        "inventory_operations", "inventory_movements",
+        "inventory_operations", "inventory_movements", "order_cancellations",
     }
     for model in [InventoryOperation, InventoryMovement]:
         assert model.__table__.metadata is Base.metadata
