@@ -6,6 +6,7 @@ from app.models.inventory_movement import InventoryMovement
 from app.models.inventory_operation import InventoryOperation
 from app.models.menu_item import MenuItem
 from app.models.order import Order
+from app.models.order_cancellation import OrderCancellation
 from app.models.order_item import OrderItem
 from app.models.recipe_item import RecipeItem
 from app.models.restaurant import Restaurant
@@ -20,6 +21,7 @@ __all__ = [
     "InventoryOperation",
     "MenuItem",
     "Order",
+    "OrderCancellation",
     "OrderItem",
     "RecipeItem",
     "Restaurant",
