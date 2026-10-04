@@ -1,6 +1,7 @@
 # Order and inventory public-write authorization boundary
 
-Status: **Proposed design; authentication provider and public permissions pending.**
+Status: **Amazon Cognito approved for the current architecture; implementation and
+public permissions remain pending.**
 Source checkpoint: `ff7e9c9f8f7d4b53e092cc91389bc3ddb293e854`.
 Milestone: **#2A - Inventory Intelligence**; project stage: **Week 5**.
 Week labels describe the project plan, not the calendar. Retain the roadmap's
@@ -8,8 +9,8 @@ M3 inventory designation alongside the team's M2A working label until the team
 explicitly reconciles the numbering.
 
 This document prepares the remaining authorization gate. It does not implement
-HTTP authentication, expose operational write endpoints, approve a provider, or
-complete the milestone. Existing internal transaction contracts remain intact.
+HTTP authentication, expose operational write endpoints or complete the milestone.
+Existing internal transaction contracts remain intact.
 
 ## 1. Current implementation and gap
 
@@ -46,16 +47,29 @@ Completed-order cancellation, order-consumption reversal, restoration, public
 lifecycle routes, frontend controls, auth implementation and database changes
 remain outside this document's implementation scope.
 
-## 3. Pending team decisions
+## 3. Approved provider and remaining team decisions
 
-**The team has not selected an authentication provider.** Do not install an auth
-library, implement a password flow, issue tokens, or infer a provider from an
-OpenAPI security scheme.
+### Final architecture decision - October 4, 2026
+
+The team has approved **Amazon Cognito** as RestroPilot's authentication provider
+for the current architecture. This supersedes the earlier pending-provider status.
+Approval was confirmed by the backend owner on behalf of the team.
+
+- Amazon Cognito handles authentication and managed user identity.
+- Cognito identities map to existing PostgreSQL User records.
+- Roles, restaurant membership and authorization rules remain in PostgreSQL.
+- Public write endpoints remain blocked for rollout until authentication and
+  authorization are implemented, tested and approved. Existing unauthenticated
+  restaurant mutations still require enforcement; this decision does not add it.
+
+Provider approval does not authorize AWS resource creation or Cognito implementation
+as part of the current order-cancellation task. No pool, client, identity link,
+credential, dependency or application change is created by this document update.
 
 Before implementation approval, decide:
 
-1. Provider, supported token/session verification strategy, trusted issuers and
-   audiences, environments, and credential expiry/revocation policy.
+1. Cognito token/session verification strategy, trusted issuers and intended API
+   recipients, environments, and credential expiry/revocation policy.
 2. Explicit identity provisioning, immutable linkage rules, link disable/remap
    behavior, account recovery and administrator ownership.
 3. Local-only demo versus deployed access boundaries, including read privacy.
@@ -72,13 +86,13 @@ promote a sign-in to owner, or treat seed/demo IDs as authenticated identities.
 Authenticate a credential before resolving a local actor. A credential extractor
 such as FastAPI HTTPBearer is not a token verifier.
 
-If a managed OIDC/JWT approach is selected later, use validated issuer and subject
-as the stable external identity. Verify signatures, allowed algorithms, issuer,
-audience, time claims and intended token purpose using the selected provider's
-supported guidance. Provider approval must specify the accepted API credential;
-a valid token issued for another purpose must not grant API access.
-Do not trust an unverified decode or identify a person by email alone.
-These are conditional requirements, not a selected authentication architecture.
+For later Cognito identity verification, use validated issuer and subject as the
+stable external identity. The separate implementation design must specify the
+accepted API credential and its signature, algorithm, issuer, intended-recipient,
+time and token-purpose checks using Cognito's supported guidance. A valid token
+issued for another purpose must not grant API access. Do not trust an unverified
+decode or identify a person by email alone. Selecting Cognito does not approve a
+browser grant, token transport or verifier implementation in this task.
 
 Map the verified external identity to one explicitly provisioned local User.
 Current single-restaurant User membership remains the source of restaurant scope;
@@ -92,7 +106,8 @@ not proof of membership. Reject mismatched scope before loading target details.
 
 The current schema has no external identity link. Any required linkage fields or
 table, uniqueness, migration and provisioning workflow require a separate design
-review after provider selection. No schema change is approved here.
+review before implementation. Provider selection is final; no schema change is
+approved here.
 
 ## 5. Proposed action policy
 
@@ -194,8 +209,8 @@ success does not establish deployed security or complete this milestone gate.
 
 ## 10. Future verification and implementation sequence
 
-After provider/provisioning/action decisions are accepted, implement one bounded
-boundary slice at a time. Start with explicit action-policy tests, then the verified
+After remaining provisioning/action/verification decisions are accepted, implement
+one bounded boundary slice at a time. Start with explicit action-policy tests, then the verified
 identity lookup/session seam. Add one public operation only after those gates pass.
 Do not skip existing restaurant mutations in the rollout audit.
 
@@ -221,9 +236,10 @@ Future acceptance checks must cover:
 - Selected browser transport, explicit trusted origins, preflight and real request
   behavior; server-side denial remains effective outside a browser.
 
-**Single recommended next task:** obtain the team's authentication provider and
-identity-provisioning decision, including public action and deployment boundaries.
-This design does not authorize implementing a guessed provider.
+**Single recommended next task:** design and obtain team approval for the Cognito
+identity-to-User provisioning and linkage lifecycle, including disable/remap rules.
+Public action, token-verification and deployment boundaries remain separate gates;
+provider approval alone does not authorize implementation or public writes.
 
 ## Repository evidence
 
@@ -250,4 +266,4 @@ This design does not authorize implementing a guessed provider.
 - [HTTP semantics, RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html): 401/403/404 and error semantics.
 - [Bearer-token usage, RFC 6750](https://www.rfc-editor.org/rfc/rfc6750.html): conditional bearer challenges and errors.
 - [JWT security guidance, RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html): conditional JWT verification requirements.
-- [OpenID Connect Core, section 5.7](https://openid.net/specs/openid-connect-core-1_0.html): issuer/subject identity stability when OIDC is selected.
+- [OpenID Connect Core, section 5.7](https://openid.net/specs/openid-connect-core-1_0.html): issuer/subject identity stability for the future identity-verification design.
