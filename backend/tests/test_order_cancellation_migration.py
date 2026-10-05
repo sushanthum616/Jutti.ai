@@ -68,14 +68,15 @@ def signature(table):
     }
 
 
-def test_revision_is_single_head_after_existing_stock_revision():
+def test_cancellation_revision_remains_in_single_identity_head_chain():
     script = scripts()
-    assert script.get_heads() == [REVISION]
+    assert script.get_heads() == ["b73e96a4812f"]
+    assert script.get_revision("b73e96a4812f").down_revision == REVISION
     revision = script.get_revision(REVISION)
     assert revision.down_revision == PARENT
     assert revision.dependencies is None
     assert revision.branch_labels == set()
-    assert [r.revision for r in script.walk_revisions()] == [REVISION, PARENT, "21719c1643d3"]
+    assert [r.revision for r in script.walk_revisions()] == ["b73e96a4812f", REVISION, PARENT, "21719c1643d3"]
 
 
 def test_upgrade_only_creates_evidence_without_dml_or_existing_table_changes(monkeypatch):
