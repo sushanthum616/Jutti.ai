@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>RestroPilot — frontend improvements</title>
+        <style>
+            :root {
+                font-family: system-ui, sans-serif;
+                color: #edf4ed;
+                background: #101a18;
+                color-scheme: dark;
+            }
+            body {
+                max-width: 1440px;
+                margin: auto;
+                padding: 32px;
+            }
+            h1 {
+                font-size: clamp(28px, 4vw, 44px);
+                margin: 8px 0 16px;
+                letter-spacing: -1px;
+            }
+            p {
+                max-width: 850px;
+                color: #b2c3b8;
+                line-height: 1.6;
+            }
+            header > small {
+                color: #ffc193;
+                letter-spacing: 2px;
+            }
+            nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+                margin: 24px 0;
+            }
+            button,
+            a {
+                font: inherit;
+                color: inherit;
+            }
+            button {
+                padding: 12px 18px;
+                border: 1px solid #52685c;
+                border-radius: 9px;
+                background: #192823;
+                cursor: pointer;
+            }
+            button[aria-pressed="true"] {
+                background: #eaf2e5;
+                color: #223c32;
+            }
+            button:focus-visible,
+            a:focus-visible {
+                outline: 3px solid #ffc193;
+                outline-offset: 3px;
+            }
+            .grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 24px;
+            }
+            figure {
+                margin: 0;
+                min-width: 0;
+            }
+            figcaption {
+                padding: 14px 0;
+                font-weight: 650;
+            }
+            figure > div {
+                height: 660px;
+                overflow: auto;
+                border: 1px solid #3d5548;
+                border-radius: 12px;
+                background: #192823;
+            }
+            img {
+                display: block;
+                width: 100%;
+                height: auto;
+            }
+            .mobile img {
+                max-width: 390px;
+                margin: auto;
+            }
+            .tablet img {
+                max-width: 820px;
+                margin: auto;
+            }
+            .notes {
+                margin-top: 24px;
+                border-top: 1px solid #3d5548;
+                padding-top: 12px;
+            }
+            .notes strong {
+                color: #edf4ed;
+            }
+            @media (max-width: 700px) {
+                body {
+                    padding: 20px;
+                }
+                .grid {
+                    grid-template-columns: 1fr;
+                }
+                figure > div {
+                    height: 520px;
+                }
+            }
+            @media (prefers-reduced-motion: no-preference) {
+                button {
+                    transition: background 0.15s;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <small>RESTROPILOT · FRONTEND REVIEW</small>
+            <h1>More room to work. Your choice of theme.</h1>
+            <p>
+                Larger dashboard labels, clearer cards, phone and tablet
+                layouts, and Light / Dark / System themes. These captures show
+                the same demo data before and after this change.
+            </p>
+        </header>
+        <nav aria-label="Comparison viewport">
+            <button aria-pressed="true" data-view="desktop">Desktop</button
+            ><button aria-pressed="false" data-view="tablet">Tablet</button
+            ><button aria-pressed="false" data-view="mobile">Phone</button>
+        </nav>
+        <div class="grid" id="comparison">
+            <figure>
+                <figcaption>Before — original light dashboard</figcaption>
+                <div
+                    tabindex="0"
+                    role="region"
+                    aria-label="Scroll before screenshot"
+                >
+                    <img
+                        id="before"
+                        src="before-desktop.png"
+                        alt="Original desktop dashboard"
+                    />
+                </div>
+            </figure>
+            <figure>
+                <figcaption id="after-label">After — dark dashboard</figcaption>
+                <div
+                    tabindex="0"
+                    role="region"
+                    aria-label="Scroll after screenshot"
+                >
+                    <img
+                        id="after"
+                        src="after-desktop-dark.png"
+                        alt="Updated desktop dashboard in dark mode"
+                    />
+                </div>
+            </figure>
+        </div>
+        <div class="notes">
+            <p>
+                <strong>What changed:</strong> phone/tablet navigation moves
+                into a dismissible drawer; dashboard cards and charts rearrange
+                instead of shrinking; shared surfaces, tables, dialogs and
+                charts follow the selected theme. Your theme choice is saved
+                locally.
+            </p>
+            <p>
+                <a href="after-desktop-light.png"
+                    >View updated desktop in light mode</a
+                >
+                ·
+                <a href="../../frontend-responsive-themes.md"
+                    >Read validation and scope</a
+                >
+            </p>
+            <p>
+                Captured October 3, 2026 at 1440 × 1000, 820 × 1180, and 390 ×
+                844. Scroll each image to inspect the full page. Browser
+                emulation is not a substitute for physical-device testing.
+            </p>
+        </div>
+        <script>
+            const views = {
+                desktop: ["desktop", "desktop-dark", "dark"],
+                tablet: ["tablet", "tablet-light", "light"],
+                mobile: ["mobile", "mobile-dark", "dark"],
+            };
+            for (const button of document.querySelectorAll("[data-view]"))
+                button.addEventListener("click", () => {
+                    const key = button.dataset.view;
+                    const [before, after, theme] = views[key];
+                    for (const item of document.querySelectorAll("[data-view]"))
+                        item.setAttribute(
+                            "aria-pressed",
+                            String(item === button),
+                        );
+                    document.getElementById("comparison").className =
+                        "grid " + key;
+                    document.getElementById("before").src =
+                        "before-" + before + ".png";
+                    document.getElementById("before").alt =
+                        "Original " + key + " dashboard";
+                    document.getElementById("after").src =
+                        "after-" + after + ".png";
+                    document.getElementById("after").alt =
+                        "Updated " + key + " dashboard in " + theme + " mode";
+                    document.getElementById("after-label").textContent =
+                        "After — " + theme + " dashboard";
+                    for (const region of document.querySelectorAll(
+                        "figure>div",
+                    ))
+                        region.scrollTop = 0;
+                });
+        </script>
+    </body>
+</html>
