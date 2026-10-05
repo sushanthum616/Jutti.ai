@@ -1,5 +1,9 @@
 # Frontend integration handoff
 
+Latest order-read work: [frontend orders adapter checkpoint](frontend-orders-checkpoint.md).
+The scoped adapters and contract tests are implemented; the live order list/detail
+UI and real order API demonstration remain the next step.
+
 ## Current handoff checkpoint
 
 **2026-09-29, main `a8a58a6`:** Consumption and manual shortage preview frontend
