@@ -11,6 +11,8 @@ from app.models.order_item import OrderItem
 from app.models.recipe_item import RecipeItem
 from app.models.restaurant import Restaurant
 from app.models.user import User
+from app.models.user_identity_link import UserIdentityLink
+from app.models.user_identity_event import UserIdentityEvent
 
 __all__ = [
     "Base",
@@ -26,4 +28,6 @@ __all__ = [
     "RecipeItem",
     "Restaurant",
     "User",
+    "UserIdentityLink",
+    "UserIdentityEvent",
 ]
