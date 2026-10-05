@@ -1,3 +1,7 @@
+from app.schemas.user_identity import (
+    UserIdentityCreateRequest, UserIdentityCreateReceipt,
+    UserIdentitySnapshot, UserIdentityCreateResult,
+)
 from app.schemas.order_cancellation import OrderCancellationRequest, OrderCancellationResult
 from app.schemas.order_completion import (
     OrderCompletionMovement, OrderCompletionRequest, OrderCompletionResult,
@@ -24,6 +28,8 @@ from app.schemas.recipe_item import RecipeItemRead
 from app.schemas.restaurant import RestaurantCreate, RestaurantRead, RestaurantUpdate
 
 __all__ = [
+    "UserIdentityCreateRequest", "UserIdentityCreateReceipt",
+    "UserIdentitySnapshot", "UserIdentityCreateResult",
     "OrderCancellationRequest", "OrderCancellationResult",
     "OrderCompletionMovement", "OrderCompletionRequest", "OrderCompletionResult",
     "InventoryReversalRequest",
