@@ -17,9 +17,19 @@ import statistics
 import time
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
-SALES = "get_sales_summary"
+from ..tools.periods import RangeError, resolve_request
+
+if TYPE_CHECKING:  # heavy imports stay out of module load; see run()
+    from langchain_core.messages import SystemMessage
+    from langchain_core.runnables import Runnable
+
+PERIOD_TOOL = "get_sales_for_period"
+DATES_TOOL = "get_sales_for_dates"
+# Either sales tool is an acceptable choice for a sales question; the dates decide.
+SALES = frozenset({PERIOD_TOOL, DATES_TOOL})
 DEV = "dev"
 HELD_OUT = "held_out"
 
@@ -33,8 +43,10 @@ REPLY_SNIPPET_CHARS = 200
 @dataclass(frozen=True)
 class Case:
     question: str
-    expected_tool: str | None
-    expected_args: dict = field(default_factory=dict)
+    expected_tool: frozenset[str] | None  # acceptable tool names, or None for "no tool"
+    # The inclusive date range the question means; graded however the model
+    # expresses it (a named period or explicit first_day/last_day).
+    expected_range: dict = field(default_factory=dict)
     split: str = DEV
 
 
@@ -102,14 +114,25 @@ def looks_like_tool_call(text: str) -> bool:
     return isinstance(parsed, dict) and "name" in parsed
 
 
-def _args_match(args: dict, expected: dict) -> bool:
-    return all(args.get(key) == value for key, value in expected.items())
+def resolved_range(call: dict) -> dict | None:
+    """The date range a tool call means, read the way that tool reads its own
+    arguments, or None if they don't form a valid request."""
+    args = call["args"]
+    if call["name"] == PERIOD_TOOL:
+        request = (args.get("period"), None, None)
+    else:
+        request = (None, args.get("first_day"), args.get("last_day"))
+    try:
+        start, end = resolve_request(*request, EVAL_NOW.date())
+    except RangeError:
+        return None
+    return {"start_date": start, "end_date": end}
 
 
 def grade(case: Case, reply: Reply) -> tuple[bool, bool | None]:
     """Return (routed_correctly, args_correct). args_correct is None when the
     case has no expected arguments to check."""
-    dates_graded = bool(case.expected_args)
+    dates_graded = bool(case.expected_range)
     miss = (False, False if dates_graded else None)
     if reply.empty or reply.malformed_calls or looks_like_tool_call(reply.text):
         return miss
@@ -117,18 +140,18 @@ def grade(case: Case, reply: Reply) -> tuple[bool, bool | None]:
     names = [call["name"] for call in reply.tool_calls]
     if case.expected_tool is None:
         return (not names, None)
-    if not names or any(name != case.expected_tool for name in names):
+    if not names or any(name not in case.expected_tool for name in names):
         return miss
     if not dates_graded:
         return True, None
-    return True, all(_args_match(call["args"], case.expected_args) for call in reply.tool_calls)
+    return True, all(resolved_range(call) == case.expected_range for call in reply.tool_calls)
 
 
 def trial_passed(trial: dict) -> bool:
     return trial["routed"] and trial["args_ok"] is not False
 
 
-def _ask(llm, system, question: str) -> dict:
+def _ask(llm: "Runnable", system: "SystemMessage", question: str) -> dict:
     """One model decision, never raising: a crashed call is recorded as a miss."""
     from langchain_core.messages import HumanMessage
 
@@ -150,7 +173,7 @@ def _ask(llm, system, question: str) -> dict:
 def _trial_record(case: Case, outcome: dict) -> dict:
     reply = outcome["reply"]
     if reply is None:
-        routed, args_ok = False, (False if case.expected_args else None)
+        routed, args_ok = False, (False if case.expected_range else None)
     else:
         routed, args_ok = grade(case, reply)
     return {
@@ -179,8 +202,8 @@ def run(repeats: int) -> list[dict]:
         results.append({
             "question": case.question,
             "split": case.split,
-            "expected_tool": case.expected_tool,
-            "expected_args": case.expected_args,
+            "expected_tool": sorted(case.expected_tool) if case.expected_tool else None,
+            "expected_range": case.expected_range,
             "trials": trials,
         })
         print(f"  {sum(trial_passed(t) for t in trials)}/{repeats}  {case.question}", flush=True)

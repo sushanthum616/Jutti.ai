@@ -1,16 +1,15 @@
-import os
 from datetime import datetime
-from zoneinfo import ZoneInfo
 
-from langchain_core.messages import SystemMessage
+from langchain_core.messages import AIMessage, SystemMessage
 from langgraph.graph import END, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 
 from .llm.provider import get_chat_model
 from .state import ManagerState
-from .tools.sales_tools import get_sales_summary
+from .tools.periods import restaurant_today
+from .tools.sales_tools import get_sales_for_dates, get_sales_for_period
 
-TOOLS = [get_sales_summary]
+TOOLS = [get_sales_for_period, get_sales_for_dates]
 
 # Small local models occasionally return an empty message (no text, no tool
 # call), especially deep into a multi-turn conversation. Never show that as
@@ -22,21 +21,30 @@ EMPTY_RESPONSE_FALLBACK = (
 
 def build_system_prompt(now: datetime | None = None, timezone: str | None = None) -> str:
     """Rebuilt on every turn so the date is always current. The model has no
-    clock of its own; without this it can't resolve "today" or "last week"."""
-    tz = ZoneInfo(timezone or os.environ.get("RESTROPILOT_TIMEZONE", "America/Los_Angeles"))
-    today = (now or datetime.now(tz)).astimezone(tz).date()
+    clock of its own; without this it can't place "today" or "last week"."""
+    today = restaurant_today(now, timezone)
     return (
         "You are RestroPilot's restaurant manager assistant.\n"
         f"Today is {today:%A}, {today.isoformat()}, in the restaurant's local timezone.\n"
         "Use your tools to get real data before answering business questions. "
-        "Convert relative dates like 'today', 'yesterday', or 'last week' into "
-        "YYYY-MM-DD dates yourself before calling a tool.\n"
+        "For relative time ranges (today, yesterday, this week, last week, the last "
+        "7 days, this month, last month), use get_sales_for_period instead of "
+        "calculating dates. Use get_sales_for_dates only for specific calendar "
+        "dates; both days are included.\n"
         "Only report numbers returned by your tools. Never invent sales figures, "
-        "dates, or other business data. If a tool returns an error, tell the user "
-        "the data is unavailable and why; do not guess.\n"
+        "dates, or other business data.\n"
+        "If a tool returns invalid_request, your arguments were wrong: fix them and "
+        "call the tool again. Never ask the user about tool arguments. If a tool "
+        "returns data_unavailable, tell the user the data is unavailable and why; "
+        "do not guess.\n"
         "Sales revenue means the recorded subtotal of completed orders. It is not "
         "profit, and it excludes taxes, tips, and refunds."
     )
+
+
+def is_blank(response: AIMessage) -> bool:
+    text = response.content if isinstance(response.content, str) else str(response.content)
+    return not text.strip() and not response.tool_calls
 
 
 def build_manager_graph():
@@ -45,7 +53,7 @@ def build_manager_graph():
     def manager_node(state: ManagerState) -> dict:
         messages = [SystemMessage(content=build_system_prompt()), *state["messages"]]
         response = llm.invoke(messages)
-        if not response.content and not response.tool_calls:
+        if is_blank(response):
             response.content = EMPTY_RESPONSE_FALLBACK
         return {"messages": [response]}
 
