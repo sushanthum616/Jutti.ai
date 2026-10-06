@@ -1,0 +1,168 @@
+"""HTTP entry point for the manager agent: POST /api/v1/agent/query.
+
+Run from the repository root:
+    python -m uvicorn agents.api:build_app --factory --host 127.0.0.1 --port 8001
+"""
+
+import logging
+import os
+import threading
+import time
+from contextlib import asynccontextmanager
+from datetime import datetime, timezone
+from typing import Protocol
+from uuid import uuid4
+
+from dotenv import load_dotenv
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
+from langgraph.errors import GraphRecursionError
+from pydantic import AnyHttpUrl, TypeAdapter, ValidationError
+
+from .evidence import build_evidence
+from .manager_graph import EMPTY_RESPONSE_FALLBACK, build_manager_graph
+from .schemas.assistant import AssistantResponse, QueryRequest
+
+logger = logging.getLogger(__name__)
+
+QUERY_PATH = "/api/v1/agent/query"
+# Each manager -> tools -> manager round trip uses 2 steps, so this allows a few
+# tool calls per question and stops a model that keeps calling tools forever.
+RECURSION_LIMIT = 8
+# Each query holds a server thread while the model runs, and a local model
+# answers one question at a time anyway. Extra requests are turned away fast
+# instead of piling up behind it.
+MAX_CONCURRENT_QUERIES = 2
+UNAVAILABLE_DETAIL = "The assistant is unavailable right now. Please try again."
+BUSY_DETAIL = "The assistant is busy with other questions. Please try again in a moment."
+CORS_ERROR = "CORS_ALLOWED_ORIGINS must be a JSON array of explicit http(s) origins"
+
+
+class Graph(Protocol):
+    def invoke(self, state: dict, config: dict | None = None) -> dict: ...
+
+
+def parse_allowed_origins(raw: str | None) -> list[str]:
+    """CORS_ALLOWED_ORIGINS, validated like the backend's (backend/app/core/config.py):
+    a JSON array of bare http(s) origins, with no wildcards, paths, or credentials."""
+    if not raw:
+        return []
+    try:
+        origins = TypeAdapter(list[AnyHttpUrl]).validate_json(raw)
+    except ValidationError as exc:
+        raise ValueError(CORS_ERROR) from exc
+    for origin in origins:
+        if (
+            "*" in (origin.host or "")
+            or origin.username is not None
+            or origin.password is not None
+            or origin.path not in {None, "/"}
+            or origin.query is not None
+            or origin.fragment is not None
+        ):
+            raise ValueError(CORS_ERROR)
+    return [str(origin).rstrip("/") for origin in origins]
+
+
+def get_graph(request: Request) -> Graph:
+    return request.app.state.graph
+
+
+def get_query_slots(request: Request) -> threading.BoundedSemaphore:
+    return request.app.state.query_slots
+
+
+def answer_text(messages: list[BaseMessage]) -> str:
+    """The final AI message's text, or a fixed fallback; never a raw object repr."""
+    final = messages[-1] if messages else None
+    if not isinstance(final, AIMessage):
+        return EMPTY_RESPONSE_FALLBACK
+    content = final.content
+    if isinstance(content, list):
+        content = "".join(
+            block if isinstance(block, str) else str(block.get("text", ""))
+            for block in content
+            if isinstance(block, (str, dict))
+        )
+    return content.strip() if isinstance(content, str) and content.strip() else EMPTY_RESPONSE_FALLBACK
+
+
+def answer_question(graph: Graph, question: str, run_id: str) -> AssistantResponse:
+    # Every request is a fresh one-question conversation: the frontend sends no
+    # conversation id, so there is no history to continue.
+    result = graph.invoke(
+        {"messages": [HumanMessage(content=question)]},
+        config={"recursion_limit": RECURSION_LIMIT},
+    )
+    messages = result["messages"]
+    return AssistantResponse(
+        run_id=run_id,
+        answer=answer_text(messages),
+        generated_at=datetime.now(timezone.utc).isoformat(),
+        evidence=build_evidence(messages),
+    )
+
+
+def create_app(
+    graph: Graph | None = None,
+    allowed_origins: list[str] | None = None,
+    max_concurrent_queries: int = MAX_CONCURRENT_QUERIES,
+) -> FastAPI:
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        app.state.graph = graph if graph is not None else build_manager_graph()
+        app.state.query_slots = threading.BoundedSemaphore(max_concurrent_queries)
+        yield
+
+    app = FastAPI(title="RestroPilot Agent API", version="0.1.0", lifespan=lifespan)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=allowed_origins or [],
+        allow_methods=["POST"],
+        allow_headers=["Content-Type"],
+        allow_credentials=False,
+    )
+
+    # A sync endpoint on purpose: graph.invoke blocks on the model, and FastAPI
+    # runs sync endpoints in a worker thread so the event loop stays free.
+    @app.post(QUERY_PATH, response_model=AssistantResponse)
+    def query(
+        body: QueryRequest,
+        agent: Graph = Depends(get_graph),
+        slots: threading.BoundedSemaphore = Depends(get_query_slots),
+    ) -> AssistantResponse:
+        if not slots.acquire(blocking=False):
+            logger.warning("Agent query rejected: all %d slots busy", max_concurrent_queries)
+            raise HTTPException(status_code=429, detail=BUSY_DETAIL)
+        run_id = str(uuid4())
+        started = time.perf_counter()
+        try:
+            response = answer_question(agent, body.question, run_id)
+        except GraphRecursionError as exc:
+            logger.warning("Agent run %s hit the tool-call limit", run_id)
+            raise HTTPException(status_code=503, detail=UNAVAILABLE_DETAIL) from exc
+        except Exception as exc:  # model or graph failure; never leak internals
+            # Class name only at error level: tracebacks can echo the question.
+            logger.error("Agent run %s failed (%s)", run_id, type(exc).__name__)
+            logger.debug("Agent run %s failure details", run_id, exc_info=True)
+            raise HTTPException(status_code=503, detail=UNAVAILABLE_DETAIL) from exc
+        finally:
+            slots.release()
+        logger.info(
+            "Agent run %s answered in %.2fs with %d evidence items",
+            run_id,
+            time.perf_counter() - started,
+            len(response.evidence),
+        )
+        return response
+
+    return app
+
+
+def build_app() -> FastAPI:
+    """Factory for uvicorn: loads the root .env, then builds the real agent."""
+    load_dotenv()
+    # uvicorn configures only its own loggers; without this the agent's run logs vanish.
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s:     %(name)s - %(message)s")
+    return create_app(allowed_origins=parse_allowed_origins(os.environ.get("CORS_ALLOWED_ORIGINS")))
