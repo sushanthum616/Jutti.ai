@@ -69,13 +69,14 @@ def signature(table):
 
 def test_single_linear_head_preserves_existing_history():
     script = scripts()
-    assert script.get_heads() == [REVISION]
+    assert script.get_heads() == ["66026180a7bf"]
+    assert script.get_revision("66026180a7bf").down_revision == REVISION
     revision = script.get_revision(REVISION)
     assert revision.down_revision == PARENT
     assert revision.dependencies is None
     assert revision.branch_labels == set()
     assert [r.revision for r in script.walk_revisions()] == [
-        REVISION, PARENT, "0278b1d6bd85", "21719c1643d3",
+        "66026180a7bf", REVISION, PARENT, "0278b1d6bd85", "21719c1643d3",
     ]
 
 

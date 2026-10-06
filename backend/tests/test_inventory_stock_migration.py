@@ -18,7 +18,7 @@ from app.models import Base
 BACKEND = Path(__file__).resolve().parents[1]
 REVISION = "0278b1d6bd85"
 PARENT = "21719c1643d3"
-CURRENT_HEAD = "b73e96a4812f"
+CURRENT_HEAD = "66026180a7bf"
 
 
 def scripts():
@@ -73,7 +73,8 @@ def table_signature(table):
 def test_revision_has_the_initial_schema_as_parent():
     script = scripts()
     assert script.get_heads() == [CURRENT_HEAD]
-    assert script.get_revision(CURRENT_HEAD).down_revision == "aa0c724df803"
+    assert script.get_revision(CURRENT_HEAD).down_revision == "b73e96a4812f"
+    assert script.get_revision("b73e96a4812f").down_revision == "aa0c724df803"
     assert script.get_revision("aa0c724df803").down_revision == REVISION
     assert script.get_revision(REVISION).down_revision == PARENT
     assert script.get_revision(PARENT).down_revision is None
@@ -102,8 +103,9 @@ def test_full_migration_chain_tables_and_supporting_keys_match_current_models(mo
     initial, _ = capture_revision(PARENT, "upgrade", monkeypatch)
     stock_changes, _ = capture_revision(REVISION, "upgrade", monkeypatch)
     cancellation_changes, _ = capture_revision("aa0c724df803", "upgrade", monkeypatch)
-    identity_changes, _ = capture_revision(CURRENT_HEAD, "upgrade", monkeypatch)
-    changes = stock_changes + cancellation_changes + identity_changes
+    identity_changes, _ = capture_revision("b73e96a4812f", "upgrade", monkeypatch)
+    threshold_changes, _ = capture_revision(CURRENT_HEAD, "upgrade", monkeypatch)
+    changes = stock_changes + cancellation_changes + identity_changes + threshold_changes
     tables = {operation.table_name: operation.to_table() for operation in initial}
     for operation in changes:
         if isinstance(operation, ops.CreateTableOp):
