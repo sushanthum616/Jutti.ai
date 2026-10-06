@@ -65,8 +65,8 @@ frontend's Assistant page expects (`frontend/src/types/contracts.ts`,
   "answer": "On January 15, 2026, the sales revenue was $27.00.",
   "generated_at": "2026-10-06T23:23:56+00:00",
   "evidence": [
-    {"tool": "get_sales_summary", "label": "Completed orders · Jan 15, 2026", "value": "1", "href": "/finance"},
-    {"tool": "get_sales_summary", "label": "Sales revenue · Jan 15, 2026", "value": "$27.00", "href": "/finance"}
+    {"tool": "get_sales_for_dates", "label": "Completed orders · Jan 15, 2026", "value": "1", "href": "/finance"},
+    {"tool": "get_sales_for_dates", "label": "Sales revenue · Jan 15, 2026", "value": "$27.00", "href": "/finance"}
   ],
   "recommendation": null
 }
