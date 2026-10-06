@@ -5,14 +5,24 @@ fetch facts from the backend API; the answer uses only what the tools return.
 
 ## Tools
 
-| Tool | Backend endpoint | Returns |
+| Tool | Use for | Backend endpoint |
 | --- | --- | --- |
-| `get_sales_summary(start_date, end_date)` | `GET /api/v1/restaurants/{id}/dashboard/summary` | Completed-order count and sales revenue for an inclusive date range ([contract](../docs/dashboard-summary-api-contract.md)) |
+| `get_sales_for_period(period)` | Relative ranges: `today`, `yesterday`, `this_week`, `last_week`, `last_7_days`, `this_month`, `last_month` | `GET /api/v1/restaurants/{id}/dashboard/summary` ([contract](../docs/dashboard-summary-api-contract.md)) |
+| `get_sales_for_dates(first_day, last_day)` | Specific calendar dates (`YYYY-MM-DD`, both days included) | same |
 
-Responses are validated with Pydantic (`agents/schemas/`). If the backend is
-unreachable, returns an error, or sends malformed data, the tool returns an
-explicit `data_unavailable` result instead of numbers, and the agent says so.
-Restaurant scope comes from configuration, never from the model.
+Both return completed-order count and sales revenue.
+
+- **Dates are computed in Python, not by the model** (`agents/tools/periods.py`):
+  all ranges are inclusive, weeks start on Monday, and "today" is the
+  restaurant's local date (`RESTROPILOT_TIMEZONE`). The model only picks a period name.
+- **Two tools instead of one with optional arguments**, so the model can't send
+  a period and explicit dates in the same call.
+- Responses are validated with Pydantic (`agents/schemas/`) and must match the
+  request (same restaurant and dates). If the backend is unreachable, returns an
+  error, sends malformed or mismatched data, or the configuration is invalid,
+  the tool returns an explicit `data_unavailable` result instead of numbers,
+  and the agent says so. Failures are logged by error type only.
+- Restaurant scope comes from configuration, never from the model.
 
 ## Setup
 

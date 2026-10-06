@@ -3,10 +3,12 @@ import argparse
 import pytest
 
 from agents.evals.routing_eval import (
+    DATES_TOOL,
     DEV,
     EVAL_NOW,
     EVAL_TIMEZONE,
     HELD_OUT,
+    PERIOD_TOOL,
     SALES,
     Case,
     Reply,
@@ -17,34 +19,76 @@ from agents.evals.routing_eval import (
     summarize,
     trial_passed,
 )
-from agents.manager_graph import build_system_prompt
+from agents.manager_graph import TOOLS, build_system_prompt
 
-TODAY = {"start_date": "2026-09-26", "end_date": "2026-09-26"}
-SALES_CASE = Case("How were sales today?", SALES, TODAY)
+TODAY_RANGE = {"start_date": "2026-09-26", "end_date": "2026-09-26"}
+LAST_MONTH_RANGE = {"start_date": "2026-08-01", "end_date": "2026-08-31"}
+SALES_CASE = Case("How were sales today?", SALES, TODAY_RANGE)
+LAST_MONTH_CASE = Case("Last month?", SALES, LAST_MONTH_RANGE)
 NO_TOOL_CASE = Case("Thanks!", None)
 
 
-def call(name=SALES, **args):
+def call(name: str, **args) -> dict:
     return {"name": name, "args": args}
 
 
-def calls(*tool_calls, text=""):
+def period_call(period: str) -> dict:
+    return call(PERIOD_TOOL, period=period)
+
+
+def dates_call(first_day: str, last_day: str) -> dict:
+    return call(DATES_TOOL, first_day=first_day, last_day=last_day)
+
+
+def calls(*tool_calls: dict, text: str = "") -> Reply:
     return Reply(text=text, tool_calls=list(tool_calls))
+
+
+def test_eval_knows_the_agents_real_sales_tools():
+    assert SALES == {tool.name for tool in TOOLS}
 
 
 # --- routing and dates -------------------------------------------------------
 
-def test_correct_tool_and_dates():
-    assert grade(SALES_CASE, calls(call(**TODAY))) == (True, True)
+def test_dates_tool_with_correct_days():
+    assert grade(SALES_CASE, calls(dates_call("2026-09-26", "2026-09-26"))) == (True, True)
 
 
-def test_correct_tool_wrong_dates():
-    assert grade(SALES_CASE, calls(call(start_date="2026-09-25", end_date="2026-09-26"))) == (True, False)
+def test_period_tool_with_correct_period():
+    assert grade(SALES_CASE, calls(period_call("today"))) == (True, True)
+
+
+def test_period_tool_with_wrong_period():
+    assert grade(SALES_CASE, calls(period_call("yesterday"))) == (True, False)
+
+
+def test_period_resolves_against_the_eval_date():
+    assert grade(LAST_MONTH_CASE, calls(period_call("last_month"))) == (True, True)
+
+
+def test_unknown_period_fails_dates():
+    assert grade(SALES_CASE, calls(period_call("fortnight"))) == (True, False)
+
+
+def test_exclusive_end_date_is_wrong():
+    assert grade(LAST_MONTH_CASE, calls(dates_call("2026-08-01", "2026-09-01"))) == (True, False)
+
+
+def test_arguments_meant_for_the_other_tool_fail_dates():
+    days_to_period_tool = call(PERIOD_TOOL, first_day="2026-09-26", last_day="2026-09-26")
+    period_to_dates_tool = call(DATES_TOOL, period="today")
+    assert grade(SALES_CASE, calls(days_to_period_tool)) == (True, False)
+    assert grade(SALES_CASE, calls(period_to_dates_tool)) == (True, False)
 
 
 def test_every_tool_call_must_have_correct_dates():
-    wrong = call(start_date="2026-09-25", end_date="2026-09-25")
-    assert grade(SALES_CASE, calls(call(**TODAY), wrong)) == (True, False)
+    wrong = dates_call("2026-09-25", "2026-09-25")
+    assert grade(SALES_CASE, calls(period_call("today"), wrong)) == (True, False)
+
+
+def test_both_sales_tools_with_correct_dates_pass():
+    both = calls(period_call("today"), dates_call("2026-09-26", "2026-09-26"))
+    assert grade(SALES_CASE, both) == (True, True)
 
 
 def test_missing_tool_call_fails_routing_and_dates():
@@ -52,7 +96,7 @@ def test_missing_tool_call_fails_routing_and_dates():
 
 
 def test_wrong_tool_fails_routing():
-    assert grade(SALES_CASE, calls(call(name="get_forecast", **TODAY))) == (False, False)
+    assert grade(SALES_CASE, calls(call("get_forecast", period="today"))) == (False, False)
 
 
 def test_no_tool_expected_and_none_called():
@@ -60,11 +104,11 @@ def test_no_tool_expected_and_none_called():
 
 
 def test_unneeded_tool_call_fails_routing():
-    assert grade(NO_TOOL_CASE, calls(call(**TODAY))) == (False, None)
+    assert grade(NO_TOOL_CASE, calls(period_call("today"))) == (False, None)
 
 
-def test_case_without_expected_args_skips_date_grading():
-    assert grade(Case("Sales?", SALES), calls(call())) == (True, None)
+def test_case_without_expected_range_skips_date_grading():
+    assert grade(Case("Sales?", SALES), calls(period_call("today"))) == (True, None)
 
 
 # --- empty and malformed replies ---------------------------------------------
