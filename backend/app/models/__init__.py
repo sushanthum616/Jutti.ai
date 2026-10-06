@@ -2,6 +2,7 @@ from app.models.base import Base
 from app.models.expense import Expense
 from app.models.ingredient import Ingredient
 from app.models.inventory import Inventory
+from app.models.inventory_threshold import InventoryThreshold
 from app.models.inventory_movement import InventoryMovement
 from app.models.inventory_operation import InventoryOperation
 from app.models.menu_item import MenuItem
@@ -19,6 +20,7 @@ __all__ = [
     "Expense",
     "Ingredient",
     "Inventory",
+    "InventoryThreshold",
     "InventoryMovement",
     "InventoryOperation",
     "MenuItem",
