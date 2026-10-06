@@ -39,6 +39,54 @@ so every number can be traced to a backend response.
 
 With the synthetic seed, ask about January 15, 2026 (1 completed order, $27.00).
 
+## HTTP API (for the frontend assistant)
+
+```sh
+python -m uvicorn agents.api:build_app --factory --host 127.0.0.1 --port 8001
+```
+
+`POST /api/v1/agent/query` with `{"question": "..."}` returns the shape the
+frontend's Assistant page expects (`frontend/src/types/contracts.ts`,
+`assistantSchema`):
+
+```json
+{
+  "run_id": "68981f8c-...",
+  "answer": "On January 15, 2026, the sales revenue was $27.00.",
+  "generated_at": "2026-10-06T23:23:56+00:00",
+  "evidence": [
+    {"tool": "get_sales_summary", "label": "Completed orders · Jan 15, 2026", "value": "1", "href": "/finance"},
+    {"tool": "get_sales_summary", "label": "Sales revenue · Jan 15, 2026", "value": "$27.00", "href": "/finance"}
+  ],
+  "recommendation": null
+}
+```
+
+- **Evidence is built in Python from the tool results**, not written by the
+  model, so every card traces back to a backend response. Failed tool calls
+  produce no evidence.
+- Each request is a new one-question conversation (the frontend sends no
+  conversation id). Tool loops are capped (`RECURSION_LIMIT`).
+- Questions are trimmed and limited to 2,000 characters (the Assistant page's
+  limit); unknown fields such as `restaurant_id` are rejected (422). Restaurant
+  scope comes from config.
+- At most 2 questions run at once (`MAX_CONCURRENT_QUERIES`); extra requests
+  get `429` immediately instead of queuing behind the model. Each model call
+  times out after 30s (`MODEL_TIMEOUT_SECONDS`).
+- Every run is logged with its `run_id`, duration and evidence count.
+- If the model or the graph fails, the response is `503` with a generic
+  message; the error class is logged, never returned.
+- Browser access needs `CORS_ALLOWED_ORIGINS` in the root `.env` (same JSON
+  array format and validation as the backend). Origins match exactly, so list
+  the one in your browser's address bar, e.g.
+  `["http://localhost:5173", "http://127.0.0.1:5173"]`.
+- The frontend currently uses one base URL (`VITE_API_BASE_URL`) for every
+  request, so connecting its Assistant page to this service needs a separate
+  agent base URL on the frontend side.
+- **Not deployment-ready yet:** no authentication (run it on `127.0.0.1`
+  only), no per-client rate limiting, and FastAPI's `/docs` is enabled for
+  local testing.
+
 ## Tests
 
 ```sh
