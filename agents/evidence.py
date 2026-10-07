@@ -5,12 +5,17 @@ from langchain_core.messages import BaseMessage, ToolMessage
 from pydantic import ValidationError
 
 from .schemas.assistant import Evidence
+from .formatting import format_quantity
+from .schemas.inventory import StockLevels
 from .schemas.sales import SalesSummary
 
 # The frontend only accepts links to its workspace pages (contracts.ts internalHref:
 # /, /inventory, /finance, /forecast, /menu, /orders). The page with real sales,
 # /dashboard/live, is not on that list yet, so sales evidence links to /finance.
 SALES_EVIDENCE_HREF = "/finance"
+STOCK_EVIDENCE_HREF = "/inventory"
+# A full stock listing can have many ingredients; the cards stay readable.
+MAX_STOCK_EVIDENCE = 10
 
 
 def format_date_range(start: date, end: date) -> str:
@@ -28,6 +33,28 @@ def format_date_range(start: date, end: date) -> str:
 
 def format_money(amount: str, currency: str) -> str:
     return f"${amount}" if currency == "USD" else f"{amount} {currency}"
+
+
+def _stock_evidence(tool: str, levels: StockLevels) -> list[Evidence]:
+    """Active ingredients first, then ingredients with no saved balance, then inactive ones."""
+
+    def card(label: str, value: str) -> Evidence:
+        return Evidence(tool=tool, label=label, value=value, href=STOCK_EVIDENCE_HREF)
+
+    def on_hand(item) -> Evidence:
+        suffix = "" if item.active else " (inactive)"
+        return card(f"{item.ingredient} · on hand{suffix}", f"{format_quantity(item.quantity_on_hand)} {item.unit}")
+
+    cards = [
+        *[on_hand(item) for item in levels.items if item.active],
+        # A missing balance is not zero stock, so it gets its own wording.
+        *[card(f"{name} · on hand", "No saved balance") for name in levels.without_balance],
+        *[on_hand(item) for item in levels.items if not item.active],
+    ]
+    if len(cards) <= MAX_STOCK_EVIDENCE:
+        return cards
+    shown = cards[: MAX_STOCK_EVIDENCE - 1]
+    return [*shown, card("More ingredients", f"{len(cards) - len(shown)} not shown")]
 
 
 def _sales_evidence(tool: str, summary: SalesSummary) -> list[Evidence]:
@@ -54,11 +81,18 @@ def _evidence_for(message: ToolMessage) -> list[Evidence]:
         return []
     try:
         result = json.loads(message.content)
-        summary = SalesSummary.model_validate(result)
-    except (TypeError, ValueError, ValidationError):
-        # Error results and anything that isn't a valid sales summary are not facts.
+    except (TypeError, ValueError):
         return []
-    return _sales_evidence(message.name, summary)
+    # Recognized by shape, not tool name: error results and anything that isn't
+    # a valid tool result are not facts.
+    try:
+        return _sales_evidence(message.name, SalesSummary.model_validate(result))
+    except ValidationError:
+        pass
+    try:
+        return _stock_evidence(message.name, StockLevels.model_validate(result))
+    except ValidationError:
+        return []
 
 
 def build_evidence(messages: list[BaseMessage]) -> list[Evidence]:
@@ -71,7 +105,9 @@ def build_evidence(messages: list[BaseMessage]) -> list[Evidence]:
     for message in messages:
         if not isinstance(message, ToolMessage):
             continue
-        for item in _evidence_for(message):
-            if item not in evidence:
-                evidence.append(item)
+        # Skip facts already shown by an earlier call (the model sometimes repeats
+        # a call), but keep identical-looking cards within one result: two
+        # ingredients can share a name.
+        earlier = list(evidence)
+        evidence.extend(item for item in _evidence_for(message) if item not in earlier)
     return evidence

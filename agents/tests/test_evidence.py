@@ -113,3 +113,78 @@ def test_non_string_tool_content_produces_no_evidence():
     blocks = ToolMessage(content=[{"type": "text", "text": "x"}], name="get_sales_summary", tool_call_id="1")
 
     assert build_evidence([blocks]) == []
+
+
+def stock_message(tool_call_id: str = "s1", items=None, **overrides) -> ToolMessage:
+    levels = {
+        "restaurant_id": 1,
+        "ingredient_filter": None,
+        "items": items
+        if items is not None
+        else [
+            {"ingredient": "Rice", "unit": "grams", "quantity_on_hand": "5000.0000",
+             "updated_at": "2026-01-15T18:00:00Z", "active": True},
+            {"ingredient": "Tomato", "unit": "grams", "quantity_on_hand": "2.5000",
+             "updated_at": "2026-01-15T18:00:00Z", "active": False},
+        ],
+        "without_balance": ["Basil"],
+        "note": None,
+        **overrides,
+    }
+    return ToolMessage(content=json.dumps(levels), name="get_stock_levels", tool_call_id=tool_call_id)
+
+
+def test_stock_result_becomes_one_card_per_ingredient():
+    from agents.evidence import STOCK_EVIDENCE_HREF
+
+    evidence = build_evidence([stock_message()])
+
+    assert [(item.label, item.value) for item in evidence] == [
+        ("Rice · on hand", "5,000 grams"),
+        ("Basil · on hand", "No saved balance"),
+        ("Tomato · on hand (inactive)", "2.5 grams"),
+    ]
+    assert {(item.tool, item.href) for item in evidence} == {("get_stock_levels", STOCK_EVIDENCE_HREF)}
+
+
+def test_zero_stock_is_shown_as_zero():
+    zero = [{"ingredient": "Rice", "unit": "grams", "quantity_on_hand": "0.0000",
+             "updated_at": "2026-01-15T18:00:00Z", "active": True}]
+
+    assert build_evidence([stock_message(items=zero)])[0].value == "0 grams"
+
+
+def test_stock_cards_are_capped():
+    from agents.evidence import MAX_STOCK_EVIDENCE
+
+    many = [
+        {"ingredient": f"Item {n}", "unit": "kg", "quantity_on_hand": "1.0000",
+         "updated_at": "2026-01-15T18:00:00Z", "active": True}
+        for n in range(MAX_STOCK_EVIDENCE + 5)
+    ]
+
+    evidence = build_evidence([stock_message(items=many, without_balance=[])])
+
+    assert len(evidence) == MAX_STOCK_EVIDENCE
+    assert (evidence[-1].label, evidence[-1].value) == ("More ingredients", "6 not shown")
+
+
+def test_sales_and_stock_evidence_appear_in_call_order():
+    evidence = build_evidence([stock_message(), sales_message()])
+
+    assert [item.tool for item in evidence] == ["get_stock_levels"] * 3 + ["get_sales_summary"] * 2
+
+
+def test_same_named_ingredients_in_one_result_keep_separate_cards():
+    twins = [
+        {"ingredient": "Rice", "unit": "grams", "quantity_on_hand": "1.0000",
+         "updated_at": "2026-01-15T18:00:00Z", "active": True},
+        {"ingredient": "Rice", "unit": "grams", "quantity_on_hand": "1.0000",
+         "updated_at": "2026-01-15T18:00:00Z", "active": True},
+    ]
+
+    assert len(build_evidence([stock_message(items=twins, without_balance=[])])) == 2
+
+
+def test_the_same_result_fetched_twice_is_listed_once():
+    assert len(build_evidence([stock_message("a"), stock_message("b")])) == 3

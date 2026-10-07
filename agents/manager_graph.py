@@ -1,15 +1,17 @@
+import json
 from datetime import datetime
 
-from langchain_core.messages import AIMessage, SystemMessage
+from langchain_core.messages import AIMessage, BaseMessage, SystemMessage, ToolMessage
 from langgraph.graph import END, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 
 from .llm.provider import get_chat_model
 from .state import ManagerState
+from .tools.inventory_tools import get_stock_levels
 from .tools.periods import restaurant_today
 from .tools.sales_tools import get_sales_for_dates, get_sales_for_period
 
-TOOLS = [get_sales_for_period, get_sales_for_dates]
+TOOLS = [get_sales_for_period, get_sales_for_dates, get_stock_levels]
 
 # Small local models occasionally return an empty message (no text, no tool
 # call), especially deep into a multi-turn conversation. Never show that as
@@ -17,6 +19,11 @@ TOOLS = [get_sales_for_period, get_sales_for_dates]
 EMPTY_RESPONSE_FALLBACK = (
     "I wasn't able to generate an answer to that. Could you rephrase the question?"
 )
+
+# Tool error codes are for the model. A small model sometimes replies with just
+# the code ("data_unavailable"); the manager should see the explanation instead.
+TOOL_ERROR_CODES = frozenset({"data_unavailable", "invalid_request"})
+GENERIC_ERROR_EXPLANATION = "The data needed to answer that is unavailable right now."
 
 
 def build_system_prompt(now: datetime | None = None, timezone: str | None = None) -> str:
@@ -47,6 +54,66 @@ def is_blank(response: AIMessage) -> bool:
     return not text.strip() and not response.tool_calls
 
 
+def _tool_error_detail(message: ToolMessage, code: str) -> str | None:
+    try:
+        result = json.loads(message.content)
+    except (TypeError, ValueError):
+        return None
+    if isinstance(result, dict) and result.get("error") == code:
+        detail = result.get("detail")
+        return detail if isinstance(detail, str) and detail.strip() else None
+    return None
+
+
+def explain_bare_error_code(response: AIMessage, history: list[BaseMessage]) -> str | None:
+    """The tool's own explanation when the model's whole reply is an error code, else None.
+
+    Deterministic on purpose: rewording the prompt to fix this would risk
+    destabilizing a small model's tool calling (see the routing eval history).
+    """
+    if response.tool_calls or not isinstance(response.content, str):
+        return None
+    code = response.content.strip().strip("`'\".").lower()
+    if code not in TOOL_ERROR_CODES:
+        return None
+    for message in reversed(history):
+        if isinstance(message, ToolMessage):
+            detail = _tool_error_detail(message, code)
+            if detail:
+                return detail
+    return GENERIC_ERROR_EXPLANATION
+
+
+def _tool_summary(message: ToolMessage) -> str | None:
+    try:
+        result = json.loads(message.content)
+    except (TypeError, ValueError):
+        return None
+    summary = result.get("summary") if isinstance(result, dict) else None
+    return summary if isinstance(summary, str) and summary.strip() else None
+
+
+def replace_json_reply(response: AIMessage, history: list[BaseMessage]) -> str | None:
+    """The latest tool summary when the model answered with raw JSON, else None.
+
+    A small model sometimes echoes a tool's data as JSON instead of writing a
+    sentence. The numbers are right but unreadable for a manager.
+    """
+    if response.tool_calls or not isinstance(response.content, str):
+        return None
+    text = response.content.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+    if not text.startswith(("[", "{")):
+        return None
+    try:
+        json.loads(text)
+    except ValueError:
+        return None
+    for message in reversed(history):
+        if isinstance(message, ToolMessage) and (summary := _tool_summary(message)):
+            return summary
+    return None
+
+
 def build_manager_graph():
     llm = get_chat_model().bind_tools(TOOLS)
 
@@ -55,6 +122,11 @@ def build_manager_graph():
         response = llm.invoke(messages)
         if is_blank(response):
             response.content = EMPTY_RESPONSE_FALLBACK
+        replacement = explain_bare_error_code(response, state["messages"]) or replace_json_reply(
+            response, state["messages"]
+        )
+        if replacement:
+            response.content = replacement
         return {"messages": [response]}
 
     graph = StateGraph(ManagerState)
