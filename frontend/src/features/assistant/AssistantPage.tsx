@@ -16,7 +16,8 @@ import {
 } from 'lucide-react';
 import { askAssistant, decide } from './api';
 import { Badge, Modal, PageHeading, StatusBadge } from '../../components/UI';
-import { isDemo } from '../../services/apiClient';
+import { isAgentDemo as isDemo } from '../../services/apiClient';
+import { useRestaurant } from '../../app/restaurantContext';
 import { currency } from '../../utils/format';
 import type {
   AssistantResponse,
@@ -25,6 +26,7 @@ import type {
 } from '../../types/contracts';
 type Entry = { question: string; response: AssistantResponse };
 export default function AssistantPage() {
+  const { restaurant } = useRestaurant();
   const [params] = useSearchParams();
   const [input, setInput] = useState(params.get('question') ?? '');
   const [history, setHistory] = useState<Entry[]>([]);
@@ -55,6 +57,7 @@ export default function AssistantPage() {
     e?.preventDefault();
     if (!question.trim() || busy) return;
     const q = question.trim();
+    setInput(q);
     setBusy(true);
     setError('');
     const controller = new AbortController();
@@ -137,13 +140,38 @@ export default function AssistantPage() {
       <PageHeading
         eyebrow="A THOUGHTFUL SECOND PAIR OF EYES"
         title="Ask a question. Find your next step."
-        description="Bring your inventory, finances, and forecasts into one conversation."
+        description={
+          isDemo
+            ? 'Bring your inventory, finances, and forecasts into one conversation.'
+            : 'Ask about completed sales and saved ingredient stock. Review the evidence before acting.'
+        }
         action={
           <Badge tone="coral">
             {isDemo ? 'Scripted demo' : 'Manager assistant'}
           </Badge>
         }
       />
+      {!isDemo && (
+        <div
+          className="info-box"
+          role="note"
+          aria-label="Assistant restaurant scope"
+        >
+          <p>
+            {restaurant
+              ? `Dashboard selection: ${restaurant.name} (#${restaurant.id}).`
+              : 'No restaurant selected in the live dashboard.'}
+          </p>
+          <p>
+            The Assistant uses its server-configured restaurant. Dashboard
+            selection does not change that scope. Confirm the configuration
+            matches before comparing answers.
+          </p>
+          <Link className="text-link" to="/dashboard/live">
+            Open live dashboard
+          </Link>
+        </div>
+      )}
       <div className="assistant-layout">
         <section
           className="conversation-panel"
@@ -176,23 +204,37 @@ export default function AssistantPage() {
                   Your next good decision is a question away.
                 </p>
                 <div className="prompt-cards">
-                  {[
-                    {
-                      icon: TrendingUp,
-                      q: 'Are we prepared for Saturday?',
-                      label: 'Plan the weekend',
-                    },
-                    {
-                      icon: Package,
-                      q: 'Which ingredients are running low?',
-                      label: 'Check your stock',
-                    },
-                    {
-                      icon: Wallet,
-                      q: 'How is profit looking this week?',
-                      label: 'Understand your finances',
-                    },
-                  ].map((p) => (
+                  {(isDemo
+                    ? [
+                        {
+                          icon: TrendingUp,
+                          q: 'Are we prepared for Saturday?',
+                          label: 'Plan the weekend',
+                        },
+                        {
+                          icon: Package,
+                          q: 'Which ingredients are running low?',
+                          label: 'Check your stock',
+                        },
+                        {
+                          icon: Wallet,
+                          q: 'How is profit looking this week?',
+                          label: 'Understand your finances',
+                        },
+                      ]
+                    : [
+                        {
+                          icon: Wallet,
+                          q: 'What were completed sales yesterday?',
+                          label: 'Review completed sales',
+                        },
+                        {
+                          icon: Package,
+                          q: 'What stock do we have on hand?',
+                          label: 'Review saved stock',
+                        },
+                      ]
+                  ).map((p) => (
                     <button
                       key={p.q}
                       onClick={() => void submit(undefined, p.q)}
@@ -340,8 +382,17 @@ export default function AssistantPage() {
                 <LoaderCircle className="spin" size={18} />
                 {isDemo
                   ? 'Loading a sample response…'
-                  : 'Waiting for the manager agent…'}
+                  : 'Waiting for the manager agent… This can take up to 90 seconds.'}
               </div>
+            )}
+            {busy && !isDemo && (
+              <button
+                className="button small"
+                type="button"
+                onClick={() => abortRef.current?.abort()}
+              >
+                Cancel request
+              </button>
             )}
             {error && (
               <div className="inline-error" role="alert">
@@ -389,27 +440,41 @@ export default function AssistantPage() {
           <div className="assistant-context">
             <span className="eyebrow">CONNECTED EXPERTISE</span>
             <h3>
-              One conversation.
-              <br />
-              Three perspectives.
+              {isDemo
+                ? 'One conversation. Three perspectives.'
+                : 'Live sales and saved stock.'}
             </h3>
-            {[
-              {
-                icon: Package,
-                title: 'Inventory',
-                desc: 'Stock, usage & shortages',
-              },
-              {
-                icon: Wallet,
-                title: 'Finance',
-                desc: 'Revenue, costs & profit',
-              },
-              {
-                icon: TrendingUp,
-                title: 'Forecast',
-                desc: 'Demand & ingredient needs',
-              },
-            ].map((x) => (
+            {(isDemo
+              ? [
+                  {
+                    icon: Package,
+                    title: 'Inventory',
+                    desc: 'Stock, usage & shortages',
+                  },
+                  {
+                    icon: Wallet,
+                    title: 'Finance',
+                    desc: 'Revenue, costs & profit',
+                  },
+                  {
+                    icon: TrendingUp,
+                    title: 'Forecast',
+                    desc: 'Demand & ingredient needs',
+                  },
+                ]
+              : [
+                  {
+                    icon: Package,
+                    title: 'Inventory',
+                    desc: 'Saved quantities and missing balances',
+                  },
+                  {
+                    icon: Wallet,
+                    title: 'Sales',
+                    desc: 'Completed orders and recorded revenue',
+                  },
+                ]
+            ).map((x) => (
               <div className="expert" key={x.title}>
                 <span>
                   <x.icon size={18} />
@@ -425,11 +490,13 @@ export default function AssistantPage() {
             <MessageSquare size={20} />
             <h3>You stay in control.</h3>
             <p>
-              The assistant recommends. You review the evidence and decide what
-              happens next.
+              {isDemo
+                ? 'The assistant recommends. You review the evidence and decide what happens next.'
+                : 'The live Assistant reads records. It does not place orders or change inventory. Profit and forecasts are not available from these tools.'}
             </p>
-            <Link to="/forecast">
-              Explore your forecast <ChevronRight size={14} />
+            <Link to={isDemo ? '/forecast' : '/dashboard/live'}>
+              {isDemo ? 'Explore your forecast' : 'Review live sales'}{' '}
+              <ChevronRight size={14} />
             </Link>
           </div>
         </aside>

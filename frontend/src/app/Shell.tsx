@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { Badge, Modal, SearchInput } from '../components/UI';
 import ThemeSelect from './ThemeSelect';
-import { isDemo } from '../services/apiClient';
+import { isDemo, isAgentDemo } from '../services/apiClient';
 import { usePeriod } from './period';
 import { useRestaurant } from './restaurantContext';
 const navigation = [
@@ -56,6 +56,7 @@ export default function Shell() {
   const [guide, setGuide] = useState(false);
   const location = useLocation();
   const { restaurant } = useRestaurant();
+  const liveAssistant = location.pathname === '/assistant' && !isAgentDemo;
   const liveView = [
     '/dashboard/live',
     '/inventory/live',
@@ -110,18 +111,22 @@ export default function Shell() {
         </div>
         <div>
           <strong>
-            {liveView
-              ? (restaurant?.name ?? 'Choose a restaurant')
-              : isDemo
-                ? 'The Olive Table'
-                : 'Restaurant workspace'}
+            {liveAssistant
+              ? 'Agent workspace'
+              : liveView
+                ? (restaurant?.name ?? 'Choose a restaurant')
+                : isDemo
+                  ? 'The Olive Table'
+                  : 'Restaurant workspace'}
           </strong>
           <small>
-            {liveView
-              ? 'Read-only backend data'
-              : isDemo
-                ? 'Demo restaurant'
-                : 'Backend integration'}
+            {liveAssistant
+              ? 'Server-configured restaurant'
+              : liveView
+                ? 'Read-only backend data'
+                : isDemo
+                  ? 'Demo restaurant'
+                  : 'Backend integration'}
           </small>
         </div>
         <span className="workspace-dot" />
@@ -259,11 +264,13 @@ export default function Shell() {
           <div className="context-row">
             <span className="context-label">
               <span className="live-dot" />
-              {liveView
-                ? 'Live API · Read-only'
-                : isDemo
-                  ? 'Demo workspace · Sample data'
-                  : 'API workspace · Integration preview'}
+              {liveAssistant
+                ? 'Live Assistant · Read-only'
+                : liveView
+                  ? 'Live API · Read-only'
+                  : isDemo
+                    ? 'Demo workspace · Sample data'
+                    : 'API workspace · Integration preview'}
             </span>
             {['/', '/finance'].includes(location.pathname) && (
               <label className="period-select">
@@ -289,11 +296,13 @@ export default function Shell() {
             service.
           </span>
           <span>
-            {liveView
-              ? 'Saved backend records · No demo fallback'
-              : isDemo
-                ? 'Illustrative data · September 2026'
-                : 'Connected services · No demo fallback'}
+            {liveAssistant
+              ? 'Agent service · No demo fallback'
+              : liveView
+                ? 'Saved backend records · No demo fallback'
+                : isDemo
+                  ? 'Illustrative data · September 2026'
+                  : 'Connected services · No demo fallback'}
           </span>
         </footer>
       </div>

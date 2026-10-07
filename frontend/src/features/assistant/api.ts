@@ -4,10 +4,15 @@ import {
   decisionSchema,
   type Decision,
 } from '../../types/contracts';
-import { isDemo, demo, request } from '../../services/apiClient';
+import {
+  isAgentDemo,
+  demo,
+  request,
+  requestAgent,
+} from '../../services/apiClient';
 export async function askAssistant(question: string, signal?: AbortSignal) {
-  if (!isDemo)
-    return request('/agent/query', assistantSchema, {
+  if (!isAgentDemo)
+    return requestAgent('/agent/query', assistantSchema, {
       method: 'POST',
       body: JSON.stringify({ question }),
       signal,
@@ -82,7 +87,7 @@ export async function decide(
   signal?: AbortSignal,
 ) {
   const decision = decisionSchema.parse(input);
-  if (!isDemo)
+  if (!isAgentDemo)
     return request(
       `/recommendations/${encodeURIComponent(id)}/decision`,
       recommendationSchema,

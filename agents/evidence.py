@@ -9,10 +9,8 @@ from .formatting import format_quantity
 from .schemas.inventory import StockLevels
 from .schemas.sales import SalesSummary
 
-# The frontend only accepts links to its workspace pages (contracts.ts internalHref:
-# /, /inventory, /finance, /forecast, /menu, /orders). The page with real sales,
-# /dashboard/live, is not on that list yet, so sales evidence links to /finance.
-SALES_EVIDENCE_HREF = "/finance"
+# Sales evidence opens the live summary, not the illustrative finance screen.
+SALES_EVIDENCE_HREF = "/dashboard/live"
 STOCK_EVIDENCE_HREF = "/inventory"
 # A full stock listing can have many ingredients; the cards stay readable.
 MAX_STOCK_EVIDENCE = 10

@@ -3,7 +3,9 @@ const internalHref = z
   .string()
   .refine(
     (value) =>
-      /^\/(?:inventory|finance|forecast|menu|orders)?(?:\?[^#]*)?$/.test(value),
+      /^\/(?:inventory|finance|forecast|menu|orders|dashboard\/live)?(?:\?[^#]*)?$/.test(
+        value,
+      ),
     'Evidence links must point to a supported workspace page',
   );
 export const money = z.string().regex(/^-?\d+(\.\d{1,2})?$/);
