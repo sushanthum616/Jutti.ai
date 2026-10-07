@@ -106,8 +106,8 @@ def db():
     head = ScriptDirectory.from_config(Config(
         str(Path(__file__).resolve().parents[1] / "alembic.ini"),
     )).get_current_head()
-    assert head == "66026180a7bf"
-    assert len(Base.metadata.tables) == 15
+    assert head == "9eaf31c8d742"
+    assert len(Base.metadata.tables) == 17
     engine = create_engine(url, hide_parameters=True, connect_args={
         "options": "-c lock_timeout=8000 -c statement_timeout=15000",
     })

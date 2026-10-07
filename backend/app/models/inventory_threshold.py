@@ -21,6 +21,7 @@ class InventoryThreshold(Base):
             ondelete="RESTRICT",
         ),
         UniqueConstraint("restaurant_id", "ingredient_id", name="uq_inventory_thresholds_restaurant_ingredient"),
+        UniqueConstraint("restaurant_id", "ingredient_id", "id", name="uq_inventory_thresholds_scope_id"),
         CheckConstraint(
             "threshold_quantity >= 0 AND threshold_quantity < 100000000",
             name="ck_inventory_thresholds_quantity_range",

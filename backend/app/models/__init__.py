@@ -3,6 +3,8 @@ from app.models.expense import Expense
 from app.models.ingredient import Ingredient
 from app.models.inventory import Inventory
 from app.models.inventory_threshold import InventoryThreshold
+from app.models.inventory_threshold_command import InventoryThresholdCommand
+from app.models.inventory_threshold_configuration_event import InventoryThresholdConfigurationEvent
 from app.models.inventory_movement import InventoryMovement
 from app.models.inventory_operation import InventoryOperation
 from app.models.menu_item import MenuItem
@@ -21,6 +23,8 @@ __all__ = [
     "Ingredient",
     "Inventory",
     "InventoryThreshold",
+    "InventoryThresholdCommand",
+    "InventoryThresholdConfigurationEvent",
     "InventoryMovement",
     "InventoryOperation",
     "MenuItem",
