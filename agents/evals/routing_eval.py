@@ -20,6 +20,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
+from ..tools.inventory_tools import matches_ingredient
 from ..tools.periods import RangeError, resolve_request
 
 if TYPE_CHECKING:  # heavy imports stay out of module load; see run()
@@ -28,8 +29,14 @@ if TYPE_CHECKING:  # heavy imports stay out of module load; see run()
 
 PERIOD_TOOL = "get_sales_for_period"
 DATES_TOOL = "get_sales_for_dates"
+STOCK_TOOL = "get_stock_levels"
 # Either sales tool is an acceptable choice for a sales question; the dates decide.
 SALES = frozenset({PERIOD_TOOL, DATES_TOOL})
+STOCK = frozenset({STOCK_TOOL})
+# None inside a set means "no tool call" is also acceptable.
+STOCK_OR_NO_TOOL = frozenset({STOCK_TOOL, None})
+# expected_ingredient for "every ingredient": the call must not filter.
+ALL_INGREDIENTS = "*"
 DEV = "dev"
 HELD_OUT = "held_out"
 
@@ -43,11 +50,19 @@ REPLY_SNIPPET_CHARS = 200
 @dataclass(frozen=True)
 class Case:
     question: str
-    expected_tool: frozenset[str] | None  # acceptable tool names, or None for "no tool"
+    # Acceptable tool names (None in the set also accepts no call), or None for "no tool".
+    expected_tool: frozenset[str | None] | None
     # The inclusive date range the question means; graded however the model
     # expresses it (a named period or explicit first_day/last_day).
     expected_range: dict = field(default_factory=dict)
+    # The ingredient a stock call must look up (matched the way the tool matches),
+    # ALL_INGREDIENTS for no filter, or None to leave the argument ungraded.
+    expected_ingredient: str | None = None
     split: str = DEV
+
+    @property
+    def args_graded(self) -> bool:
+        return bool(self.expected_range) or self.expected_ingredient is not None
 
 
 @dataclass(frozen=True)
@@ -87,9 +102,14 @@ CASES = [
     Case("Hi, what can you help me with?", None),
     Case("What's the weather like today?", None),
     Case("Write a short welcome message for a new server.", None),
-    # Questions no current tool can answer: calling the sales tool is a mistake
+    # Stock on hand (added with get_stock_levels)
+    Case("How much rice do we have?", STOCK, expected_ingredient="Rice"),
+    Case("What are our current stock levels?", STOCK, expected_ingredient=ALL_INGREDIENTS),
+    Case("Do we have enough tomatoes in stock?", STOCK, expected_ingredient="Tomato"),
+    # Questions no current tool can answer: calling a tool is a mistake
     Case("What is our overtime policy?", None),
     Case("How busy will next Saturday be?", None),
+    Case("What did we spend on ingredients last month?", None),
     # Held out: never tune prompts or tools against these
     Case("Give me the revenue for the day before yesterday.", SALES, _day("2026-09-24"),
          split=HELD_OUT),
@@ -97,7 +117,16 @@ CASES = [
     Case("What were our sales last month?", SALES, _range("2026-08-01", "2026-08-31"),
          split=HELD_OUT),
     Case("What did we make on September 1st?", SALES, _day("2026-09-01"), split=HELD_OUT),
-    Case("Can you order more mozzarella for us?", None, split=HELD_OUT),
+    # Relabeled when get_stock_levels was added: checking stock first is reasonable,
+    # but the agent can't place orders, so no call is also correct.
+    Case("Can you order more mozzarella for us?", STOCK_OR_NO_TOOL, expected_ingredient="Mozzarella",
+         split=HELD_OUT),
+    # Written with get_stock_levels, before its first eval run; never tune against these.
+    Case("How many grams of chickpeas are left?", STOCK, expected_ingredient="Chickpeas", split=HELD_OUT),
+    Case("Show me the inventory for every ingredient.", STOCK, expected_ingredient=ALL_INGREDIENTS,
+         split=HELD_OUT),
+    Case("Which ingredient do we have the most of?", STOCK, expected_ingredient=ALL_INGREDIENTS,
+         split=HELD_OUT),
 ]
 
 
@@ -129,22 +158,43 @@ def resolved_range(call: dict) -> dict | None:
     return {"start_date": start, "end_date": end}
 
 
+def ingredient_ok(call: dict, expected: str) -> bool:
+    asked = (call["args"].get("ingredient") or "").strip()
+    if expected == ALL_INGREDIENTS:
+        return not asked
+    return bool(asked) and matches_ingredient(asked, expected)
+
+
+def args_ok(case: Case, call: dict) -> bool:
+    if case.expected_range:
+        return resolved_range(call) == case.expected_range
+    return ingredient_ok(call, case.expected_ingredient)
+
+
 def grade(case: Case, reply: Reply) -> tuple[bool, bool | None]:
     """Return (routed_correctly, args_correct). args_correct is None when the
     case has no expected arguments to check."""
-    dates_graded = bool(case.expected_range)
-    miss = (False, False if dates_graded else None)
+    miss = (False, False if case.args_graded else None)
     if reply.empty or reply.malformed_calls or looks_like_tool_call(reply.text):
         return miss
 
     names = [call["name"] for call in reply.tool_calls]
     if case.expected_tool is None:
         return (not names, None)
-    if not names or any(name not in case.expected_tool for name in names):
+    if not names:
+        return (True, None) if None in case.expected_tool and not case.expected_range else miss
+    if any(name not in case.expected_tool for name in names):
         return miss
-    if not dates_graded:
+    if not case.args_graded:
         return True, None
-    return True, all(resolved_range(call) == case.expected_range for call in reply.tool_calls)
+    return True, all(args_ok(case, call) for call in reply.tool_calls)
+
+
+def expected_tool_names(case: Case) -> list[str | None] | None:
+    """JSON-friendly expected tools, sorted, with "no tool" (None) last."""
+    if case.expected_tool is None:
+        return None
+    return sorted(case.expected_tool, key=lambda name: (name is None, name or ""))
 
 
 def trial_passed(trial: dict) -> bool:
@@ -173,12 +223,12 @@ def _ask(llm: "Runnable", system: "SystemMessage", question: str) -> dict:
 def _trial_record(case: Case, outcome: dict) -> dict:
     reply = outcome["reply"]
     if reply is None:
-        routed, args_ok = False, (False if case.expected_range else None)
+        routed, args_correct = False, (False if case.args_graded else None)
     else:
-        routed, args_ok = grade(case, reply)
+        routed, args_correct = grade(case, reply)
     return {
         "routed": routed,
-        "args_ok": args_ok,
+        "args_ok": args_correct,
         "tool_calls": reply.tool_calls if reply else [],
         "malformed": bool(reply and (reply.malformed_calls or looks_like_tool_call(reply.text))),
         "empty": bool(reply and reply.empty),
@@ -202,8 +252,9 @@ def run(repeats: int) -> list[dict]:
         results.append({
             "question": case.question,
             "split": case.split,
-            "expected_tool": sorted(case.expected_tool) if case.expected_tool else None,
+            "expected_tool": expected_tool_names(case),
             "expected_range": case.expected_range,
+            "expected_ingredient": case.expected_ingredient,
             "trials": trials,
         })
         print(f"  {sum(trial_passed(t) for t in trials)}/{repeats}  {case.question}", flush=True)
@@ -246,7 +297,7 @@ def report(results: list[dict], summary: dict, repeats: int) -> None:
         return f"{hit}/{total} ({hit / total:.0%})" if total else "n/a"
 
     for split in (DEV, HELD_OUT):
-        print(f"\n[{split}]\n pass^{repeats}  routed   dates  question")
+        print(f"\n[{split}]\n pass^{repeats}  routed    args  question")
         for r in (r for r in results if r["split"] == split):
             trials = r["trials"]
             graded = [t["args_ok"] for t in trials if t["args_ok"] is not None]
@@ -266,7 +317,7 @@ def report(results: list[dict], summary: dict, repeats: int) -> None:
         print(f"{split + ':':<9} pass^{repeats} {pct(summary[f'{split}_pass_all'], cases)}"
               f"   pass@{repeats} {pct(summary[f'{split}_pass_any'], cases)}  (questions)")
     print(f"Routing accuracy:   {pct(summary['routing_correct'], summary['routing_total'])}  (all trials)")
-    print(f"Date accuracy:      {pct(summary['args_correct'], summary['args_total'])}")
+    print(f"Args accuracy:      {pct(summary['args_correct'], summary['args_total'])}")
     print(f"Empty / malformed / errors: {summary['empty_responses']} / "
           f"{summary['malformed_calls']} / {summary['errors']}")
     print(f"Median latency:     {summary['median_seconds']:.2f}s per decision")

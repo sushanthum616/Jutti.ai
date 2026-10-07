@@ -3,6 +3,7 @@ import argparse
 import pytest
 
 from agents.evals.routing_eval import (
+    ALL_INGREDIENTS,
     DATES_TOOL,
     DEV,
     EVAL_NOW,
@@ -10,9 +11,13 @@ from agents.evals.routing_eval import (
     HELD_OUT,
     PERIOD_TOOL,
     SALES,
+    STOCK,
+    STOCK_OR_NO_TOOL,
+    STOCK_TOOL,
     Case,
     Reply,
     _trial_record,
+    expected_tool_names,
     grade,
     looks_like_tool_call,
     positive_int,
@@ -45,7 +50,7 @@ def calls(*tool_calls: dict, text: str = "") -> Reply:
 
 
 def test_eval_knows_the_agents_real_sales_tools():
-    assert SALES == {tool.name for tool in TOOLS}
+    assert SALES | STOCK == {tool.name for tool in TOOLS}
 
 
 # --- routing and dates -------------------------------------------------------
@@ -188,3 +193,62 @@ def test_eval_date_ignores_local_timezone_setting(monkeypatch):
 def test_repeats_must_be_positive(value):
     with pytest.raises(argparse.ArgumentTypeError):
         positive_int(value)
+
+
+def test_stock_question_routed_to_stock_tool_passes():
+    case = Case("How much rice do we have?", STOCK)
+    reply = Reply(text="", tool_calls=[{"name": STOCK_TOOL, "args": {"ingredient": "rice"}}])
+
+    assert grade(case, reply) == (True, None)
+
+
+def test_stock_question_routed_to_sales_tool_fails():
+    case = Case("How much rice do we have?", STOCK)
+    reply = Reply(text="", tool_calls=[{"name": PERIOD_TOOL, "args": {"period": "today"}}])
+
+    assert grade(case, reply) == (False, None)
+
+
+def test_either_or_case_accepts_the_tool_or_a_plain_answer():
+    case = Case("Can you order more mozzarella for us?", STOCK_OR_NO_TOOL)
+    stock = Reply(text="", tool_calls=[{"name": STOCK_TOOL, "args": {"ingredient": "mozzarella"}}])
+    plain = Reply(text="I can't place orders, but I can check stock.")
+    sales = Reply(text="", tool_calls=[{"name": PERIOD_TOOL, "args": {"period": "today"}}])
+
+    assert grade(case, stock) == (True, None)
+    assert grade(case, plain) == (True, None)
+    assert grade(case, sales) == (False, None)
+    assert grade(case, Reply(text="")) == (False, None)  # an empty reply is never a pass
+
+
+def test_expected_tool_names_serialize_with_no_tool_last():
+    assert expected_tool_names(Case("q", None)) is None
+    assert expected_tool_names(Case("q", SALES)) == [DATES_TOOL, PERIOD_TOOL]
+    assert expected_tool_names(Case("q", STOCK_OR_NO_TOOL)) == [STOCK_TOOL, None]
+
+
+def stock_call(**args) -> Reply:
+    return Reply(text="", tool_calls=[{"name": STOCK_TOOL, "args": args}])
+
+
+def test_stock_call_for_the_right_ingredient_passes_args():
+    case = Case("How many grams of chickpeas are left?", STOCK, expected_ingredient="Chickpeas")
+
+    assert grade(case, stock_call(ingredient="chickpeas")) == (True, True)
+    assert grade(case, stock_call(ingredient="rice")) == (True, False)
+    assert grade(case, stock_call()) == (True, False)
+
+
+def test_all_ingredients_case_requires_no_filter():
+    case = Case("What are our current stock levels?", STOCK, expected_ingredient=ALL_INGREDIENTS)
+
+    assert grade(case, stock_call()) == (True, True)
+    assert grade(case, stock_call(ingredient="  ")) == (True, True)
+    assert grade(case, stock_call(ingredient="rice")) == (True, False)
+
+
+def test_ingredient_case_with_a_plain_answer_has_no_args_to_grade():
+    case = Case("Can you order more mozzarella for us?", STOCK_OR_NO_TOOL, expected_ingredient="Mozzarella")
+
+    assert grade(case, Reply(text="I can't place orders.")) == (True, None)
+    assert grade(case, Reply(text="")) == (False, False)

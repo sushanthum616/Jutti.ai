@@ -9,8 +9,12 @@ fetch facts from the backend API; the answer uses only what the tools return.
 | --- | --- | --- |
 | `get_sales_for_period(period)` | Relative ranges: `today`, `yesterday`, `this_week`, `last_week`, `last_7_days`, `this_month`, `last_month` | `GET /api/v1/restaurants/{id}/dashboard/summary` ([contract](../docs/dashboard-summary-api-contract.md)) |
 | `get_sales_for_dates(first_day, last_day)` | Specific calendar dates (`YYYY-MM-DD`, both days included) | same |
+| `get_stock_levels(ingredient=None)` | Stock on hand, for one ingredient (forgiving match: "tomatoes" finds "Tomato") or all | `GET /api/v1/restaurants/{id}/ingredients` + `GET .../inventory` ([ingredients](../docs/ingredient-api-contract.md), [inventory](../docs/inventory-api-contract.md)) |
 
-Both return completed-order count and sales revenue.
+The sales tools return completed-order count and sales revenue. The stock tool
+joins saved balances with ingredient names and units; ingredients with no saved
+balance are listed separately (`without_balance`), because a missing balance is
+not zero stock. Shared HTTP handling lives in `agents/tools/backend.py`.
 
 - **Dates are computed in Python, not by the model** (`agents/tools/periods.py`):
   all ranges are inclusive, weeks start on Monday, and "today" is the
@@ -18,7 +22,7 @@ Both return completed-order count and sales revenue.
 - **Two tools instead of one with optional arguments**, so the model can't send
   a period and explicit dates in the same call.
 - Responses are validated with Pydantic (`agents/schemas/`) and must match the
-  request (same restaurant and dates). If the backend is unreachable, returns an
+  request (same restaurant, and for sales the same dates). If the backend is unreachable, returns an
   error, sends malformed or mismatched data, or the configuration is invalid,
   the tool returns an explicit `data_unavailable` result instead of numbers,
   and the agent says so. Failures are logged by error type only.
@@ -73,7 +77,9 @@ frontend's Assistant page expects (`frontend/src/types/contracts.ts`,
 ```
 
 - **Evidence is built in Python from the tool results**, not written by the
-  model, so every card traces back to a backend response. Failed tool calls
+  model, so every card traces back to a backend response. Sales results become
+  order-count and revenue cards (linking to `/finance`); stock results become one
+  card per ingredient, up to 10 (linking to `/inventory`). Failed tool calls
   produce no evidence.
 - Each request is a new one-question conversation (the frontend sends no
   conversation id). Tool loops are capped (`RECURSION_LIMIT`).
