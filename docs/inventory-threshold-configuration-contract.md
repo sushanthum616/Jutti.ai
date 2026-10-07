@@ -29,12 +29,14 @@ is `66026180a7bf`. It adds two evidence tables, a supporting policy identity key
 and row immutability guards. Application metadata now registers 17 tables.
 The migration contains no business-row backfill, seeding or automatic policy values.
 
-The **last verified development checkpoint** is `66026180a7bf`, with all 21 original
-records preserved. The new migration was tested only in owned temporary databases;
-it has not been applied to development by this feature. This documentation task
-performs no new development-state check or upgrade. A source migration file does
-not establish runtime readiness. Do not invoke a writer on the older schema and
-interpret missing tables as unconfigured policy or a successful empty result.
+The **verified local development checkpoint**, as of October 7, 2026, is
+`9eaf31c8d742 (head)`. The [migration verification handoff](inventory-threshold-migration-verification.md)
+records the approved private backup, isolated restore/rehearsal and gated
+upgrade: all 21 original records and 15 existing sequence states were preserved;
+the two new evidence tables remain empty. Earlier implementation verification
+at `66026180a7bf` in section 9 is historical. Other databases require their own
+runtime checks; a source migration file does not establish readiness. No threshold
+values were configured, and this documentation update changes no database state.
 
 ## 2. Internal interface and representations
 
@@ -290,18 +292,19 @@ Verified for implementation commit `0628826`:
 - Each owned scratch database was deleted; development schema, original row
   fingerprints and sequence states remained unchanged at `66026180a7bf`.
 
-The temporary local `/tmp` reports from that run are no longer available during
-this documentation checkpoint; these local results are recorded historical
-verification, not newly rerun database tests. Persistent merged-PR evidence:
+At the original execution-contract documentation checkpoint, the temporary
+local `/tmp` reports from that implementation run were no longer available.
+Those local results are historical verification, not database tests rerun by this
+update. Persistent merged-PR evidence:
 
 - [Backend PostgreSQL CI](https://github.com/sushanthum616/RestroPilot/actions/runs/37691889648)
   succeeded; its report gate states **all 4,114 reported tests passed; no skips**.
 - Agent, ML and frontend CI also passed on PR #89. Those checks do not establish
   public threshold integration or overall team milestone completion.
 
-This documentation checkpoint reran **103 database-free schema/service/metadata/
-offline-migration tests**, all passing. Source links, interface fields and document
-formatting were checked. No PostgreSQL or full-suite run was performed for this
+The original execution-contract documentation checkpoint reran **103 database-free
+schema/service/metadata/offline-migration tests**, all passing. Source links,
+interface fields and document formatting were checked. No PostgreSQL or full-suite run was performed for this
 documentation-only change. These counts do not replace the earlier integration
 evidence.
 
@@ -327,7 +330,9 @@ setting real threshold values.
 
 ## 10. Safe handoff and remaining work
 
-Safe to rely on after authorized runtime migration: internal initial configuration,
+The local runtime migration prerequisite is now verified as recorded in the
+[migration handoff](inventory-threshold-migration-verification.md). The implemented
+internal contract remains: initial configuration,
 durable key binding, complete successful audit, original-result replay, guarded
 actor/activity/unit checks, and inventory-preserving behavior.
 
@@ -341,11 +346,11 @@ New takeaway ML source keys are not PostgreSQL restaurant/menu/ingredient IDs;
 Do not reuse synthetic identity mappings or infer operational threshold quantities
 from that research dataset.
 
-**Single recommended next backend task:** prepare the local development upgrade
-from `66026180a7bf` to `9eaf31c8d742` for explicit approval, including a current
-private backup and isolated restore/migration rehearsal. Applying that migration,
-retaining a new backup and choosing actual business thresholds require their
-respective authorization; none is performed by this documentation task.
+**Single recommended next backend task:** agree an explicitly synthetic local
+initial-threshold configuration plan, including ingredient IDs, exact units,
+quantities and eligible trusted actor, before executing any configuration command.
+The schema upgrade is verified; no business threshold values or writer invocation
+are authorized by this documentation update.
 
 ## Source references
 
