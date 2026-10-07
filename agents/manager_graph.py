@@ -6,10 +6,11 @@ from langgraph.prebuilt import ToolNode, tools_condition
 
 from .llm.provider import get_chat_model
 from .state import ManagerState
+from .tools.inventory_tools import get_stock_levels
 from .tools.periods import restaurant_today
 from .tools.sales_tools import get_sales_for_dates, get_sales_for_period
 
-TOOLS = [get_sales_for_period, get_sales_for_dates]
+TOOLS = [get_sales_for_period, get_sales_for_dates, get_stock_levels]
 
 # Small local models occasionally return an empty message (no text, no tool
 # call), especially deep into a multi-turn conversation. Never show that as
