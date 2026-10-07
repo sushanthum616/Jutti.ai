@@ -1,0 +1,8 @@
+{
+  "model_version": "takeaway-observed-rf-v1",
+  "dataset_kind": "supplied_takeaway_orders",
+  "artifact_path": "reports/takeaway-experiment-v1/takeaway-observed-rf-v1.joblib",
+  "artifact_sha256": "064e963432d6fbbff4ba42879fedf78fc97128268bf8f017c6196d136d1e3312",
+  "input_manifest_sha256": "15822eb1ea28a1d01d255fc6d15cf0925996c646e3ecd215b542442e9d78a1fc",
+  "production_ready": false
+}

@@ -122,17 +122,14 @@ export default function DashboardPage() {
             </span>
             <div>
               <div className="eyebrow">A LITTLE FORESIGHT GOES A LONG WAY</div>
-              <h2>Your weekend is looking busy. Let’s get ready.</h2>
+              <h2>Explore the takeaway model.</h2>
               <p>
-                Review the demand forecast and ingredient needs before Saturday
-                service.
+                Review measured historical predictions from the supplied
+                takeaway datasets. Current forecasts are unavailable.
               </p>
             </div>
-            <Link
-              to="/assistant?question=Are%20we%20prepared%20for%20Saturday%3F"
-              className="button dark"
-            >
-              Check weekend readiness <ArrowUpRight size={16} />
+            <Link to="/forecast" className="button dark">
+              Review historical results <ArrowUpRight size={16} />
             </Link>
             <span className="banner-orbit" aria-hidden="true" />
           </div>

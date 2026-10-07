@@ -9,7 +9,6 @@ import pandas as pd
 import pytest
 
 from ml.src.data.daily_sales import validate_daily_sales
-from ml.src.data.generate_sample import generate_sample
 
 
 @pytest.fixture
@@ -92,22 +91,13 @@ def test_rejects_missing_columns_and_empty_data(sales):
     assert not validate_daily_sales(sales.iloc[:0])["valid"]
 
 
-def test_generation_is_reproducible_and_csv_round_trip_validates(tmp_path):
-    frame = generate_sample(days=14, seed=42)
-    pd.testing.assert_frame_equal(frame, generate_sample(days=14, seed=42))
-    assert not frame.equals(generate_sample(days=14, seed=43))
+def test_csv_round_trip_preserves_contract(sales, tmp_path):
     target = tmp_path / "sales.csv"
-    frame.to_csv(target, index=False)
+    sales.to_csv(target, index=False)
     report = validate_daily_sales(pd.read_csv(target, dtype="string"))
     assert report["valid"]
-    assert report["rows"] == 70
-    assert report["item_series"] == 5
-    assert report["is_synthetic"]
-
-
-def test_generation_requires_positive_day_count():
-    with pytest.raises(ValueError, match="days"):
-        generate_sample(days=0)
+    assert report["rows"] == 3
+    assert report["quantity_sold_total"] == 10
 
 
 def test_cli_reports_invalid_data_without_changing_source(sales, tmp_path):
@@ -132,25 +122,3 @@ def test_cli_reports_invalid_data_without_changing_source(sales, tmp_path):
     assert result.returncode == 1
     assert json.loads(report.read_text())["missing_item_days"] == 1
     assert source.read_bytes() == original
-
-
-def test_generator_cli_refuses_to_overwrite_existing_data(tmp_path):
-    source = tmp_path / "sales.csv"
-    source.write_text("existing data\n")
-    result = subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "ml.src.data.generate_sample",
-            "--days",
-            "1",
-            "--output",
-            str(source),
-        ],
-        cwd=Path(__file__).resolve().parents[2],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert result.returncode != 0
-    assert source.read_text() == "existing data\n"

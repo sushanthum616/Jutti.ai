@@ -40,6 +40,8 @@ data/sample/generated/
 ml/models/*
 !ml/models/.gitkeep
 ml/reports/
+# Local results derived from supplied datasets; never a bundled demo fallback.
+frontend/public/takeaway/
 
 # Logs
 *.log

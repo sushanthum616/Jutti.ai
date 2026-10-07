@@ -63,7 +63,7 @@ describe('Core manager workflows', () => {
   it('requires a confirmation before recording an assistant approval', async () => {
     const user = userEvent.setup();
     mount(<AssistantPage />);
-    await user.click(screen.getByRole('button', { name: /Plan the weekend/ }));
+    await user.click(screen.getByRole('button', { name: /Check your stock/ }));
     await screen.findByText('Review mozzarella replenishment');
     expect(screen.getByText('pending', { exact: true })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Approve' }));

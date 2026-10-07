@@ -4,6 +4,13 @@ Restaurant operations workspace built with React, TypeScript, Vite, React Router
 Recharts, Lucide, and Zod. Fonts are bundled locally, so the UI does not depend on
 Google Fonts or external images. Use Node.js 24 LTS.
 
+The **Takeaway model** page (`/forecast`) now uses measured results from the
+supplied datasets, not synthetic forecast fixtures. From the repository root,
+run `.venv/bin/python -m ml.src.export_takeaway` after preparing and activating
+the model ([ML setup](../ml/README.md)). Its generated local JSON is ignored by
+Git. Missing exports show an unavailable state. Other operational demo pages
+remain separate samples; they are not sourced from the takeaway CSVs.
+
 ## Run the dashboard
 
 From the repository root:
