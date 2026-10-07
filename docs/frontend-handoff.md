@@ -1,5 +1,8 @@
 # Frontend integration handoff
 
+Latest Assistant integration: [separate agent URL and live sales evidence handoff](agent-dashboard-frontend-handoff.md).
+This frontend/agent compatibility task does not change the Milestone #2A backend sequence.
+
 Latest order-read work: [frontend orders adapter checkpoint](frontend-orders-checkpoint.md).
 The scoped adapters and contract tests are implemented; the live order list/detail
 UI and real order API demonstration remain the next step.
