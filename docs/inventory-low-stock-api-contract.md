@@ -1,15 +1,16 @@
-# Inventory low-stock read API contract proposal
+# Inventory low-stock read API contract
 
-Prepared October 6, 2026 against main `d9b63c8`.
-Milestone: **#2A — Inventory Intelligence**, project stage **Week 5**.
-Status: **Proposed HTTP/consumer contract; endpoint not implemented.**
+Originally proposed October 6, 2026 against main `d9b63c8`.
+HTTP slice verified October 6, 2026 on `feature/inventory-low-stock-api`, from main
+`c190670`. Milestone: **#2A — Inventory Intelligence**, project stage **Week 5**.
+Status: **Implemented local read endpoint; consumer integration remains pending.**
 
-The team approved the low-stock business policy. Its pure calculation, threshold
-persistence and restaurant-scoped read service are implemented. This document
-proposes the next HTTP boundary without changing that policy, adding routes,
-configuring real thresholds, or recording overall milestone acceptance.
+The team approved the low-stock business policy. The HTTP route now reuses its
+implemented calculator, threshold persistence and restaurant-scoped read service.
+This document records the verified read boundary without configuring real thresholds
+or recording overall milestone acceptance.
 
-## Proposed request and scope
+## Request and scope
 
 ```text
 GET /api/v1/restaurants/{restaurant_id}/inventory/low-stock
@@ -20,8 +21,9 @@ GET /api/v1/restaurants/{restaurant_id}/inventory/low-stock
 - No query parameters are supported in this first slice. Reject any supplied
   query parameters with 422 before database access, including filters, dates,
   ingredient IDs, stock/threshold overrides and repeated keys.
-- The request has no body. Client-provided quantities, units, roles or restaurant
-  overrides never configure thresholds, authorize access or change the result.
+- No request body is declared or parsed. Supplied body content, including malformed
+  JSON, is ignored rather than validated. Client-provided quantities, units, roles
+  or restaurant overrides never configure policy, authorize access or change the read.
 - Assess all ingredients owned by this restaurant, including inactive ingredients
   and ingredients without stock or a configured threshold. No pagination or
   ingredient selection is introduced; do not imply partial results are complete.
@@ -29,14 +31,15 @@ GET /api/v1/restaurants/{restaurant_id}/inventory/low-stock
   `InventoryLowStockRead` response. No alternate arithmetic or new migration.
 - The saved-inventory, usage and planned-demand shortage endpoints remain unchanged.
 
-This first exposure is for the existing trusted local development environment.
-Restaurant IDs and ownership checks are not authentication or authorization.
+This HTTP slice has no authentication and is intended for the existing trusted
+local development environment. Restaurant IDs and ownership checks are not
+authentication or authorization.
 Approved Cognito/PostgreSQL identity decisions remain unchanged; broader access
-requires its separately implemented and verified access boundary. This proposal
+requires its separately implemented and verified access boundary. This HTTP slice
 adds no auth mechanism and does not block internal Milestone #2A development.
 Public threshold/stock writes remain behind the existing auth/authorization gate.
 
-## Proposed successful response
+## Successful response
 
 `200 OK` returns one object with exactly these fields:
 
@@ -126,10 +129,10 @@ real threshold settings:
 }
 ```
 
-## Proposed HTTP errors
+## HTTP errors
 
-Keep the existing backend error-envelope convention; no global handler redesign.
-These HTTP mappings require implementation and tests after contract agreement.
+The router uses the existing backend error-envelope convention without changing
+global handlers. These mappings are implemented and verified.
 
 | HTTP | Condition | Response |
 | --- | --- | --- |
@@ -155,8 +158,8 @@ cannot be silently omitted. Scalar reads avoid stale ORM identity-map values.
 A result belongs to one database statement snapshot. An existing caller transaction
 may supply an older snapshot and its own already-flushed writes; coherent does not
 mean latest. The service neither flushes pending work nor refreshes ORM objects,
-changes isolation, commits or rolls back the caller transaction. The future router
-will use the existing request-scoped database dependency and session lifecycle.
+changes isolation, commits or rolls back the caller transaction. The router uses
+the existing request-scoped database dependency and session lifecycle.
 
 Assessment does not configure policy, update timestamps, reconcile the ledger,
 restore/deduct/reserve stock, create movements or purchases, or transition orders.
@@ -167,7 +170,7 @@ unchanged state retain the same facts and statuses.
 
 ## Consumer responsibilities and acceptance handoff
 
-Frontend and agent owners review this proposed shape before integration. They must:
+Frontend and agent owners review this implemented contract before integration. They must:
 
 - Verify restaurant context, calculation basis, unique sorted ingredient IDs,
   required nullable pairs and supported status labels. Preserve exact quantities
@@ -181,13 +184,15 @@ Frontend and agent owners review this proposed shape before integration. They mu
 - Do not add threshold-edit controls, stock writes, automatic ordering or agent
   actions through this read. Frontend and agent changes are separate owned tasks.
 
-Future HTTP acceptance must cover route/OpenAPI registration; positive ID bounds;
-422 before SQL for unsupported/repeated queries; 404 versus valid empty; every
-status/nullable-pair/boundary case; exact four-place strings and UTC timestamps;
-whole-response failure for malformed or foreign-scoped state; sanitized database
-errors; and an unchanged original inventory API. Against an owned scratch database,
-verify one SELECT, no commits, and unchanged rows/sequences. Consumer checks and
-real browser evidence require their own later verification.
+HTTP tests cover route/OpenAPI registration; positive ID bounds; 422 before SQL
+for unsupported/repeated queries; 404 versus valid empty; all status labels and
+nullable/boundary cases; exact four-place strings and UTC timestamps; whole-response
+failure for malformed or foreign-scoped state; sanitized database errors and recovery;
+CORS; and an unchanged original inventory API. Owned scratch verification confirms
+one SELECT and no flush/commit or stored row/sequence changes. Path validation may
+open and close a lazy session but executes no SQL; unsupported queries reject
+before the database dependency. Consumer checks and real browser evidence remain
+separate future verification.
 
 ## Verified foundation versus pending work
 
@@ -201,24 +206,45 @@ Historical verification for read-service commit `2b040ab` (merged in PR #74):
 - Coverage includes coherent atomic balance/policy updates, stale ORM objects,
   pending work, prior repeatable-read snapshots and caller-owned flushed writes.
 
-These results verify the internal foundation, not this proposed HTTP endpoint.
-Documentation verification today: **187** existing database-free schema/calculation
-tests passed; the illustrative JSON round-trips exactly through the existing
-response schema, and all ten local source links resolve. Astra documentation
-review found no blockers. No database operations or full-suite rerun were performed.
-These checks do not verify an HTTP route, consumer integration or new team
-milestone acceptance.
+These historical results verify the internal foundation. The earlier documentation
+checkpoint also passed **187** database-free tests and validated the example/links;
+it did not exercise an HTTP endpoint.
 
-**Single next backend task after this contract is agreed:** add the read-only HTTP
-route using the existing service/response and verify the proposed HTTP behavior.
+Current HTTP-slice verification:
+
+- **257** targeted database-free HTTP/service/schema/calculation tests passed,
+  including **30** new HTTP tests.
+- **25** PostgreSQL HTTP tests passed using the real route, service and repository.
+- **3,926** full backend tests passed, zero failures/errors/skips, two existing
+  dependency deprecation warnings.
+- Tests verified all 15 application tables at Alembic revision `66026180a7bf` in
+  an owned temporary database; that database was deleted after the run.
+- Development database schema, rows and sequences were unchanged. No migrations
+  were applied to development, no dependencies installed, and no real thresholds set.
+- An actual SQL failure returned the safe 500 response, released its request session,
+  and a following request recovered through a new session.
+
+Runtime prerequisite: the target database must include the current migration chain
+through `66026180a7bf`, including `inventory_thresholds`. A database missing the
+threshold table cannot serve this read; it returns the safe database-failure 500,
+not a successful unconfigured assessment. Check revision/schema before a local demo;
+applying development migrations is a separately authorized operation.
+
+Consumer integration and real browser acceptance remain unverified by this slice.
 Configuration execution, public writes/auth rollout, forecasting, frontend and
 agent consumers remain separate tasks. Milestone #2A remains in progress.
+
+**Single next runtime task:** inspect and authorize the intended local database's
+migration application before demonstrating this endpoint to consumers.
 
 ## Source references
 
 - [Approved low-stock policy](inventory-low-stock-design.md) — its proposal header
   and pre-implementation inventory are historical; the user's explicit approval
   and merged implementation supersede those status statements.
+- [HTTP route](../backend/app/api/inventory_low_stock.py)
+- [HTTP boundary tests](../backend/tests/test_inventory_low_stock_api.py)
+- [PostgreSQL HTTP tests](../backend/tests/test_inventory_low_stock_api_postgres.py)
 - [Low-stock response and projections](../backend/app/schemas/inventory_low_stock.py)
 - [Calculator and scoped read service](../backend/app/services/inventory_low_stock.py)
 - [Single-statement repository](../backend/app/repositories/inventory_low_stock.py)
