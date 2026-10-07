@@ -197,8 +197,8 @@
         },
         {
           "id": 2,
-          "title": "Get ahead of the weekend",
-          "detail": "Saturday demand is forecast to reach 218 orders.",
+          "title": "Review the takeaway model",
+          "detail": "Historical evaluation uses supplied order data. Current forecasts are unavailable.",
           "severity": "info",
           "href": "/forecast"
         }
@@ -562,8 +562,8 @@
         },
         {
           "id": 2,
-          "title": "Get ahead of the weekend",
-          "detail": "Saturday demand is forecast to reach 218 orders.",
+          "title": "Review the takeaway model",
+          "detail": "Historical evaluation uses supplied order data. Current forecasts are unavailable.",
           "severity": "info",
           "href": "/forecast"
         }
@@ -1730,99 +1730,5 @@
       "total": "27.00",
       "status": "Completed"
     }
-  ],
-  "forecast": {
-    "model_version": "demo-demand-v1",
-    "generated_at": "2026-09-22T14:30:00Z",
-    "training_range": "Mar 1 \u2013 Aug 31, 2026",
-    "evaluation_range": "Sep 1 \u2013 14, 2026",
-    "mae": 12.4,
-    "baseline_mae": 19.8,
-    "mape": 8.6,
-    "total_orders": 1128,
-    "peak_day": "Saturday",
-    "peak_orders": 218,
-    "change": "+14.2%",
-    "series": [
-      {
-        "date": "2026-09-23",
-        "historical": 124,
-        "predicted": 138,
-        "lower": 116,
-        "upper": 160
-      },
-      {
-        "date": "2026-09-24",
-        "historical": 132,
-        "predicted": 146,
-        "lower": 124,
-        "upper": 168
-      },
-      {
-        "date": "2026-09-25",
-        "historical": 166,
-        "predicted": 184,
-        "lower": 162,
-        "upper": 206
-      },
-      {
-        "date": "2026-09-26",
-        "historical": 191,
-        "predicted": 218,
-        "lower": 196,
-        "upper": 240
-      },
-      {
-        "date": "2026-09-27",
-        "historical": 180,
-        "predicted": 204,
-        "lower": 182,
-        "upper": 226
-      },
-      {
-        "date": "2026-09-28",
-        "historical": 105,
-        "predicted": 114,
-        "lower": 92,
-        "upper": 136
-      },
-      {
-        "date": "2026-09-29",
-        "historical": 110,
-        "predicted": 124,
-        "lower": 102,
-        "upper": 146
-      }
-    ],
-    "requirements": [
-      {
-        "ingredient_name": "Mozzarella",
-        "required": 18,
-        "available": 8,
-        "shortage": 10,
-        "unit": "kg"
-      },
-      {
-        "ingredient_name": "Tomatoes",
-        "required": 16,
-        "available": 12,
-        "shortage": 4,
-        "unit": "kg"
-      },
-      {
-        "ingredient_name": "Fresh basil",
-        "required": 1.2,
-        "available": 0.8,
-        "shortage": 0.4,
-        "unit": "kg"
-      },
-      {
-        "ingredient_name": "Pizza dough",
-        "required": 32,
-        "available": 38,
-        "shortage": 0,
-        "unit": "kg"
-      }
-    ]
-  }
+  ]
 }

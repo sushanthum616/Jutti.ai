@@ -59,6 +59,26 @@ The Python interface remains `TakeawayExperimentService` in
 `ml.src.takeaway_inference`; obtain its model path with `active_model_path()`.
 The retired numeric-ID `ForecastService` is not compatible with these source keys.
 
+## View the new dataset results in the app
+
+```sh
+python -m ml.src.export_takeaway
+cd frontend
+npm run dev
+```
+
+Open `/forecast` (Takeaway model) in the app. The export binds the cleaned-source
+manifest and evaluation to the active artifact, then recomputes historical
+predictions from that artifact. It shows measured errors and missing-day coverage,
+not a synthetic week-ahead forecast or invented confidence intervals.
+
+The local file `frontend/public/takeaway/summary.json` is gitignored. Missing or
+invalid exports show an unavailable state; no sample-data fallback is used.
+It is copied into a local frontend build by Vite, so do not publish that build
+with derived data until redistribution rights are confirmed. Other inventory,
+finance and operations demo views remain separately labeled fixtures; the supplied
+CSV files do not provide the fields needed to replace those views truthfully.
+
 ## Limits and integration
 
 The model predicts recorded item quantities, not verified completed sales.

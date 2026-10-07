@@ -34,3 +34,23 @@ The completed-sales validator and seasonal baseline utilities remain for future
 verified exports. Source order dates still do not establish completion, missing
 days still do not mean zero, and historical data still cannot support today's
 forecast. No recipe, stock, currency, timezone or database mapping is invented.
+
+## Frontend migration
+
+The Takeaway model page at `/forecast` replaces the synthetic seven-day forecast,
+invented accuracy/interval values and forecast-based ingredient preparation list.
+It reads a local, verified export of the active model's historical evaluation.
+Use `python -m ml.src.export_takeaway` to refresh the export after activating a new
+compatible model. Missing exports and schema failures are displayed, not hidden
+by synthetic fallback. The page labels original historical dates and shows each
+item's coverage and validation limits.
+
+Removed the synthetic forecast fixture, chart contract and assistant's 218-order
+prediction. Demo inventory recommendations now compare the explicitly labeled
+sample balance with its sample minimum; they do not claim model-derived demand.
+Other operational demo fixtures and the backend seed remain separate and labeled.
+
+Verification after migration: 69 ML tests and 319 frontend tests passed; lint,
+formatting and frontend production build checked. The lower ML test count reflects
+removal of tests dedicated to deleted synthetic generators/models; temporal,
+validation, inference and generic completed-sales contract checks remain.
