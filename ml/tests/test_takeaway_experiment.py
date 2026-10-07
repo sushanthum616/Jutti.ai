@@ -10,6 +10,7 @@ from ml.src.features.takeaway import (
     select_items,
     validate_observed,
 )
+from ml.src.training.train_takeaway import evaluate
 
 
 def history(start="2017-01-01", end="2019-07-31"):
@@ -70,3 +71,36 @@ def test_bad_history_is_rejected(fault):
         }[fault]
     with pytest.raises(ValueError):
         validate_observed(data)
+
+
+def test_holdout_values_do_not_fit_model_or_select_configuration():
+    data = history()
+    _, selected = select_items(data)
+    report, predictions, panel, artifact = evaluate(data, selected)
+    data.loc[data.date >= "2019-04-01", "quantity_observed"] = 9999
+    altered, _, _, second = evaluate(data, selected)
+    assert report["selected_configuration"] == altered["selected_configuration"]
+    assert report["validation_candidates"] == altered["validation_candidates"]
+    sample = panel.loc[panel.eligible_history, FEATURES].iloc[:30]
+    np.testing.assert_array_equal(
+        artifact["pipeline"].predict(sample), second["pipeline"].predict(sample)
+    )
+    assert not predictions.duplicated(["restaurant_key", "menu_item_key", "date"]).any()
+    assert report["training_label_end"] == "2018-12-31"
+
+
+def test_coverage_accounts_for_every_calendar_day():
+    data = history()
+    _, selected = select_items(data)
+    data = data[data.date != "2019-05-01"]
+    report, predictions, _, _ = evaluate(data, selected)
+    for row in report["coverage"]:
+        assert (
+            row["calendar_days"]
+            == row["scored_days"]
+            + row["unknown_label_days"]
+            + row["observed_label_insufficient_history_days"]
+        )
+    test = predictions[predictions.split == "test"]
+    assert not test.date.between("2019-05-01", "2019-05-29").any()
+    assert len(test) == 122 - 29

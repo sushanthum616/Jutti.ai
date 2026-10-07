@@ -49,3 +49,45 @@ preserved. The training and inference interface will use the same features.
 The cleaner delivery checksums are verified before analysis. Use a new output
 directory for a rerun. Exploration tables cover training years only so item and
 feature choices do not depend on validation or test outcomes.
+
+## Recorded run
+
+The training-only selection chose restaurant 2: Pilau Rice, Naan and Plain
+Papadum. There are 815 usable training examples. Depth 6 / leaf 3 won validation;
+the model also beat the weekly baseline on validation. No refit followed.
+
+| Split | Scored item-days | Baseline MAE | Model MAE | Baseline WAPE | Model WAPE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Validation | 80 / 270 | 4.350 | 3.569 | 39.01% | 32.01% |
+| Test | 239 / 366 | 5.569 | 4.172 | 50.26% | 37.66% |
+
+MAE is units per scored item-day. WAPE is an error percentage, not accuracy.
+The test MAE reduction is about 25.1%, conditional on the eligible, observed days.
+It does not establish forecasting accuracy on the excluded 127 item-days.
+
+| Item | Validation days | Test days / calendar days | Test baseline MAE | Test model MAE | Test model WAPE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pilau Rice | 41 | 119 / 122 | 5.664 | 4.541 | 38.63% |
+| Naan | 39 | 92 / 122 | 4.750 | 3.316 | 39.06% |
+| Plain Papadum | 0 | 28 / 122 | 7.857 | 5.416 | 32.40% |
+
+Plain Papadum remains in the frozen experiment so there is no test-based item
+reselection, but it has no validation evidence. The research inference service
+must refuse this item. The overall validation result represents only two items.
+
+Removing the 275 excess duplicate lines (284 units across the entire source)
+in the sensitivity scenario gives test model MAE 4.151 and WAPE 37.54%, on the
+same 239 item-days. This is a diagnostic comparison with different target totals,
+not a reason to promote that scenario or change the cleaned source.
+
+```sh
+.venv/bin/python -m ml.src.training.train_takeaway \
+  ml/reports/indian-takeaway-clean-v1 \
+  --output-dir ml/reports/takeaway-experiment-v1
+```
+
+The local output includes the separate joblib artifact, full evaluation JSON,
+per-item coverage, predictions, duplicate sensitivity predictions and a calendar
+panel with unknown labels left blank. Existing output directories are protected
+from overwriting. Independent checks reproduced every pooled MAE/WAPE and replayed
+the saved model against every validation/test prediction.
