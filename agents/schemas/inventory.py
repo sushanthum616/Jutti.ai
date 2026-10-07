@@ -55,3 +55,6 @@ class StockLevels(BaseModel):
     # Ingredients with no saved balance. A missing balance is not zero stock.
     without_balance: list[str]
     note: str | None = None
+    # Every fact above in one plain sentence. Small models tend to copy the shape
+    # of what they're given; a ready-made sentence keeps answers out of JSON.
+    summary: str | None = None

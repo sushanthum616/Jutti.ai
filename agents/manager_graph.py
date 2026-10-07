@@ -84,6 +84,36 @@ def explain_bare_error_code(response: AIMessage, history: list[BaseMessage]) -> 
     return GENERIC_ERROR_EXPLANATION
 
 
+def _tool_summary(message: ToolMessage) -> str | None:
+    try:
+        result = json.loads(message.content)
+    except (TypeError, ValueError):
+        return None
+    summary = result.get("summary") if isinstance(result, dict) else None
+    return summary if isinstance(summary, str) and summary.strip() else None
+
+
+def replace_json_reply(response: AIMessage, history: list[BaseMessage]) -> str | None:
+    """The latest tool summary when the model answered with raw JSON, else None.
+
+    A small model sometimes echoes a tool's data as JSON instead of writing a
+    sentence. The numbers are right but unreadable for a manager.
+    """
+    if response.tool_calls or not isinstance(response.content, str):
+        return None
+    text = response.content.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+    if not text.startswith(("[", "{")):
+        return None
+    try:
+        json.loads(text)
+    except ValueError:
+        return None
+    for message in reversed(history):
+        if isinstance(message, ToolMessage) and (summary := _tool_summary(message)):
+            return summary
+    return None
+
+
 def build_manager_graph():
     llm = get_chat_model().bind_tools(TOOLS)
 
@@ -92,9 +122,11 @@ def build_manager_graph():
         response = llm.invoke(messages)
         if is_blank(response):
             response.content = EMPTY_RESPONSE_FALLBACK
-        explanation = explain_bare_error_code(response, state["messages"])
-        if explanation:
-            response.content = explanation
+        replacement = explain_bare_error_code(response, state["messages"]) or replace_json_reply(
+            response, state["messages"]
+        )
+        if replacement:
+            response.content = replacement
         return {"messages": [response]}
 
     graph = StateGraph(ManagerState)

@@ -297,3 +297,17 @@ def test_invalid_base_url_config_is_reported(monkeypatch):
 
     assert result["error"] == "data_unavailable"
     assert "configuration" in result["detail"]
+
+
+def test_summary_states_every_listed_fact_in_plain_words():
+    result = stock_levels_for(client=backend())
+
+    assert result["summary"] == (
+        "Rice: 5,000 grams; Chickpeas: 0 grams; Tomato: 2,000 grams (inactive); Basil: no saved balance."
+    )
+
+
+def test_summary_carries_the_note_when_nothing_matches():
+    result = stock_levels_for(ingredient="mozzarella", client=backend())
+
+    assert result["summary"] == result["note"]

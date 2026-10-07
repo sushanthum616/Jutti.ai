@@ -3,7 +3,7 @@ import json
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from agents.manager_graph import GENERIC_ERROR_EXPLANATION, explain_bare_error_code
+from agents.manager_graph import GENERIC_ERROR_EXPLANATION, explain_bare_error_code, replace_json_reply
 
 
 def tool_error(code: str, detail: str, call_id: str = "1") -> ToolMessage:
@@ -60,3 +60,30 @@ def test_tool_calls_are_never_rewritten():
     )
 
     assert explain_bare_error_code(call, [tool_error("data_unavailable", UNREACHABLE)]) is None
+
+
+STOCK_RESULT = ToolMessage(
+    content=json.dumps({"items": [], "summary": "Rice: 5,000 grams; Tomato: 2,000 grams."}),
+    name="get_stock_levels",
+    tool_call_id="s1",
+)
+
+
+@pytest.mark.parametrize(
+    "reply",
+    ['[{"ingredient": "Rice", "quantity_on_hand": 5000.0}]', '  {"ingredient": "Rice"}  ', '```json\n[{"a": 1}]\n```'],
+)
+def test_json_reply_is_replaced_by_the_tool_summary(reply):
+    assert replace_json_reply(AIMessage(content=reply), [STOCK_RESULT]) == "Rice: 5,000 grams; Tomato: 2,000 grams."
+
+
+def test_prose_reply_is_left_alone():
+    assert replace_json_reply(AIMessage(content="We have 5,000 grams of rice."), [STOCK_RESULT]) is None
+
+
+def test_json_reply_without_a_tool_summary_is_left_alone():
+    assert replace_json_reply(AIMessage(content='[{"a": 1}]'), [HumanMessage("q")]) is None
+
+
+def test_text_that_only_starts_with_a_bracket_is_left_alone():
+    assert replace_json_reply(AIMessage(content="[Note] Rice is at 5,000 grams."), [STOCK_RESULT]) is None

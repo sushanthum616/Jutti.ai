@@ -1,11 +1,11 @@
 import json
 from datetime import date
-from decimal import Decimal
 
 from langchain_core.messages import BaseMessage, ToolMessage
 from pydantic import ValidationError
 
 from .schemas.assistant import Evidence
+from .formatting import format_quantity
 from .schemas.inventory import StockLevels
 from .schemas.sales import SalesSummary
 
@@ -33,12 +33,6 @@ def format_date_range(start: date, end: date) -> str:
 
 def format_money(amount: str, currency: str) -> str:
     return f"${amount}" if currency == "USD" else f"{amount} {currency}"
-
-
-def format_quantity(quantity: Decimal) -> str:
-    """5000.0000 -> '5,000'; 2.5000 -> '2.5'; never rounds away saved precision."""
-    text = f"{quantity:,.4f}".rstrip("0").rstrip(".")
-    return text or "0"
 
 
 def _stock_evidence(tool: str, levels: StockLevels) -> list[Evidence]:

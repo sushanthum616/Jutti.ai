@@ -4,6 +4,7 @@ import httpx
 from langchain_core.tools import tool
 from pydantic import TypeAdapter, ValidationError
 
+from ..formatting import format_quantity
 from ..schemas.inventory import Ingredient, InventoryBalance, StockItem, StockLevels
 from .backend import BackendFailure, get_json, invalid_request, restaurant_id, unavailable
 
@@ -97,6 +98,17 @@ def _note(query: str | None, ingredients: list[Ingredient], matched: list[Ingred
     return None
 
 
+def _summary(items: list[StockItem], without_balance: list[str], note: str | None) -> str:
+    facts = [
+        f"{item.ingredient}: {format_quantity(item.quantity_on_hand)} {item.unit}"
+        + ("" if item.active else " (inactive)")
+        for item in items
+    ]
+    facts += [f"{name}: no saved balance" for name in without_balance]
+    sentence = "; ".join(facts) + "." if facts else ""
+    return " ".join(part for part in (sentence, note or "") if part)
+
+
 def stock_levels_for(ingredient: str | None = None, client: httpx.Client | None = None) -> dict:
     query = (ingredient or "").strip() or None
     if query and not MIN_INGREDIENT_QUERY_CHARS <= len(query) <= MAX_INGREDIENT_QUERY_CHARS:
@@ -125,12 +137,15 @@ def stock_levels_for(ingredient: str | None = None, client: httpx.Client | None 
         if b.ingredient_id in matched_by_id
     ]
     with_balance = {b.ingredient_id for b in balances}
+    without_balance = [i.name for i in matched if i.id not in with_balance]
+    note = _note(query, ingredients, matched)
     levels = StockLevels(
         restaurant_id=scope,
         ingredient_filter=query,
         items=items,
-        without_balance=[i.name for i in matched if i.id not in with_balance],
-        note=_note(query, ingredients, matched),
+        without_balance=without_balance,
+        note=note,
+        summary=_summary(items, without_balance, note),
     )
     return levels.model_dump(mode="json")
 
