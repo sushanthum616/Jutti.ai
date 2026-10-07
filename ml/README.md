@@ -1,151 +1,84 @@
-# ML development environment
+# ML: supplied takeaway order data
 
-The approved two-item backend-aligned synthetic dataset has a separate reproducible
-experiment: `python -m ml.src.training.train_aligned_demo`. It refuses existing
-output directories and preserves the original fixture/model. See
-[dataset specification, results and handoff](../docs/ml-aligned-demo.md).
+The project's active ML dataset is the four supplied takeaway order/catalogue
+CSVs. The active model is `takeaway-observed-rf-v1`, selected in
+[`active-model.json`](active-model.json) and bound to its exact SHA-256 checksum.
+The synthetic generators, synthetic training pipelines, old inference interface
+and local synthetic model/dataset outputs have been removed. Small invented unit
+test fixtures remain for deterministic software tests; they are not project data.
 
-Use Python 3.12 and a repository-root `.venv`. Run these commands from the
-repository root using a Python 3.12 installation:
+## Environment
+
+Use Python 3.12 and the repository `.venv`:
 
 ```sh
-python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r ml/requirements-dev.txt
-python -m pip check
 ```
 
-On Windows, activate with `.venv\Scripts\Activate.ps1` instead.
+For a fresh environment: `python3.12 -m venv .venv`. In VS Code, select this
+`.venv` as the Python interpreter. No PostgreSQL or Docker is needed for this
+local ML workflow.
 
-`requirements.txt` pins the direct ML/data dependencies. `requirements-dev.txt`
-also installs the existing backend/test dependencies, plotting packages,
-JupyterLab, ipykernel and Ruff. Transitive dependencies are resolved by pip; these
-files are not a complete environment lock.
+## Prepare and train from the supplied files
 
-## Current Mac setup
-
-The initial local environment was created using the available Codex-bundled
-Python 3.12.14 because macOS's `/usr/bin/python3` is Python 3.9.6. Activate the
-existing `.venv`; there is no need to recreate it for each session. This environment
-depends on that bundled base interpreter remaining available. To use a standalone
-Python installation later, recreate the environment with the commands above.
-
-## Notebooks and editor
-
-Select the repository's `.venv/bin/python` as the Python interpreter and notebook
-kernel in VS Code (the Python and Jupyter extensions are needed for notebooks).
-The current environment also has a `Python (RestroPilot)` Jupyter kernel. To
-register it again after recreating the environment:
+Run from the repository root. Use new output directories when rerunning; each
+stage refuses to overwrite existing results.
 
 ```sh
-python -m ipykernel install --sys-prefix --name restropilot --display-name "Python (RestroPilot)"
+python -m ml.src.data.clean_takeaway /Users/swagat/Desktop/Datasets \
+  --output-dir ml/reports/indian-takeaway-clean-v1
+python -m ml.src.data.analyze_takeaway ml/reports/indian-takeaway-clean-v1 \
+  --output-dir ml/reports/takeaway-exploration-v1
+python -m ml.src.training.train_takeaway ml/reports/indian-takeaway-clean-v1 \
+  --output-dir ml/reports/takeaway-experiment-v1
+python -m ml.src.active_model \
+  ml/reports/takeaway-experiment-v1/takeaway-observed-rf-v1.joblib
 ```
 
-Alternatively, after activation, start JupyterLab with:
+These stages are already completed in the current local workspace. Source data,
+model binaries and reports remain local and gitignored. On a fresh clone, supply
+licensed source files and reproduce the model, then activate that local artifact.
+The registry fails closed for a missing/changed artifact; there is no synthetic
+fallback. Load only trusted locally trained joblib files.
+
+## Predict using the active model
 
 ```sh
-python -m jupyterlab
+python -m ml.src.inference ml/reports/takeaway-experiment-v1/demo_history.csv \
+  --restaurant-key takeaway_r2 \
+  --item-key takeaway_r2:item:1bc816b892e21700 --date 2019-07-30
 ```
 
-Use notebooks for exploration only. Reproducible data, feature, training and
-evaluation code belongs under `ml/src/`, following the team engineering standard.
-The first data preparation tools are now available under `ml/src/data/`.
+The bundled snapshot replays a historical evaluation day. For another request,
+provide the daily recorded-quantity CSV with 28 consecutive records through the
+previous day. The source ends in 2019; it cannot support today's forecast.
+Plain Papadum is blocked because it has no eligible validation examples.
 
-## First milestone: synthetic sales data
+The Python interface remains `TakeawayExperimentService` in
+`ml.src.takeaway_inference`; obtain its model path with `active_model_path()`.
+The retired numeric-ID `ForecastService` is not compatible with these source keys.
 
-From the repository root, after activation:
+## Limits and integration
+
+The model predicts recorded item quantities, not verified completed sales.
+Missing days remain unknown. Source restaurant/item keys are not database IDs.
+No recipes, stock, currency or timezone are inferred. The active model is the
+project's research model, not a production deployment or an inventory instruction.
+
+- [Cleaning and dataset specification](../docs/ml-takeaway-dataset.md)
+- [Experiment and results](../docs/ml-takeaway-experiment.md)
+- [Backend handoff](../docs/ml-takeaway-backend-handoff.md)
+- [Synthetic retirement and migration](../docs/ml-takeaway-migration.md)
+
+## Checks
 
 ```sh
-python -m ml.src.data.generate_sample
-python -m ml.src.data.daily_sales data/sample/generated/synthetic_daily_sales.csv --report data/sample/generated/validation_report.json
 python -m pytest ml/tests -q
 ruff check ml
 ruff format --check ml
 ```
 
-This generates one year of explicitly synthetic daily sales for five fictional
-menu items and validates the result. Use `--overwrite` when intentionally
-regenerating an existing CSV. See [the proposed data contract](../docs/ml-data-contract.md)
-for definitions and limitations, and [the sample data guide](../data/sample/README.md)
-for output handling.
-
-## Second milestone: previous-week baseline
-
-From the repository root, after activation:
-
-```sh
-python -m ml.src.evaluation.baseline data/sample/generated/synthetic_daily_sales.csv
-```
-
-This predicts each day's menu-item sales using sales from exactly seven days
-earlier for the same restaurant/item. The final 56 days are the test period;
-the preceding 56 are validation. Evaluation advances one day at a time, using
-only already-observed sales for that day's prediction.
-
-Outputs in the gitignored `ml/reports/baseline/` directory:
-
-- `report.md`: readable aggregate and per-item MAE/WAPE results and limitations.
-- `report.json`: full metrics, date ranges, source hash, generation time, model
-  version and runtime versions.
-- `predictions.csv`: actuals, predictions, source dates, forecast origins and splits.
-
-Use `--overwrite` to intentionally replace the report, or `--output-dir` to keep
-another run. `--validation-days` and `--test-days` configure holdout lengths.
-See [the baseline evaluation guide](../docs/ml-baseline.md) for assumptions and
-metric definitions. The baseline has no fitted parameters and is not yet a
-production API.
-
-## Third milestone: historical features and first learned model
-
-From the repository root, after activation:
-
-```sh
-python -m ml.src.training.train_demand data/sample/generated/synthetic_daily_sales.csv
-```
-
-The experiment builds strictly historical lag/rolling features, fits two fixed
-Random Forest configurations on training data, selects using validation MAE and
-scores the frozen model against the baseline on identical test dates. It saves
-a versioned pipeline under `ml/models/` and comparison reports under
-`ml/reports/first-model/`. Generated output is gitignored. Pass `--overwrite` for
-an intentional repeat run; run `--help` for other output and split options.
-
-See [the first-model guide](../docs/ml-first-model.md) for feature definitions,
-selection rules, evaluation assumptions and artifact contents. Synthetic scores
-are development evidence only.
-
-## Fourth milestone: saved-model inference
-
-Use the existing model to forecast the day after the synthetic history ends:
-
-```sh
-python -m ml.src.inference data/sample/generated/synthetic_daily_sales.csv --restaurant-id 1 --menu-item-id 1 --date 2026-01-01
-```
-
-`ForecastService` loads a trusted model once and exposes
-`forecast_demand(target_date, menu_item_id)` for a restaurant and history snapshot.
-It requires 28 consecutive days through the day before the target. It does not
-train or write data. The CLI labels synthetic output and includes model context.
-
-See [the inference guide](../docs/ml-inference.md) for the Python interface,
-result schema, compatibility checks and error behavior. Backend/database/API
-integration remains the next step and requires coordination with the backend owner.
-
-## Verify the existing backend
-
-From the repository root, after activation:
-
-```sh
-python -m pip check
-cd backend
-python -m pytest tests -q
-python -m alembic --version
-```
-
-The health test does not require a running database. Database features additionally
-need Docker Desktop/PostgreSQL and local environment configuration. Installing the
-Python packages does not start PostgreSQL or configure API keys.
-
-Keep `.venv`, notebook checkpoints, private datasets and generated model artifacts
-out of Git. Install frontend dependencies when the frontend owner provides its
-`package.json` and lockfile.
+The separate completed-sales validator and seasonal baseline utilities remain
+available for future verified backend exports; they do not generate data or select
+an active model. Their contract is not silently imposed on the takeaway CSVs.

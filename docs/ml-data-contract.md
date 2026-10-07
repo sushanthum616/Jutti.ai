@@ -1,3 +1,10 @@
+> **Scope update:** The active dataset is now the supplied takeaway recorded-order
+> dataset described in [the cleaning guide](ml-takeaway-dataset.md). It does not
+> satisfy this older completed-sales contract. Synthetic generators and model
+> paths mentioned in this historical proposal have been retired; use
+> [the current ML commands](../ml/README.md). The validator below remains for
+> future verified completed-sales exports, not for relabeling takeaway records.
+
 # Proposed ML daily sales contract v0.1
 
 Status: local ML development proposal, pending agreement with the backend owner.

@@ -4,8 +4,8 @@
 
 The source review, exploration, training-only item selection, chronological split,
 baseline/model comparison, duplicate sensitivity and offline inference adapter
-are implemented. The original cleaned delivery, synthetic fixtures and existing
-models remain separate. No PostgreSQL data or backend endpoint was changed.
+are implemented. The original cleaned delivery is preserved. Synthetic ML generators and local
+model outputs have now been retired; the takeaway artifact is the active model. No PostgreSQL data or backend endpoint was changed.
 
 The model predicts **recorded order quantities on observed days**. It does not
 establish completed sales, full daily demand, current forecasts or ingredient
@@ -79,9 +79,9 @@ Do not disable these checks to make a dashboard display a forecast.
 | Recipes, ingredient units, stock and conversion rules | Backend/data owner | Not supplied by these CSVs; required for inventory forecasts |
 | Recent data and retraining evaluation | Swagat with data owner | Required before any present-day forecast |
 
-The existing completed-sales `ForecastService` remains unchanged. An integration
-must not silently route this experiment into that service or imply the model is
-validated for the existing demo restaurant. The offline envelope above is a
+The former completed-sales `ForecastService` has been removed. The primary
+`ml.src.inference` command resolves the active takeaway model. An integration must
+not imply that this source model is validated for the existing demo restaurant. The offline envelope above is a
 proposal to review, not a substitute for agreement on the backend contract.
 
 ## Reproduction and packaging
