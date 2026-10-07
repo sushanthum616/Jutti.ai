@@ -1,3 +1,4 @@
+from app.schemas.inventory_threshold_configuration import InventoryThresholdConfigurationRequest, InventoryThresholdConfigurationResult
 from app.schemas.user_identity import (
     UserIdentityCreateRequest, UserIdentityCreateReceipt,
     UserIdentitySnapshot, UserIdentityCreateResult,
@@ -32,6 +33,7 @@ from app.schemas.recipe_item import RecipeItemRead
 from app.schemas.restaurant import RestaurantCreate, RestaurantRead, RestaurantUpdate
 
 __all__ = [
+    "InventoryThresholdConfigurationRequest", "InventoryThresholdConfigurationResult",
     "InventoryLowStockBalance", "InventoryLowStockIngredient", "InventoryLowStockItem",
     "InventoryLowStockRead", "InventoryLowStockThreshold",
     "UserIdentityCreateRequest", "UserIdentityCreateReceipt",

@@ -32,6 +32,7 @@ def test_threshold_scoped_parent_and_uniqueness_do_not_require_stock():
     }
     assert {(c.name, tuple(c.columns.keys())) for c in table.constraints if isinstance(c, sa.UniqueConstraint)} == {
         ("uq_inventory_thresholds_restaurant_ingredient", ("restaurant_id", "ingredient_id")),
+        ("uq_inventory_thresholds_scope_id", ("restaurant_id", "ingredient_id", "id")),
     }
     for fk in table.foreign_key_constraints:
         parent = fk.referred_table
@@ -55,7 +56,7 @@ def test_quantity_check_excludes_nan_and_unit_check_preserves_snapshots():
 def test_registered_model_has_no_relationships_and_compiles_in_dependency_order():
     configure_mappers()
     assert Base.metadata.tables["inventory_thresholds"] is InventoryThreshold.__table__
-    assert len(Base.metadata.tables) == 15
+    assert len(Base.metadata.tables) == 17
     assert not sa.inspect(InventoryThreshold).relationships
     tables = list(Base.metadata.sorted_tables)
     positions = {t.name: i for i, t in enumerate(tables)}

@@ -23,7 +23,8 @@ from sqlalchemy.exc import ArgumentError, DataError, IntegrityError
 from app.models import Base, Ingredient, Inventory, InventoryThreshold, Restaurant
 from app.schemas.inventory_low_stock import InventoryLowStockThreshold
 
-HEAD = "66026180a7bf"
+HEAD = "9eaf31c8d742"
+THRESHOLD_REVISION = "66026180a7bf"
 PARENT = "b73e96a4812f"
 
 
@@ -95,7 +96,7 @@ def db():
         pytest.fail("Refusing non-local/non-scratch database or URL overrides.", pytrace=False)
     script = ScriptDirectory.from_config(Config(str(Path(__file__).resolve().parents[1] / "alembic.ini")))
     assert script.get_current_head() == HEAD
-    assert len(Base.metadata.tables) == 15
+    assert len(Base.metadata.tables) == 17
     engine = create_engine(url, hide_parameters=True, connect_args={"options": "-c lock_timeout=8000 -c statement_timeout=15000"})
     event.listen(engine, "connect", verify_scratch_connection)
     try:
@@ -209,11 +210,12 @@ def test_storage_rounds_excess_scale_but_dto_rejects_original_input(db):
 
 def business_snapshot(c):
     return {t.name: c.execute(select(t).order_by(*t.primary_key.columns)).all()
-            for t in Base.metadata.sorted_tables if t.name != "inventory_thresholds"}
+            for t in Base.metadata.sorted_tables if t.name not in {"inventory_thresholds",
+                "inventory_threshold_commands", "inventory_threshold_configuration_events"}}
 
 
 def old_sequences(c):
-    return c.execute(text("SELECT sequencename, last_value FROM pg_sequences WHERE schemaname = current_schema() AND sequencename <> 'inventory_thresholds_id_seq' ORDER BY sequencename")).all()
+    return c.execute(text("SELECT sequencename, last_value FROM pg_sequences WHERE schemaname = current_schema() AND sequencename NOT IN ('inventory_thresholds_id_seq', 'inventory_threshold_commands_id_seq', 'inventory_threshold_configuration_events_id_seq') ORDER BY sequencename")).all()
 
 
 def test_isolated_transactional_revision_cycle_preserves_business_rows_and_old_sequences(db):
@@ -228,10 +230,13 @@ def test_isolated_transactional_revision_cycle_preserves_business_rows_and_old_s
     threshold(db)
     before = business_snapshot(c)
     sequences = old_sequences(c)
-    module = db["script"].get_revision(HEAD).module
+    module = db["script"].get_revision(THRESHOLD_REVISION).module
+    successor = db["script"].get_revision(HEAD).module
     # Invoke the frozen revision on this already guarded connection: the project
     # env creates its own engine, so it must not be used for fixture-bound DDL.
     with Operations.context(MigrationContext.configure(c)):
+        # Unwind only the later dependent schema before testing frozen 660.
+        successor.downgrade()
         module.downgrade()
     c.execute(text("UPDATE alembic_version SET version_num = :parent WHERE version_num = :head"), dict(parent=PARENT, head=HEAD))
     assert c.scalar(text("SELECT version_num FROM alembic_version")) == PARENT
@@ -239,6 +244,7 @@ def test_isolated_transactional_revision_cycle_preserves_business_rows_and_old_s
     assert business_snapshot(c) == before and old_sequences(c) == sequences
     with Operations.context(MigrationContext.configure(c)):
         module.upgrade()
+        successor.upgrade()
     c.execute(text("UPDATE alembic_version SET version_num = :head WHERE version_num = :parent"), dict(parent=PARENT, head=HEAD))
     assert c.scalar(text("SELECT version_num FROM alembic_version")) == HEAD
     assert db["c"].scalar(select(func.count()).select_from(InventoryThreshold)) == 0

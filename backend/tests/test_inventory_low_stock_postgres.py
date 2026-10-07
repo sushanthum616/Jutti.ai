@@ -22,7 +22,7 @@ from sqlalchemy.orm import sessionmaker
 from app.models import Base, Ingredient, Inventory, InventoryThreshold, Restaurant
 from app.services.inventory_low_stock import InventoryLowStockConsistencyError, get_inventory_low_stock
 
-HEAD = "66026180a7bf"
+HEAD = "9eaf31c8d742"
 SAVED_AT = datetime(2026, 1, 15, 18, tzinfo=timezone.utc)
 
 
@@ -78,7 +78,7 @@ def db():
     except ValueError:
         pytest.fail("Refusing unsafe scratch database target.", pytrace=False)
     script = ScriptDirectory.from_config(Config(str(Path(__file__).resolve().parents[1] / "alembic.ini")))
-    assert script.get_current_head() == HEAD and len(Base.metadata.tables) == 15
+    assert script.get_current_head() == HEAD and len(Base.metadata.tables) == 17
     engine = create_engine(url, hide_parameters=True, connect_args={
         "options": "-c lock_timeout=8000 -c statement_timeout=15000",
     })
