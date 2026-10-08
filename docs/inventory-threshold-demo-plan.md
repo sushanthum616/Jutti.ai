@@ -1,24 +1,30 @@
 # Synthetic initial inventory threshold proposal
 
-**Status: proposed; execution approval pending. No threshold command has run.**
+**Status: explicitly approved and executed locally; creation and matching replay verified.**
+See the [verification record](inventory-threshold-demo-verification.md).
+The procedure below preserves the approved scope and pre-execution facts.
+Both authorized service invocations are consumed; do not rerun it or choose a
+new key without separate approval.
 Milestone: **#2A — Inventory Intelligence**; project stage: **Week 5**.
 Week labels describe the project plan, not the calendar.
 Application checkpoint: `11e43f6`. Local facts inspected October 7, 2026.
 
-## 1. Purpose and smallest slice
+## 1. Approved purpose and smallest slice
 
-Propose exactly one initial threshold configuration for the existing synthetic
-local restaurant, followed by one matching retry and read-only assessment.
-The service and schema already exist; this task adds only the proposal.
+The approved scope was exactly one initial threshold configuration for the existing
+synthetic local restaurant, followed by one matching retry and read-only assessment.
+The original proposal was documentation-only; the subsequent approved execution
+is recorded separately, without application or schema changes.
 No public route, bulk configuration, active-policy update/delete, authentication,
 stock initialization, order transition or frontend/agent change is proposed.
 
 The proposed quantity is an explicit **synthetic demonstration parameter** for
 showing the approved inclusive comparison at equality. It is not an inferred
 reorder policy, safety-stock recommendation or quantity derived from demand,
-recipes, ML, historical coverage or an LLM. Approval is required before storing it.
+recipes, ML, historical coverage or an LLM. The user explicitly approved this synthetic value before it was stored.
+It is not permission to configure other ingredients or repeat this procedure.
 
-## 2. Observed local facts
+## 2. Observed pre-execution local facts (historical snapshot)
 
 The existing PostgreSQL 16 development service was restarted without recreating
 its container or volume. Inspection used a read-only transaction; no data was
@@ -40,24 +46,26 @@ seeded, migrated or configured by this proposal task.
 | 3 | Tomato | yes | `grams` | `2000.0000` | absent |
 
 All three saved stock timestamps are `2026-01-15T18:00:00+00:00`.
-These are old saved demo facts, not a freshness guarantee or a claim that a ledger
-has been activated/reconciled. No threshold is inferred merely from those balances.
+These are pre-execution saved demo facts, not a freshness guarantee or a claim
+that a ledger has been activated/reconciled. The latest retained threshold/audit
+state is in the linked verification record. No threshold is inferred merely from those balances.
 The IDs were read from this database; they are not portable to another environment
 and are not the takeaway ML source keys.
 
 The existing low-stock rules imply `unconfigured` for these active ingredients
 with saved balances and no policies. That is an expected source-based result,
-not a live API response captured by this proposal. Future execution must verify
-it through the actual read route before changing anything.
+not a live API response captured by the original proposal. The subsequent approved
+execution captured the actual before/after read-route responses in the verification
+record.
 
-## 3. Exact command proposed for approval
+## 3. Exact approved command (historical; do not execute again)
 
 Trusted invocation context, supplied separately from request data:
 
 - `restaurant_id = 1`
 - `recorded_by_user_id = 1`
 
-Request, with a stable proposed command key:
+Historical request, with the recorded approved command key:
 
 ```json
 {
@@ -68,7 +76,8 @@ Request, with a stable proposed command key:
 }
 ```
 
-Approve only Rice. Leave Chickpeas and Tomato unconfigured. Use the canonical
+Approval covered Rice only; Chickpeas and Tomato remained unconfigured.
+The approved request uses the canonical
 unit `grams` exactly; do not substitute `g`, convert to kilograms or trim/rewrite
 unit text. Quantity is exact Decimal/four-place text, never float.
 
@@ -76,18 +85,19 @@ The key is a command identifier, not a credential. Keep the same actor, restaura
 key and request for the matching retry, including a lost-response retry. Do not
 choose a new key merely because a response was lost.
 
-User `1` is a proposed trusted **local demo manager context**, not a newly
+User `1` was the approved trusted **local demo manager context**, not a newly
 provisioned Cognito identity or production administrator. The service must
 revalidate active status, restaurant membership and owner/manager eligibility in
 both phases and before historical replay. Merely knowing these IDs, a role or the
 key does not authenticate a caller. No client or agent request may assign this
 trusted context.
 
-## 4. Preconditions before any later execution
+## 4. Approved preconditions and historical procedure
 
-Execution requires a separate explicit approval of this document's quantity,
-unit, actor, target, single creation and matching retry. A document merge or
-service/schema existence is not permission to write.
+Execution required the separate explicit approval recorded above for this
+quantity, unit, actor, target, single creation and matching retry. A document
+merge or service/schema existence did not provide permission to write. The
+following preconditions preserve that completed procedure, not a new authorization.
 
 Before executing, recheck the actual local target/server, single expected revision,
 actor eligibility, active Rice identity, exact unit, saved balance/timestamp and
@@ -116,7 +126,7 @@ service; do not bypass it with SQL inserts or create a public writer endpoint.
 The internal service owns durable registration followed by execution/replay;
 the caller must not add another commit around it.
 
-## 5. Expected verification after approved execution
+## 5. Approved expected verification (now recorded)
 
 If the preconditions still match and the first command succeeds:
 
@@ -132,9 +142,9 @@ If the preconditions still match and the first command succeeds:
 - Chickpeas and Tomato still report `unconfigured`, retaining their original
   saved quantities, units and timestamps. Unknown stock must not become zero.
 
-Then use a new fresh Session for **one matching retry** with the same complete
-context/request. It must return the original successful result, including outcome,
-IDs and timestamps. All three configuration/evidence counts remain `1 / 1 / 1`;
+The approved retry used a new fresh Session for **one matching retry** with the
+same complete context/request. It was required to return the original successful
+result, including outcome, IDs and timestamps. All three configuration/evidence counts remain `1 / 1 / 1`;
 no policy rewrite or duplicate successful audit is permitted.
 
 Compare the original business-row fingerprints after creation and retry:
@@ -174,12 +184,13 @@ recovery mutation is approved by this proposal.
 Success leaves the synthetic threshold and immutable command/audit evidence
 retained in development. There is no undo/reset step. Initial configuration does
 not support replacement/deletion, and normal audit UPDATE/DELETE is rejected.
-Approval should include this intentional retention. Any later policy change or
+The approval included this intentional retention. Any later policy change or
 recovery requires its own authorized task.
 
-## 7. Approval boundary and next task
+## 7. Approval record and next handoff
 
-Pending approval covers exactly:
+The user's explicit approval covered exactly the following scope, which has now
+been executed and verified. It grants no additional invocations:
 
 1. This synthetic local restaurant and proposed eligible manager context.
 2. Initial Rice threshold `5000.0000 grams` using the recorded stable UUID.
@@ -192,10 +203,13 @@ other ingredients, bulk commands, stock changes, auth rollout or a new endpoint.
 PostgreSQL remains authoritative for membership/roles, and public writes remain
 blocked until authentication/authorization are implemented, tested and approved.
 
-**Single next backend task after explicit approval:** execute and verify this
-one-ingredient initial configuration and matching retry in the authorized local
-synthetic database. Until then, every expected outcome above remains planned.
-Overall Milestone #2A and teammate consumer acceptance remain open.
+The [verification record](inventory-threshold-demo-verification.md) records the
+actual outcomes and limits. One policy/command/event is retained, the retry
+returned the original result, and stock remained unchanged.
+
+**Single next backend task:** prepare the configured low-stock read handoff for
+frontend and agent owners. No new configuration execution is authorized by this
+historical plan. Overall Milestone #2A and teammate consumer acceptance remain open.
 
 ## References
 
