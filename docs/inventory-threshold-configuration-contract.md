@@ -33,10 +33,13 @@ The **verified local development checkpoint**, as of October 7, 2026, is
 `9eaf31c8d742 (head)`. The [migration verification handoff](inventory-threshold-migration-verification.md)
 records the approved private backup, isolated restore/rehearsal and gated
 upgrade: all 21 original records and 15 existing sequence states were preserved;
-the two new evidence tables remain empty. Earlier implementation verification
-at `66026180a7bf` in section 9 is historical. Other databases require their own
-runtime checks; a source migration file does not establish readiness. No threshold
-values were configured, and this documentation update changes no database state.
+the evidence tables were empty at that migration checkpoint. The subsequent
+[approved synthetic configuration/replay verification](inventory-threshold-demo-verification.md)
+retained one Rice threshold plus one command and one event (24 application rows),
+with original records preserved. Earlier implementation verification at
+`66026180a7bf` in section 9 is historical. Other databases require their own
+runtime checks; a source migration file does not establish readiness. This
+documentation update changes no database state and authorizes no further writes.
 
 ## 2. Internal interface and representations
 
@@ -346,11 +349,11 @@ New takeaway ML source keys are not PostgreSQL restaurant/menu/ingredient IDs;
 Do not reuse synthetic identity mappings or infer operational threshold quantities
 from that research dataset.
 
-**Single recommended next backend task:** agree an explicitly synthetic local
-initial-threshold configuration plan, including ingredient IDs, exact units,
-quantities and eligible trusted actor, before executing any configuration command.
-The schema upgrade is verified; no business threshold values or writer invocation
-are authorized by this documentation update.
+**Single recommended next backend task:** prepare the configured low-stock read
+handoff for frontend and agent owners using the linked synthetic verification.
+The approved initial command and matching retry have completed; no additional
+threshold values, keys or writer invocations are authorized by this documentation
+update. Consumer/browser acceptance and overall milestone completion remain separate.
 
 ## Source references
 
