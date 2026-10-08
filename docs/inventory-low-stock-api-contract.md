@@ -5,6 +5,12 @@ HTTP slice verified October 6, 2026 on `feature/inventory-low-stock-api`, from m
 `c190670`. Milestone: **#2A — Inventory Intelligence**, project stage **Week 5**.
 Status: **Implemented local read endpoint; consumer integration remains pending.**
 
+Configured local checkpoint: [approved synthetic configuration/replay verification](inventory-threshold-demo-verification.md)
+records revision `9eaf31c8d742` and the retained Rice policy. The earlier HTTP-slice
+counts, empty-policy assumptions and migration checkpoint below are historical.
+Use the [configured consumer handoff](inventory-low-stock-handoff.md) for current
+frontend/agent integration work; browser/tool acceptance remains pending.
+
 The team approved the low-stock business policy. The HTTP route now reuses its
 implemented calculator, threshold persistence and restaurant-scoped read service.
 This document records the verified read boundary without configuring real thresholds
@@ -234,8 +240,10 @@ Consumer integration and real browser acceptance remain unverified by this slice
 Configuration execution, public writes/auth rollout, forecasting, frontend and
 agent consumers remain separate tasks. Milestone #2A remains in progress.
 
-**Single next runtime task:** inspect and authorize the intended local database's
-migration application before demonstrating this endpoint to consumers.
+The previously recommended local migration task is complete for the recorded
+synthetic environment; check other targets independently. **Single next task:**
+use the configured consumer handoff to coordinate read acceptance with frontend
+and agent owners, without configuration or stock writes.
 
 ## Source references
 

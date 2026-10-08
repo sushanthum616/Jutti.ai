@@ -4,6 +4,16 @@ Current teammate review: [walkthrough, acceptance record and next frontend scope
 The read-only consumers are merged; team review entries remain pending until the
 people named in that record confirm them.
 
+## Configured low-stock handoff — October 7, 2026
+
+The backend now provides the implemented low-stock read route, with a verified
+retained synthetic Rice policy and original-result retry. See the
+[configured read handoff](inventory-low-stock-handoff.md) for exact status/unit,
+error, scope and current consumer acceptance requirements.
+The existing agent `get_stock_levels` is a saved-balance tool; a low-stock tool
+and frontend consumer are still pending. Earlier sections below preserve their
+historical consumption/shortage scope and checkpoints.
+
 ## Shortage UI and live verification — September 29, 2026
 
 The `/inventory/shortages` screen now consumes the validated menu/preview adapters:
