@@ -1,6 +1,9 @@
 # Ingredient inventory movement-history read design
 
-Status: **proposal for approval; endpoint implementation is not started**.
+Status: **approved by the backend owner on October 8, 2026**.
+The original proposal below is retained as the design decision record. See the
+[implementation contract](inventory-movement-history-api-contract.md) for current
+behavior and verification; its approval gate has been satisfied.
 Reviewed source: `a881fa74b9b6066b2729cb9acc0c1e18b2b35878`, October 8, 2026.
 
 ## Milestone and next task
