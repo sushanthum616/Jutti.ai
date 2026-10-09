@@ -1,7 +1,10 @@
 # Recorded ingredient waste report — proposed first read slice
 
-Status: **proposal for team/backend-owner approval; no implementation authorized
-by this document**. Source checkpoint: `be02ae55d61081a52ba70eecba9c698a97e66193`.
+Status: **approved by the backend owner on October 8, 2026**.
+The original proposal below is retained as the decision record. See the
+[implementation contract](inventory-waste-report-api-contract.md) for current
+behavior and verification; the policy approval gate is satisfied.
+Source checkpoint: `be02ae55d61081a52ba70eecba9c698a97e66193`.
 Prepared October 8, 2026.
 
 ## Milestone and task
