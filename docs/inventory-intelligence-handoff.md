@@ -1,8 +1,17 @@
 # Inventory intelligence integration handoff
 
 Current teammate review: [walkthrough, acceptance record and next frontend scope](inventory-intelligence-review.md).
-The read-only consumers are merged; team review entries remain pending until the
-people named in that record confirm them.
+The earlier consumption/shortage consumers are merged; team review entries remain
+pending until the people named in that record confirm them.
+
+## Inventory audit read handoff
+
+Movement-history and recorded gross-waste backend reads are merged. Use the
+[inventory audit handoff](inventory-audit-handoff.md) for exact request/response,
+pagination, coverage, error mapping and frontend/agent acceptance boundaries.
+Their consumers are not implemented at this checkpoint. Configured low-stock
+consumer acceptance remains separately deferred under its handoff below.
+Backend verification and merged contracts do not close the team inventory milestone.
 
 ## Configured low-stock handoff — October 7, 2026
 
