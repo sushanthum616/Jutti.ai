@@ -1,3 +1,4 @@
+from app.schemas.inventory_threshold_update import InventoryThresholdUpdateRequest, InventoryThresholdUpdateResult
 from app.schemas.inventory_waste_report import InventoryWasteReportQuery, InventoryWasteReportRead
 from app.schemas.inventory_movement_history import (
     InventoryMovementHistoryItem, InventoryMovementHistoryRead, InventoryMovementHistorySummary,
@@ -37,6 +38,7 @@ from app.schemas.recipe_item import RecipeItemRead
 from app.schemas.restaurant import RestaurantCreate, RestaurantRead, RestaurantUpdate
 
 __all__ = [
+    "InventoryThresholdUpdateRequest", "InventoryThresholdUpdateResult",
     "InventoryWasteReportQuery", "InventoryWasteReportRead",
     "InventoryMovementHistoryItem", "InventoryMovementHistoryRead", "InventoryMovementHistorySummary",
     "InventoryThresholdConfigurationRequest", "InventoryThresholdConfigurationResult",

@@ -25,7 +25,7 @@ from app.services.inventory_threshold_configuration import (
     InventoryThresholdConfigurationError, configure_inventory_threshold)
 from app.services.inventory_low_stock import get_inventory_low_stock
 
-HEAD = "9eaf31c8d742"
+HEAD = "54e79c2ab610"
 TRIGGERS = {
     "inventory_threshold_commands": "trg_threshold_commands_immutable",
     "inventory_threshold_configuration_events": "trg_threshold_events_immutable",
@@ -449,40 +449,25 @@ def test_policy_unit_corruption_rejects_fresh_key_without_repair(db):
     assert len(rows(db,InventoryThresholdCommand))==2 and len(rows(db,InventoryThresholdConfigurationEvent))==1
 
 
-def test_migration_roundtrip_in_owned_scratch_preserves_existing_business_rows(db):
+def test_current_foundation_downgrade_refuses_new_evidence_without_loss(db):
     from alembic.operations import Operations
-    from alembic.autogenerate import compare_metadata
     from alembic.migration import MigrationContext
-    original=invoke(db)
-    before=snapshot(db)
+    from sqlalchemy.exc import DBAPIError
+    original = invoke(db)
+    before = snapshot(db)
     with db["engine"].connect() as c:
-        transaction=c.begin()
+        transaction = c.begin()
         try:
-            cfg=Config(str(Path(__file__).resolve().parents[1]/"alembic.ini"))
-            module=ScriptDirectory.from_config(cfg).get_revision(HEAD).module
-            with Operations.context(MigrationContext.configure(c)):
-                module.downgrade()
-            assert c.execute(text("UPDATE alembic_version SET version_num=:parent WHERE version_num=:head"),{
-                "parent":"66026180a7bf","head":HEAD}).rowcount==1
-            assert c.scalar(text("SELECT version_num FROM alembic_version"))=="66026180a7bf"
-            assert not set(TRIGGERS)&set(inspect(c).get_table_names())
-            for name,values in before.items():
-                if name not in TRIGGERS:
-                    assert list(c.execute(select(Base.metadata.tables[name]).order_by(Base.metadata.tables[name].c.id)).tuples())==values
-            with Operations.context(MigrationContext.configure(c)):
-                module.upgrade()
-            assert c.execute(text("UPDATE alembic_version SET version_num=:head WHERE version_num=:parent"),{
-                "parent":"66026180a7bf","head":HEAD}).rowcount==1
-            assert c.scalar(text("SELECT version_num FROM alembic_version"))==HEAD
-            assert set(inspect(c).get_table_names())==set(Base.metadata.tables)|{"alembic_version"}
-            assert not compare_metadata(MigrationContext.configure(c,opts={"compare_type":True,"compare_server_default":True}),Base.metadata)
-            assert c.scalar(text("SELECT count(*) FROM pg_trigger WHERE tgname IN ('trg_threshold_commands_immutable','trg_threshold_events_immutable') AND tgenabled='O'"))==2
+            cfg = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
+            module = ScriptDirectory.from_config(cfg).get_revision(HEAD).module
+            with pytest.raises(DBAPIError) as failure:
+                with Operations.context(MigrationContext.configure(c)):
+                    module.downgrade()
+            assert failure.value.orig.sqlstate == "55000"
         finally:
             transaction.rollback()
-    # The intentional isolated downgrade discards new audit tables; rollback
-    # restores them. No downgrade is applied to development or shared databases.
-    assert snapshot(db)==before
-    assert invoke(db)==original
+    assert snapshot(db) == before
+    assert invoke(db) == original
 
 
 @pytest.mark.parametrize("case,sqlstate",[("version","23514"),("kind","23514"),

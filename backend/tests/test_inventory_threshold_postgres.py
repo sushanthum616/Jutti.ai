@@ -23,7 +23,7 @@ from sqlalchemy.exc import ArgumentError, DataError, IntegrityError
 from app.models import Base, Ingredient, Inventory, InventoryThreshold, Restaurant
 from app.schemas.inventory_low_stock import InventoryLowStockThreshold
 
-HEAD = "9eaf31c8d742"
+HEAD = "54e79c2ab610"
 THRESHOLD_REVISION = "66026180a7bf"
 PARENT = "b73e96a4812f"
 
@@ -231,11 +231,13 @@ def test_isolated_transactional_revision_cycle_preserves_business_rows_and_old_s
     before = business_snapshot(c)
     sequences = old_sequences(c)
     module = db["script"].get_revision(THRESHOLD_REVISION).module
-    successor = db["script"].get_revision(HEAD).module
+    successor = db["script"].get_revision("9eaf31c8d742").module
+    foundation = db["script"].get_revision(HEAD).module
     # Invoke the frozen revision on this already guarded connection: the project
     # env creates its own engine, so it must not be used for fixture-bound DDL.
     with Operations.context(MigrationContext.configure(c)):
         # Unwind only the later dependent schema before testing frozen 660.
+        foundation.downgrade()
         successor.downgrade()
         module.downgrade()
     c.execute(text("UPDATE alembic_version SET version_num = :parent WHERE version_num = :head"), dict(parent=PARENT, head=HEAD))
@@ -245,6 +247,7 @@ def test_isolated_transactional_revision_cycle_preserves_business_rows_and_old_s
     with Operations.context(MigrationContext.configure(c)):
         module.upgrade()
         successor.upgrade()
+        foundation.upgrade()
     c.execute(text("UPDATE alembic_version SET version_num = :head WHERE version_num = :parent"), dict(parent=PARENT, head=HEAD))
     assert c.scalar(text("SELECT version_num FROM alembic_version")) == HEAD
     assert db["c"].scalar(select(func.count()).select_from(InventoryThreshold)) == 0

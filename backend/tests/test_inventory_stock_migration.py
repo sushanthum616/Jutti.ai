@@ -18,7 +18,7 @@ from app.models import Base
 BACKEND = Path(__file__).resolve().parents[1]
 REVISION = "0278b1d6bd85"
 PARENT = "21719c1643d3"
-CURRENT_HEAD = "9eaf31c8d742"
+CURRENT_HEAD = "54e79c2ab610"
 
 
 def scripts():
@@ -73,7 +73,8 @@ def table_signature(table):
 def test_revision_has_the_initial_schema_as_parent():
     script = scripts()
     assert script.get_heads() == [CURRENT_HEAD]
-    assert script.get_revision(CURRENT_HEAD).down_revision == "66026180a7bf"
+    assert script.get_revision(CURRENT_HEAD).down_revision == "9eaf31c8d742"
+    assert script.get_revision("9eaf31c8d742").down_revision == "66026180a7bf"
     assert script.get_revision("66026180a7bf").down_revision == "b73e96a4812f"
     assert script.get_revision("b73e96a4812f").down_revision == "aa0c724df803"
     assert script.get_revision("aa0c724df803").down_revision == REVISION
@@ -106,8 +107,9 @@ def test_full_migration_chain_tables_and_supporting_keys_match_current_models(mo
     cancellation_changes, _ = capture_revision("aa0c724df803", "upgrade", monkeypatch)
     identity_changes, _ = capture_revision("b73e96a4812f", "upgrade", monkeypatch)
     threshold_changes, _ = capture_revision("66026180a7bf", "upgrade", monkeypatch)
-    evidence_changes, _ = capture_revision(CURRENT_HEAD, "upgrade", monkeypatch)
-    changes = stock_changes + cancellation_changes + identity_changes + threshold_changes + evidence_changes
+    evidence_changes, _ = capture_revision("9eaf31c8d742", "upgrade", monkeypatch)
+    update_changes, _ = capture_revision(CURRENT_HEAD, "upgrade", monkeypatch)
+    changes = stock_changes + cancellation_changes + identity_changes + threshold_changes + evidence_changes + update_changes
     tables = {operation.table_name: operation.to_table() for operation in initial}
     for operation in changes:
         if isinstance(operation, ops.CreateTableOp):
@@ -116,6 +118,18 @@ def test_full_migration_chain_tables_and_supporting_keys_match_current_models(mo
             tables[operation.table_name].append_constraint(sa.UniqueConstraint(
                 *operation.columns, name=operation.constraint_name,
             ))
+        elif isinstance(operation, ops.AddColumnOp):
+            tables[operation.table_name].append_column(operation.column._copy())
+        elif isinstance(operation, ops.AlterColumnOp):
+            column = tables[operation.table_name].c[operation.column_name]
+            if operation.modify_server_default is not False:
+                column.server_default = sa.DefaultClause(operation.modify_server_default) if operation.modify_server_default is not None else None
+        elif isinstance(operation, ops.DropConstraintOp):
+            table = tables[operation.table_name]
+            constraint = next(c for c in table.constraints if c.name == operation.constraint_name)
+            table.constraints.remove(constraint)
+        elif isinstance(operation, ops.CreateCheckConstraintOp):
+            tables[operation.table_name].append_constraint(sa.CheckConstraint(operation.condition, name=operation.constraint_name))
     assert set(tables) == set(Base.metadata.tables)
     for name, table in tables.items():
         assert table_signature(table) == table_signature(Base.metadata.tables[name]), name

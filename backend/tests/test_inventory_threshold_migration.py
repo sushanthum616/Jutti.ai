@@ -54,15 +54,37 @@ def signature(table):
     }
 
 
+def historical_threshold_signature():
+    """The original revision is frozen even when the live model grows."""
+    return {
+        "columns": [(name, typ, False, None, None, None, None) for name, typ in [
+            ("id", "INTEGER"), ("restaurant_id", "INTEGER"), ("ingredient_id", "INTEGER"),
+            ("threshold_quantity", "NUMERIC(12, 4)"), ("unit", "VARCHAR(50)"),
+        ]],
+        "primary_key": ("id",),
+        "unique": {("uq_inventory_thresholds_restaurant_ingredient", ("restaurant_id", "ingredient_id"))},
+        "checks": {
+            ("ck_inventory_thresholds_quantity_range", "threshold_quantity >= 0 AND threshold_quantity < 100000000"),
+            ("ck_inventory_thresholds_unit", "unit ~ '[^[:space:]]'"),
+        },
+        "foreign_keys": {
+            (None, ("restaurant_id",), ("restaurants.id",), "RESTRICT", None),
+            ("fk_inventory_thresholds_restaurant_ingredient", ("restaurant_id", "ingredient_id"),
+             ("ingredients.restaurant_id", "ingredients.id"), "RESTRICT", None),
+        },
+    }
+
+
 def test_threshold_is_only_head_in_existing_linear_chain():
     script = scripts()
-    assert script.get_heads() == ["9eaf31c8d742"]
+    assert script.get_heads() == ["54e79c2ab610"]
+    assert script.get_revision("54e79c2ab610").down_revision == "9eaf31c8d742"
     assert script.get_revision("9eaf31c8d742").down_revision == REVISION
     revision = script.get_revision(REVISION)
     assert revision.down_revision == PARENT
     assert revision.dependencies is None and revision.branch_labels == set()
     assert [r.revision for r in script.walk_revisions()] == [
-        "9eaf31c8d742", REVISION, PARENT, "aa0c724df803", "0278b1d6bd85", "21719c1643d3",
+        "54e79c2ab610", "9eaf31c8d742", REVISION, PARENT, "aa0c724df803", "0278b1d6bd85", "21719c1643d3",
     ]
 
 
@@ -78,8 +100,7 @@ def test_upgrade_creates_only_thresholds_without_existing_table_changes(monkeypa
 def test_frozen_migration_matches_model_exactly(monkeypatch):
     operations, _ = capture("upgrade", monkeypatch)
     table = operations[0].to_table()
-    expected = signature(InventoryThreshold.__table__)
-    expected["unique"].remove(("uq_inventory_thresholds_scope_id", ("restaurant_id", "ingredient_id", "id")))
+    expected = historical_threshold_signature()
     assert signature(table) == expected
     assert not table.indexes
 

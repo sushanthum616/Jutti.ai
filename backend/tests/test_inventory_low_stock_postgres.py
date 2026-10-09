@@ -22,7 +22,7 @@ from sqlalchemy.orm import sessionmaker
 from app.models import Base, Ingredient, Inventory, InventoryThreshold, Restaurant
 from app.services.inventory_low_stock import InventoryLowStockConsistencyError, get_inventory_low_stock
 
-HEAD = "9eaf31c8d742"
+HEAD = "54e79c2ab610"
 SAVED_AT = datetime(2026, 1, 15, 18, tzinfo=timezone.utc)
 
 

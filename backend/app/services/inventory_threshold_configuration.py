@@ -16,6 +16,7 @@ from app.repositories.inventory_threshold_configuration import (
     get_ingredient_thresholds, insert_threshold, insert_configuration_event,
 )
 from app.schemas.ingredient import IngredientIdentifier
+from app.schemas.inventory_threshold_update import InventoryThresholdUpdateRequest
 from app.schemas.inventory_threshold_configuration import (
     InventoryThresholdConfigurationRequest, InventoryThresholdConfigurationResult,
     ThresholdQuantity, ThresholdUnit, canonical_quantity,
@@ -61,6 +62,30 @@ def threshold_configuration_request_fingerprint(restaurant_id, recorded_by_user_
                                      ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
+def threshold_update_request_fingerprint(restaurant_id, recorded_by_user_id, request):
+    """Canonical future-update intent only; this does not execute an update."""
+    if isinstance(request, BaseModel):
+        raw = dict(vars(request))
+        raw.update(request.__pydantic_extra__ or {})
+    elif isinstance(request, Mapping):
+        raw = dict(request)
+    else:
+        raise ValueError("Use an update request or mapping")
+    request = InventoryThresholdUpdateRequest.model_validate(raw)
+    payload = {
+        "version": 1, "kind": "threshold_update",
+        "restaurant_id": _ID.validate_python(restaurant_id),
+        "recorded_by_user_id": _ID.validate_python(recorded_by_user_id),
+        "ingredient_id": request.ingredient_id,
+        "expected_threshold_id": request.expected_threshold_id,
+        "expected_revision": request.expected_revision,
+        "threshold_quantity": canonical_quantity(request.threshold_quantity),
+        "unit": request.unit,
+    }
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":"),
+                                     ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
 class _StoredEvidence(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
@@ -96,6 +121,8 @@ class _Command(_StoredEvidence):
     request_fingerprint: StrictStr
     version: StrictInt
     kind: StrictStr
+    expected_threshold_id: IngredientIdentifier | None = None
+    expected_revision: IngredientIdentifier | None = None
     threshold_quantity: ThresholdQuantity
     unit: ThresholdUnit
     registered_at: AwareDatetime
@@ -115,6 +142,9 @@ class _Event(_StoredEvidence):
     new_unit: ThresholdUnit
     outcome: StrictStr
     configured_at: AwareDatetime
+    evidence_version: StrictInt = 1
+    previous_revision: IngredientIdentifier | None = None
+    new_revision: IngredientIdentifier | None = None
 
 
 def _command_request(command):
@@ -128,17 +158,30 @@ def _command_request(command):
 def _validate_command(row, restaurant_id, actor_id, request, fingerprint):
     try:
         command = _Command.model_validate(dict(row))
+        if command.version != 1:
+            raise ValueError("Invalid command version")
         bound = _command_request(command)
-        if (command.version != 1 or command.kind != "initial_configuration"
-                or not isinstance(command.registered_at, datetime)
-                or command.request_fingerprint != threshold_configuration_request_fingerprint(
-                    command.restaurant_id, command.recorded_by_user_id, bound)):
+        if command.kind == "initial_configuration":
+            if command.expected_threshold_id is not None or command.expected_revision is not None:
+                raise ValueError("Initial commands cannot bind update expectations")
+            stored_fingerprint = threshold_configuration_request_fingerprint(
+                command.restaurant_id, command.recorded_by_user_id, bound)
+        elif command.kind == "threshold_update":
+            update_request = InventoryThresholdUpdateRequest(
+                **bound.model_dump(), expected_threshold_id=command.expected_threshold_id,
+                expected_revision=command.expected_revision)
+            stored_fingerprint = threshold_update_request_fingerprint(
+                command.restaurant_id, command.recorded_by_user_id, update_request)
+        else:
+            raise ValueError("Unknown command kind")
+        if command.request_fingerprint != stored_fingerprint:
             raise ValueError("Invalid command evidence")
         if command.restaurant_id != restaurant_id or bound.idempotency_key != request.idempotency_key:
             raise ValueError("Invalid registry identity")
     except (ValidationError, ValueError, TypeError, KeyError):
         raise InventoryThresholdConfigurationError("threshold_command_inconsistent") from None
-    if command.recorded_by_user_id != actor_id or command.request_fingerprint != fingerprint:
+    if (command.kind != "initial_configuration" or command.recorded_by_user_id != actor_id
+            or command.request_fingerprint != fingerprint):
         raise InventoryThresholdConfigurationError("idempotency_conflict")
     return command
 
@@ -165,6 +208,18 @@ def _validate_event(row, command):
                 raise ValueError("Invalid unchanged evidence")
         else:
             raise ValueError("Invalid outcome")
+        if event.evidence_version == 1:
+            if event.previous_revision is not None or event.new_revision is not None:
+                raise ValueError("Legacy evidence cannot invent revision history")
+        elif event.evidence_version == 2:
+            if event.outcome == "created":
+                if event.previous_revision is not None or event.new_revision != 1:
+                    raise ValueError("Invalid creation revision evidence")
+            elif (event.previous_revision is None
+                    or event.new_revision != event.previous_revision):
+                raise ValueError("Invalid unchanged revision evidence")
+        else:
+            raise ValueError("Unknown evidence version")
         return InventoryThresholdConfigurationResult(
             command_id=command.id, event_id=event.id, threshold_id=event.threshold_id,
             restaurant_id=command.restaurant_id, ingredient_id=event.ingredient_id,
@@ -237,7 +292,8 @@ def _fresh_configuration(session, restaurant_id, request, command):
     thresholds = get_ingredient_thresholds(session, request.ingredient_id)
     if len(thresholds) > 1:
         raise InventoryThresholdConfigurationError("threshold_state_inconsistent")
-    previous_quantity = previous_unit = None
+    previous_quantity = previous_unit = previous_revision = None
+    revision = 1
     outcome = "created"
     if thresholds:
         threshold = thresholds[0]
@@ -248,6 +304,7 @@ def _fresh_configuration(session, restaurant_id, request, command):
             if not isinstance(threshold["threshold_quantity"], Decimal):
                 raise ValueError("Invalid stored quantity representation")
             quantity = _QUANTITY.validate_python(threshold["threshold_quantity"])
+            revision = _ID.validate_python(threshold["revision"])
             policy_unit = _UNIT.validate_python(threshold["unit"])
             if (threshold["restaurant_id"] != restaurant_id
                     or threshold["ingredient_id"] != request.ingredient_id
@@ -257,19 +314,25 @@ def _fresh_configuration(session, restaurant_id, request, command):
             raise InventoryThresholdConfigurationError("threshold_state_inconsistent") from None
         if quantity != request.threshold_quantity:
             raise InventoryThresholdConfigurationError("threshold_already_configured")
-        previous_quantity, previous_unit = quantity, policy_unit
+        previous_quantity, previous_unit, previous_revision = quantity, policy_unit, revision
         outcome = "unchanged"
     else:
         threshold = insert_threshold(
             session, restaurant_id=restaurant_id, ingredient_id=request.ingredient_id,
             threshold_quantity=request.threshold_quantity, unit=request.unit,
         )
+        try:
+            if _ID.validate_python(threshold["revision"]) != 1:
+                raise ValueError("New policy must start at revision one")
+        except (ValueError, TypeError, KeyError):
+            raise InventoryThresholdConfigurationError("threshold_state_inconsistent") from None
     event = insert_configuration_event(
         session, restaurant_id=restaurant_id, command_id=command.id,
         recorded_by_user_id=command.recorded_by_user_id, ingredient_id=request.ingredient_id,
         threshold_id=threshold["id"], previous_quantity=previous_quantity,
         previous_unit=previous_unit, new_quantity=request.threshold_quantity,
         new_unit=request.unit, outcome=outcome,
+        evidence_version=2, previous_revision=previous_revision, new_revision=revision,
     )
     return _validate_event(event, command)
 

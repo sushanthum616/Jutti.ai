@@ -38,7 +38,11 @@ class InventoryThresholdCommand(Base):
             name="ck_threshold_commands_ingredient_positive",
         ),
         CheckConstraint("version = 1", name="ck_threshold_commands_version"),
-        CheckConstraint("kind = 'initial_configuration'", name="ck_threshold_commands_kind"),
+        CheckConstraint("kind IN ('initial_configuration', 'threshold_update')", name="ck_threshold_commands_kind"),
+        CheckConstraint(
+            "(kind = 'initial_configuration' AND expected_threshold_id IS NULL AND expected_revision IS NULL) OR (kind = 'threshold_update' AND expected_threshold_id IS NOT NULL AND expected_revision IS NOT NULL AND expected_threshold_id > 0 AND expected_revision > 0)",
+            name="ck_threshold_commands_expected_policy",
+        ),
         CheckConstraint(
             "request_fingerprint ~ '^[0-9a-f]{64}$'",
             name="ck_threshold_commands_fingerprint",
@@ -69,3 +73,5 @@ class InventoryThresholdCommand(Base):
         server_default=func.now(),
         nullable=False,
     )
+    expected_threshold_id: Mapped[int | None] = mapped_column(Integer(), nullable=True)
+    expected_revision: Mapped[int | None] = mapped_column(Integer(), nullable=True)
