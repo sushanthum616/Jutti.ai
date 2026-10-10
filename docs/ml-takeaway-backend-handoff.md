@@ -11,6 +11,22 @@ The model predicts **recorded order quantities on observed days**. It does not
 establish completed sales, full daily demand, current forecasts or ingredient
 requirements. This is an offline research handoff, not a production deployment.
 
+## October 10 coordination checkpoint
+
+The existing delivery links and model hashes were supplied in
+[issue #78](https://github.com/sushanthum616/RestroPilot/issues/78#issuecomment-6099943128).
+Sushant's preceding comment requests a hold on new dataset inspection, mapping,
+import, replacement and retraining until explicit approval. The commands below
+are reproduction references, not an instruction to resume that work. The former
+synthetic bundle and numeric-ID endpoint proposal are superseded.
+
+Current ML-side completion: cleaning, historical experiment, offline inference,
+active-model registry, local frontend export and delivery documentation. Backend
+integration and independent API verification are still pending. A fresh software
+check on October 10 passed all 69 ML tests, Ruff lint and formatting (26 files).
+These tests use small invented temporary fixtures; this was not a new run against
+the supplied dataset or a retraining of the project model.
+
 ## Scope and evidence
 
 Restaurant source namespace: `takeaway_r2`. These keys are not database IDs.
@@ -92,3 +108,48 @@ under ignored `ml/reports/`. The local delivery ZIP contains exploration tables,
 evaluation outputs, a separate model, historical replay, readiness results,
 documentation, code/source hashes and file checksums. Do not upload source or
 derived data until redistribution rights are established.
+
+## Integration acceptance checklist (pending approval and implementation)
+
+Use this checklist after the data-work hold is lifted. It describes future
+acceptance evidence; none of these API checks is claimed as completed.
+
+### Inputs needed from the backend owner
+
+- Explicit approval and scope for the next data/integration stage.
+- Reviewed source-key to database-ID mapping for the target environment, plus
+  target meaning, timezone and missing-day/availability decisions from the table
+  above. No mapping can be inferred from matching names or numeric IDs.
+- Backend commit, approved test URL, permitted restaurant context and public
+  configuration. Do not place credentials in GitHub comments or reports.
+- Approved request/response schema and stable error codes. The current Python
+  `TakeawayForecastError` is not a typed public HTTP error contract. Do not parse
+  its human-readable messages to invent status/code distinctions.
+- Authorized artifact-transfer channel and trusted configuration for the model,
+  history snapshot and manifest hashes. Data and model binaries are not in Git.
+  The registry checks model bytes; it does not establish an HTTP authorization
+  policy or verify the bytes of an arbitrary history CSV supplied to inference.
+
+### Checks owned by Swagat after the backend is available
+
+| Check | Evidence required |
+| --- | --- |
+| Historical success | Compare HTTP and direct Python results for the same approved model bytes, source item and immutable history snapshot. The existing Pilau Rice replay for 2019-07-30 is a candidate reference, not a mapped database request. |
+| Numerical parity | Record both unrounded quantities and absolute difference. Agree a tolerance before execution; proposed absolute tolerance is 1e-9 units for an identical runtime/artifact. |
+| Context parity | Verify source identity, target date, method, model version, history cutoff and training/selection cutoffs. Preserve research-only, unverified completion/completeness and unknown timezone context. |
+| Missing or stale history | A gap in the previous 28 days, history ending before target-minus-one, or future records must yield the agreed unavailable/error response, without zero filling or fallback. |
+| Unsupported item | Unknown source keys and Plain Papadum without validation evidence must not return forecasts. Backend scope checks must follow the agreed access contract. |
+| Artifact mismatch | Missing, changed or incompatible model/history configuration must fail before serving an approved-generation prediction. Record backend verification separately from existing local registry tests. |
+| Request validation | Test invalid dates and unsupported scope/parameters against the newly agreed contract, rather than assuming the retired synthetic endpoint rules apply. |
+| Side effects | Backend owner supplies evidence that requests do not train models or alter orders, stock or thresholds. Swagat checks request/result evidence in the approved environment. |
+
+Record execution date, backend and ML commit IDs, runtime versions, artifact and
+history hashes, approved identity mapping, exact requests, sanitized responses,
+Python reference outputs, pass/fail outcomes and unresolved differences in the
+verification report. Do not publish source history, model binaries or credentials
+with that report. Service refresh behavior and how requests capture one consistent
+model/history generation must also be agreed and tested before refresh is enabled.
+
+Close the integration checklist only after both owners review the evidence.
+A historical API parity pass does not establish present-day forecasting accuracy,
+completed-sales semantics, inventory planning readiness or milestone acceptance.
