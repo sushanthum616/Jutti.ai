@@ -11,6 +11,7 @@ import {
   Command,
   Database,
   LayoutDashboard,
+  LogIn,
   Menu,
   Package,
   Search,
@@ -26,7 +27,7 @@ import { usePeriod } from './period';
 import { useRestaurant } from './restaurantContext';
 const navigation = [
   { to: '/dashboard/live', label: 'Live dashboard', icon: LayoutDashboard },
-  { to: '/', label: 'Overview demo', icon: LayoutDashboard },
+  { to: '/dashboard/demo', label: 'Overview demo', icon: LayoutDashboard },
   { to: '/orders', label: 'Sales & orders', icon: ShoppingBag },
   { to: '/inventory/live', label: 'Live inventory', icon: Package },
   { to: '/inventory/shortages', label: 'Shortage preview', icon: BarChart3 },
@@ -188,6 +189,14 @@ export default function Shell() {
           <Database size={18} />
           Backend connection
         </NavLink>
+        <NavLink
+          to="/login"
+          onClick={() => setMobile(false)}
+          className="nav-link"
+        >
+          <LogIn size={18} />
+          Sign in
+        </NavLink>
         <div className="profile">
           <span className="avatar">RP</span>
           <div>
@@ -272,7 +281,7 @@ export default function Shell() {
                     ? 'Demo workspace · Sample data'
                     : 'API workspace · Integration preview'}
             </span>
-            {['/', '/finance'].includes(location.pathname) && (
+            {['/dashboard/demo', '/finance'].includes(location.pathname) && (
               <label className="period-select">
                 <CalendarDays size={14} />
                 <span className="sr-only">Reporting period</span>

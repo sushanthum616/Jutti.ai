@@ -28,10 +28,17 @@ for `npm ci`; fonts and fixtures then load locally.
 
 ## Screens and interactions
 
+- **Landing page** (`/`): what RestroPilot is, what it does, how it helps, and
+  links to the sample workspace and sign-in page. Public pages support light,
+  dark and system themes on desktop, tablet and phone.
+- **Sign-in page** (`/login`): visual entry point with an explicit setup-pending
+  state. Authentication and private restaurant access are **not implemented**;
+  the button is disabled and no credentials are collected. See the
+  [frontend authentication handoff](../docs/frontend-landing-auth-handoff.md).
 - **Live dashboard** (`/dashboard/live`): selected restaurant and explicit local
   dates, completed-order count and exact recorded sales revenue, zero-sales state,
   safe failures and retry. No profit, trend or comparison values are invented.
-- **Overview demo:** 7-/30-day reporting, revenue/order charts, chart data table,
+- **Overview demo** (`/dashboard/demo`): 7-/30-day reporting, revenue/order charts, chart data table,
   channel breakdown, menu snapshot, stock alerts, CSV export.
 - **Sales & orders:** dish/order search, channel/status filters, pagination,
   order detail dialog, export of filtered results.
