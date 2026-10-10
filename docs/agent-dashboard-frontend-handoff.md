@@ -3,6 +3,48 @@
 Date: October 7, 2026. Branch: `feature/agent-dashboard-evidence`.
 Base: `main` at `3a6909a`, after pulling the merged dashboard theme work.
 
+## October 10 continuation — PR #88
+
+The existing branch was synchronized with `origin/main` at `f817bd7` in merge
+commit `fc4c22c`. The shared Shell conflict was resolved by preserving both live
+Assistant context and main's existing forecast-page labels. Commit `79c2cf5`
+updates the mirrored Python `internal_href` contract in
+`agents/tests/test_api.py::test_response_evidence_hrefs_match_the_frontend_contract`
+to accept `/dashboard/live`, matching the frontend allowlist. This fixes the
+failure [reported by Ronish](https://github.com/sushanthum616/RestroPilot/pull/88#issuecomment-6046191675).
+
+Local TypeScript, ESLint, formatting, 342 frontend unit tests, 38 existing browser
+checks, 10 paired dashboard/Assistant browser checks and the production build
+passed after synchronization. Browser checks used installed Chrome with intercepted
+service responses, not a live database or model. The Python allowlist was checked directly for
+accepted and rejected routes; the full agent suite requires CI because agent
+runtime dependencies are not installed locally. Earlier October 7 counts below
+remain historical.
+
+Ronish reports that his local backend (8000) and agent (8001) use seeded restaurant
+**#1**, and offered to perform the paired check. This is service-owner readiness,
+not a completed live verification. No remotely accessible service URLs, fresh
+backend facts, model/tool transcript, or rendered live evidence have been supplied.
+The actual paired result remains pending; the locally intercepted browser tests
+must not be presented as database/model evidence.
+
+| Required live evidence                                        | Current state                                                                                                     |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Backend/agent revisions and public URL configuration          | Awaiting Ronish's run details; reported ports 8000/8001 only                                                      |
+| Agent restaurant ID/timezone and matching dashboard selection | ID 1 reported by Ronish; timezone and browser selection to confirm                                                |
+| Requested inclusive sales dates                               | To record during the paired run; January 15, 2026 is the repository's earlier seed example, not a new observation |
+| Backend count/currency/exact revenue                          | Not collected in this continuation                                                                                |
+| Model answer, actual tool calls and evidence hrefs            | Not collected in this continuation                                                                                |
+| Browser rendering and link navigation                         | Controlled-response checks only so far                                                                            |
+| Unavailable-backend and timeout behavior                      | Controlled browser checks exist; label future live and injected failures separately                               |
+
+Use the existing authorized setup for the paired check. Do not seed, modify stock,
+apply migrations, or change the configured database to obtain evidence. The planned
+`9eaf31c8d742` → `54e79c2ab610` migration still requires separate operational approval.
+Dataset inspection, mapping, import, replacement and retraining remain on hold.
+PR synchronization incorporates already-merged source changes; it performs none
+of those data operations. Overall Milestone #2A acceptance remains open.
+
 ## Scope and status
 
 The frontend now supports a separate agent base URL and `/dashboard/live` evidence
