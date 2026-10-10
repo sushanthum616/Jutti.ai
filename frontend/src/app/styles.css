@@ -1413,6 +1413,24 @@ tbody tr:hover {
     display: block;
     margin-top: 4px;
 }
+.takeaway-model .panel > p,
+.takeaway-model .detail-list {
+    padding-left: 20px;
+    padding-right: 20px;
+}
+.takeaway-model .detail-list > div {
+    gap: 12px;
+    align-items: start;
+}
+.takeaway-model .detail-list dd {
+    max-width: 58%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.takeaway-model .panel select {
+    max-width: 100%;
+    font: inherit;
+}
 .detail-list {
     margin: 15px 0 20px;
 }

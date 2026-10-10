@@ -1,3 +1,9 @@
+from app.schemas.inventory_threshold_update import InventoryThresholdUpdateRequest, InventoryThresholdUpdateResult, InventoryThresholdUpdateReview
+from app.schemas.inventory_waste_report import InventoryWasteReportQuery, InventoryWasteReportRead
+from app.schemas.inventory_movement_history import (
+    InventoryMovementHistoryItem, InventoryMovementHistoryRead, InventoryMovementHistorySummary,
+)
+from app.schemas.inventory_threshold_configuration import InventoryThresholdConfigurationRequest, InventoryThresholdConfigurationResult
 from app.schemas.user_identity import (
     UserIdentityCreateRequest, UserIdentityCreateReceipt,
     UserIdentitySnapshot, UserIdentityCreateResult,
@@ -32,6 +38,10 @@ from app.schemas.recipe_item import RecipeItemRead
 from app.schemas.restaurant import RestaurantCreate, RestaurantRead, RestaurantUpdate
 
 __all__ = [
+    "InventoryThresholdUpdateRequest", "InventoryThresholdUpdateResult", "InventoryThresholdUpdateReview",
+    "InventoryWasteReportQuery", "InventoryWasteReportRead",
+    "InventoryMovementHistoryItem", "InventoryMovementHistoryRead", "InventoryMovementHistorySummary",
+    "InventoryThresholdConfigurationRequest", "InventoryThresholdConfigurationResult",
     "InventoryLowStockBalance", "InventoryLowStockIngredient", "InventoryLowStockItem",
     "InventoryLowStockRead", "InventoryLowStockThreshold",
     "UserIdentityCreateRequest", "UserIdentityCreateReceipt",

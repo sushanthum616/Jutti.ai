@@ -35,10 +35,8 @@ test('inventory search, stock details, and no horizontal page overflow', async (
 });
 test('assistant evidence and explicit approval', async ({ page }) => {
   await page.goto('/assistant');
-  await page.getByRole('button', { name: /Plan the weekend/ }).click();
-  await expect(
-    page.getByText('218 expected orders', { exact: true }),
-  ).toBeVisible();
+  await page.getByRole('button', { name: /Check your stock/ }).click();
+  await expect(page.getByText('8 kg on hand', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Approve', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByRole('button', { name: 'Confirm decision' }).click();

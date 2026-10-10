@@ -33,7 +33,7 @@ const navigation = [
   { to: '/inventory/consumption', label: 'Estimated usage', icon: BarChart3 },
   { to: '/inventory', label: 'Inventory demo', icon: Package },
   { to: '/finance', label: 'Finance', icon: Wallet },
-  { to: '/forecast', label: 'Demand forecast', icon: BarChart3 },
+  { to: '/forecast', label: 'Takeaway model', icon: BarChart3 },
   { to: '/menu', label: 'Menu performance', icon: UtensilsCrossed },
 ];
 export default function Shell() {
@@ -64,6 +64,7 @@ export default function Shell() {
     '/inventory/shortages',
     '/connection',
   ].includes(location.pathname);
+  const takeawayView = location.pathname === '/forecast';
   const navigate = useNavigate();
   const [period, setPeriod] = usePeriod();
   useEffect(() => {
@@ -113,20 +114,24 @@ export default function Shell() {
           <strong>
             {liveAssistant
               ? 'Agent workspace'
-              : liveView
-                ? (restaurant?.name ?? 'Choose a restaurant')
-                : isDemo
-                  ? 'The Olive Table'
-                  : 'Restaurant workspace'}
+              : takeawayView
+                ? 'Takeaway datasets'
+                : liveView
+                  ? (restaurant?.name ?? 'Choose a restaurant')
+                  : isDemo
+                    ? 'The Olive Table'
+                    : 'Restaurant workspace'}
           </strong>
           <small>
             {liveAssistant
               ? 'Server-configured restaurant'
-              : liveView
-                ? 'Read-only backend data'
-                : isDemo
-                  ? 'Demo restaurant'
-                  : 'Backend integration'}
+              : takeawayView
+                ? 'Historical order analysis'
+                : liveView
+                  ? 'Read-only backend data'
+                  : isDemo
+                    ? 'Demo restaurant'
+                    : 'Backend integration'}
           </small>
         </div>
         <span className="workspace-dot" />
@@ -266,11 +271,13 @@ export default function Shell() {
               <span className="live-dot" />
               {liveAssistant
                 ? 'Live Assistant · Read-only'
-                : liveView
-                  ? 'Live API · Read-only'
-                  : isDemo
-                    ? 'Demo workspace · Sample data'
-                    : 'API workspace · Integration preview'}
+                : takeawayView
+                  ? 'Supplied datasets · Historical evaluation'
+                  : liveView
+                    ? 'Live API · Read-only'
+                    : isDemo
+                      ? 'Demo workspace · Sample data'
+                      : 'API workspace · Integration preview'}
             </span>
             {['/', '/finance'].includes(location.pathname) && (
               <label className="period-select">
@@ -298,11 +305,13 @@ export default function Shell() {
           <span>
             {liveAssistant
               ? 'Agent service · No demo fallback'
-              : liveView
-                ? 'Saved backend records · No demo fallback'
-                : isDemo
-                  ? 'Illustrative data · September 2026'
-                  : 'Connected services · No demo fallback'}
+              : takeawayView
+                ? 'Takeaway model · Current forecast unavailable'
+                : liveView
+                  ? 'Saved backend records · No demo fallback'
+                  : isDemo
+                    ? 'Illustrative data · September 2026'
+                    : 'Connected services · No demo fallback'}
           </span>
         </footer>
       </div>
@@ -347,8 +356,8 @@ export default function Shell() {
               <button onClick={() => go('/forecast')}>
                 <BarChart3 />
                 <span>
-                  <strong>A busy Saturday ahead</strong>
-                  <small>Review the sample demand forecast.</small>
+                  <strong>Takeaway model results</strong>
+                  <small>Review measured historical evaluation.</small>
                 </span>
                 <ChevronRight />
               </button>
@@ -374,7 +383,8 @@ export default function Shell() {
               </li>
               <li>
                 <strong>Prepare for service.</strong> Check stock risk and the
-                next seven days of demand.
+                historical model results. Current demand forecasts are
+                unavailable.
               </li>
               <li>
                 <strong>Ask a better question.</strong> Review the assistant’s

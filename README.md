@@ -8,6 +8,12 @@ forecasting code. The frontend has been recovered into this checkout; most scree
 still use synthetic fixtures, and the assistant is scripted. A live end-to-end
 application is the next milestone, not a completed feature.
 
+The active ML workflow now uses the supplied takeaway order datasets. Synthetic
+ML generators and local models have been retired. See the [ML guide](ml/README.md)
+and [migration record](docs/ml-takeaway-migration.md). The model evaluates historical
+recorded quantities; it is not a current completed-sales forecast or an inventory
+model.
+
 ## Run the frontend demo
 
 Use Node.js 24 (see `frontend/.nvmrc`). From this repository:

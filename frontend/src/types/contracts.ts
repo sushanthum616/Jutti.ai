@@ -110,37 +110,6 @@ export const financeSchema = z.object({
     }),
   ),
 });
-export const forecastSchema = z.object({
-  model_version: z.string(),
-  generated_at: z.string(),
-  training_range: z.string(),
-  evaluation_range: z.string(),
-  mae: z.number(),
-  baseline_mae: z.number(),
-  mape: z.number(),
-  total_orders: z.number(),
-  peak_day: z.string(),
-  peak_orders: z.number(),
-  change: z.string(),
-  series: z.array(
-    z.object({
-      date: z.string(),
-      historical: z.number(),
-      predicted: z.number(),
-      lower: z.number(),
-      upper: z.number(),
-    }),
-  ),
-  requirements: z.array(
-    z.object({
-      ingredient_name: z.string(),
-      required: z.number(),
-      available: z.number(),
-      shortage: z.number(),
-      unit: z.string(),
-    }),
-  ),
-});
 export const evidenceSchema = z.object({
   tool: z.string(),
   label: z.string(),
@@ -174,7 +143,6 @@ export type InventoryItem = z.infer<typeof inventorySchema>;
 export type MenuItem = z.infer<typeof menuSchema>;
 export type Order = z.infer<typeof orderSchema>;
 export type Finance = z.infer<typeof financeSchema>;
-export type Forecast = z.infer<typeof forecastSchema>;
 export type AssistantResponse = z.infer<typeof assistantSchema>;
 export type Recommendation = z.infer<typeof recommendationSchema>;
 export type Decision = z.infer<typeof decisionSchema>;

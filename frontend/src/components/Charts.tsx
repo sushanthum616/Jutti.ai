@@ -5,8 +5,6 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
-  ComposedChart,
-  Line,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -14,7 +12,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import type { Dashboard, Forecast } from '../types/contracts';
+import type { Dashboard } from '../types/contracts';
 import { compactCurrency, shortDate, currency } from '../utils/format';
 const grid = 'var(--chart-grid)';
 const tick = { fontSize: 12, fill: 'var(--muted)' };
@@ -147,66 +145,6 @@ export function ChannelChart({
           </div>
         ))}
       </div>
-    </div>
-  );
-}
-export function ForecastChart({ data }: { data: Forecast['series'] }) {
-  return (
-    <div
-      className="chart forecast-chart"
-      role="img"
-      aria-label="Forecast versus last week. Expand the forecast data table for exact estimates and intervals."
-    >
-      <ResponsiveContainer width="100%" height="100%">
-        <ComposedChart
-          data={data}
-          margin={{ top: 20, left: -20, right: 12, bottom: 0 }}
-        >
-          <CartesianGrid vertical={false} stroke={grid} strokeDasharray="3 4" />
-          <XAxis
-            dataKey="date"
-            tickFormatter={shortDate}
-            tick={tick}
-            axisLine={false}
-            tickLine={false}
-            dy={10}
-          />
-          <YAxis tick={tick} axisLine={false} tickLine={false} />
-          <Tooltip
-            labelFormatter={(v) => shortDate(String(v))}
-            contentStyle={tooltipStyle}
-          />
-          <Bar
-            dataKey="historical"
-            name="Last week"
-            fill="var(--chart-bar)"
-            radius={[5, 5, 0, 0]}
-            barSize={36}
-          />
-          <Line
-            dataKey="upper"
-            name="Upper estimate"
-            stroke="#d1c0a2"
-            strokeDasharray="3 3"
-            dot={false}
-          />
-          <Line
-            dataKey="lower"
-            name="Lower estimate"
-            stroke="#d1c0a2"
-            strokeDasharray="3 3"
-            dot={false}
-          />
-          <Line
-            type="monotone"
-            dataKey="predicted"
-            name="Predicted orders"
-            stroke="#e97b61"
-            strokeWidth={3}
-            dot={{ r: 4, fill: '#e97b61', stroke: '#fff', strokeWidth: 2 }}
-          />
-        </ComposedChart>
-      </ResponsiveContainer>
     </div>
   );
 }

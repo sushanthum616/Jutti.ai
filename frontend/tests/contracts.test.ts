@@ -3,7 +3,6 @@ import fixtures from '../src/services/fixtures.json';
 import {
   dashboardSchema,
   financeSchema,
-  forecastSchema,
   inventorySchema,
   menuSchema,
   orderSchema,
@@ -25,7 +24,6 @@ describe('Frontend contracts and fixture consistency', () => {
     Object.values(fixtures.finances).forEach((d) =>
       expect(financeSchema.safeParse(d).success).toBe(true),
     );
-    expect(forecastSchema.safeParse(fixtures.forecast).success).toBe(true);
     expect(inventorySchema.array().safeParse(fixtures.inventory).success).toBe(
       true,
     );
@@ -49,9 +47,6 @@ describe('Frontend contracts and fixture consistency', () => {
         Number(f.operating_expenses),
       );
     }
-    expect(
-      fixtures.forecast.series.reduce((sum, d) => sum + d.predicted, 0),
-    ).toBe(fixtures.forecast.total_orders);
   });
   it('keeps current inventory balances as exact decimal strings', () => {
     const balance = {
@@ -120,7 +115,10 @@ describe('Frontend contracts and fixture consistency', () => {
     ).toBe(true);
   });
   it('returns evidence-backed sample answers and an explicit unsupported answer', async () => {
-    const result = await askAssistant('Are we prepared for Saturday?');
+    const weekend = await askAssistant('Are we prepared for Saturday?');
+    expect(weekend.recommendation).toBeNull();
+    expect(weekend.answer).toContain('unavailable');
+    const result = await askAssistant('Check inventory');
     expect(result.evidence).toHaveLength(2);
     expect(result.recommendation?.status).toBe('pending');
     const finance = await askAssistant('How is profit this week?');
