@@ -1,12 +1,12 @@
-"""Strict internal update representations; no executor or HTTP route."""
+"""Strict internal update representations; no public HTTP route."""
 from typing import Literal
 
-from pydantic import field_serializer, model_validator
+from pydantic import BaseModel, ConfigDict, field_serializer, model_validator
 
 from app.schemas.ingredient import IngredientIdentifier
 from app.schemas.inventory_threshold_configuration import (
     InventoryThresholdConfigurationRequest, InventoryThresholdConfigurationResult,
-    ThresholdQuantity, canonical_quantity,
+    ThresholdQuantity, ThresholdUnit, canonical_quantity,
 )
 
 
@@ -40,4 +40,20 @@ class InventoryThresholdUpdateResult(InventoryThresholdConfigurationResult):
 
     @field_serializer("previous_quantity", when_used="json")
     def serialize_previous_quantity(self, value):
+        return canonical_quantity(value)
+
+
+class InventoryThresholdUpdateReview(BaseModel):
+    """Short-lived authorized snapshot, not a reservation or write authorization."""
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    restaurant_id: IngredientIdentifier
+    ingredient_id: IngredientIdentifier
+    threshold_id: IngredientIdentifier
+    revision: IngredientIdentifier
+    threshold_quantity: ThresholdQuantity
+    unit: ThresholdUnit
+
+    @field_serializer("threshold_quantity", when_used="json")
+    def serialize_quantity(self, value):
         return canonical_quantity(value)
