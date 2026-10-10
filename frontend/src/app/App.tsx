@@ -22,6 +22,8 @@ const Menu = lazy(() => import('../features/menu/MenuPage'));
 const Orders = lazy(() => import('../features/orders/OrdersPage'));
 const Assistant = lazy(() => import('../features/assistant/AssistantPage'));
 const Connection = lazy(() => import('../features/connection/ConnectionPage'));
+const Login = lazy(() => import('../features/auth/LoginPage'));
+const Landing = lazy(() => import('../features/public/LandingPage'));
 class ErrorBoundary extends Component<
   { children: ReactNode },
   { error: boolean }
@@ -57,8 +59,10 @@ export default function App() {
             }
           >
             <Routes>
+              <Route index element={<Landing />} />
+              <Route path="login" element={<Login />} />
               <Route element={<Shell />}>
-                <Route index element={<Dashboard />} />
+                <Route path="dashboard/demo" element={<Dashboard />} />
                 <Route path="dashboard/live" element={<LiveDashboard />} />
                 <Route path="inventory" element={<Inventory />} />
                 <Route path="inventory/live" element={<LiveInventory />} />
@@ -79,7 +83,7 @@ export default function App() {
                     <div className="state-box">
                       <h1>This page isn’t on the menu.</h1>
                       <p>Let’s get you back to your workspace.</p>
-                      <Link to="/" className="button primary">
+                      <Link to="/dashboard/demo" className="button primary">
                         Back to overview
                       </Link>
                     </div>

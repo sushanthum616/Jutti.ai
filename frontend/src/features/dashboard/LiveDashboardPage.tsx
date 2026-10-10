@@ -207,7 +207,7 @@ export default function LiveDashboardPage() {
       <p className="connection-note">
         This summary does not include profit, costs, refunds, taxes, trends or
         payment reconciliation.{' '}
-        <Link className="text-link" to="/">
+        <Link className="text-link" to="/dashboard/demo">
           Open the demo overview
         </Link>{' '}
         for illustrative analytics, or{' '}

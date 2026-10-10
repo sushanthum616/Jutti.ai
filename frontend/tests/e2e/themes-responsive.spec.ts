@@ -6,7 +6,7 @@ test('theme follows the system and preserves an explicit choice across reloads',
   page,
 }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('/');
+  await page.goto('/dashboard/demo');
   const root = page.locator('html');
   const theme = page.getByRole('combobox', { name: 'Color theme' });
   await expect(theme).toHaveValue('system');
@@ -34,7 +34,7 @@ test('theme selection still works when browser storage is blocked', async ({
       },
     });
   });
-  await page.goto('/');
+  await page.goto('/dashboard/demo');
   await page
     .getByRole('combobox', { name: 'Color theme' })
     .selectOption('dark');
@@ -46,7 +46,7 @@ test('tablet navigation keeps the workspace inert, closes with Escape and surviv
   page,
 }) => {
   await page.setViewportSize({ width: 820, height: 1180 });
-  await page.goto('/');
+  await page.goto('/dashboard/demo');
   const opener = page.getByRole('button', { name: 'Open navigation' });
   await opener.click();
   const drawer = page.getByRole('dialog', { name: 'Navigation', exact: true });
@@ -91,7 +91,7 @@ for (const theme of ['light', 'dark'] as const) {
     for (const width of [320, 820]) {
       await page.setViewportSize({ width, height: 1000 });
       for (const path of [
-        '/',
+        '/dashboard/demo',
         '/orders',
         '/inventory',
         '/finance',

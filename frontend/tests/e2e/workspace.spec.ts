@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 test('dashboard period, chart control, and CSV export', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/dashboard/demo');
   await expect(page.getByText('$29,750', { exact: true })).toBeVisible();
   await page.getByLabel('Reporting period').selectOption('30d');
   await expect(
@@ -51,7 +51,7 @@ test('keyboard workspace search and accessible menu', async ({
   page,
   isMobile,
 }) => {
-  await page.goto('/');
+  await page.goto('/dashboard/demo');
   await expect(page.getByText('$29,750', { exact: true })).toBeVisible();
   if (isMobile) {
     await page.getByRole('button', { name: 'Open navigation' }).click();
@@ -80,7 +80,7 @@ test('keyboard workspace search and accessible menu', async ({
 });
 test('screens load at the target viewport', async ({ page }) => {
   for (const path of [
-    '/',
+    '/dashboard/demo',
     '/orders',
     '/inventory',
     '/finance',
