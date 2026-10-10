@@ -70,7 +70,8 @@ def signature(table):
 
 def test_cancellation_revision_remains_in_single_threshold_head_chain():
     script = scripts()
-    assert script.get_heads() == ["9eaf31c8d742"]
+    assert script.get_heads() == ["54e79c2ab610"]
+    assert script.get_revision("54e79c2ab610").down_revision == "9eaf31c8d742"
     assert script.get_revision("9eaf31c8d742").down_revision == "66026180a7bf"
     assert script.get_revision("66026180a7bf").down_revision == "b73e96a4812f"
     assert script.get_revision("b73e96a4812f").down_revision == REVISION
@@ -79,7 +80,7 @@ def test_cancellation_revision_remains_in_single_threshold_head_chain():
     assert revision.dependencies is None
     assert revision.branch_labels == set()
     assert [r.revision for r in script.walk_revisions()] == [
-        "9eaf31c8d742", "66026180a7bf", "b73e96a4812f", REVISION, PARENT, "21719c1643d3",
+        "54e79c2ab610", "9eaf31c8d742", "66026180a7bf", "b73e96a4812f", REVISION, PARENT, "21719c1643d3",
     ]
 
 

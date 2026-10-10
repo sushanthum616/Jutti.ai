@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from sqlalchemy import (
     CheckConstraint, DateTime, ForeignKey, ForeignKeyConstraint, Integer, Numeric,
-    String, UniqueConstraint, func,
+    String, UniqueConstraint, func, text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -48,7 +48,7 @@ class InventoryThresholdConfigurationEvent(Base):
             name="fk_threshold_events_scope_user",
             ondelete="RESTRICT",
         ),
-        CheckConstraint("outcome IN ('created', 'unchanged')", name="ck_threshold_events_outcome"),
+        CheckConstraint("outcome IN ('created', 'unchanged', 'updated')", name="ck_threshold_events_outcome"),
         CheckConstraint(
             "new_quantity >= 0 AND new_quantity < 100000000",
             name="ck_threshold_events_new_quantity_range",
@@ -64,9 +64,7 @@ class InventoryThresholdConfigurationEvent(Base):
             name="ck_threshold_events_previous_unit",
         ),
         CheckConstraint(
-            "(outcome = 'created' AND previous_quantity IS NULL AND previous_unit IS NULL) "
-            "OR (outcome = 'unchanged' AND previous_quantity IS NOT NULL AND previous_unit "
-            "IS NOT NULL AND previous_quantity = new_quantity AND previous_unit = new_unit)",
+            "(evidence_version = 1 AND previous_revision IS NULL AND new_revision IS NULL AND ((outcome = 'created' AND previous_quantity IS NULL AND previous_unit IS NULL) OR (outcome = 'unchanged' AND previous_quantity IS NOT NULL AND previous_unit IS NOT NULL AND previous_quantity = new_quantity AND previous_unit = new_unit))) OR (evidence_version = 2 AND ((outcome = 'created' AND previous_quantity IS NULL AND previous_unit IS NULL AND previous_revision IS NULL AND new_revision IS NOT NULL AND new_revision = 1) OR (outcome = 'unchanged' AND previous_quantity IS NOT NULL AND previous_unit IS NOT NULL AND previous_revision IS NOT NULL AND new_revision IS NOT NULL AND previous_revision > 0 AND new_revision = previous_revision AND previous_quantity = new_quantity AND previous_unit = new_unit) OR (outcome = 'updated' AND previous_quantity IS NOT NULL AND previous_unit IS NOT NULL AND previous_revision IS NOT NULL AND new_revision IS NOT NULL AND previous_revision > 0 AND new_revision::bigint = previous_revision::bigint + 1 AND previous_quantity <> new_quantity AND previous_unit = new_unit)))",
             name="ck_threshold_events_snapshot_outcome",
         ),
     )
@@ -91,3 +89,6 @@ class InventoryThresholdConfigurationEvent(Base):
         server_default=func.now(),
         nullable=False,
     )
+    evidence_version: Mapped[int] = mapped_column(Integer(), nullable=False, server_default=text("2"))
+    previous_revision: Mapped[int | None] = mapped_column(Integer(), nullable=True)
+    new_revision: Mapped[int | None] = mapped_column(Integer(), nullable=True)

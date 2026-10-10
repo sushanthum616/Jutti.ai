@@ -136,8 +136,8 @@ def test_creation_atomic_after_binding(harness):
     seams["get_configuration_event"].return_value = None
     seams["lock_configuration_ingredient"].return_value = dict(restaurant_id=1, is_active=True, unit="kg")
     seams["get_ingredient_thresholds"].return_value = []
-    seams["insert_threshold"].return_value = dict(id=8)
-    seams["insert_configuration_event"].return_value = event()
+    seams["insert_threshold"].return_value = dict(id=8, revision=1)
+    seams["insert_configuration_event"].return_value = event(evidence_version=2, previous_revision=None, new_revision=1)
     assert svc.configure_inventory_threshold(session, 1, 2, request()).outcome == "created"
     assert session.commit.call_count == 2
     assert seams["insert_configuration_event"].call_args.kwargs["previous_quantity"] is None
@@ -250,7 +250,7 @@ def test_invalid_policy_rejected_before_conflict(harness, change):
     seams["get_configuration_event"].return_value = None
     seams["lock_configuration_ingredient"].return_value = dict(restaurant_id=1, is_active=True, unit="kg")
     seams["get_ingredient_thresholds"].return_value = [
-        dict(id=8, restaurant_id=1, ingredient_id=3, threshold_quantity=Decimal("2"), unit="kg") | change,
+        dict(id=8, restaurant_id=1, ingredient_id=3, threshold_quantity=Decimal("2"), unit="kg", revision=1) | change,
     ]
     with pytest.raises(svc.InventoryThresholdConfigurationError, match="threshold_state_inconsistent"):
         svc.configure_inventory_threshold(session, 1, 2, request())
@@ -263,10 +263,11 @@ def test_new_key_same_policy_produces_unchanged_audit(harness):
     seams["get_configuration_event"].return_value = None
     seams["lock_configuration_ingredient"].return_value = dict(restaurant_id=1, is_active=True, unit="kg")
     seams["get_ingredient_thresholds"].return_value = [
-        dict(id=8, restaurant_id=1, ingredient_id=3, threshold_quantity=Decimal("2.0000"), unit="kg"),
+        dict(id=8, restaurant_id=1, ingredient_id=3, threshold_quantity=Decimal("2.0000"), unit="kg", revision=1),
     ]
     seams["insert_configuration_event"].return_value = event(
         outcome="unchanged", previous_quantity=Decimal(2), previous_unit="kg",
+        evidence_version=2, previous_revision=1, new_revision=1,
     )
     assert svc.configure_inventory_threshold(session, 1, 2, request()).outcome == "unchanged"
     assert session.commit.call_count == 2
