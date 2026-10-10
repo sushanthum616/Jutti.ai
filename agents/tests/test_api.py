@@ -230,7 +230,7 @@ def test_response_evidence_hrefs_match_the_frontend_contract():
     import re
 
     # frontend/src/types/contracts.ts internalHref
-    internal_href = re.compile(r"^/(?:inventory|finance|forecast|menu|orders)?(?:\?[^#]*)?$")
+    internal_href = re.compile(r"^/(?:inventory|finance|forecast|menu|orders|dashboard/live)?(?:\?[^#]*)?$")
     graph = FakeGraph(grounded_answer())
 
     with client_for(graph) as client:
