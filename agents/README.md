@@ -69,8 +69,8 @@ frontend's Assistant page expects (`frontend/src/types/contracts.ts`,
   "answer": "On January 15, 2026, the sales revenue was $27.00.",
   "generated_at": "2026-10-06T23:23:56+00:00",
   "evidence": [
-    {"tool": "get_sales_for_dates", "label": "Completed orders · Jan 15, 2026", "value": "1", "href": "/finance"},
-    {"tool": "get_sales_for_dates", "label": "Sales revenue · Jan 15, 2026", "value": "$27.00", "href": "/finance"}
+    {"tool": "get_sales_for_dates", "label": "Completed orders · Jan 15, 2026", "value": "1", "href": "/dashboard/live"},
+    {"tool": "get_sales_for_dates", "label": "Sales revenue · Jan 15, 2026", "value": "$27.00", "href": "/dashboard/live"}
   ],
   "recommendation": null
 }
@@ -78,7 +78,7 @@ frontend's Assistant page expects (`frontend/src/types/contracts.ts`,
 
 - **Evidence is built in Python from the tool results**, not written by the
   model, so every card traces back to a backend response. Sales results become
-  order-count and revenue cards (linking to `/finance`); stock results become one
+  order-count and revenue cards (linking to `/dashboard/live`); stock results become one
   card per ingredient, up to 10 (linking to `/inventory`). Failed tool calls
   produce no evidence.
 - Each request is a new one-question conversation (the frontend sends no
@@ -96,9 +96,18 @@ frontend's Assistant page expects (`frontend/src/types/contracts.ts`,
   array format and validation as the backend). Origins match exactly, so list
   the one in your browser's address bar, e.g.
   `["http://localhost:5173", "http://127.0.0.1:5173"]`.
-- The frontend currently uses one base URL (`VITE_API_BASE_URL`) for every
-  request, so connecting its Assistant page to this service needs a separate
-  agent base URL on the frontend side.
+- The frontend uses `VITE_AGENT_BASE_URL=http://localhost:8001/api/v1` for
+  questions. Normal backend reads stay on `VITE_API_BASE_URL` at port 8000.
+  Set `VITE_AGENT_MODE=api` while retaining `VITE_DATA_MODE=demo` for unfinished
+  analytics. The Assistant never falls back to scripted answers after API failure.
+- Browser questions have a 90-second deadline and can be cancelled; the backend
+  read client retains its 15-second deadline. Cancelling the browser request does
+  not guarantee cancellation of the synchronous server graph.
+- Dashboard selection does not change the server-configured restaurant. Confirm
+  `RESTROPILOT_RESTAURANT_ID`, `RESTROPILOT_TIMEZONE`, and the selected dashboard
+  restaurant match. The response currently has no structured restaurant/date
+  context: evidence links open the live dashboard, but dates must be entered there.
+  See [the paired verification handoff](../docs/agent-dashboard-frontend-handoff.md).
 - **Not deployment-ready yet:** no authentication (run it on `127.0.0.1`
   only), no per-client rate limiting, and FastAPI's `/docs` is enabled for
   local testing.

@@ -24,6 +24,7 @@ def sales_message(tool_call_id: str = "1", **overrides) -> ToolMessage:
 def test_sales_result_becomes_order_count_and_revenue_evidence():
     evidence = build_evidence([HumanMessage("q"), sales_message(), AIMessage("a")])
 
+    assert all(item.href == "/dashboard/live" for item in evidence)
     assert [item.model_dump() for item in evidence] == [
         {
             "tool": "get_sales_summary",

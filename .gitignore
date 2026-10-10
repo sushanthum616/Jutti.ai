@@ -55,3 +55,7 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
+
+# Isolated live-agent browser checks
+frontend/playwright-report-agent/
+frontend/test-results-agent/

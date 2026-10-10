@@ -132,6 +132,38 @@ See `../docs/frontend-handoff.md` for the work
 remaining. API mode never falls back to synthetic values when a service fails.
 Restart Vite after changing environment variables.
 
+## Separate agent service
+
+To connect only the Assistant, use these public frontend settings and restart Vite:
+
+```dotenv
+VITE_DATA_MODE=demo
+VITE_API_BASE_URL=http://localhost:8000/api/v1
+VITE_AGENT_MODE=api
+VITE_AGENT_BASE_URL=http://localhost:8001/api/v1
+```
+
+`VITE_AGENT_MODE` defaults to `VITE_DATA_MODE` when absent. Explicit `demo` keeps
+scripted responses; `api` uses the agent service, with no demo fallback on failure.
+Do not point `VITE_API_BASE_URL` at port 8001: restaurant, dashboard, inventory, and
+legacy recommendation-decision requests belong to the normal backend. The agent
+currently returns no recommendations and has no decision endpoint.
+
+The agent accepts only `{ "question": "..." }`. Restaurant scope comes from its
+server configuration, not the dashboard dropdown. Sales evidence can now open
+`/dashboard/live`; the selected restaurant persists within the workspace session,
+but the evidence contract does not prefill dates. Confirm both services use the
+same restaurant and enter the dates shown in the evidence label.
+
+Backend requests time out after 15 seconds; Assistant questions after 90 seconds.
+A cancellation stops browser waiting, not necessarily the server's model run.
+Questions remain available for explicit retry. See the
+[paired verification handoff](../docs/agent-dashboard-frontend-handoff.md) for
+configuration, unavailable-backend checks, and the unverified teammate-service step.
+
+`npm run test:e2e:agent` runs isolated desktop/mobile tests on port 5174. It uses
+intercepted HTTP responses, not a live backend or model. Keep that port free.
+
 ## Structure
 
 ```text
