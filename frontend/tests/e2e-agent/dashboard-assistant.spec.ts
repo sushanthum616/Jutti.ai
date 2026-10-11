@@ -123,7 +123,7 @@ test('same scoped dashboard and Assistant evidence navigate together while analy
   await page.getByLabel('End date').fill('2026-01-15');
   await page.getByRole('button', { name: 'Load summary' }).click();
   await expect(page.getByText('USD 27.00', { exact: true })).toBeVisible();
-  await page.goto('/');
+  await page.goto('/dashboard/demo');
   await expect(page.getByText('$29,750', { exact: true })).toBeVisible();
 });
 
