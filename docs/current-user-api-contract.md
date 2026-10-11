@@ -1,10 +1,15 @@
-# Authenticated current-user API — team-review proposal
+# Authenticated current-user API — approved core contract
 
-Status: **PROPOSED; endpoint, credential transport, response and error policy await
-team approval. No implementation or AWS authorization is granted by this document.**
+Status: **The team approved the core current-user contract: endpoint, backend
+Cognito access-token transport, response, role eligibility and errors.**
+The first offline verifier slice is separately authorized; HTTP implementation,
+provisioning, real provider configuration and public rollout remain later gates.
+No AWS resource creation is authorized.
 Prepared October 10, 2026 against main `d246404`.
 Milestone **#2A — Inventory Intelligence**, project stage **Week 5**.
-Branch: `docs/current-user-api-contract`.
+Initial proposal branch: `docs/current-user-api-contract`.
+Offline implementation branch: `feature/cognito-token-verifier`, based on
+main `8e69341` after PR #108 merged and the core contract was explicitly approved.
 
 ## 1. Why this task comes now
 
@@ -34,8 +39,10 @@ models. Links are unique by exact `(issuer, subject)` and by User, including dis
 links. They default to `disabled`, lifecycle version `1`. The identity-create helper
 compares saved evidence only; it does not provision, activate or authenticate users.
 
-There is **no current-user endpoint, token verifier, authenticated request principal
-or working provisioning/activation service**. Existing restaurant POST/PATCH/DELETE
+There is **no current-user endpoint, live Cognito key provider, authenticated
+request principal or working provisioning/activation service**. The separately
+authorized offline token-verification component is described below; it does not
+create a usable authenticated HTTP boundary. Existing restaurant POST/PATCH/DELETE
 routes are unauthenticated. The disabled sign-in UI does not protect APIs. Internal
 owner/manager actor checks are not HTTP authentication.
 
@@ -44,22 +51,23 @@ old absence claims are not current status; their unrelated pending decisions are
 not silently approved here. The revised MVP administrative boundary remains the
 source for administrator enrollment and later operational controls.
 
-## 3. Proposed endpoint and response
+## 3. Approved endpoint and response contract
 
-Propose **GET `/api/v1/auth/me`** as a read-only context/bootstrap endpoint.
+The approved endpoint is **GET `/api/v1/auth/me`**, a read-only context/bootstrap
+interface. It is not yet implemented.
 It creates no session, issues no token and mutates no account, link or data.
 
-Recommended backend credential: one `Authorization: Bearer` **Cognito end-user
-access token**. This choice is pending, alongside the browser's credential/session
-architecture. A cookie/BFF choice requires a revised approved transport contract;
-this proposal does not quietly accept both credential modes.
+Approved backend credential: one `Authorization: Bearer` **Cognito end-user
+access token**. Browser storage, refresh and session lifecycle remain pending.
+A later cookie/BFF choice would require a revised approved transport contract;
+the current contract does not accept both credential modes.
 
 No user ID, restaurant ID, role, identity override, query parameters or request
 body is accepted. After identity resolution, unsupported query/body input returns
 a sanitized 422 without reflecting input values. Credential errors take precedence
 and never echo an Authorization header, token, query value or request body.
 
-Proposed HTTP 200 shape, **illustrative only, not provisioned demo records**:
+Approved HTTP 200 shape, **illustrative only, not provisioned demo records**:
 
 ```json
 {
@@ -83,14 +91,15 @@ invalid required context fails safely, without a default restaurant/role/timezon
 Existing `User.restaurant_id` provides **one restaurant per User**; a multi-restaurant
 membership table or picker permission is not introduced.
 
-A proposed `/me` eligibility allowlist is exact `owner`, `manager`, `staff`, pending
-team approval. The User model currently has an unconstrained role string; this is
+The approved `/me` eligibility allowlist is exact `owner`, `manager`, `staff`.
+The User model currently has an unconstrained role string; this is
 not an existing database enum or permission matrix. Unknown roles would be denied;
 do not normalize case/whitespace or grant staff data/write access by implication.
 
-## 4. Proposed credential verification
+## 4. Credential verification contract
 
-This is a future verifier contract, not a JWT-library choice or installation plan.
+The offline component implements a bounded portion of this contract; real issuer,
+client, key-provider and deployment policies remain unconfigured.
 Provider verification requirements follow
 [AWS JWT verification guidance](https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-tokens-verifying-a-jwt.html):
 
@@ -101,10 +110,11 @@ Provider verification requirements follow
 - Use configured trusted HTTPS key locations only. Ignore token-supplied key URLs;
   bound key refresh, timeout/cache behavior and unknown-key retries.
 
-Proposed local bounds include maximum header/token size, clock tolerance and
-validation of applicable time claims. Exact values, library and network policy
-remain approval/implementation decisions. Reject unsupported critical headers;
-verification uncertainty never becomes a successful identity.
+The authorized offline slice sets a 16 KiB token limit, a 4 KiB encoded-header
+limit, a 128-character key-ID limit, and zero default clock tolerance configurable
+only from 0 through 60 seconds. It uses the pinned PyJWT crypto dependency.
+Real deployment/network policy remains a separate decision. Reject unsupported
+critical headers; verification uncertainty never becomes a successful identity.
 
 [AWS access-token documentation](https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-the-access-token.html)
 explains that ordinary access tokens use `client_id`; resource-bound tokens also
@@ -129,8 +139,7 @@ Resolve link, User and the User's current Restaurant in **one coherent read snap
 2. Validate link identity/binding, state and lifecycle representation. Reject
    ambiguous/corrupt records; do not select an arbitrary match with `LIMIT 1`.
 3. Require an active link and existing active User. Require an eligible exact
-   database role under the proposed `/me` allowlist once approved, and a valid
-   existing Restaurant.
+   database role under the approved `/me` allowlist and a valid existing Restaurant.
 4. Return the compact current context. Never create/link/activate accounts,
    promote a role, change membership or record provisioning evidence during lookup.
 
@@ -150,11 +159,12 @@ Links currently default disabled. A separately approved, implemented and verifie
 provisioning/activation mechanism is required before any live user can satisfy
 this endpoint. Do not activate a link by direct SQL to manufacture acceptance.
 
-## 6. Proposed errors, privacy and availability
+## 6. Approved error contract, privacy and availability
 
-All outcomes below are **proposed**, not implemented API guarantees:
+The team approved these outcomes for the future endpoint; they are **not yet
+implemented HTTP guarantees**:
 
-| Condition | HTTP | Proposed generic detail |
+| Condition | HTTP | Approved generic detail |
 | --- | ---: | --- |
 | Missing/malformed credential, bad signature, wrong issuer/client/audience/purpose, expiry or disallowed machine credential | 401 | Authentication required. |
 | Verified identity with no usable local mapping, disabled link, inactive User or unsupported role | 403 | Access denied. |
@@ -162,7 +172,7 @@ All outcomes below are **proposed**, not implemented API guarantees:
 | Corrupt/ambiguous stored identity or invalid required response context | 500 | Unable to resolve account context. |
 | Unsupported input after identity checks | 422 | Unsupported request input. |
 
-401 would include the proposed Bearer challenge if bearer transport is approved.
+The approved Bearer contract includes its authentication challenge on 401.
 Do not expose account existence, role, restaurant, provider claims or detailed
 token failures in error bodies. A verified subject with no mapping is not 404
 and does not trigger auto-enrollment.
@@ -204,18 +214,20 @@ revocation-aware mechanism. No instantaneous global logout is claimed.
 
 | Decision | Review owner / boundary |
 | --- | --- |
-| Endpoint, exact response/errors and `/me` role eligibility | Backend + frontend; proposes bootstrap context only, no inferred resource permissions |
+| Endpoint, exact response/errors and `/me` role eligibility | Approved core contract; implement only in a later authorized HTTP slice, with no inferred resource permissions |
 | Cognito environment, trusted issuer/key location and interactive client allowlist | Team AWS owner + backend; no resources are created by approval of this document |
-| Resource binding/scopes and verification library/limits/key-rotation behavior | Backend + team; explicit accepted mode, no broad token acceptance |
-| Direct bearer SPA versus alternative cookie/BFF session and browser lifecycle | Frontend + backend; approve transport, storage, refresh, callbacks/logout and CORS/CSRF together |
+| Offline verification library and local limits | Authorized first slice: PyJWT crypto pin, bounded token/header/key ID and clock tolerance; not a production client configuration |
+| Production resource/scopes and live key rotation | Backend + team; explicit accepted mode and refresh/network policy, no broad token acceptance |
+| Browser integration and lifecycle | Backend bearer access-token contract is approved; frontend + backend must agree storage, refresh, callbacks/logout and CORS. Any cookie/BFF replacement requires a revised contract and CSRF policy |
 | Token lifetime/provider revocation and in-flight admission limits | Backend + team; distinguish local eligibility from provider/session revocation |
 | Administrator enrollment, verified linkage and activation mechanism | Later provisioning task; no teammate is appointed administrator here |
 | Read privacy and action-by-action permissions, including existing restaurant writes | Backend + team; scope every resource and gate public rollout |
 | Agent identity propagation | Ronish + backend + frontend; separate service boundary |
 
-No schema change is presently indicated for this proposed response. Implementation
-still requires separate approval for verifier/configuration/dependencies, lookup,
-HTTP boundary, controlled identity fixtures and provisioning prerequisites.
+No schema change is presently indicated for this response. The offline verifier
+and its pinned dependency were separately authorized. Live configuration/key
+retrieval, PostgreSQL lookup, HTTP boundary, controlled identity fixtures and
+provisioning prerequisites still require their own authorization.
 No test user, identity link, account or role is created by this proposal.
 
 ## 9. Future acceptance tests — not run here
@@ -244,10 +256,11 @@ Later tests must establish:
 Fixtures, Cognito access and live user activation require separate authorization.
 Unit mocks alone will not establish live provider or browser acceptance.
 
-## 10. Proposal verification
+## 10. Historical proposal verification
 
-Fresh existing database-free identity evidence, model, schema and migration-source
-checks: **267 passed in 0.98 seconds**. Both database URL overrides were unset.
+The initial proposal checkpoint ran existing database-free identity evidence,
+model, schema and migration-source checks: **267 passed in 0.98 seconds**.
+Both database URL overrides were unset.
 These confirm existing foundations only; they are not verifier, `/me`, provisioning
 or live authentication tests. Local document links and whitespace passed. Explorer
 cross-checked repository facts; official AWS documentation informed the proposed
@@ -255,17 +268,72 @@ credential boundary. Final Astra source/documentation review found no blockers;
 that review is not team approval or implementation authorization. No full suite
 or PostgreSQL fixture ran for this document.
 
-## 11. Task result and next step
+## 11. Offline verifier implementation checkpoint
 
-This document proposes a small identity-context interface supported by the current
-models. It implements no endpoint, verifier, provisioning, login or new permissions.
+Completion checkpoint: **October 11, 2026**, America/Los_Angeles.
+
+The owner explicitly approved this bounded slice after the initial plan review.
+The implementation is
+[the offline verifier](../backend/app/core/cognito_token_verifier.py), with
+[synthetic-signature tests](../backend/tests/test_cognito_token_verifier.py).
+
+- `CognitoTokenPolicy` copies client/scope collections into immutable sets and
+  requires explicit audience mode, issuer and scope policy. No environment loading
+  or real client/pool configuration is added.
+- `verify_cognito_access_token` uses supplied trusted RSA public keys and fixed
+  RS256 verification. PyJWT retains signature, issuer and strict audience checks;
+  its temporal checks are deliberately replaced by a mandatory strict validator
+  immediately after signed decoding, using one server-owned aware clock.
+- `VerifiedCognitoIdentity` contains only exact issuer/subject. It is not an
+  authorized User or restaurant principal. Client allowlisting does not prove real
+  AWS client-grant configuration or provider revocation status.
+- Authoritative unknown key, invalid signature and invalid token claims produce
+  generic `InvalidCredential`. Key-provider faults, including malformed key
+  objects/metadata, produce sanitized `KeyProviderUnavailable`; trusted clock
+  failure is `VerificationUnavailable`, and invalid policy is `TokenPolicyInvalid`.
+  No raw token/claims or provider diagnostics are returned in errors.
+
+Fresh primary verification after Astra's key-provider correction:
+
+- **142 targeted tests passed in 0.86 seconds**, zero failures/errors/skips.
+- **3,589 broader offline backend tests passed in 23.62 seconds**, zero
+  failures/errors/skips, with two existing Starlette/httpx and AnyIO warnings.
+  This total includes the targeted tests and must not be added to them.
+- Broader tests used `DATABASE_URL=sqlite://` with the PostgreSQL test URL unset.
+  All `*_postgres.py` modules and the nine database-backed expense, ingredient,
+  inventory, menu-item, order-item, order, recipe-item, restaurant and seed test
+  modules were not collected. Existing in-memory SQLite tests were included.
+  This is **not the full PostgreSQL backend suite**; its CI result is separate.
+- `pip check` passed. Installed `PyJWT==2.15.1`, `cryptography==50.0.2`,
+  `cffi==2.1.1` and `pycparser==3.11`; every previously installed package version
+  was preserved. Requirements adds only `PyJWT[crypto]==2.15.1`.
+
+Final Astra source/documentation review found no remaining blockers after the
+key-provider correction. The primary agent ran the tests; Astra reviewed source
+and recorded results without independent database or test execution.
+
+Only the verifier, its test module, the dependency pin and this contract changed.
+No HTTP route, database dependency, main/config/CORS file, model, migration, AWS
+resource, account, frontend, ML or agent implementation changed. The verifier
+has no key fetcher or network/database access; real signatures use newly generated
+in-memory test keys. Local datasets and protected progress/presentation files
+remain untouched. Private test reports and dependency evidence remain outside Git.
+
+## 12. Task result and next step
+
+The team-approved core contract describes a small identity-context interface
+supported by the current models. HTTP lookup, provisioning and login remain
+unimplemented; verification work must not create resource permissions.
 Internal Milestone #2A work is not blocked by unfinished authentication. Consumer
 acceptance and dataset changes remain deferred; overall milestone remains open.
 
-**Single recommended next task:** team review of this proposed contract and its
-named decisions. After approval, plan one bounded verifier/principal slice with
-controlled tests; do not begin AWS, data, provisioning or public-write rollout
-merely because this documentation is merged.
+The authorized offline slice implements credential validation only. Its scope
+excludes HTTP lookup/wiring, AWS, data, provisioning and public-write rollout.
+**Single recommended next task:** review this verifier feature and its quality
+checks. A later internal principal-resolution slice must preserve coherent
+PostgreSQL lookup and receive its own bounded implementation/testing approval.
+Remaining deployment decisions require separate approval; a merge alone still
+grants no additional scope.
 
 ## Repository sources
 
