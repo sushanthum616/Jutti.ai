@@ -20,6 +20,16 @@ For a fresh environment: `python3.12 -m venv .venv`. In VS Code, select this
 `.venv` as the Python interpreter. No PostgreSQL or Docker is needed for this
 local ML workflow.
 
+## Current coordination status
+
+The existing delivery is complete. As of October 10, new dataset inspection,
+mapping, import, replacement and retraining await the backend owner's explicit
+approval in [issue #78](https://github.com/sushanthum616/RestroPilot/issues/78).
+The commands below document reproducibility; do not rerun the project data stages
+as part of routine status checks. Software tests use temporary invented fixtures.
+See the [backend handoff acceptance checklist](../docs/ml-takeaway-backend-handoff.md#integration-acceptance-checklist-pending-approval-and-implementation)
+for the inputs and verification required after approval.
+
 ## Prepare and train from the supplied files
 
 Run from the repository root. Use new output directories when rerunning; each

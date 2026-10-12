@@ -36,3 +36,20 @@
 - No database import, HTTP deployment, teammate message or production activation
   is part of this completed offline work. Backend integration awaits the concrete
   source/mapping/contract decisions listed in the handoff.
+
+## 4. Synthetic retirement and current delivery checkpoint
+
+- PRs #86 and #87 merged the takeaway workflow and retired the synthetic ML
+  generators, project models and local outputs. Sections 1–3 above describe the
+  earlier implementation stages; their preservation statements are historical.
+- The takeaway model is active for historical research, not production forecasts.
+- Shared existing handoff, registry, evaluation and reproduction links in
+  [issue #78](https://github.com/sushanthum616/RestroPilot/issues/78#issuecomment-6099943128).
+- On October 10, reran the existing ML software suite: 69 tests passed; Ruff lint
+  passed and all 26 Python files met formatting checks. These tests use temporary
+  invented fixtures and did not retrain the delivered project artifact.
+- Added the backend-owner inputs, ML acceptance cases and required evidence to the
+  existing handoff. HTTP schema/error choices and numerical tolerance remain
+  proposals until jointly agreed; no API parity result is claimed.
+- No new dataset processing, database operation or project-model change. Further
+  data work remains on hold pending the approval requested in issue #78.
