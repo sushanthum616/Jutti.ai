@@ -2,7 +2,8 @@
 
 Status: **The team approved the core current-user contract: endpoint, backend
 Cognito access-token transport, response, role eligibility and errors.**
-The first offline verifier slice is separately authorized; HTTP implementation,
+The offline verifier and internal PostgreSQL context resolver are implemented and
+verified. HTTP implementation,
 provisioning, real provider configuration and public rollout remain later gates.
 No AWS resource creation is authorized.
 Prepared October 10, 2026 against main `d246404`.
@@ -41,7 +42,8 @@ compares saved evidence only; it does not provision, activate or authenticate us
 
 There is **no current-user endpoint, live Cognito key provider, authenticated
 request principal or working provisioning/activation service**. The separately
-authorized offline token-verification component is described below; it does not
+authorized offline verifier and internal context resolver are described below;
+neither
 create a usable authenticated HTTP boundary. Existing restaurant POST/PATCH/DELETE
 routes are unauthenticated. The disabled sign-in UI does not protect APIs. Internal
 owner/manager actor checks are not HTTP authentication.
@@ -82,7 +84,7 @@ Approved HTTP 200 shape, **illustrative only, not provisioned demo records**:
 ```
 
 Every field comes from PostgreSQL, not Cognito groups/custom claims or frontend
-selection. Exactly these nested fields are proposed; omit email, issuer, subject,
+selection. Exactly these nested fields are approved; omit email, issuer, subject,
 link/event IDs, raw claims, tokens, secrets and inferred capabilities.
 
 IDs must be positive signed-32-bit integers. Names, role, currency and timezone
@@ -129,9 +131,10 @@ client-credentials/M2M clients. A subject alone or UUID-like shape is not proof 
 a human identity. Preserve verified issuer/subject as opaque, exact values.
 Do not use client claims to invent a PostgreSQL user.
 
-## 5. Proposed PostgreSQL principal resolution
+## 5. Implemented internal PostgreSQL context resolution
 
-After credential verification, use the verified exact `(issuer, subject)` only.
+The internal resolver is implemented; HTTP wiring is not. After credential
+verification, use the verified exact `(issuer, subject)` only.
 Resolve link, User and the User's current Restaurant in **one coherent read snapshot**:
 
 1. Find exactly one stored identity link; preserve inactive/disabled facts for
@@ -143,10 +146,18 @@ Resolve link, User and the User's current Restaurant in **one coherent read snap
 4. Return the compact current context. Never create/link/activate accounts,
    promote a role, change membership or record provisioning evidence during lookup.
 
-Missing/disabled linkage, inactive User and unsupported role receive the same
-access-denied response. Corrupt/ambiguous relationships are server failures, not
-successful absence or permission fallback. The lookup uses a fresh read-only request
-session; no pending writes, ORM flush or business/audit mutation belongs here.
+Missing/disabled linkage, inactive User and valid unsupported roles receive the
+same generic internal denial. Corrupt/ambiguous relationships are inconsistent
+context failures, not successful absence or permission fallback. HTTP mapping is
+a later boundary. The internal lookup requires a newly created dedicated
+Engine-backed SQLAlchemy
+Session, with no existing transaction or pending new/dirty/deleted state. External
+Connection bindings are rejected; the effective Engine is pinned without opening
+a connection during validation. Runtime checks cannot prove complete Session
+history.
+One scalar outer-joined SELECT is consumed fully inside `no_autoflush`, without
+ORM cache loading. No mutation or transaction management belongs to the resolver;
+the caller owns commit/rollback/close and the read transaction left by the SELECT.
 Do not cache database roles, membership or active state across requests.
 
 This response is context at the lookup snapshot, not a durable permission grant.
@@ -225,14 +236,18 @@ revocation-aware mechanism. No instantaneous global logout is claimed.
 | Agent identity propagation | Ronish + backend + frontend; separate service boundary |
 
 No schema change is presently indicated for this response. The offline verifier
-and its pinned dependency were separately authorized. Live configuration/key
-retrieval, PostgreSQL lookup, HTTP boundary, controlled identity fixtures and
+and its pinned dependency were separately authorized. The internal PostgreSQL
+lookup and its isolated synthetic verification were subsequently authorized and
+completed. Live configuration/key retrieval, HTTP boundary, new controlled
+identity fixtures and
 provisioning prerequisites still require their own authorization.
-No test user, identity link, account or role is created by this proposal.
+This documentation update creates no test user, identity link, account or role.
+The prior disposable fixture scope is recorded in section 12.
 
-## 9. Future acceptance tests — not run here
+## 9. Future end-to-end acceptance — not yet established
 
-Later tests must establish:
+Internal verifier/resolver coverage is recorded below. Later HTTP/provider/browser
+tests must establish:
 
 - Valid interactive user token plus approved active mapping returns exact database
   context; token groups/role/email/custom IDs cannot override it.
@@ -253,7 +268,8 @@ Later tests must establish:
 - Browser restoration/expiry/logout/context switches clear prior data; agent facts
   and evidence retain the same authorized restaurant under the approved mechanism.
 
-Fixtures, Cognito access and live user activation require separate authorization.
+New fixtures, Cognito access and live user activation require separate authorization.
+The completed disposable fixture approval is not a standing grant.
 Unit mocks alone will not establish live provider or browser acceptance.
 
 ## 10. Historical proposal verification
@@ -268,7 +284,7 @@ credential boundary. Final Astra source/documentation review found no blockers;
 that review is not team approval or implementation authorization. No full suite
 or PostgreSQL fixture ran for this document.
 
-## 11. Offline verifier implementation checkpoint
+## 11. Historical offline verifier implementation checkpoint
 
 Completion checkpoint: **October 11, 2026**, America/Los_Angeles.
 
@@ -293,7 +309,7 @@ The implementation is
   failure is `VerificationUnavailable`, and invalid policy is `TokenPolicyInvalid`.
   No raw token/claims or provider diagnostics are returned in errors.
 
-Fresh primary verification after Astra's key-provider correction:
+Historical primary verification after Astra's key-provider correction:
 
 - **142 targeted tests passed in 0.86 seconds**, zero failures/errors/skips.
 - **3,589 broader offline backend tests passed in 23.62 seconds**, zero
@@ -312,28 +328,90 @@ Final Astra source/documentation review found no remaining blockers after the
 key-provider correction. The primary agent ran the tests; Astra reviewed source
 and recorded results without independent database or test execution.
 
-Only the verifier, its test module, the dependency pin and this contract changed.
+The original verifier implementation commit changed only its module, test module,
+dependency pin and this contract.
 No HTTP route, database dependency, main/config/CORS file, model, migration, AWS
 resource, account, frontend, ML or agent implementation changed. The verifier
 has no key fetcher or network/database access; real signatures use newly generated
 in-memory test keys. Local datasets and protected progress/presentation files
 remain untouched. Private test reports and dependency evidence remain outside Git.
 
-## 12. Task result and next step
+## 12. Internal resolver and PostgreSQL verification checkpoint
 
-The team-approved core contract describes a small identity-context interface
-supported by the current models. HTTP lookup, provisioning and login remain
-unimplemented; verification work must not create resource permissions.
-Internal Milestone #2A work is not blocked by unfinished authentication. Consumer
-acceptance and dataset changes remain deferred; overall milestone remains open.
+Checkpoint: **October 11, 2026**, America/Los_Angeles, against updated main
+`aa5aa89`. [PR #110](https://github.com/sushanthum616/RestroPilot/pull/110) merged
+`0ce5a8a` (resolver) and `c2c6e39` (PostgreSQL tests). Implementation and isolated
+verification received separate explicit owner approvals.
 
-The authorized offline slice implements credential validation only. Its scope
-excludes HTTP lookup/wiring, AWS, data, provisioning and public-write rollout.
-**Single recommended next task:** review this verifier feature and its quality
-checks. A later internal principal-resolution slice must preserve coherent
-PostgreSQL lookup and receive its own bounded implementation/testing approval.
-Remaining deployment decisions require separate approval; a merge alone still
-grants no additional scope.
+- [Schemas](../backend/app/schemas/current_user.py),
+  [repository](../backend/app/repositories/current_user.py) and
+  [service](../backend/app/services/current_user.py) provide only the compact
+  immutable database context. Exact identity, active link/User, eligible role,
+  binding/lifecycle representation and required Restaurant facts are checked.
+  No role/name normalization, default context, provisioning, audit write or cache
+  is introduced. Valid disabled/inactive/unmapped/unsupported-role facts are
+  denied; malformed/ambiguous facts are inconsistent; database failures are
+  unavailable. Errors are sanitized internal exceptions, not HTTP guarantees.
+- `VerifiedCognitoIdentity` is a publicly constructible dataclass, not proof of
+  authentication. A future verified HTTP call path must establish provenance.
+  Context is valid at the lookup snapshot, not a durable resource permission.
+  No activation event or new lifecycle/timestamp ordering rule is inferred.
+- Schema/service tests: **121 passed**. Broader offline selection: **3,710 passed**,
+  two existing warnings; PostgreSQL-backed modules excluded from that selection.
+- [PostgreSQL tests](../backend/tests/test_current_user_postgres.py): **24 passed**.
+  Combined targeted run: **145 passed**. Full local backend suite: **5,005 passed**,
+  zero failures/errors/skips; two existing Starlette/httpx and AnyIO warnings.
+  Counts overlap and must not be added. The earlier 267 and 142/3,589 counts above
+  are historical checkpoints, not current totals.
+- PR #110 CI on `c2c6e39`: PostgreSQL backend **5,005 passed**, zero failures/skips,
+  one existing warning; complete-report gate passed. Frontend quality/build/unit
+  checks and **44 standard + 10 agent browser tests** passed; agent **203 passed**;
+  ML tests/quality **69 passed**. These are not new consumer acceptance evidence.
+- One owned temporary database applied existing migrations to `54e79c2ab610`;
+  all **17 application tables** plus `alembic_version` matched metadata. Synthetic
+  active/disabled identity fixtures existed only there. It was deleted afterward.
+  No model/migration or real-user provisioning/activation change occurred.
+- Development read-only snapshots matched: **24 application records**, row hashes,
+  schema, triggers, **17 sequences**, revision and database/container identity.
+  Evidence covers the observed window, not absence of transient activity. Private
+  reports remain outside Git. This documentation task performs no database work.
+- Real calls issued one SELECT with an empty ORM identity map and unchanged
+  application rows/sequences. Rejected Sessions issued no SQL during resolution
+  and retained caller state. Fresh calls reread committed role/membership/activity;
+  staged `READ COMMITTED` writes demonstrated complete old context before commit
+  and complete new context afterward. Eligibility can still change after lookup.
+- Impossible missing joins/duplicate keys remain mocked corruption cases; real
+  corruption tests used values permitted by existing columns without bypassing
+  constraints. New resolver tests alter no triggers. Existing full-suite fixtures
+  temporarily disable/restore named audit triggers during cleanup only in the
+  authorized temporary database. No such operation touched development.
+- Astra final review found no blockers after the Engine-binding safeguard. The
+  primary performed verification; Astra reviewed source/results without independent
+  execution. No live Cognito, provisioning or HTTP authorization was established.
+
+## 13. Task result, remaining gates and next step
+
+**Task result:** record the merged, verified credential/context foundations without
+changing behavior or approvals. The separately approved one-line frontend demo
+browser-test correction in PR #109 preserved its assertion and application behavior;
+the verifier implementation inventory above describes its original commit scope.
+
+**Stage progress:** Week 5 has a verified internal identity/context foundation.
+There is still no `/api/v1/auth/me` route, live key provider, authenticated request
+principal or real-user provisioning/activation path. HTTP no-store, challenges and
+error mapping remain approved requirements, not implemented guarantees.
+
+**Milestone progress:** #2A remains open. Trusted internal inventory work is not
+blocked by unfinished authentication. Consumer acceptance and dataset changes
+remain deferred; existing unauthenticated restaurant writes/read privacy remain
+rollout gaps. These helpers do not protect existing APIs.
+
+**Single recommended next task:** propose a bounded trusted Cognito key-provider
+and runtime-policy contract for review before implementation or HTTP wiring.
+Preserve pending issuer/client, audience/scope, network/cache/rotation, browser and
+provisioning decisions; do not create AWS resources or choose production values.
+Later work needs separate bounded authorization. Temporary fixture approval and
+merging these foundations grant no real-user activation or public rollout scope.
 
 ## Repository sources
 
