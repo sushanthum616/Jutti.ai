@@ -1,3 +1,4 @@
+from app.schemas.current_user import CurrentUserRead, CurrentUserRestaurant, CurrentUserUser
 from app.schemas.inventory_threshold_update import InventoryThresholdUpdateRequest, InventoryThresholdUpdateResult, InventoryThresholdUpdateReview
 from app.schemas.inventory_waste_report import InventoryWasteReportQuery, InventoryWasteReportRead
 from app.schemas.inventory_movement_history import (
@@ -38,6 +39,7 @@ from app.schemas.recipe_item import RecipeItemRead
 from app.schemas.restaurant import RestaurantCreate, RestaurantRead, RestaurantUpdate
 
 __all__ = [
+    "CurrentUserRead", "CurrentUserRestaurant", "CurrentUserUser",
     "InventoryThresholdUpdateRequest", "InventoryThresholdUpdateResult", "InventoryThresholdUpdateReview",
     "InventoryWasteReportQuery", "InventoryWasteReportRead",
     "InventoryMovementHistoryItem", "InventoryMovementHistoryRead", "InventoryMovementHistorySummary",
