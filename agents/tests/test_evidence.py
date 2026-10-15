@@ -136,8 +136,6 @@ def stock_message(tool_call_id: str = "s1", items=None, **overrides) -> ToolMess
 
 
 def test_stock_result_becomes_one_card_per_ingredient():
-    from agents.evidence import STOCK_EVIDENCE_HREF
-
     evidence = build_evidence([stock_message()])
 
     assert [(item.label, item.value) for item in evidence] == [
@@ -145,7 +143,8 @@ def test_stock_result_becomes_one_card_per_ingredient():
         ("Basil · on hand", "No saved balance"),
         ("Tomato · on hand (inactive)", "2.5 grams"),
     ]
-    assert {(item.tool, item.href) for item in evidence} == {("get_stock_levels", STOCK_EVIDENCE_HREF)}
+    # Live saved stock, not the illustrative /inventory demo page.
+    assert {(item.tool, item.href) for item in evidence} == {("get_stock_levels", "/inventory/live")}
 
 
 def test_zero_stock_is_shown_as_zero():

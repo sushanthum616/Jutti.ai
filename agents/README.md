@@ -79,7 +79,7 @@ frontend's Assistant page expects (`frontend/src/types/contracts.ts`,
 - **Evidence is built in Python from the tool results**, not written by the
   model, so every card traces back to a backend response. Sales results become
   order-count and revenue cards (linking to `/dashboard/live`); stock results become one
-  card per ingredient, up to 10 (linking to `/inventory`). Failed tool calls
+  card per ingredient, up to 10 (linking to `/inventory/live`). Failed tool calls
   produce no evidence.
 - Each request is a new one-question conversation (the frontend sends no
   conversation id). Tool loops are capped (`RECURSION_LIMIT`).

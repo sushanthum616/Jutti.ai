@@ -28,6 +28,17 @@ SALES_RESULT = {
     "sales_revenue": "27.00",
 }
 
+STOCK_RESULT = {
+    "restaurant_id": 1,
+    "ingredient_filter": "rice",
+    "items": [
+        {"ingredient": "Rice", "unit": "grams", "quantity_on_hand": "5000.0000",
+         "updated_at": "2026-01-15T18:00:00Z", "active": True},
+    ],
+    "without_balance": [],
+    "note": None,
+}
+
 
 class FakeGraph:
     """Stands in for the compiled LangGraph: records input, returns canned messages."""
@@ -230,13 +241,17 @@ def test_response_evidence_hrefs_match_the_frontend_contract():
     import re
 
     # frontend/src/types/contracts.ts internalHref
-    internal_href = re.compile(r"^/(?:inventory|finance|forecast|menu|orders|dashboard/live)?(?:\?[^#]*)?$")
-    graph = FakeGraph(grounded_answer())
+    internal_href = re.compile(
+        r"^/(?:inventory|finance|forecast|menu|orders|dashboard/live|inventory/live)?(?:\?[^#]*)?$"
+    )
+    # One sales and one stock result, so every evidence href is checked.
+    stock = ToolMessage(content=json.dumps(STOCK_RESULT), name="get_stock_levels", tool_call_id="2")
+    graph = FakeGraph([*grounded_answer(), stock])
 
     with client_for(graph) as client:
         body = client.post(QUERY_PATH, json={"question": "q"}).json()
 
-    assert body["evidence"]
+    assert {item["tool"] for item in body["evidence"]} == {"get_sales_summary", "get_stock_levels"}
     assert all(internal_href.match(item["href"]) for item in body["evidence"])
 
 

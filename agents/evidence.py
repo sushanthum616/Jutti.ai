@@ -9,9 +9,10 @@ from .formatting import format_quantity
 from .schemas.inventory import StockLevels
 from .schemas.sales import SalesSummary
 
-# Sales evidence opens the live summary, not the illustrative finance screen.
+# Evidence opens the live pages, not the illustrative demo screens
+# (/finance and /inventory show sample data that contradicts real answers).
 SALES_EVIDENCE_HREF = "/dashboard/live"
-STOCK_EVIDENCE_HREF = "/inventory"
+STOCK_EVIDENCE_HREF = "/inventory/live"
 # A full stock listing can have many ingredients; the cards stay readable.
 MAX_STOCK_EVIDENCE = 10
 
