@@ -43,7 +43,7 @@ def matches_ingredient(query: str, name: str) -> bool:
     return bool(query_stem) and bool(name_stem) and f" {query_stem}" in f" {name_stem}"
 
 
-def _matching(query: str | None, ingredients: list[Ingredient]) -> list[Ingredient]:
+def matching_ingredients(query: str | None, ingredients: list[Ingredient]) -> list[Ingredient]:
     if query is None:
         return ingredients
     exact = [i for i in ingredients if _stem(i.name) == _stem(query)]
@@ -51,22 +51,38 @@ def _matching(query: str | None, ingredients: list[Ingredient]) -> list[Ingredie
     return exact or [i for i in ingredients if matches_ingredient(query, i.name)]
 
 
+def _malformed(data_name: str, exc: ValidationError) -> BackendFailure:
+    logger.warning("Inventory response was malformed (%s)", type(exc).__name__)
+    return BackendFailure(unavailable(data_name, f"the {SERVICE} returned malformed data"))
+
+
+def fetch_ingredients(scope: int, client: httpx.Client | None, data_name: str = DATA_NAME) -> list[Ingredient]:
+    """The restaurant's ingredients, validated. Raises BackendFailure with the result to return."""
+    body = get_json(f"/restaurants/{scope}/ingredients", data_name=data_name, service=SERVICE, client=client)
+    try:
+        ingredients = _INGREDIENTS.validate_python(body)
+    except ValidationError as exc:
+        raise _malformed(data_name, exc) from None
+    if any(ingredient.restaurant_id != scope for ingredient in ingredients):
+        logger.warning("Ingredients response did not match the configured restaurant")
+        raise BackendFailure(
+            unavailable(data_name, f"the {SERVICE} returned data for a different restaurant")
+        )
+    return ingredients
+
+
 def _fetch(scope: int, client: httpx.Client | None) -> tuple[list[Ingredient], list[InventoryBalance]]:
     """Both reads, validated. Raises BackendFailure with the result to return."""
-    ingredients_body = get_json(
-        f"/restaurants/{scope}/ingredients", data_name=DATA_NAME, service=SERVICE, client=client
-    )
+    ingredients = fetch_ingredients(scope, client)
     balances_body = get_json(
         f"/restaurants/{scope}/inventory", data_name=DATA_NAME, service=SERVICE, client=client
     )
     try:
-        ingredients = _INGREDIENTS.validate_python(ingredients_body)
         balances = _BALANCES.validate_python(balances_body)
     except ValidationError as exc:
-        logger.warning("Inventory response was malformed (%s)", type(exc).__name__)
-        raise BackendFailure(unavailable(DATA_NAME, f"the {SERVICE} returned malformed data")) from None
+        raise _malformed(DATA_NAME, exc) from None
 
-    if any(record.restaurant_id != scope for record in [*ingredients, *balances]):
+    if any(record.restaurant_id != scope for record in balances):
         logger.warning("Inventory response did not match the configured restaurant")
         raise BackendFailure(
             unavailable(DATA_NAME, f"the {SERVICE} returned data for a different restaurant")
@@ -123,7 +139,7 @@ def stock_levels_for(ingredient: str | None = None, client: httpx.Client | None 
     except BackendFailure as failure:
         return failure.result
 
-    matched = _matching(query, ingredients)
+    matched = matching_ingredients(query, ingredients)
     matched_by_id = {i.id: i for i in matched}
     items = [
         StockItem(

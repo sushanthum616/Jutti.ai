@@ -1,32 +1,26 @@
 import json
-from datetime import date
 
 from langchain_core.messages import BaseMessage, ToolMessage
 from pydantic import ValidationError
 
 from .schemas.assistant import Evidence
-from .formatting import format_quantity
+from .formatting import format_date_range, format_quantity
 from .schemas.inventory import StockLevels
 from .schemas.sales import SalesSummary
+from .schemas.waste import IngredientWaste
 
 # Sales evidence opens the live summary, not the illustrative finance screen.
 SALES_EVIDENCE_HREF = "/dashboard/live"
 STOCK_EVIDENCE_HREF = "/inventory"
+# There is no waste page yet; waste cards open the same inventory page as stock.
+WASTE_EVIDENCE_HREF = STOCK_EVIDENCE_HREF
 # A full stock listing can have many ingredients; the cards stay readable.
 MAX_STOCK_EVIDENCE = 10
-
-
-def format_date_range(start: date, end: date) -> str:
-    """'Jan 15, 2026', 'Sep 1 – Sep 30, 2026', or 'Dec 29, 2025 – Jan 4, 2026'."""
-
-    def day(d: date) -> str:
-        return f"{d:%b} {d.day}"
-
-    if start == end:
-        return f"{day(start)}, {start.year}"
-    if start.year == end.year:
-        return f"{day(start)} – {day(end)}, {end.year}"
-    return f"{day(start)}, {start.year} – {day(end)}, {end.year}"
+LEDGER_STATUS_TEXT = {
+    "unknown_stock": "No saved stock or ledger",
+    "uninitialized": "Not set up (saved balance only)",
+    "reconciled": "Matches saved stock",
+}
 
 
 def format_money(amount: str, currency: str) -> str:
@@ -74,6 +68,33 @@ def _sales_evidence(tool: str, summary: SalesSummary) -> list[Evidence]:
     ]
 
 
+def _waste_evidence(tool: str, waste: IngredientWaste) -> list[Evidence]:
+    """Gross waste for the dates, the entries behind it, and the current ledger state."""
+    name = waste.name + ("" if waste.is_active else " (inactive)")
+    period = format_date_range(waste.start_date, waste.end_date)
+
+    def card(label: str, value: str) -> Evidence:
+        return Evidence(tool=tool, label=f"{name} · {label}", value=value, href=WASTE_EVIDENCE_HREF)
+
+    gross_label = f"gross recorded waste (before corrections) · {period}"
+    ledger = waste.reconciliation
+    ledger_text = LEDGER_STATUS_TEXT.get(ledger.status) or (
+        f"Differs from saved stock by {format_quantity(ledger.difference)} {waste.unit}"
+    )
+    if waste.coverage == "ledger_unavailable":
+        # Missing is not zero: without a ledger there is no figure to show.
+        return [card(gross_label, "Not available (no stock ledger)"), card("stock ledger", ledger_text)]
+
+    entries = str(waste.qualifying_waste_operation_count)
+    if waste.reversed_qualifying_waste_count:
+        entries += f" ({waste.reversed_qualifying_waste_count} reversed in current records)"
+    return [
+        card(gross_label, f"{format_quantity(waste.gross_recorded_waste_quantity)} {waste.unit}"),
+        card(f"original waste entries · {period}", entries),
+        card("stock ledger", ledger_text),
+    ]
+
+
 def _evidence_for(message: ToolMessage) -> list[Evidence]:
     if not message.name:
         return []
@@ -89,6 +110,10 @@ def _evidence_for(message: ToolMessage) -> list[Evidence]:
         pass
     try:
         return _stock_evidence(message.name, StockLevels.model_validate(result))
+    except ValidationError:
+        pass
+    try:
+        return _waste_evidence(message.name, IngredientWaste.model_validate(result))
     except ValidationError:
         return []
 

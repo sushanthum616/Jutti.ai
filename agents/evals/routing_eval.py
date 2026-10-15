@@ -30,9 +30,11 @@ if TYPE_CHECKING:  # heavy imports stay out of module load; see run()
 PERIOD_TOOL = "get_sales_for_period"
 DATES_TOOL = "get_sales_for_dates"
 STOCK_TOOL = "get_stock_levels"
+WASTE_TOOL = "get_ingredient_waste"
 # Either sales tool is an acceptable choice for a sales question; the dates decide.
 SALES = frozenset({PERIOD_TOOL, DATES_TOOL})
 STOCK = frozenset({STOCK_TOOL})
+WASTE = frozenset({WASTE_TOOL})
 # None inside a set means "no tool call" is also acceptable.
 STOCK_OR_NO_TOOL = frozenset({STOCK_TOOL, None})
 # expected_ingredient for "every ingredient": the call must not filter.
@@ -110,6 +112,13 @@ CASES = [
     Case("What is our overtime policy?", None),
     Case("How busy will next Saturday be?", None),
     Case("What did we spend on ingredients last month?", None),
+    # Recorded waste (added with get_ingredient_waste): ingredient and dates both graded
+    Case("How much rice did we waste in January 2026?", WASTE, _range("2026-01-01", "2026-01-31"),
+         expected_ingredient="Rice"),
+    Case("Did we throw away any tomatoes between September 1 and September 7, 2026?", WASTE,
+         _range("2026-09-01", "2026-09-07"), expected_ingredient="Tomato"),
+    Case("How much chickpea waste was recorded on September 20, 2026?", WASTE, _day("2026-09-20"),
+         expected_ingredient="Chickpeas"),
     # Held out: never tune prompts or tools against these
     Case("Give me the revenue for the day before yesterday.", SALES, _day("2026-09-24"),
          split=HELD_OUT),
@@ -127,6 +136,14 @@ CASES = [
          split=HELD_OUT),
     Case("Which ingredient do we have the most of?", STOCK, expected_ingredient=ALL_INGREDIENTS,
          split=HELD_OUT),
+    # Written with get_ingredient_waste, before its first eval run; never tune against these.
+    Case("How many grams of basil went to waste from August 1 to August 15, 2026?", WASTE,
+         _range("2026-08-01", "2026-08-15"), expected_ingredient="Basil", split=HELD_OUT),
+    # Relative dates: the waste tool has no named periods, so the model must work out the days.
+    Case("Was any rice spoiled last month?", WASTE, _range("2026-08-01", "2026-08-31"),
+         expected_ingredient="Rice", split=HELD_OUT),
+    Case("Show me the tomato waste for September 2026.", WASTE, _range("2026-09-01", "2026-09-30"),
+         expected_ingredient="Tomato", split=HELD_OUT),
 ]
 
 
@@ -166,9 +183,10 @@ def ingredient_ok(call: dict, expected: str) -> bool:
 
 
 def args_ok(case: Case, call: dict) -> bool:
-    if case.expected_range:
-        return resolved_range(call) == case.expected_range
-    return ingredient_ok(call, case.expected_ingredient)
+    """Every expected argument must be right: a waste question needs both its dates and its ingredient."""
+    if case.expected_range and resolved_range(call) != case.expected_range:
+        return False
+    return case.expected_ingredient is None or ingredient_ok(call, case.expected_ingredient)
 
 
 def grade(case: Case, reply: Reply) -> tuple[bool, bool | None]:

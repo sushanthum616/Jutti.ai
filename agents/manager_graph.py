@@ -10,8 +10,9 @@ from .state import ManagerState
 from .tools.inventory_tools import get_stock_levels
 from .tools.periods import restaurant_today
 from .tools.sales_tools import get_sales_for_dates, get_sales_for_period
+from .tools.waste_tools import get_ingredient_waste
 
-TOOLS = [get_sales_for_period, get_sales_for_dates, get_stock_levels]
+TOOLS = [get_sales_for_period, get_sales_for_dates, get_stock_levels, get_ingredient_waste]
 
 # Small local models occasionally return an empty message (no text, no tool
 # call), especially deep into a multi-turn conversation. Never show that as
