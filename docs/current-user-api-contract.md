@@ -2,8 +2,8 @@
 
 Status: **The team approved the core current-user contract: endpoint, backend
 Cognito access-token transport, response, role eligibility and errors.**
-The offline verifier and internal PostgreSQL context resolver are implemented and
-verified. HTTP implementation,
+The offline verifier, injected key-provider foundation and internal PostgreSQL
+context resolver are implemented and verified. HTTP implementation,
 provisioning, real provider configuration and public rollout remain later gates.
 No AWS resource creation is authorized.
 Prepared October 10, 2026 against main `d246404`.
@@ -42,10 +42,10 @@ compares saved evidence only; it does not provision, activate or authenticate us
 
 There is **no current-user endpoint, live Cognito key provider, authenticated
 request principal or working provisioning/activation service**. The separately
-authorized offline verifier and internal context resolver are described below;
-neither
-create a usable authenticated HTTP boundary. Existing restaurant POST/PATCH/DELETE
-routes are unauthenticated. The disabled sign-in UI does not protect APIs. Internal
+authorized offline verifier and internal context resolver are described below.
+The merged [offline key-provider foundation](cognito-key-provider-design.md#8-implemented-offline-foundation-and-handoff)
+also exists; these helpers do not create a usable authenticated HTTP boundary.
+Existing restaurant POST/PATCH/DELETE routes are unauthenticated. The disabled sign-in UI does not protect APIs. Internal
 owner/manager actor checks are not HTTP authentication.
 
 Historical linkage/authorization inventories predate the persisted models. Their
@@ -396,7 +396,8 @@ changing behavior or approvals. The separately approved one-line frontend demo
 browser-test correction in PR #109 preserved its assertion and application behavior;
 the verifier implementation inventory above describes its original commit scope.
 
-**Stage progress:** Week 5 has a verified internal identity/context foundation.
+**Stage progress:** Week 5 has verified internal identity/context and offline
+key-provider foundations (PR #115). Actual network retrieval remains unimplemented.
 There is still no `/api/v1/auth/me` route, live key provider, authenticated request
 principal or real-user provisioning/activation path. HTTP no-store, challenges and
 error mapping remain approved requirements, not implemented guarantees.
@@ -406,10 +407,11 @@ blocked by unfinished authentication. Consumer acceptance and dataset changes
 remain deferred; existing unauthenticated restaurant writes/read privacy remain
 rollout gaps. These helpers do not protect existing APIs.
 
-**Single recommended next task:** propose a bounded trusted Cognito key-provider
-and runtime-policy contract for review before implementation or HTTP wiring.
-Preserve pending issuer/client, audience/scope, network/cache/rotation, browser and
-provisioning decisions; do not create AWS resources or choose production values.
+**Single recommended next task:** review the [deployment/transport proposal](cognito-key-provider-design.md#9-deployment-and-transport-review-proposal--not-approved)
+and its unresolved absolute-deadline gate before authorizing a bounded transport
+feasibility experiment. The injected provider is already implemented; do not redo
+it. Candidate limits are not deployment approval. Preserve pending issuer/client,
+audience/scope, browser and provisioning decisions; do not create AWS resources.
 Later work needs separate bounded authorization. Temporary fixture approval and
 merging these foundations grant no real-user activation or public rollout scope.
 
