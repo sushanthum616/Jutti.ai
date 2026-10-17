@@ -14,6 +14,8 @@ from agents.evals.routing_eval import (
     STOCK,
     STOCK_OR_NO_TOOL,
     STOCK_TOOL,
+    WASTE,
+    WASTE_TOOL,
     Case,
     Reply,
     _trial_record,
@@ -49,8 +51,8 @@ def calls(*tool_calls: dict, text: str = "") -> Reply:
     return Reply(text=text, tool_calls=list(tool_calls))
 
 
-def test_eval_knows_the_agents_real_sales_tools():
-    assert SALES | STOCK == {tool.name for tool in TOOLS}
+def test_eval_knows_the_agents_real_tools():
+    assert SALES | STOCK | WASTE == {tool.name for tool in TOOLS}
 
 
 # --- routing and dates -------------------------------------------------------
@@ -252,3 +254,25 @@ def test_ingredient_case_with_a_plain_answer_has_no_args_to_grade():
 
     assert grade(case, Reply(text="I can't place orders.")) == (True, None)
     assert grade(case, Reply(text="")) == (False, False)
+
+
+def waste_call(**args) -> Reply:
+    return Reply(text="", tool_calls=[{"name": WASTE_TOOL, "args": args}])
+
+
+def test_waste_call_needs_the_right_ingredient_and_dates():
+    case = Case("How much rice did we waste in January 2026?", WASTE,
+                {"start_date": "2026-01-01", "end_date": "2026-01-31"}, expected_ingredient="Rice")
+
+    assert grade(case, waste_call(ingredient="rice", first_day="2026-01-01", last_day="2026-01-31")) == (True, True)
+    # Exclusive end date, the small model's habit:
+    assert grade(case, waste_call(ingredient="rice", first_day="2026-01-01", last_day="2026-02-01")) == (True, False)
+    assert grade(case, waste_call(ingredient="tomato", first_day="2026-01-01", last_day="2026-01-31")) == (True, False)
+    assert grade(case, waste_call(ingredient="rice")) == (True, False)
+
+
+def test_stock_tool_for_a_waste_question_is_a_routing_miss():
+    case = Case("How much rice did we waste in January 2026?", WASTE,
+                {"start_date": "2026-01-01", "end_date": "2026-01-31"}, expected_ingredient="Rice")
+
+    assert grade(case, stock_call(ingredient="rice")) == (False, False)

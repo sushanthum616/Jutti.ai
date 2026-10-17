@@ -54,6 +54,21 @@ def _get(url: str, params: dict | None, client: httpx.Client | None) -> httpx.Re
         return default_client.get(url, params=params)
 
 
+def _not_found_reason(response: httpx.Response, service: str, not_found: dict[str, str] | None) -> str:
+    """Why a 404 happened. Without a mapping, the caller's only scoped resource
+    is the restaurant. With one, only the backend's exact detail text counts;
+    any other 404 (a wrong route, a proxy) claims nothing about what is missing."""
+    if not_found is None:
+        return "the restaurant was not found"
+    try:
+        detail = response.json().get("detail")
+    except (ValueError, AttributeError):
+        detail = None
+    if isinstance(detail, str) and detail in not_found:
+        return not_found[detail]
+    return f"the {service} returned HTTP 404"
+
+
 def get_json(
     path: str,
     *,
@@ -62,13 +77,15 @@ def get_json(
     params: dict | None = None,
     client: httpx.Client | None = None,
     invalid_detail: str | None = None,
+    not_found: dict[str, str] | None = None,
 ) -> Any:
     """GET {api_base_url}{path} and return the parsed JSON body.
 
     Raises BackendFailure with the result to return when the backend can't be
     reached, answers with a non-200 status, or sends a body that isn't JSON.
     A 422 becomes invalid_request when the caller's arguments can cause it
-    (invalid_detail), otherwise data_unavailable.
+    (invalid_detail), otherwise data_unavailable. not_found maps a 404's exact
+    detail text to its explanation, for endpoints scoped below the restaurant.
     """
     try:
         response = _get(f"{api_base_url()}{path}", params, client)
@@ -85,7 +102,7 @@ def get_json(
     if response.status_code != 200:
         logger.warning("%s request returned HTTP %s", service, response.status_code)
         if response.status_code == 404:
-            raise BackendFailure(unavailable(data_name, "the restaurant was not found"))
+            raise BackendFailure(unavailable(data_name, _not_found_reason(response, service, not_found)))
         if response.status_code == 422 and invalid_detail:
             raise BackendFailure(invalid_request(invalid_detail))
         raise BackendFailure(

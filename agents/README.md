@@ -10,11 +10,21 @@ fetch facts from the backend API; the answer uses only what the tools return.
 | `get_sales_for_period(period)` | Relative ranges: `today`, `yesterday`, `this_week`, `last_week`, `last_7_days`, `this_month`, `last_month` | `GET /api/v1/restaurants/{id}/dashboard/summary` ([contract](../docs/dashboard-summary-api-contract.md)) |
 | `get_sales_for_dates(first_day, last_day)` | Specific calendar dates (`YYYY-MM-DD`, both days included) | same |
 | `get_stock_levels(ingredient=None)` | Stock on hand, for one ingredient (forgiving match: "tomatoes" finds "Tomato") or all | `GET /api/v1/restaurants/{id}/ingredients` + `GET .../inventory` ([ingredients](../docs/ingredient-api-contract.md), [inventory](../docs/inventory-api-contract.md)) |
+| `get_ingredient_waste(ingredient, first_day, last_day)` | Recorded waste for one ingredient on specific dates (gross, before corrections) | `GET .../ingredients` to resolve the ID, then `GET /api/v1/restaurants/{id}/ingredients/{ingredient_id}/inventory/waste` ([contract](../docs/inventory-waste-report-api-contract.md), [handoff](../docs/inventory-audit-handoff.md)) |
 
 The sales tools return completed-order count and sales revenue. The stock tool
 joins saved balances with ingredient names and units; ingredients with no saved
 balance are listed separately (`without_balance`), because a missing balance is
 not zero stock. Shared HTTP handling lives in `agents/tools/backend.py`.
+
+The waste tool resolves the ingredient by name inside the configured
+restaurant and never guesses: an unknown name is "not recorded", and a name
+matching several ingredients asks which one. Quantities must arrive as exact
+four-place decimal strings (`agents/schemas/waste.py`). Without a stock ledger
+(`ledger_unavailable`) waste is "can't be reported", never zero; reversed
+entries are reported alongside the gross figure, never subtracted; a ledger
+discrepancy is a warning. The backend's exact `404 Ingredient not found.` is
+explained as such; any other 404 claims nothing (`not_found` in `get_json`).
 
 - **Dates are computed in Python, not by the model** (`agents/tools/periods.py`):
   all ranges are inclusive, weeks start on Monday, and "today" is the
@@ -79,7 +89,8 @@ frontend's Assistant page expects (`frontend/src/types/contracts.ts`,
 - **Evidence is built in Python from the tool results**, not written by the
   model, so every card traces back to a backend response. Sales results become
   order-count and revenue cards (linking to `/dashboard/live`); stock results become one
-  card per ingredient, up to 10 (linking to `/inventory`). Failed tool calls
+  card per ingredient, up to 10 (linking to `/inventory`); waste results become
+  gross-waste, entry-count and stock-ledger cards (same link). Failed tool calls
   produce no evidence.
 - Each request is a new one-question conversation (the frontend sends no
   conversation id). Tool loops are capped (`RECURSION_LIMIT`).
