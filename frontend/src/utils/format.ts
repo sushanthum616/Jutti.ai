@@ -6,6 +6,12 @@ export const currency = (value: string | number) =>
   }).format(Number(value));
 export const compactCurrency = (value: number) =>
   `$${(value / 1000).toFixed(1)}k`;
+// Display validated decimal strings with at least two places, keeping every
+// significant digit. Avoid Number conversion so large and tiny balances stay exact.
+export function inventoryQuantity(value: string): string {
+  const [whole, fraction = ''] = value.split('.');
+  return `${whole}.${fraction.replace(/0+$/, '').padEnd(2, '0')}`;
+}
 export const shortDate = (value: string) =>
   new Date(
     value.length === 10 ? `${value}T12:00:00Z` : value,

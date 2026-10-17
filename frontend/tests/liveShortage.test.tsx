@@ -59,6 +59,10 @@ describe('Live shortage plan', () => {
     const table = await screen.findByRole('table');
     expect(within(table).getAllByText('9007199254740993.0001')).toHaveLength(2);
     expect(within(table).getAllByText('Unknown')).toHaveLength(2);
+    expect(within(table).getAllByText('0.00')).toHaveLength(2);
+    expect(within(table).getByText('2.00')).toBeVisible();
+    expect(within(table).getByText('10.00')).toBeVisible();
+    expect(within(table).getByText('15.00')).toBeVisible();
     expect(within(table).getByText('Stock unknown')).toBeVisible();
     expect(within(table).getByText('Sufficient for this plan')).toBeVisible();
     expect(within(table).getByText('Shortage for this plan')).toBeVisible();

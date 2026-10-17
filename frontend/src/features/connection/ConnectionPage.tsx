@@ -3,7 +3,7 @@ import { Database, Plug, RefreshCw } from 'lucide-react';
 import { getRestaurants, getBalances } from './api';
 import { useResource } from '../../hooks/useResource';
 import { Badge, PageHeading, Panel, ResourceState } from '../../components/UI';
-import { shortDate } from '../../utils/format';
+import { inventoryQuantity, shortDate } from '../../utils/format';
 import { Link } from 'react-router-dom';
 import { useRestaurant } from '../../app/restaurantContext';
 function Balances({ id }: { id: number }) {
@@ -45,7 +45,9 @@ function Balances({ id }: { id: number }) {
                 <tr key={b.id}>
                   <td>#{b.id}</td>
                   <td>#{b.ingredient_id}</td>
-                  <td className="text-strong">{b.quantity_on_hand}</td>
+                  <td className="text-strong">
+                    {inventoryQuantity(b.quantity_on_hand)}
+                  </td>
                   <td>{shortDate(b.updated_at)}</td>
                 </tr>
               ))}

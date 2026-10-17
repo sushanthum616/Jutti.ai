@@ -4,6 +4,7 @@ import { RefreshCw } from 'lucide-react';
 import { Badge, PageHeading, Panel, ResourceState } from '../../components/UI';
 import { useRestaurant } from '../../app/restaurantContext';
 import { useResource } from '../../hooks/useResource';
+import { inventoryQuantity } from '../../utils/format';
 import { getRestaurants, type Restaurant } from '../connection/api';
 import {
   getMenuItems,
@@ -92,9 +93,19 @@ function PreviewResult({
                         Ingredient #{row.ingredient_id}
                       </small>
                     </th>
-                    <td className="text-strong">{row.required_quantity}</td>
-                    <td>{row.quantity_on_hand ?? 'Unknown'}</td>
-                    <td>{row.shortage_quantity ?? 'Unknown'}</td>
+                    <td className="text-strong">
+                      {inventoryQuantity(row.required_quantity)}
+                    </td>
+                    <td>
+                      {row.quantity_on_hand === null
+                        ? 'Unknown'
+                        : inventoryQuantity(row.quantity_on_hand)}
+                    </td>
+                    <td>
+                      {row.shortage_quantity === null
+                        ? 'Unknown'
+                        : inventoryQuantity(row.shortage_quantity)}
+                    </td>
                     <td style={{ whiteSpace: 'pre' }}>{row.unit}</td>
                     <td>
                       {row.status === 'unknown_stock'

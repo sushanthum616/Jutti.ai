@@ -96,8 +96,11 @@ These are demo UI capabilities, not completed end-to-end playbook milestones.
 - `GET /api/v1/restaurants/{restaurant_id}/ingredients` → `IngredientRead[]`.
 - `src/features/connection/api.ts` validates these responses at runtime.
 - The selected ID comes from the restaurant list. No hard-coded seeded ID.
-- Inventory balances remain four-place decimal strings, never rounded through
-  JavaScript arithmetic. Ingredient names and units are not invented.
+- Inventory balances remain four-place decimal strings in the API and adapters,
+  never rounded through JavaScript arithmetic. Live inventory, connection balances,
+  estimated usage and shortage results display at least two decimal places and
+  remove only redundant trailing zeros: `5000.0000` becomes `5000.00`, while
+  `0.0001` stays unchanged. Ingredient names and units are not invented.
 - Ingredient fields follow [the existing contract](ingredient-api-contract.md).
   Stored names/units are not normalized; blank text gets an explicit unavailable
   label, duplicate names remain separate IDs, and a missing balance is not zero.

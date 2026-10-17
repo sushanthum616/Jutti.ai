@@ -95,6 +95,8 @@ describe('Live ingredient usage', () => {
     expect(screen.getAllByText('Rice')).toHaveLength(2);
     expect(screen.getByText('Name not recorded')).toBeInTheDocument();
     expect(screen.getByText('bags')).toBeInTheDocument();
+    expect(screen.getByText('2.00')).toBeVisible();
+    expect(screen.getByText('0.0001')).toBeVisible();
     expect(
       screen.getByText(/2026-01-15 through 2026-01-15, inclusive/),
     ).toHaveTextContent('America/Los_Angeles · Current recipes');
@@ -120,7 +122,7 @@ describe('Live ingredient usage', () => {
     await user.click(screen.getByRole('button', { name: 'Load usage' }));
     await screen.findByText('No completed-order usage for this period.');
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(screen.queryByText('0.0000')).not.toBeInTheDocument();
+    expect(screen.queryByText('0.00')).not.toBeInTheDocument();
     expect(screen.getByText(/2026-01-15 through/)).toBeInTheDocument();
   });
   it.each(['404', '422', '500', 'network', 'json', 'scope'])(
@@ -162,7 +164,7 @@ describe('Live ingredient usage', () => {
       await user.click(
         within(alert).getByRole('button', { name: 'Try again' }),
       );
-      await screen.findByText('400.0000');
+      await screen.findByText('400.00');
     },
   );
   it('validates date order and the 366-day limit before HTTP', async () => {
@@ -206,7 +208,7 @@ describe('Live ingredient usage', () => {
       await act(async () => {
         finish(json(usage));
       });
-      expect(screen.queryByText('400.0000')).not.toBeInTheDocument();
+      expect(screen.queryByText('400.00')).not.toBeInTheDocument();
       expect(screen.queryByRole('table')).not.toBeInTheDocument();
       if (change === 'restaurant')
         expect(screen.getByLabelText('Start date')).toHaveValue('');
@@ -234,10 +236,10 @@ describe('Live ingredient usage', () => {
     const user = await select();
     dates();
     await user.click(screen.getByRole('button', { name: 'Load usage' }));
-    await screen.findByText('400.0000');
+    await screen.findByText('400.00');
     quantity = '500.0000';
     await user.click(screen.getByRole('button', { name: 'Refresh usage' }));
-    await screen.findByText('500.0000');
+    await screen.findByText('500.00');
     removed = true;
     await user.click(
       screen.getByRole('button', { name: 'Refresh restaurants' }),

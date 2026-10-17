@@ -132,7 +132,7 @@ describe('Core manager workflows', () => {
     await user.click(
       await screen.findByRole('button', { name: /Actual restaurant/ }),
     );
-    await screen.findByText('10000.0000');
+    await screen.findByText('10000.00');
     expect(fetchMock.mock.calls[1][0]).toContain('/restaurants/7/inventory');
   });
   it('shows an API error, retries, then displays the real empty state', async () => {
