@@ -207,7 +207,7 @@ route authorization as separate reviewed work. Preserve the approved
 [MVP administrative boundary](identity-admin-invocation-design.md); no dedicated
 SSH host, two-person workflow or production administrator appointment is added.
 
-**Single recommended next task:** review and approve the deployment profile, numeric limits and transport requirements for one bounded live-JWKS adapter slice. Real network access and HTTP integration still require separate authorization.
+**Single recommended next task:** review the tentative deployment/transport decisions in [section 9](#9-deployment-and-transport-review-proposal--not-approved), then authorize only the bounded transport feasibility experiment if agreed. Real network access and HTTP integration still require separate authorization.
 
 ## 8. Implemented offline foundation and handoff
 
@@ -258,6 +258,133 @@ permission to expose operational writes. No AWS, database or HTTP route changes
 are included. Final Astra review found no blockers. Its optional future coverage
 note concerns interrupted waiter admission; the existing `finally` releases it.
 The guarded targeted and broader selections were rerun successfully after review.
+
+## 9. Deployment and transport review proposal — not approved
+
+Prepared October 17, 2026 on `docs/cognito-transport-policy`, based on main
+`ce96e4c` after PR #115 merged. This section proposes the next bounded slice; it
+is not a configuration file, implementation authorization or live acceptance.
+Merging it does not approve its values, dependencies, network access or rollout.
+The approved offline foundation and all existing milestone boundaries remain.
+
+### 9.1 Required deployment decisions
+
+| Decision | Current state and evidence required |
+| --- | --- |
+| Target environment | Pending. Name the intended development/demo deployment; do not assume the current synthetic database identifies a Cognito environment. |
+| Issuer profile | Pending. Confirm commercial Region, existing user-pool ID, original/updated issuer type and exact derived issuer/JWKS URI against trusted pool records. No AWS resource creation is authorized. |
+| End-user clients | Pending. Supply exact client allowlist plus trusted grant/configuration evidence excluding M2M/client-credentials use; a client name is insufficient. |
+| Audience | Pending. Explicit ordinary/resource-bound mode; exact resource audience when bound. Do not silently accept both or ignore `aud`. |
+| Scopes and clock tolerance | Pending. Explicit required scopes (including intentional approval if empty) and token leeway within the verifier's 0–60-second range. PostgreSQL still owns action/restaurant authorization. |
+| HTTP transport/dependency | Pending. HTTPX 0.28.1 is a candidate because it is already a development dependency; runtime promotion needs explicit approval and deadline feasibility evidence. No library is selected or installed here. |
+| Network/proxy/CA policy | Proposed direct verified HTTPS, with ambient proxy/credential/CA configuration disabled. A required corporate proxy or custom CA needs separate review, not disabling verification. |
+
+Record approval owner/date/evidence when each decision is actually made. No team
+member is appointed as a production administrator here. Do not put passwords,
+tokens, client secrets, private keys or raw credentials in this document. Values
+used in tests are synthetic and must never become a production fallback.
+
+### 9.2 One candidate limit profile for review
+
+These are **tentative values**, not active defaults, measured service targets or
+AWS recommendations. All twelve fields stay mandatory explicit constructor
+inputs. Existing test constants remain unchanged. Reject invalid/missing values;
+do not replace them automatically with this table.
+
+| Existing field | Proposed value | Reason and tradeoff |
+| --- | --- | --- |
+| `connect_timeout` | 2 seconds | Short connection phase budget; not proof of bounded DNS resolution. |
+| `read_timeout` | 2 seconds | Short wait for a response chunk; repeated timely chunks can outlive it. |
+| `total_timeout` | 5 seconds | Proposed whole fetch/validation budget. Hard callback termination is an unresolved acceptance gate below. |
+| `cache_ttl` | 300 seconds | Limits cached-key age while reducing retrieval demand. An outage beyond freshness prevents verification; no stale-key fallback. |
+| `refresh_cooldown` | 30 seconds | Issuer-wide minimum between attempt starts; random key IDs do not bypass it. May delay recognition of a new key. |
+| `failure_backoff` | 15 seconds | From failure completion; next attempt also respects the existing attempt-start cooldown. |
+| `absence_window` | 5 seconds | Fresh complete snapshots can briefly deny a newly rotated key; after expiry, suppressed refresh means unavailable rather than authoritative absence. |
+| `wait_timeout` | 1 second | Admitted callers can fail unavailable before a slower successful leader finishes. |
+| `max_waiters` | 8 | Finite waiting callers per provider, in addition to one leader. Saturation fails immediately. |
+| `max_response_bytes` | 65,536 bytes (64 KiB) | Bound the identity-encoded JSON body while streaming; reject excess, do not truncate. Not a cap on headers/framing/TLS traffic. |
+| `max_keys` | 8 | Finite rotation set. A valid larger document fails closed; confirm against the selected pool before live use. |
+| `max_rsa_bits` | 4,096 bits | Limits RSA construction cost above the existing 2,048-bit minimum. Confirm selected pool compatibility; never silently discard out-of-bound keys. |
+
+Cache/absence ages start at successful complete snapshot publication; a failed
+refresh never resets them. These bounds apply per process/provider and multiply
+across worker instances and restarts. They are not global throttling, revocation
+checking, or authorization. No new service retry-count limit is introduced.
+
+### 9.3 Proposed transport contract
+
+- Fetch one fixed derived JWKS URL using a dedicated GET-only client. Send no
+  bearer token, cookies, client secrets or request-controlled URLs/headers. Do not
+  reuse a client/session shared with authenticated calls. Prevent cookie carryover
+  from responses; a reused client must not acquire credential state.
+- Verify certificates and hostnames. For the candidate HTTPX adapter, require
+  explicit `verify=True`, `trust_env=False`, `follow_redirects=False` and transport
+  `retries=0`. Do not inherit ambient proxy, netrc or CA environment settings.
+- Accept only HTTP 200 and the exact configured final URL. Reject redirects,
+  authentication challenges and 304 responses; conditional retrieval is out of
+  scope. Use finite connection/pool/write waits within the remaining budget;
+  their exact mapping to the existing limits needs adapter review, not hidden
+  library defaults or an unbounded connection queue.
+- Request `Accept-Encoding: identity` and reject non-identity content encodings.
+  Do not add decompression machinery. Count streamed body bytes before buffering
+  or JSON parsing; `Content-Length` is only an early rejection hint. Reject
+  over-limit or truncated/malformed bodies; the provider still validates all keys
+  before publishing. A body cap does not cap response headers or total traffic.
+- Close response resources on success, non-200 status, oversize, timeout, parse
+  failure and cancellation. Define client lifecycle/shutdown explicitly before
+  pooling. Preserve bounded sanitized exceptions, never raw responses/tokens,
+  request key IDs, subject/email or transport exception details in logs.
+- Preserve synchronous provider semantics and the existing verifier/resolver.
+  Later HTTP wiring must not run blocking fetch work on an event loop. No route,
+  settings loader, startup fetch, provisioning or public-write permission is added.
+
+### 9.4 Absolute deadline is a genuine unresolved gate
+
+HTTPX documents separate connect/read/write/pool timeouts; read/write waits are
+per chunk, not a whole-response stopwatch. Its standard synchronous API does not
+document hard absolute cancellation covering DNS, TLS and full body consumption.
+The provider rejects a late result **after** its callback returns; this is not
+proof that the callback or its resources stop at the deadline. The adapter must
+use the same trusted monotonic clock domain as the request's absolute deadline.
+
+Keep the existing total-deadline requirement. Do not describe ordinary HTTPX
+phase timeouts as satisfying it, weaken it implicitly, or use a future/thread
+wait timeout as proof that the underlying operation ended. Do not add processes,
+custom networking or a background-worker subsystem just to bypass this gate.
+
+**Proposed next implementation authorization:** a narrowly scoped transport
+feasibility experiment, only after approval, to establish achievable deadline
+and resource-cleanup guarantees. An implementation plan must report any remaining
+DNS/TLS/body-read limitation. Any relaxation of the approved contract needs an
+explicit team decision before a live adapter can be accepted. Real pool values
+are not required for synthetic experiments but are mandatory before live use.
+
+### 9.5 Verification and rollout gates
+
+| Layer | Evidence required; not established by this proposal |
+| --- | --- |
+| Offline adapter tests | Injected responses/errors: exact URL/options, no ambient credentials/cookies, non-200/redirect handling, byte/encoding bounds, cleanup and sanitized unavailable outcomes. No actual network or DB. |
+| Separately authorized controlled transport checks | Test certificate/hostname failure, redirects, slow connect/headers/body and continuous trickle, blocked resolver/TLS where feasible, socket/resource cleanup and deadline behavior. Mock transports alone do not prove these properties. Any loopback/listener/network use needs its own authorization. |
+| Explicit live Cognito acceptance | Approved profile/limits/dependency, trusted real pool/client settings, controlled egress and observed public JWKS lookup/rotation/error handling. No user activation or provisioning follows from retrieving keys. |
+| Later HTTP/auth rollout | Separate approved `/me` wiring, response/challenge/cache behavior, database eligibility and action/scope authorization. Existing unauthenticated routes remain a rollout gap. |
+
+No runtime, dependency, network, database, AWS or frontend changes are included in
+this documentation slice. PR #115's backend, frontend, ML and agent CI checks all
+passed; section 8 preserves its exact local offline results. No new test run or
+live authentication result is implied. Local links, limit-field coverage and
+whitespace are the checks for this proposal. Astra final review found no blockers
+in the proposal; this is not transport implementation or live acceptance.
+Trusted internal M2A inventory work
+and deferred consumer acceptance/data decisions remain independent and unchanged.
+
+Official transport references (checked October 17, 2026):
+
+- [HTTPX timeouts](https://www.python-httpx.org/advanced/timeouts/): phase/inactivity semantics, not an absolute total deadline.
+- [HTTPX streaming responses](https://www.python-httpx.org/quickstart/#streaming-responses): raw versus decoded body iteration.
+- [HTTPX environment variables](https://www.python-httpx.org/environment_variables/): ambient trust behavior.
+- [HTTPX transports](https://www.python-httpx.org/advanced/transports/): explicit connection retry configuration.
+- [HTTPX 0.28.1 client source](https://github.com/encode/httpx/blob/0.28.1/httpx/_client.py): version-pinned defaults; public documentation is rolling.
+- [Python 3.12 socket connection behavior](https://docs.python.org/3.12/library/socket.html#socket.create_connection): resolver and socket phases; no inferred hard DNS deadline.
 
 ## Sources and verification
 
