@@ -40,7 +40,7 @@ test('manual shortage plan preserves exact stock states and supports keyboard an
   ).toHaveCount(2);
   await expect(table.getByText('Unknown', { exact: true })).toHaveCount(2);
   await expect(table.getByText('Stock unknown', { exact: true })).toBeVisible();
-  await expect(table.getByText('0.0000', { exact: true })).toHaveCount(2);
+  await expect(table.getByText('0.00', { exact: true })).toHaveCount(2);
   await expect(page.getByText('Rice side (#2): 60 whole units')).toBeVisible();
   expect(requests.length).toBeGreaterThan(0);
   expect(requests.length).toBeLessThanOrEqual(2);
