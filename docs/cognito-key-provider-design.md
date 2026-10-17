@@ -207,7 +207,7 @@ route authorization as separate reviewed work. Preserve the approved
 [MVP administrative boundary](identity-admin-invocation-design.md); no dedicated
 SSH host, two-person workflow or production administrator appointment is added.
 
-**Single recommended next task:** review the tentative deployment/transport decisions in [section 9](#9-deployment-and-transport-review-proposal--not-approved), then authorize only the bounded transport feasibility experiment if agreed. Real network access and HTTP integration still require separate authorization.
+**Single recommended next task:** review the [completed localhost feasibility findings](cognito-jwks-transport-verification.md) and explicitly decide the whole-fetch deadline/transport approach before authorizing a production adapter. Candidate deployment values and real network/HTTP integration remain separately gated.
 
 ## 8. Implemented offline foundation and handoff
 
@@ -352,12 +352,13 @@ phase timeouts as satisfying it, weaken it implicitly, or use a future/thread
 wait timeout as proof that the underlying operation ended. Do not add processes,
 custom networking or a background-worker subsystem just to bypass this gate.
 
-**Proposed next implementation authorization:** a narrowly scoped transport
-feasibility experiment, only after approval, to establish achievable deadline
-and resource-cleanup guarantees. An implementation plan must report any remaining
-DNS/TLS/body-read limitation. Any relaxation of the approved contract needs an
-explicit team decision before a live adapter can be accepted. Real pool values
-are not required for synthetic experiments but are mandatory before live use.
+**Authorized experiment checkpoint:** the owner separately approved localhost-only
+HTTPS feasibility tests on October 17, 2026. The [verification handoff](cognito-jwks-transport-verification.md)
+records the completed experiment and its limits. Phase-timeout counterexamples
+leave the hard-total-deadline gate unresolved; no production adapter or policy
+relaxation is approved. Any change to the existing requirement needs an explicit
+team decision. Candidate values, runtime dependencies and real pool configuration
+remain pending before live use.
 
 ### 9.5 Verification and rollout gates
 

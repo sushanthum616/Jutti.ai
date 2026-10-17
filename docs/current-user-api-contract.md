@@ -407,10 +407,10 @@ blocked by unfinished authentication. Consumer acceptance and dataset changes
 remain deferred; existing unauthenticated restaurant writes/read privacy remain
 rollout gaps. These helpers do not protect existing APIs.
 
-**Single recommended next task:** review the [deployment/transport proposal](cognito-key-provider-design.md#9-deployment-and-transport-review-proposal--not-approved)
-and its unresolved absolute-deadline gate before authorizing a bounded transport
-feasibility experiment. The injected provider is already implemented; do not redo
-it. Candidate limits are not deployment approval. Preserve pending issuer/client,
+**Single recommended next task:** review the [completed localhost transport experiment](cognito-jwks-transport-verification.md)
+and explicitly resolve the whole-fetch deadline/transport approach before
+authorizing a production adapter. The injected provider is already implemented;
+do not redo it. Candidate limits are not deployment approval. Preserve pending issuer/client,
 audience/scope, browser and provisioning decisions; do not create AWS resources.
 Later work needs separate bounded authorization. Temporary fixture approval and
 merging these foundations grant no real-user activation or public rollout scope.
