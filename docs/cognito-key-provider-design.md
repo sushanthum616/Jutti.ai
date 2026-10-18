@@ -1,7 +1,10 @@
 # Cognito trusted key provider: design and offline foundation
 
 Status: **Behavior approved for the parameterized offline foundation on October 17, 2026.**
-Actual deployment values, live transport, HTTP integration and rollout remain pending.
+The owner also approved the [MVP cooperative timeout policy](#94-approved-mvp-cooperative-timeout-policy)
+on October 17, 2026: five seconds is a result-acceptance budget, not hard cancellation.
+The other eleven deployment limits, actual provider configuration, adapter
+implementation, live transport, HTTP integration and rollout remain pending.
 Prepared October 17, 2026 against main `3f4cec6`.
 Owner: Sushant Humagain — Backend / Database.
 Original proposal: `docs/cognito-key-provider-design`, commit `5f3e35d`.
@@ -13,7 +16,7 @@ Implementation branch: `feature/cognito-key-provider`, based directly on main.
 - **Stage:** Week 5, a project-plan label, not the calendar week.
 - **Task:** implement the approved parameterized offline key-provider foundation before live key retrieval or HTTP wiring.
 - **Why now:** the offline verifier and read-only current-user resolver are merged and verified. The [current-user checkpoint](current-user-api-contract.md#13-task-result-remaining-gates-and-next-step) recommends this proposal next.
-- **Acceptance:** source-compatible key lookup, strict JWKS validation, bounded cache/refresh/concurrency, synthetic tests and unchanged application wiring. Deployment values and live transport remain unapproved.
+- **Acceptance:** source-compatible key lookup, strict JWKS validation, bounded cache/refresh/concurrency, synthetic tests and unchanged application wiring. The approved five-second cooperative policy is recorded below; other deployment values and live transport remain unapproved.
 
 This proposal does not reopen cancellation, redesign inventory, change the dataset,
 or resume deferred frontend/agent acceptance. Trusted internal inventory work does
@@ -48,7 +51,7 @@ validate an immutable server-owned profile once when the future authentication
 component is constructed. Do not fetch keys at module import or modify the
 current application's startup in this offline foundation task.
 
-| Input | Required policy; actual values remain pending |
+| Input | Required policy; unresolved values remain pending |
 | --- | --- |
 | Environment and issuer profile | Team-approved pool, Region/partition and issuer type. Require the exact HTTPS issuer; no generic issuer acceptance, implicit environment fallback or client-selected issuer. |
 | Key endpoint | One exact public JWKS URL derived from the approved issuer profile and checked against that pool's documented metadata. No arbitrary URL field supplied by a request. |
@@ -56,12 +59,13 @@ current application's startup in this offline foundation task.
 | Audience mode | Explicit `ordinary` or `resource_bound`, preserving the verifier's existing distinction. Ordinary mode rejects any `aud`; resource-bound mode requires the exact configured resource audience. |
 | Required scopes | Explicit immutable scope set; an empty set needs an intentional team decision. Scopes never replace PostgreSQL authorization. |
 | Token clock tolerance | Explicit approved value within the verifier's existing 0–60-second range. No expansion or relaxed temporal validation. |
-| Fetch bounds | Finite positive connect/read/total deadlines, byte and key-count limits, bounded RSA-material sizes, concurrent-wait duration and a finite waiter/admission cap. The foundation requires explicit values; deployment values require review before live use. |
+| Fetch bounds | Finite phase waits, byte/key/RSA bounds and finite waiter admission. The approved total policy is a five-second result-acceptance budget with cooperative checks, not hard DNS/OS interruption; see section 9.4. All inputs remain explicit, and the other eleven numeric deployment values require review before live use. |
 | Cache bounds | Finite maximum key age, issuer-wide refresh cooldown/failure backoff and a short authoritative-absence window no longer than the key age. The foundation requires explicit values; deployment values require review before live use. |
 
-No actual pool, client, audience, scope, endpoint or numeric network/cache default
-is selected here. Missing or invalid required configuration fails component
-construction with `TokenPolicyInvalid`; it must not silently enable a demo actor,
+No actual pool, client, audience, scope, endpoint or constructor default is
+selected here. The approved five-second policy does not create a default or
+activate a deployment; other numeric settings remain pending. Missing or invalid
+required configuration fails component construction with `TokenPolicyInvalid`; it must not silently enable a demo actor,
 accept all clients, or disable authentication. Do not invent environment variable
 names, change `.env` files, select an HTTP library or add dependencies yet.
 
@@ -113,9 +117,9 @@ is required for this MVP slice.
 1. Return a fresh cached matching eligible key without a network call. A provider
    outage does not invalidate an otherwise fresh cached key. Cache use is still
    subject to every verifier claim/signature check.
-2. A missing, expired or unknown-key snapshot can cause at most one bounded fetch
-   per invocation. Every cold, expired and unknown-key refresh obeys the same
-   issuer-wide cooldown/failure backoff. Suppressed calls without usable key or
+2. A missing, expired or unknown-key snapshot can cause at most one fetch subject
+   to the cooperative bounds in section 9.4 per invocation. Every cold, expired
+   and unknown-key refresh obeys the same issuer-wide cooldown/failure backoff. Suppressed calls without usable key or
    absence evidence fail unavailable, including after a failed cold/expired fetch.
    Random new key IDs cannot bypass these bounds.
 3. Permit one in-flight fetch per provider instance and a reviewed finite cap on
@@ -187,7 +191,7 @@ real identities or PostgreSQL fixtures are needed for this proposed next slice.
 | Attacker input | Many different IDs do not bypass issuer-wide cooldown, grow unbounded state or choose a host/path. Invalid signatures never cause another refresh. |
 | Concurrency | One in-flight refresh; finite waiter cap and wait duration; saturation fails immediately; admission recovers on all exit paths; complete snapshot publication. |
 | Malformed keys | Duplicate IDs, incompatible selected metadata, weak/invalid/oversized RSA material and private fields fail safely without partial publication. |
-| Transport | TLS/HTTP/parse errors, redirects, oversized streaming body, deadlines and unavailable clocks fail closed; no credentials or token metadata sent upstream. |
+| Transport | TLS/HTTP/parse errors, redirects, oversized bodies, observed elapsed-budget expiry and unavailable clocks fail closed. Cooperative checks do not establish hard cancellation; no credentials or token metadata sent upstream. |
 | Outage and freshness | Fresh known key can still verify a valid token; expired key cannot. Cold/expired-cache failures obey shared backoff on subsequent calls. Failed refresh never extends key or absence freshness. |
 | Boundaries | No HTTP route, database call, user activation, local-demo fallback, secret-bearing logs or permission inference. Existing verifier/resolver tests remain unchanged. |
 
@@ -197,8 +201,10 @@ The offline cases are implemented in the new provider tests; see section 8 for e
 
 The owner approved the parameterized offline foundation on October 17, 2026.
 All numeric limits must be supplied explicitly: synthetic test inputs are not
-production defaults. Actual Cognito environment/issuer/client, end-user grant
-evidence, resource/audience/scopes and deployment values remain explicit gates.
+production defaults. The owner subsequently approved the cooperative five-second
+result-acceptance policy in section 9.4. Actual Cognito environment/issuer/client,
+end-user grant evidence, resource/audience/scopes and the remaining eleven numeric
+deployment values remain explicit gates.
 Approving this testable foundation does not approve resources or live retrieval.
 
 Keep browser storage/refresh/logout/CORS, administrator enrollment/provisioning,
@@ -207,7 +213,7 @@ route authorization as separate reviewed work. Preserve the approved
 [MVP administrative boundary](identity-admin-invocation-design.md); no dedicated
 SSH host, two-person workflow or production administrator appointment is added.
 
-**Single recommended next task:** review the [completed localhost feasibility findings](cognito-jwks-transport-verification.md) and explicitly decide the whole-fetch deadline/transport approach before authorizing a production adapter. Candidate deployment values and real network/HTTP integration remain separately gated.
+**Single recommended next task:** prepare a bounded offline adapter implementation plan for separate approval, following the [approved cooperative policy](#94-approved-mvp-cooperative-timeout-policy). Adapter/library choice, runtime dependency promotion, the remaining deployment values and any live network/HTTP integration are still separately gated.
 
 ## 8. Implemented offline foundation and handoff
 
@@ -231,8 +237,9 @@ SSH host, two-person workflow or production administrator appointment is added.
 - One in-flight callback, finite admitted waiters, bounded waits and shared
   cooldown/failure backoff limit each instance. Only validated fresh snapshot
   lookup can report `UnknownSigningKey`; callback errors are unavailable.
-- Clock regression/invalid values permanently invalidate the instance; reconstruct
-  it using a trusted monotonic clock to recover. Process-control exceptions are
+- Clock regression/invalid values permanently invalidate the instance. Recovery
+  needs a trusted clock and must follow section 9.4: do not replace an instance
+  while its old callback is still blocked. Process-control exceptions are
   propagated after releasing fetch/waiter state, rather than reported as auth errors.
 - The injected synchronous fetcher must cooperate with supplied URL/deadline/byte
   bounds. Returned URL/status/body and completion deadlines are checked, including
@@ -259,13 +266,18 @@ are included. Final Astra review found no blockers. Its optional future coverage
 note concerns interrupted waiter admission; the existing `finally` releases it.
 The guarded targeted and broader selections were rerun successfully after review.
 
-## 9. Deployment and transport review proposal — not approved
+<a id="9-deployment-and-transport-review-proposal--not-approved"></a>
+
+## 9. Deployment and transport decisions — limited policy approval
 
 Prepared October 17, 2026 on `docs/cognito-transport-policy`, based on main
 `ce96e4c` after PR #115 merged. This section proposes the next bounded slice; it
 is not a configuration file, implementation authorization or live acceptance.
 Merging it does not approve its values, dependencies, network access or rollout.
 The approved offline foundation and all existing milestone boundaries remain.
+The owner subsequently approved only the cooperative timeout policy and its
+five-second duration in section 9.4; other proposals below remain pending. The
+legacy section anchor is retained for existing shared links.
 
 ### 9.1 Required deployment decisions
 
@@ -286,16 +298,18 @@ used in tests are synthetic and must never become a production fallback.
 
 ### 9.2 One candidate limit profile for review
 
-These are **tentative values**, not active defaults, measured service targets or
-AWS recommendations. All twelve fields stay mandatory explicit constructor
-inputs. Existing test constants remain unchanged. Reject invalid/missing values;
-do not replace them automatically with this table.
+Only `total_timeout` has an approved policy value: five seconds as a cooperative
+result-acceptance budget. The other eleven entries remain **tentative**. None is
+an active default, measured service target or AWS recommendation. All twelve
+fields stay mandatory explicit constructor inputs; no configuration is changed.
+Existing test constants remain unchanged. Reject invalid/missing values; do not
+replace them automatically with this table.
 
 | Existing field | Proposed value | Reason and tradeoff |
 | --- | --- | --- |
 | `connect_timeout` | 2 seconds | Short connection phase budget; not proof of bounded DNS resolution. |
 | `read_timeout` | 2 seconds | Short wait for a response chunk; repeated timely chunks can outlive it. |
-| `total_timeout` | 5 seconds | Proposed whole fetch/validation budget. Hard callback termination is an unresolved acceptance gate below. |
+| `total_timeout` | 5 seconds — policy approved | Cooperative result-acceptance budget for fetch/validation. Results observed at or after expiry cannot publish keys. This is not hard callback/resource cancellation; see section 9.4. |
 | `cache_ttl` | 300 seconds | Limits cached-key age while reducing retrieval demand. An outage beyond freshness prevents verification; no stale-key fallback. |
 | `refresh_cooldown` | 30 seconds | Issuer-wide minimum between attempt starts; random key IDs do not bypass it. May delay recognition of a new key. |
 | `failure_backoff` | 15 seconds | From failure completion; next attempt also respects the existing attempt-start cooldown. |
@@ -338,27 +352,55 @@ checking, or authorization. No new service retry-count limit is introduced.
   Later HTTP wiring must not run blocking fetch work on an event loop. No route,
   settings loader, startup fetch, provisioning or public-write permission is added.
 
-### 9.4 Absolute deadline is a genuine unresolved gate
+### 9.4 Approved MVP cooperative timeout policy
 
-HTTPX documents separate connect/read/write/pool timeouts; read/write waits are
-per chunk, not a whole-response stopwatch. Its standard synchronous API does not
-document hard absolute cancellation covering DNS, TLS and full body consumption.
-The provider rejects a late result **after** its callback returns; this is not
-proof that the callback or its resources stop at the deadline. The adapter must
-use the same trusted monotonic clock domain as the request's absolute deadline.
+**Decision:** the owner explicitly approved this policy on October 17, 2026,
+after reviewing the [localhost experiment](cognito-jwks-transport-verification.md).
+This replaces the former hard whole-fetch cancellation requirement for the MVP.
+It does not claim that HTTPX gained a hard-deadline feature or that a live adapter
+has been implemented or accepted.
 
-Keep the existing total-deadline requirement. Do not describe ordinary HTTPX
-phase timeouts as satisfying it, weaken it implicitly, or use a future/thread
-wait timeout as proof that the underlying operation ended. Do not add processes,
-custom networking or a background-worker subsystem just to bypass this gate.
+1. Keep finite connect/read/write/pool waits, a bounded streamed response body,
+   one in-flight fetch and finite waiter admission/waiting. Exact phase/pool
+   mappings and the other eleven deployment values still require approval.
+2. Five seconds is the MVP **result-acceptance budget**, starting when the leader
+   begins its fetch attempt. It is not an end-to-end HTTP response-time promise,
+   a background-job timeout or a constructor default. Use the same trusted
+   monotonic clock domain as the provider's absolute deadline.
+3. A future adapter must check elapsed budget before operations it controls and
+   between streamed chunks, and reject expiry when control returns. Such checks
+   do not run inside an already-blocked library or OS call. The provider
+   must still validate the whole snapshot and recheck time after fetch/parsing.
+   Results observed at or after the deadline must not be accepted or published.
+   These are required acceptance semantics for later adapter work, not a claim
+   that transport checks already exist in application code.
+4. Checks cannot interrupt a DNS/OS call already in progress. Blocking work and
+   its resources may outlive the five-second budget. Finite phase waits reduce
+   occupancy; they do not establish a hard bound on all resolver or OS behavior.
+   Do not present a caller/future timeout as cancellation of underlying work.
+5. A stuck callback retains its provider's leader slot. Fresh cached keys remain
+   usable only until their existing expiry and under all signature/claim checks.
+   Calls needing refresh obey admission/wait limits and fail unavailable. Never
+   publish late keys, extend freshness after failure or serve expired fallback.
+6. **Do not automatically replace or reconstruct a provider instance while its
+   old callback is blocked.** Doing so could accumulate abandoned work and defeat
+   the concurrency bound. Recovery requires the old work to finish or a controlled
+   process restart. This describes the recovery boundary; it does not authorize
+   a restart or add an automatic recovery mechanism. Normal validated snapshot
+   publication after timely completed work remains allowed.
+7. Preserve strict JWKS/key validation, fixed issuer-derived endpoints, monotonic
+   clock checks and existing PostgreSQL-authoritative authorization boundaries.
+   No process isolation, custom networking, background-worker subsystem, relaxed
+   TLS verification or expired-key fallback is introduced by this decision.
 
-**Authorized experiment checkpoint:** the owner separately approved localhost-only
-HTTPS feasibility tests on October 17, 2026. The [verification handoff](cognito-jwks-transport-verification.md)
-records the completed experiment and its limits. Phase-timeout counterexamples
-leave the hard-total-deadline gate unresolved; no production adapter or policy
-relaxation is approved. Any change to the existing requirement needs an explicit
-team decision. Candidate values, runtime dependencies and real pool configuration
-remain pending before live use.
+**Approval scope:** policy and five-second duration only. No adapter implementation,
+HTTPX runtime promotion, deployment configuration/defaults, AWS resources, live
+requests, database access, provisioning, public endpoints or public-write rollout
+is authorized. Trusted internal Milestone #2A inventory work remains independent.
+
+Policy-record verification: local links/anchors, task scope and whitespace passed;
+protected runtime, tests and dependencies are unchanged. Astra final review found
+no blockers. No application tests were rerun for this documentation-only decision.
 
 ### 9.5 Verification and rollout gates
 
