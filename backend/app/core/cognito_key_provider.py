@@ -1,10 +1,11 @@
 """Offline, process-local Cognito key cache with an injected synchronous fetcher.
 
-No HTTP adapter is provided. The trusted fetcher MUST cooperate with all supplied
-bounds: verify TLS/hostname, disable redirects/retries/credentials, and enforce
-connect/read/total and streaming byte limits. This layer checks returned data and
-elapsed time, but cannot interrupt a hung synchronous callback. A future adapter
-needs separate acceptance tests for those transport guarantees.
+Transport is supplied separately through a trusted fetcher. It must verify
+TLS/hostname, disable redirects/retries/credentials, and apply finite phase waits,
+streaming byte bounds and cooperative result-acceptance checks. This layer checks
+returned data and elapsed time, but cannot interrupt a hung synchronous DNS/OS
+call. Do not automatically replace a provider while its old callback is blocked;
+that would evade the concurrency bound. Live transport needs separate acceptance.
 
 Only commercial AWS original/updated issuer profiles are supported. All numeric
 limits are explicit deployment inputs; this module supplies no runtime defaults.
@@ -113,7 +114,7 @@ class JwksFetchResponse:
 
 class JwksFetcher(Protocol):
     def __call__(self, request: JwksFetchRequest) -> JwksFetchResponse:
-        """Return a bounded response, cooperating with request deadlines."""
+        """Return bounded data with cooperative acceptance checks, not hard cancellation."""
 
 
 @dataclass(frozen=True)
@@ -176,7 +177,9 @@ class CognitoKeyProvider:
 
     The injected clock must be a trusted monotonic source. Any observed clock
     regression/invalid value permanently poisons this instance, since its cache
-    and deadlines can no longer be trusted. Construct a new instance to recover.
+    and deadlines can no longer be trusted. Recovery needs a trusted clock and
+    completion of any old callback before instance replacement, or a separately
+    controlled process restart; never abandon blocked work through automatic churn.
     """
     def __init__(self, profile: CognitoIssuerProfile, limits: CognitoKeyProviderLimits,
                  fetcher: JwksFetcher, *, clock: Callable[[], float] = time.monotonic):
