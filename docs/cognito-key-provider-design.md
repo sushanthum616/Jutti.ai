@@ -3,8 +3,10 @@
 Status: **Behavior approved for the parameterized offline foundation on October 17, 2026.**
 The owner also approved the [MVP cooperative timeout policy](#94-approved-mvp-cooperative-timeout-policy)
 on October 17, 2026: five seconds is a result-acceptance budget, not hard cancellation.
-The other eleven deployment limits, actual provider configuration, adapter
-implementation, live transport, HTTP integration and rollout remain pending.
+The owner separately approved the offline HTTPX adapter and existing 0.28.1
+runtime pin promotion; implementation and verification are recorded in section 10.
+The other eleven deployment limits, actual configuration, live transport acceptance,
+HTTP integration and rollout remain pending.
 Prepared October 17, 2026 against main `3f4cec6`.
 Owner: Sushant Humagain — Backend / Database.
 Original proposal: `docs/cognito-key-provider-design`, commit `5f3e35d`.
@@ -14,8 +16,8 @@ Implementation branch: `feature/cognito-key-provider`, based directly on main.
 
 - **Milestone:** #2A — Inventory Intelligence; retain the roadmap's parallel M3 label.
 - **Stage:** Week 5, a project-plan label, not the calendar week.
-- **Task:** implement the approved parameterized offline key-provider foundation before live key retrieval or HTTP wiring.
-- **Why now:** the offline verifier and read-only current-user resolver are merged and verified. The [current-user checkpoint](current-user-api-contract.md#13-task-result-remaining-gates-and-next-step) recommends this proposal next.
+- **Task:** add the separately approved offline-tested HTTPX fetcher to the existing parameterized key-provider foundation, before live retrieval or HTTP wiring.
+- **Why now:** the offline verifier and read-only current-user resolver are merged and verified. The [current-user checkpoint](current-user-api-contract.md#13-task-result-remaining-gates-and-next-step) records the merged foundations and remaining rollout gates.
 - **Acceptance:** source-compatible key lookup, strict JWKS validation, bounded cache/refresh/concurrency, synthetic tests and unchanged application wiring. The approved five-second cooperative policy is recorded below; other deployment values and live transport remain unapproved.
 
 This proposal does not reopen cancellation, redesign inventory, change the dataset,
@@ -39,8 +41,9 @@ identity/User/Restaurant facts. It does not provision or activate identities.
 A publicly constructed `VerifiedCognitoIdentity` is not proof of authentication;
 a later HTTP boundary must establish verifier provenance before invoking it.
 
-There is no live key provider, Cognito runtime configuration or `/api/v1/auth/me`
-route. Existing restaurant mutations remain unauthenticated; these helpers do not
+The provider and HTTPX fetcher exist as unwired components; there is no live
+Cognito runtime configuration or `/api/v1/auth/me` route. Existing restaurant
+mutations remain unauthenticated; these helpers do not
 secure them. Public operational-write rollout remains blocked pending tested,
 approved authentication and action/scope authorization.
 
@@ -66,8 +69,9 @@ No actual pool, client, audience, scope, endpoint or constructor default is
 selected here. The approved five-second policy does not create a default or
 activate a deployment; other numeric settings remain pending. Missing or invalid
 required configuration fails component construction with `TokenPolicyInvalid`; it must not silently enable a demo actor,
-accept all clients, or disable authentication. Do not invent environment variable
-names, change `.env` files, select an HTTP library or add dependencies yet.
+accept all clients, or disable authentication. Do not invent environment variable names or change
+`.env` files. The separate section 10 approval selects HTTPX 0.28.1 for the
+unwired adapter; it does not select a deployment profile.
 
 AWS documents original and updated issuer forms. Confirm the selected profile and
 its `jwks_uri` against [Cognito endpoint documentation](https://docs.aws.amazon.com/cognito/latest/developerguide/federation-endpoints.html).
@@ -195,7 +199,10 @@ real identities or PostgreSQL fixtures are needed for this proposed next slice.
 | Outage and freshness | Fresh known key can still verify a valid token; expired key cannot. Cold/expired-cache failures obey shared backoff on subsequent calls. Failed refresh never extends key or absence freshness. |
 | Boundaries | No HTTP route, database call, user activation, local-demo fallback, secret-bearing logs or permission inference. Existing verifier/resolver tests remain unchanged. |
 
-The offline cases are implemented in the new provider tests; see section 8 for exact evidence. Actual TLS, redirects, streaming limits and socket deadlines remain future transport acceptance criteria. No production-authentication result follows from offline tests.
+The offline provider cases are recorded in section 8; section 10 records the
+separately implemented adapter's mock-response tests. Actual TLS, socket cleanup
+and network timing remain future transport acceptance criteria. No production
+authentication result follows from offline tests.
 
 ## 7. Decisions and next implementation gate
 
@@ -213,7 +220,10 @@ route authorization as separate reviewed work. Preserve the approved
 [MVP administrative boundary](identity-admin-invocation-design.md); no dedicated
 SSH host, two-person workflow or production administrator appointment is added.
 
-**Single recommended next task:** prepare a bounded offline adapter implementation plan for separate approval, following the [approved cooperative policy](#94-approved-mvp-cooperative-timeout-policy). Adapter/library choice, runtime dependency promotion, the remaining deployment values and any live network/HTTP integration are still separately gated.
+**Single recommended next task:** prepare a separately reviewed controlled
+transport-verification plan for the implemented adapter. Do not run listeners or
+make network calls under the completed offline approval. Actual deployment values,
+Cognito configuration and HTTP integration remain separately gated.
 
 ## 8. Implemented offline foundation and handoff
 
@@ -276,8 +286,9 @@ is not a configuration file, implementation authorization or live acceptance.
 Merging it does not approve its values, dependencies, network access or rollout.
 The approved offline foundation and all existing milestone boundaries remain.
 The owner subsequently approved only the cooperative timeout policy and its
-five-second duration in section 9.4; other proposals below remain pending. The
-legacy section anchor is retained for existing shared links.
+five-second duration in section 9.4, then separately approved the offline adapter
+and exact runtime dependency promotion recorded in section 10. Remaining deployment
+choices and live rollout stay pending. The legacy section anchor is retained.
 
 ### 9.1 Required deployment decisions
 
@@ -288,7 +299,7 @@ legacy section anchor is retained for existing shared links.
 | End-user clients | Pending. Supply exact client allowlist plus trusted grant/configuration evidence excluding M2M/client-credentials use; a client name is insufficient. |
 | Audience | Pending. Explicit ordinary/resource-bound mode; exact resource audience when bound. Do not silently accept both or ignore `aud`. |
 | Scopes and clock tolerance | Pending. Explicit required scopes (including intentional approval if empty) and token leeway within the verifier's 0–60-second range. PostgreSQL still owns action/restaurant authorization. |
-| HTTP transport/dependency | Pending. HTTPX 0.28.1 is a candidate because it is already a development dependency; runtime promotion needs explicit approval and deadline feasibility evidence. No library is selected or installed here. |
+| HTTP transport/dependency | HTTPX 0.28.1 selected for the separately approved offline-tested adapter (section 10). The existing exact pin moved from development-only to runtime requirements; no package was installed or upgraded. Live transport acceptance remains pending. |
 | Network/proxy/CA policy | Proposed direct verified HTTPS, with ambient proxy/credential/CA configuration disabled. A required corporate proxy or custom CA needs separate review, not disabling verification. |
 
 Record approval owner/date/evidence when each decision is actually made. No team
@@ -372,8 +383,8 @@ has been implemented or accepted.
    do not run inside an already-blocked library or OS call. The provider
    must still validate the whole snapshot and recheck time after fetch/parsing.
    Results observed at or after the deadline must not be accepted or published.
-   These are required acceptance semantics for later adapter work, not a claim
-   that transport checks already exist in application code.
+   Section 10 records adapter checks tested with mock responses; those checks
+   are not proof of actual DNS/TLS/socket behavior.
 4. Checks cannot interrupt a DNS/OS call already in progress. Blocking work and
    its resources may outlive the five-second budget. Finite phase waits reduce
    occupancy; they do not establish a hard bound on all resolver or OS behavior.
@@ -393,10 +404,11 @@ has been implemented or accepted.
    No process isolation, custom networking, background-worker subsystem, relaxed
    TLS verification or expired-key fallback is introduced by this decision.
 
-**Approval scope:** policy and five-second duration only. No adapter implementation,
-HTTPX runtime promotion, deployment configuration/defaults, AWS resources, live
-requests, database access, provisioning, public endpoints or public-write rollout
-is authorized. Trusted internal Milestone #2A inventory work remains independent.
+**Policy approval scope:** policy and five-second duration only. Adapter
+implementation and exact HTTPX runtime promotion were separately authorized later
+(section 10). Deployment configuration/defaults, AWS resources, live requests,
+database access, provisioning, public endpoints and public-write rollout remain
+outside both approvals. Trusted internal Milestone #2A inventory work remains independent.
 
 Policy-record verification: local links/anchors, task scope and whitespace passed;
 protected runtime, tests and dependencies are unchanged. Astra final review found
@@ -429,6 +441,76 @@ Official transport references (checked October 17, 2026):
 - [HTTPX 0.28.1 client source](https://github.com/encode/httpx/blob/0.28.1/httpx/_client.py): version-pinned defaults; public documentation is rolling.
 - [Python 3.12 socket connection behavior](https://docs.python.org/3.12/library/socket.html#socket.create_connection): resolver and socket phases; no inferred hard DNS deadline.
 
+## 10. Implemented offline HTTPX fetcher and verification handoff
+
+Checkpoint: **October 17, 2026**, based on main `53c6ff8`, branch
+`feature/cognito-jwks-fetcher`. The owner explicitly approved this seven-file slice
+and promotion of the existing exact HTTPX 0.28.1 pin. No installation or upgrade
+was performed. This section supersedes earlier adapter-pending status only.
+
+- [Fetcher](../backend/app/core/cognito_jwks_http.py): `HttpxJwksFetcher` copies and
+  revalidates the explicit issuer profile and all twelve limits. Its monotonic
+  clock must share the provider's domain. It accepts only the exact derived URL,
+  matching request limits and a still-valid absolute deadline; it never restarts
+  that budget at callback entry. No real environment, pool or production default
+  is selected.
+- Each invocation uses a fresh dedicated synchronous client and one GET. The
+  private transport factory fixes certificate/hostname verification on, ambient
+  proxy/netrc/CA trust off, no proxy and zero transport retries. Redirects are off;
+  no bearer token or cookies are supplied or carried between calls. There is no
+  added cache, waiter queue, background refresh or provider replacement mechanism.
+- Initial connect/read waits are capped by the remaining absolute budget. Write
+  and pool waits use the capped connect budget. Timeout extensions are not
+  rewritten during a request. Checks surround adapter-controlled work, each raw
+  iterator advance (including exhaustion), and final cleanup/result acceptance.
+  Observed expiry, invalid/regressing clock or ordinary transport failure produces
+  sanitized `KeyProviderUnavailable`. Process-control signals propagate after
+  cleanup attempts. These checks cannot interrupt blocked DNS/OS/library work.
+- Only status 200 at the exact final URL is accepted. Non-identity content encoding,
+  malformed/ambiguous or oversized Content-Length, declared/actual length mismatch
+  and streamed body overflow fail closed. Optional Content-Length is parsed only
+  after a bounded decimal comparison; legal leading zeroes are accepted. The raw
+  body cap applies with or without this header; it is not a header/traffic cap.
+  Complete JWKS parsing/key validation and publication remain with the provider.
+- Response and client/transport cleanup is attempted on success and failure,
+  including construction failures. Cleanup or observed elapsed time cannot turn
+  an unavailable/late result into success. This is mock-tested resource behavior,
+  not proof of real socket release under every OS interruption.
+- `httpx==0.28.1` now belongs to `requirements.txt`; development requirements inherit
+  that same pin. `pip check` passed with no broken requirements. Existing provider
+  executable behavior is unchanged; its docstrings clarify the cooperative policy
+  and prohibition on replacing a provider with blocked outstanding work.
+
+Primary verification using synthetic inputs and injected HTTPX mock transports:
+
+- **479 targeted tests passed**, zero failures/errors/skips: new fetcher tests plus
+  existing provider, token verifier and current-user schema/service tests.
+- **3,926 broader database-free backend tests passed**, zero failures/errors/skips,
+  two existing Starlette/httpx and AnyIO deprecation warnings. This includes the
+  targeted tests; do not add the totals. The new fetcher module contributes 75
+  tests; earlier 404/3,851 totals are historical provider-only selections.
+- The broader selection collected 72 files with `DATABASE_URL=sqlite://` and both
+  PostgreSQL test overrides removed. It excluded 34 database-backed modules and
+  the unchanged 17-case localhost transport experiment. No database server,
+  listener, real network call or AWS access was used. The new module explicitly
+  blocks socket creation and SQLAlchemy engine connections during its tests.
+- Coverage includes strict construction/request validation, fixed TLS/proxy/options,
+  redirects/status/URL rejection, encoded/oversized/truncated bodies, streaming
+  deadlines and clock faults, cleanup/process-control failures, no cookie carryover,
+  and synthetic signed-token integration through provider and verifier. Late
+  results cannot publish a snapshot. The first run exposed a test-fixture URL
+  rebinding issue; correcting that injection produced the passing counts above.
+
+Astra code review found no blockers. Its suggested send-failure cleanup coverage
+was added, along with empty/exact-cap body checks, and both selections passed
+again. Astra final documentation review also found no blockers; its source/result
+review involved no independent test or database execution. No
+full PostgreSQL suite, live TLS/JWKS retrieval, HTTP route or browser acceptance
+is established here. The historical [transport experiment](cognito-jwks-transport-verification.md)
+is unchanged. Public operational writes remain blocked; PostgreSQL continues to
+own roles, restaurant membership and action authorization. Protected progress,
+presentation and dataset files remain untouched.
+
 ## Sources and verification
 
 Repository sources: [current-user approved contract/checkpoint](current-user-api-contract.md),
@@ -447,5 +529,5 @@ Official AWS references checked October 17, 2026:
 
 The earlier full backend/CI total of 5,005 belongs to the existing resolver
 checkpoint. The earlier 263-test selection belongs to the proposal-only task.
-Neither is a current full-suite/provider result. Current offline evidence and its
-explicit limits are recorded in section 8.
+Neither is a current full-suite/provider result. Historical provider-only evidence
+is in section 8; the latest offline adapter selection and its limits are in section 10.
