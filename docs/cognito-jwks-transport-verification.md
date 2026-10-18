@@ -1,9 +1,11 @@
 # Cognito JWKS transport feasibility verification
 
-**Result:** the approved localhost experiment is complete. Standard synchronous
-HTTPX phase timeouts do **not** establish the required whole-fetch deadline.
+**Historical experiment result:** the approved localhost experiment is complete.
+Standard synchronous HTTPX phase timeouts did **not** establish the then-required
+hard whole-fetch deadline.
 No production adapter, configuration or deadline-policy change is approved by
-these passing tests.
+these passing tests. The owner later approved a narrower cooperative MVP policy;
+see the [dated policy addendum](#6-subsequent-policy-approval--october-17-2026).
 
 - **Milestone:** #2A — Inventory Intelligence; project stage Week 5.
 - **Task:** localhost-only HTTPS feasibility, explicitly approved October 17, 2026.
@@ -93,15 +95,16 @@ by local results. Private raw logs/JUnit/timing observations stay outside Git.
 
 ## 4. Interpretation and remaining acceptance gates
 
-The approved [provider design](cognito-key-provider-design.md#9-deployment-and-transport-review-proposal--not-approved)
-requires a bounded total fetch duration. The existing provider rejects late
+At the time of the experiment, the [provider design](cognito-key-provider-design.md#9-deployment-and-transport-review-proposal--not-approved)
+required a hard bound on total fetch duration. The existing provider rejects late
 results only after its injected callback returns; it cannot stop a hung callback.
 The two counterexamples demonstrate why ordinary phase timeouts alone are
 insufficient evidence for that requirement. The standard synchronous HTTPX
 candidate is **not accepted for the hard-total-deadline contract** by this report.
 
-Keep the contract unchanged. Do not convert a caller/future wait timeout into a
-claim that sockets, DNS work or worker resources stopped. No custom networking,
+The experiment itself did not authorize a contract change. Do not convert a
+caller/future wait timeout into a claim that sockets, DNS work or worker resources
+stopped. No custom networking,
 process isolation, background worker or hidden retry subsystem was introduced.
 
 Unverified: real DNS cancellation, external TLS/proxy/CA behavior, absolute
@@ -119,10 +122,9 @@ or activated. Public-write rollout remains blocked by its existing auth gates.
 - Not safe to claim: accepted live transport, a strict five-second production
   deadline, working Cognito login, `/me`, public write authorization, or milestone
   completion.
-- **Single recommended next task:** explicitly review the whole-fetch deadline
-  requirement and an acceptable transport approach using these findings before
-  authorizing a production adapter. Retain the current requirement unless the
-  team explicitly approves a change; this report does not select an alternative.
+- **Historical next task:** review the whole-fetch deadline requirement before
+  authorizing an adapter. The subsequent policy decision is recorded in section 6;
+  the next task is to prepare a bounded adapter plan for separate approval.
 - Milestone #2A remains open. Trusted internal inventory work and the existing
   synthetic demo continue independently; Swagat's historical contract review and
   the data-work hold remain unchanged.
@@ -130,3 +132,24 @@ or activated. Public-write rollout remains blocked by its existing auth gates.
 Astra final review: the trickle evidence correction was accepted; no remaining
 blockers. The architect reviewed source and primary-run evidence, not an independent
 test run. Final local links, task scope and whitespace checks passed before commit.
+
+## 6. Subsequent policy approval — October 17, 2026
+
+After the experiment, the owner explicitly approved the [MVP cooperative timeout
+policy](cognito-key-provider-design.md#94-approved-mvp-cooperative-timeout-policy):
+five seconds is a result-acceptance budget, not a hard DNS/OS or callback
+cancellation guarantee. This changes the former requirement; it does not change
+the measurements or turn their counterexamples into stronger transport evidence.
+
+Finite phase waits, streamed-body/admission bounds, strict key validation,
+late-result rejection and no expired-key fallback remain required. A blocked
+callback retains its leader slot; no automatic provider-instance replacement is
+allowed while that work remains blocked. Recovery needs completion or a controlled
+process restart, with no restart authorized by the policy decision itself.
+
+Only the policy and five-second duration are approved. The other eleven deployment
+limits, adapter/library selection, runtime dependency promotion, actual provider
+configuration, live requests, AWS/database changes, provisioning and HTTP rollout
+remain separately gated. No runtime code, tests or dependencies changed and no new
+experiment was run to record this approval. The next task is a bounded offline
+adapter implementation plan for separate approval.

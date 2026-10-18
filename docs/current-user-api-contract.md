@@ -407,11 +407,17 @@ blocked by unfinished authentication. Consumer acceptance and dataset changes
 remain deferred; existing unauthenticated restaurant writes/read privacy remain
 rollout gaps. These helpers do not protect existing APIs.
 
-**Single recommended next task:** review the [completed localhost transport experiment](cognito-jwks-transport-verification.md)
-and explicitly resolve the whole-fetch deadline/transport approach before
-authorizing a production adapter. The injected provider is already implemented;
-do not redo it. Candidate limits are not deployment approval. Preserve pending issuer/client,
-audience/scope, browser and provisioning decisions; do not create AWS resources.
+**Current timeout decision:** the owner approved the [MVP cooperative policy](cognito-key-provider-design.md#94-approved-mvp-cooperative-timeout-policy)
+on October 17, 2026: five seconds is a result-acceptance budget, not hard DNS/OS
+cancellation. No automatic provider-instance replacement may abandon a blocked
+callback. Existing validation, freshness and authorization boundaries remain.
+
+**Single recommended next task:** prepare a bounded offline adapter implementation
+plan for separate approval. The injected provider is already implemented; do not
+redo it. No adapter, runtime dependency promotion, deployment defaults or live
+retrieval is approved by this policy decision. Preserve the other eleven numeric
+limits and issuer/client, audience/scope, browser and provisioning choices as
+pending; do not create AWS resources.
 Later work needs separate bounded authorization. Temporary fixture approval and
 merging these foundations grant no real-user activation or public rollout scope.
 
