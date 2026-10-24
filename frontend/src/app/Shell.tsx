@@ -28,7 +28,8 @@ import { useRestaurant } from './restaurantContext';
 const navigation = [
   { to: '/dashboard/live', label: 'Live dashboard', icon: LayoutDashboard },
   { to: '/dashboard/demo', label: 'Overview demo', icon: LayoutDashboard },
-  { to: '/orders', label: 'Sales & orders', icon: ShoppingBag },
+  { to: '/orders/live', label: 'Live orders', icon: ShoppingBag },
+  { to: '/orders', label: 'Orders demo', icon: ShoppingBag },
   { to: '/inventory/live', label: 'Live inventory', icon: Package },
   { to: '/inventory/shortages', label: 'Shortage preview', icon: BarChart3 },
   { to: '/inventory/consumption', label: 'Estimated usage', icon: BarChart3 },
@@ -59,6 +60,7 @@ export default function Shell() {
   const { restaurant } = useRestaurant();
   const liveAssistant = location.pathname === '/assistant' && !isAgentDemo;
   const liveView = [
+    '/orders/live',
     '/dashboard/live',
     '/inventory/live',
     '/inventory/consumption',
