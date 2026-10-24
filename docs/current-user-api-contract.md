@@ -397,9 +397,10 @@ browser-test correction in PR #109 preserved its assertion and application behav
 the verifier implementation inventory above describes its original commit scope.
 
 **Stage progress:** Week 5 has verified internal identity/context and offline
-key-provider foundations (PR #115). Actual network retrieval remains unimplemented.
-There is still no `/api/v1/auth/me` route, live key provider, authenticated request
-principal or real-user provisioning/activation path. HTTP no-store, challenges and
+key-provider foundations (PR #115), plus the separately approved, unwired HTTPX
+fetcher. It is tested only with injected responses; live retrieval remains unverified.
+There is still no `/api/v1/auth/me` route, configured live key provider,
+authenticated request principal or real-user provisioning/activation path. HTTP no-store, challenges and
 error mapping remain approved requirements, not implemented guarantees.
 
 **Milestone progress:** #2A remains open. Trusted internal inventory work is not
@@ -407,11 +408,25 @@ blocked by unfinished authentication. Consumer acceptance and dataset changes
 remain deferred; existing unauthenticated restaurant writes/read privacy remain
 rollout gaps. These helpers do not protect existing APIs.
 
-**Single recommended next task:** review the [completed localhost transport experiment](cognito-jwks-transport-verification.md)
-and explicitly resolve the whole-fetch deadline/transport approach before
-authorizing a production adapter. The injected provider is already implemented;
-do not redo it. Candidate limits are not deployment approval. Preserve pending issuer/client,
-audience/scope, browser and provisioning decisions; do not create AWS resources.
+**Current timeout decision:** the owner approved the [MVP cooperative policy](cognito-key-provider-design.md#94-approved-mvp-cooperative-timeout-policy)
+on October 17, 2026: five seconds is a result-acceptance budget, not hard DNS/OS
+cancellation. No automatic provider-instance replacement may abandon a blocked
+callback. Existing validation, freshness and authorization boundaries remain.
+
+**Latest offline adapter checkpoint:** the owner separately approved the seven-file
+HTTPX fetcher slice and promotion of the existing exact `httpx==0.28.1` pin into
+runtime requirements. No package installation or application wiring occurred.
+**479 targeted** and **3,926 broader database-free** tests passed, with zero
+failures/errors/skips and two existing warnings in the broader run. Totals overlap.
+The broader selection excludes database-backed modules and the unchanged localhost
+experiment; this is not a new full PostgreSQL/CI or live authentication result.
+See [the exact adapter handoff](cognito-key-provider-design.md#10-implemented-offline-httpx-fetcher-and-verification-handoff).
+
+**Single recommended next task:** prepare a separately reviewed controlled
+transport-verification plan for this adapter. Do not open a listener or make
+network calls under the completed offline scope. Preserve the other eleven numeric
+limits and issuer/client, audience/scope, browser and provisioning choices as
+pending; do not create AWS resources.
 Later work needs separate bounded authorization. Temporary fixture approval and
 merging these foundations grant no real-user activation or public rollout scope.
 

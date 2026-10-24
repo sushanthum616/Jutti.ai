@@ -1,7 +1,8 @@
 import json
+import re
 from datetime import datetime
 
-from langchain_core.messages import AIMessage, BaseMessage, SystemMessage, ToolMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
 from langgraph.graph import END, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 
@@ -25,6 +26,22 @@ EMPTY_RESPONSE_FALLBACK = (
 # the code ("data_unavailable"); the manager should see the explanation instead.
 TOOL_ERROR_CODES = frozenset({"data_unavailable", "invalid_request"})
 GENERIC_ERROR_EXPLANATION = "The data needed to answer that is unavailable right now."
+
+# The assistant is a restaurant tool, not a general coding chatbot. Small models
+# write code on request anyway, so out-of-scope code replies are replaced here.
+OUT_OF_SCOPE_CODE_REPLY = (
+    "I'm RestroPilot's restaurant assistant, so I don't write code. I can help with "
+    "completed sales, ingredient stock and recorded waste for your restaurant."
+)
+# Input guard: "write/create/generate ... code/program/script/function/query".
+# Checked before the model runs, so the answer is instant and always the same.
+CODE_REQUEST = re.compile(
+    r"\b(write|create|generate|build|make)\b.*\b(code|program|script|function|class|"
+    r"query|python|javascript|java|sql)\b",
+    re.IGNORECASE,
+)
+# Output guard (second layer): a fenced block of anything except JSON (raw JSON is handled by replace_json_reply).
+CODE_FENCE = re.compile(r"```(?!json\b)[\w+-]*\n")
 
 
 def build_system_prompt(now: datetime | None = None, timezone: str | None = None) -> str:
@@ -115,16 +132,43 @@ def replace_json_reply(response: AIMessage, history: list[BaseMessage]) -> str |
     return None
 
 
+def is_code_request(question: str) -> bool:
+    return bool(CODE_REQUEST.search(question))
+
+
+def _latest_question(history: list[BaseMessage]) -> str | None:
+    """The user's question when it is the newest message (the first manager pass)."""
+    if history and isinstance(history[-1], HumanMessage) and isinstance(history[-1].content, str):
+        return history[-1].content
+    return None
+
+
+def refuse_code_reply(response: AIMessage) -> str | None:
+    """The scope message when the model answered with a code block, else None.
+
+    Deterministic for the same reason as the other backstops: adding scope rules
+    to the prompt destabilized the small model's tool calling.
+    """
+    if response.tool_calls or not isinstance(response.content, str):
+        return None
+    return OUT_OF_SCOPE_CODE_REPLY if CODE_FENCE.search(response.content) else None
+
+
 def build_manager_graph():
     llm = get_chat_model().bind_tools(TOOLS)
 
     def manager_node(state: ManagerState) -> dict:
+        question = _latest_question(state["messages"])
+        if question and is_code_request(question):
+            return {"messages": [AIMessage(content=OUT_OF_SCOPE_CODE_REPLY)]}
         messages = [SystemMessage(content=build_system_prompt()), *state["messages"]]
         response = llm.invoke(messages)
         if is_blank(response):
             response.content = EMPTY_RESPONSE_FALLBACK
-        replacement = explain_bare_error_code(response, state["messages"]) or replace_json_reply(
-            response, state["messages"]
+        replacement = (
+            explain_bare_error_code(response, state["messages"])
+            or replace_json_reply(response, state["messages"])
+            or refuse_code_reply(response)
         )
         if replacement:
             response.content = replacement
