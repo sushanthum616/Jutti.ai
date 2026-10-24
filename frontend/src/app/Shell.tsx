@@ -137,22 +137,52 @@ export default function Shell() {
         </div>
         <span className="workspace-dot" />
       </div>
-      <p className="nav-label">WORKSPACE</p>
       <nav aria-label="Main navigation">
-        {navigation.map((n) => (
-          <NavLink
-            end
-            to={n.to}
-            key={n.to}
-            onClick={() => setMobile(false)}
-            className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-          >
-            <n.icon size={18} />
-            <span>{n.label}</span>
-            {n.to === '/inventory' && isDemo && (
-              <span className="nav-count">3</span>
-            )}
-          </NavLink>
+        {[
+          {
+            label: 'LIVE OPERATIONS',
+            items: navigation.filter((n) =>
+              [
+                '/dashboard/live',
+                '/inventory/live',
+                '/inventory/shortages',
+                '/inventory/consumption',
+              ].includes(n.to),
+            ),
+          },
+          {
+            label: 'EXPLORATION & DEMOS',
+            items: navigation.filter(
+              (n) =>
+                ![
+                  '/dashboard/live',
+                  '/inventory/live',
+                  '/inventory/shortages',
+                  '/inventory/consumption',
+                ].includes(n.to),
+            ),
+          },
+        ].map(({ label, items }) => (
+          <div className="workspace-nav-group" key={label}>
+            <p className="nav-label">{label}</p>
+            {items.map((n) => (
+              <NavLink
+                end
+                to={n.to}
+                key={n.to}
+                onClick={() => setMobile(false)}
+                className={({ isActive }) =>
+                  `nav-link ${isActive ? 'active' : ''}`
+                }
+              >
+                <n.icon size={18} />
+                <span>{n.label}</span>
+                {n.to === '/inventory' && isDemo && (
+                  <span className="nav-count">3</span>
+                )}
+              </NavLink>
+            ))}
+          </div>
         ))}
       </nav>
       <p className="nav-label intelligence-label">INTELLIGENCE</p>
