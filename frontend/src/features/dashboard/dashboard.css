@@ -215,3 +215,16 @@
         transition: none;
     }
 }
+
+.dashboard-tool:nth-child(2) {
+    background: var(--brand-soft);
+}
+.dashboard-tool:nth-child(2) .dashboard-tool-top {
+    color: var(--brand-text);
+}
+.dashboard-tool:nth-child(3) {
+    background: var(--accent-soft);
+}
+.dashboard-results {
+    border-top: 4px solid var(--action);
+}

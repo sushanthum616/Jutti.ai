@@ -48,3 +48,17 @@ The live screen still reports only completed-order count and recorded revenue.
 It does not claim trends, profit, refunds, tax, ML forecasts or current stock health.
 Dates are never guessed from the present day; data and migration holds remain.
 The demo overview remains illustrative, and authentication remains separate work.
+
+## Vibrant palette follow-up
+
+The user requested a more vibrant treatment. Shared tokens now use richer teal
+actions, mint surfaces, warm coral/peach navigation accents and deeper blue-teal
+dark surfaces. Semantic warning/error colors remain distinguishable. The usage
+shortcut uses a warm accent and the shortage shortcut uses mint; both retain text
+labels so color is not the only cue. This also updates public/login-preview
+surfaces through the shared tokens. No authentication is enabled by these changes.
+
+Palette follow-up validation: production build, formatting and 22 desktop/mobile
+browser checks passed, including public/login preview, dashboard, both themes and
+accessibility checks. The saved previews were refreshed. This does not complete
+account signup, verification, login or restaurant authorization.
