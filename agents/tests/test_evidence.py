@@ -188,3 +188,65 @@ def test_same_named_ingredients_in_one_result_keep_separate_cards():
 
 def test_the_same_result_fetched_twice_is_listed_once():
     assert len(build_evidence([stock_message("a"), stock_message("b")])) == 3
+
+
+# --- Waste evidence -----------------------------------------------------------
+
+
+def waste_message(report) -> ToolMessage:
+    from agents.tests.test_waste_tools import backend
+    from agents.tools.waste_tools import waste_report_for
+
+    result = waste_report_for("rice", "2026-01-01", "2026-01-31", client=backend(report))
+    return ToolMessage(content=json.dumps(result), name="get_ingredient_waste", tool_call_id="w1")
+
+
+def cards(evidence) -> list[tuple[str, str]]:
+    return [(item.label, item.value) for item in evidence]
+
+
+def test_recorded_waste_becomes_gross_entries_and_ledger_cards():
+    from agents.evidence import STOCK_EVIDENCE_HREF
+    from agents.tests.test_waste_tools import RECORDED
+
+    evidence = build_evidence([waste_message(RECORDED)])
+
+    assert cards(evidence) == [
+        ("Rice · gross recorded waste (before corrections) · Jan 1 – Jan 31, 2026", "135.25 grams"),
+        ("Rice · original waste entries · Jan 1 – Jan 31, 2026", "2 (1 reversed in current records)"),
+        ("Rice · stock ledger", "Matches saved stock"),
+    ]
+    # Waste has no page of its own yet; it opens the same inventory page as stock.
+    assert {(item.tool, item.href) for item in evidence} == {("get_ingredient_waste", STOCK_EVIDENCE_HREF)}
+
+
+def test_waste_without_a_ledger_is_not_available_never_zero():
+    from agents.tests.test_waste_tools import NO_LEDGER
+
+    assert cards(build_evidence([waste_message(NO_LEDGER)])) == [
+        ("Rice · gross recorded waste (before corrections) · Jan 1 – Jan 31, 2026",
+         "Not available (no stock ledger)"),
+        ("Rice · stock ledger", "Not set up (saved balance only)"),
+    ]
+
+
+def test_waste_ledger_card_shows_a_discrepancy_and_a_real_zero():
+    from agents.tests.test_waste_tools import DISCREPANCY, NO_WASTE
+
+    assert cards(build_evidence([waste_message(DISCREPANCY)]))[-1] == (
+        "Rice · stock ledger", "Differs from saved stock by 10.01 grams"
+    )
+    assert cards(build_evidence([waste_message(NO_WASTE)]))[:2] == [
+        ("Rice · gross recorded waste (before corrections) · Jan 1 – Jan 31, 2026", "0 grams"),
+        ("Rice · original waste entries · Jan 1 – Jan 31, 2026", "0"),
+    ]
+
+
+def test_waste_error_results_produce_no_evidence():
+    error = ToolMessage(
+        content=json.dumps({"error": "data_unavailable", "detail": "x"}),
+        name="get_ingredient_waste",
+        tool_call_id="w1",
+    )
+
+    assert build_evidence([error]) == []

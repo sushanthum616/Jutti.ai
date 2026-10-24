@@ -48,24 +48,24 @@ describe('Live saved inventory', () => {
       .getAllByRole('row')
       .find((r) => r.textContent?.includes('Ingredient #5'))!;
     expect(inactive).toHaveTextContent('Inactive');
-    expect(inactive).toHaveTextContent('0.0000');
+    expect(inactive).toHaveTextContent('0.00');
     expect(inactive).toHaveTextContent('bags');
     const tomato = screen
       .getAllByRole('row')
       .find((r) => r.textContent?.includes('Tomato'))!;
     expect(tomato).toHaveTextContent('Not recorded');
-    expect(tomato).not.toHaveTextContent('0.0000');
+    expect(tomato).not.toHaveTextContent('0.00');
     expect(screen.getByRole('alert')).toHaveTextContent(
       'no matching ingredient details',
     );
-    expect(screen.getByText('2.5000')).toBeInTheDocument();
+    expect(screen.getByText('2.50')).toBeInTheDocument();
     expect(screen.queryByText('Mozzarella')).not.toBeInTheDocument();
     await user.type(
       screen.getByRole('textbox', { name: 'Search live ingredients' }),
       '99',
     );
     expect(screen.queryByText('99999999.9999')).not.toBeInTheDocument();
-    expect(screen.getByText('2.5000')).toBeInTheDocument();
+    expect(screen.getByText('2.50')).toBeInTheDocument();
     await user.clear(
       screen.getByRole('textbox', { name: 'Search live ingredients' }),
     );

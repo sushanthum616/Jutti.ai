@@ -10,6 +10,7 @@ import {
   type SummaryPeriod,
 } from '../dashboard/summaryApi';
 import { getIngredientConsumption } from './consumptionApi';
+import { inventoryQuantity } from '../../utils/format';
 
 function UsageResult({ id, period }: { id: number; period: SummaryPeriod }) {
   const { start_date, end_date } = period;
@@ -69,7 +70,7 @@ function UsageResult({ id, period }: { id: number; period: SummaryPeriod }) {
                         </small>
                       </th>
                       <td className="text-strong">
-                        {ingredient.estimated_quantity}
+                        {inventoryQuantity(ingredient.estimated_quantity)}
                       </td>
                       <td style={{ whiteSpace: 'pre' }}>{ingredient.unit}</td>
                     </tr>

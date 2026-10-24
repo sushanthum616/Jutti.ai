@@ -12,6 +12,7 @@ import { useResource } from '../../hooks/useResource';
 import { useRestaurant } from '../../app/restaurantContext';
 import { getRestaurants, type Restaurant } from '../connection/api';
 import { getLiveInventory } from './liveApi';
+import { inventoryQuantity } from '../../utils/format';
 
 function SavedInventory({ restaurant }: { restaurant: Restaurant }) {
   const loader = useCallback(
@@ -117,7 +118,9 @@ function SavedInventory({ restaurant }: { restaurant: Restaurant }) {
                         )}
                       </td>
                       <td className="text-strong">
-                        {balance ? balance.quantity_on_hand : 'Not recorded'}
+                        {balance
+                          ? inventoryQuantity(balance.quantity_on_hand)
+                          : 'Not recorded'}
                       </td>
                       <td className="live-ingredient-name">
                         {ingredient?.unit.trim()

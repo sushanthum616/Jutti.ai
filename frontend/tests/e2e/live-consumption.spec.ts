@@ -50,6 +50,8 @@ test('live usage supports keyboard submission, exact quantities, context changes
   await expect(
     page.getByText('9007199254740993.0001', { exact: true }),
   ).toBeVisible();
+  await expect(page.getByText('2.00', { exact: true })).toBeVisible();
+  await expect(page.getByText('2.0000', { exact: true })).toHaveCount(0);
   expect(requests.length).toBeGreaterThan(0);
   expect(requests.length).toBeLessThanOrEqual(2); // Development Strict Mode replay.
   expect([...new Set(requests)]).toEqual([

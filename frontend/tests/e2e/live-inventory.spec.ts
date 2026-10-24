@@ -23,6 +23,9 @@ test('live inventory uses scoped records, preserves missing data and works by ke
   const picker = page.getByRole('combobox', { name: 'Restaurant' });
   await picker.selectOption('7');
   await expect(page.getByText('99999999.9999', { exact: true })).toBeVisible();
+  await expect(page.getByText('0.00', { exact: true })).toBeVisible();
+  await expect(page.getByText('2.50', { exact: true })).toBeVisible();
+  await expect(page.getByText('2.5000', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('row', { name: /Tomato/ })).toContainText(
     'Not recorded',
   );
