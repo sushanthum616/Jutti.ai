@@ -30,7 +30,10 @@ jobs:
       CORS_ALLOWED_ORIGINS: '[]'
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:16
+        image: postgres:16
+        credentials:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
         env:
           POSTGRES_USER: restropilot_ci
           POSTGRES_PASSWORD: ci_only
