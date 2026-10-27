@@ -43,3 +43,10 @@ code expiry/resend, reset, reload clearing, no service requests and light/dark
 accessibility. Final browser counts and synchronization checks are recorded in the
 PR. A loading-screen contrast issue found during checks was corrected using the
 existing action/foreground theme tokens.
+
+After synchronization with main `7fcb8fd`, all 361 unit tests, typecheck, lint,
+formatting and build passed. All 22 selected desktop/mobile browser checks passed,
+including duplicate signup and unverified-login rejection. Inspected previews:
+[desktop signup](evidence/account-demo/signup-light.png) and
+[mobile sign-in](evidence/account-demo/signin-mobile-dark.png).
+The newly merged live Orders link is grouped under Live Operations.
