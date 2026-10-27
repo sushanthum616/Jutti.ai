@@ -6,7 +6,9 @@ on October 17, 2026: five seconds is a result-acceptance budget, not hard cancel
 The owner separately approved the offline HTTPX adapter and existing 0.28.1
 runtime pin promotion; implementation and verification are recorded in section 10.
 The other eleven deployment limits, actual configuration, live transport acceptance,
-HTTP integration and rollout remain pending.
+HTTP integration and rollout remain pending. Controlled loopback TLS verification
+has since passed; see the [merged transport report](cognito-fetcher-transport-verification.md).
+Section 11 adds proposed assembly rules only, not implementation/deployment approval.
 Prepared October 17, 2026 against main `3f4cec6`.
 Owner: Sushant Humagain — Backend / Database.
 Original proposal: `docs/cognito-key-provider-design`, commit `5f3e35d`.
@@ -16,7 +18,7 @@ Implementation branch: `feature/cognito-key-provider`, based directly on main.
 
 - **Milestone:** #2A — Inventory Intelligence; retain the roadmap's parallel M3 label.
 - **Stage:** Week 5, a project-plan label, not the calendar week.
-- **Task:** add the separately approved offline-tested HTTPX fetcher to the existing parameterized key-provider foundation, before live retrieval or HTTP wiring.
+- **Current task:** review the runtime assembly rules for the existing verified components (section 11), before separately approved configuration or HTTP implementation.
 - **Why now:** the offline verifier and read-only current-user resolver are merged and verified. The [current-user checkpoint](current-user-api-contract.md#13-task-result-remaining-gates-and-next-step) records the merged foundations and remaining rollout gates.
 - **Acceptance:** source-compatible key lookup, strict JWKS validation, bounded cache/refresh/concurrency, synthetic tests and unchanged application wiring. The approved five-second cooperative policy is recorded below; other deployment values and live transport remain unapproved.
 
@@ -200,9 +202,11 @@ real identities or PostgreSQL fixtures are needed for this proposed next slice.
 | Boundaries | No HTTP route, database call, user activation, local-demo fallback, secret-bearing logs or permission inference. Existing verifier/resolver tests remain unchanged. |
 
 The offline provider cases are recorded in section 8; section 10 records the
-separately implemented adapter's mock-response tests. Actual TLS, socket cleanup
-and network timing remain future transport acceptance criteria. No production
-authentication result follows from offline tests.
+separately implemented adapter's mock-response tests. Subsequent
+[controlled TLS checks](cognito-fetcher-transport-verification.md) establish the
+recorded fixture-level TLS, cleanup and timing behavior; actual Cognito, production
+trust and deployment acceptance remain pending. No production authentication result
+follows from these offline/controlled tests.
 
 ## 7. Decisions and next implementation gate
 
@@ -220,10 +224,10 @@ route authorization as separate reviewed work. Preserve the approved
 [MVP administrative boundary](identity-admin-invocation-design.md); no dedicated
 SSH host, two-person workflow or production administrator appointment is added.
 
-**Single recommended next task:** prepare a separately reviewed controlled
-transport-verification plan for the implemented adapter. Do not run listeners or
-make network calls under the completed offline approval. Actual deployment values,
-Cognito configuration and HTTP integration remain separately gated.
+**Single recommended next task:** review and approve the proposed assembly rules
+in section 11 before any separate configuration implementation. Controlled local
+transport verification is complete; actual deployment decisions, development AWS
+setup and HTTP integration remain separately gated.
 
 ## 8. Implemented offline foundation and handoff
 
@@ -443,6 +447,13 @@ Official transport references (checked October 17, 2026):
 
 ## 10. Implemented offline HTTPX fetcher and verification handoff
 
+**Historical offline checkpoint:** the subsequent [controlled TLS verification](cognito-fetcher-transport-verification.md)
+merged in [PR #126](https://github.com/sushanthum616/RestroPilot/pull/126).
+It exercises the real fetcher through generated-CA loopback TLS and does not prove
+live Cognito or production trust. Its observed results supersede the next-step
+pointer about preparing that experiment; the offline counts below remain dated
+historical evidence. No tests are rerun for the section 11 documentation addition.
+
 Checkpoint: **October 17, 2026**, based on main `53c6ff8`, branch
 `feature/cognito-jwks-fetcher`. The owner explicitly approved this seven-file slice
 and promotion of the existing exact HTTPX 0.28.1 pin. No installation or upgrade
@@ -511,6 +522,122 @@ is unchanged. Public operational writes remain blocked; PostgreSQL continues to
 own roles, restaurant membership and action authorization. Protected progress,
 presentation and dataset files remain untouched.
 
+## 11. Proposed runtime assembly rules — October 24, 2026
+
+**Status: proposal only. No configuration loader, factory, application wiring or
+deployment is implemented or approved by this section or its merge.** Based on
+main `c883bd2`; branch `docs/cognito-runtime-assembly`.
+
+The owner confirmed on October 24 that no development Cognito user pool or app
+client exists yet. Prepare a development setup plan later; no AWS resources or
+real deployment values are selected here. The existing input/decision matrices
+in [section 2](#2-proposed-configuration-boundary) and
+[section 9](#9-deployment-and-transport-review-proposal--not-approved) remain the
+source for field validation and pending decisions. This section only clarifies
+how those inputs must fit together; it introduces no extra authentication layer.
+
+### 11.1 Binding and explicit choices
+
+- Reuse `CognitoIssuerProfile`, `CognitoTokenPolicy` and `CognitoKeyProviderLimits`.
+  Derive issuer/JWKS exclusively from the reviewed profile. Require exact equality
+  between the token policy issuer and that profile's issuer; no token-directed
+  host, discovery, custom endpoint, environment fallback or independent URL field.
+- The provider and fetcher must use the same validated profile and limits. Copy
+  and revalidate trusted inputs before publishing any immutable assembly; mutable
+  caller-owned collections must not alter it afterward. Reuse the existing
+  constructors/validators rather than duplicate their parsing or security policy.
+- Require explicit audience mode, scope policy and token leeway at the future
+  configuration boundary. Omitted scopes differ from an intentionally approved
+  empty scope set. Ordinary audience mode requires intentional `None` for resource
+  audience; resource-bound mode requires the exact approved audience. The current
+  token-policy constructor's `leeway=0` convenience default is not an approved
+  deployment selection. Preserve its existing 0–60-second validation range.
+- A nonempty client-ID allowlist is necessary but does not prove end-user grants.
+  Trusted reviewed app-client configuration must establish interactive eligibility
+  and exclude M2M/client-credentials use. Client names, token groups/roles, email or
+  client-supplied configuration cannot establish that authority. PostgreSQL retains
+  user activity, restaurant membership, roles and action authorization.
+- All twelve provider limits stay explicit inputs. Five seconds is the approved
+  future deployment result-acceptance policy, not a constructor default or hard
+  cancellation. The other eleven deployment values remain pending. Synthetic
+  test limits do not approve deployment values or change existing constructors.
+
+### 11.2 Clocks, lifetime and failure boundary
+
+- Provider and fetcher share one trusted **monotonic clock domain** for deadlines
+  and cache/refresh accounting. Token timestamps use a separate trusted
+  **timezone-aware wall clock**. Neither clock comes from request input; do not
+  use wall-clock adjustments to extend cache age or use monotonic values as JWT
+  timestamps.
+- Retain the intended provider instance across requests within each process and
+  configuration. Do not construct a new provider per request, reset failure state
+  to bypass cooldown, or replace an instance while its old callback is blocked.
+  Existing recovery restrictions remain; bounds multiply across processes and
+  are not deployment-wide rate limits. Hot reload/reconfiguration is not designed
+  by this proposal.
+- Construction/validation performs **no I/O**: no environment/file/secret loading,
+  network/HTTP transport creation, startup key fetch, database lookup, account
+  activation or provisioning. A future adapter that obtains configuration from
+  environment or secret stores is a separate approved boundary; no variable names,
+  `.env` edits, credentials or configuration precedence are selected here.
+- Invalid, missing or inconsistent trusted inputs must prevent publishing a usable
+  authentication assembly and produce sanitized `TokenPolicyInvalid`, without
+  exposing submitted values. Never fall back to a demo actor, empty client policy,
+  alternative issuer or relaxed verification. No half-assembled component becomes
+  available to a request. Whole-application startup/readiness policy remains a
+  later integration decision, not a claim that today's API now requires Cognito.
+
+### 11.3 Compact future offline acceptance checklist
+
+A separately approved, bounded assembly implementation can use explicit synthetic
+inputs without creating a real pool or choosing deployment settings. Its tests
+must cover:
+
+1. Valid immutable input composition and exact profile/token-issuer/limit binding;
+   malformed, missing or mismatched inputs fail before a usable result is returned.
+2. Omitted versus intentional empty/`None` choices, explicit token leeway, copied
+   collections and reuse of existing validation constraints; no hidden defaults.
+3. Shared monotonic versus distinct token wall-clock purposes, with no new clock
+   implementation or changes to existing provider/verifier semantics.
+4. Zero construction-time environment/file/network/database/secret-store access
+   and no import-time/application-global registration, settings, startup or routes.
+5. Per-process component reuse available to a future caller, without constructing
+   a provider per request or adding instance replacement/recovery machinery.
+
+The future function/module interface and exact implementation files remain for
+separate bounded approval. Do not invent a configuration framework or begin that
+code as part of this documentation review.
+
+### 11.4 Compatibility and review record
+
+Newly merged PRs #124/#125 add read-only order views and dashboard presentation;
+PR #123 narrows agent response scope. They change no backend authentication
+interface. The new order page still uses existing scoped read adapters and has no
+completion/cancellation controls. Its real database/browser acceptance is separate.
+The backend's explicit CORS `allow_headers` list contains only `Content-Type`
+(alongside framework-safelisted headers). Future browser Bearer integration
+requires an explicitly reviewed change rather than silently assuming Authorization
+is already permitted.
+
+The [current-user handoff](current-user-api-contract.md#13-task-result-remaining-gates-and-next-step)
+still points to the now-completed controlled-transport plan; the older frontend
+sign-in handoff predates core `/me` contract approval. Those dated pointers are
+stale, not authority to repeat completed work or claim working login. The current
+transport report and this proposed section identify the present boundary without
+rewriting earlier evidence.
+
+Explorer confirmed no existing Cognito settings loader or authenticated request
+dependency. Astra final review found no blockers after clarifying the completed
+controlled-TLS evidence and explicit CORS header list. The review was read-only;
+no application tests are rerun for this one-file documentation slice. Primary local
+references/anchors, protected-file hashes, scope and whitespace checks passed before
+the normal primary-only commit/push checkpoint.
+
+Trusted internal Milestone #2A inventory work remains independent of unfinished
+authentication. Public-write rollout stays blocked by its authentication/action
+and restaurant-authorization gates. No AWS resources, live requests, provisioning,
+new data work, frontend/ML/agent modifications or milestone changes are authorized.
+
 ## Sources and verification
 
 Repository sources: [current-user approved contract/checkpoint](current-user-api-contract.md),
@@ -530,4 +657,6 @@ Official AWS references checked October 17, 2026:
 The earlier full backend/CI total of 5,005 belongs to the existing resolver
 checkpoint. The earlier 263-test selection belongs to the proposal-only task.
 Neither is a current full-suite/provider result. Historical provider-only evidence
-is in section 8; the latest offline adapter selection and its limits are in section 10.
+is in section 8; section 10 preserves its offline adapter checkpoint. The separate
+controlled-TLS report records later verification; section 11 is a proposal, not
+new implementation or test evidence.
