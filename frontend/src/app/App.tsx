@@ -19,6 +19,7 @@ const LiveShortage = lazy(
 );
 const Forecast = lazy(() => import('../features/forecast/ForecastPage'));
 const Menu = lazy(() => import('../features/menu/MenuPage'));
+const LiveOrders = lazy(() => import('../features/orders/LiveOrdersPage'));
 const Orders = lazy(() => import('../features/orders/OrdersPage'));
 const Assistant = lazy(() => import('../features/assistant/AssistantPage'));
 const Connection = lazy(() => import('../features/connection/ConnectionPage'));
@@ -76,6 +77,7 @@ export default function App() {
                 <Route path="finance" element={<Finance />} />
                 <Route path="forecast" element={<Forecast />} />
                 <Route path="menu" element={<Menu />} />
+                <Route path="orders/live" element={<LiveOrders />} />
                 <Route path="orders" element={<Orders />} />
                 <Route path="assistant" element={<Assistant />} />
                 <Route path="connection" element={<Connection />} />

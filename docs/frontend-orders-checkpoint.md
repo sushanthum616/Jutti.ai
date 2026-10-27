@@ -1,5 +1,46 @@
 # Live orders frontend checkpoint
 
+## Live Orders UI — October 24, 2026
+
+Branch: `feature/live-orders-ui`. Continues the existing read adapters with
+`/orders/live`; `/orders` remains a clearly labeled demo. Sidebar navigation
+separates Live orders from Orders demo.
+
+The live page loads restaurants, then scoped orders only after selection. Selecting
+an order loads its item lines. It preserves captured two-place unit prices,
+repeated menu IDs as separate saved lines, status, nullable recorder IDs and saved
+timestamps displayed in the restaurant timezone. Missing values are explicit;
+there are no invented customer/menu names, channels, totals or public write actions.
+Refresh and restaurant/order changes remove stale details and cancel pending reads.
+Loading, empty success, HTTP failure and explicit retry have separate states.
+
+Validation: TypeScript, ESLint, Prettier and production build passed. All 361
+unit/component/contract tests passed on rerun; an earlier concurrent run timed out
+in an existing inventory workflow test. Ten Orders component tests cover exact
+prices, zero price, repeated lines, timezone display, nullable records, list/item
+failures, retry, removal of selected restaurants and late-response cancellation.
+The 44 existing desktop/mobile browser checks passed. All four new Orders
+browser checks passed after stabilizing theme transitions before contrast scans;
+light/dark accessibility, keyboard use and horizontal fit are covered. Desktop
+light and mobile dark screenshots were inspected. Browser tests use controlled
+responses, not live database evidence.
+
+**Still required for live acceptance:** an approved running backend/database,
+restaurant returned by that environment, and independent expected order/item facts.
+The local port 8000 health check was unavailable during this checkpoint. Verify
+list/detail values and unavailable/retry behavior with the backend owner. No data
+import, migration, dependency installation or database modification was performed.
+The dataset hold and deferred configured-low-stock acceptance remain in force.
+
+Takeover preservation: unfinished inventory work from another task is retained in
+three named Git stashes (report adapters/shared scope, report page, report tests).
+It is not included in this Orders PR. To resume that work, review those stashes on
+a separate feature branch, restore the reports route/import and sidebar entry for
+`/inventory/reports`, and validate contracts before claiming acceptance.
+
+The older adapter checkpoint below is historical; its statement that no browser UI
+changed describes that earlier delivery, not this UI slice.
+
 ## Synchronization — October 3, 2026
 
 Pulled main `256d5d0` after review PR #55 and internal order-completion PR #56
