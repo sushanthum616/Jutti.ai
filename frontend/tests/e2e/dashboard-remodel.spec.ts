@@ -37,6 +37,9 @@ for (const theme of ['light', 'dark'] as const) {
     await page.getByLabel('End date').fill('2026-01-15');
     await page.getByRole('button', { name: 'Load summary' }).click();
     await expect(page.getByText('USD 27.00', { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: 'Explore live orders' }),
+    ).toHaveAttribute('href', '/orders/live');
     const tools = page.getByRole('region', { name: 'From sales to stock.' });
     await expect(tools.getByRole('link')).toHaveCount(3);
     for (const width of [375, 768, 1024, 1440]) {
