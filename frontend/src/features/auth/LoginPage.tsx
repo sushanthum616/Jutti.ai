@@ -109,6 +109,14 @@ export default function LoginPage() {
             Need an account? Contact your restaurant administrator when account
             access opens.
           </p>
+          <Link className="button primary login-submit" to="/account-demo">
+            Try the local account demo{' '}
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+          <p className="login-account-help">
+            Practice signup, verification and sign-in with fictional details. No
+            real account or email is created.
+          </p>
           <div className="login-back">
             <Link to="/">
               <ArrowLeft size={16} aria-hidden="true" />
