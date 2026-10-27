@@ -1,5 +1,7 @@
 # Backend CI
 
+Current registry setup is recorded in [the October 24 update](#registry-authentication-and-pull-recovery--october-24-2026). Earlier validation counts and pending-hosted statements describe their dated original checkpoint.
+
 ## Scope and trigger
 
 [Backend quality](../.github/workflows/backend.yml) adds a separate backend job;
@@ -107,3 +109,89 @@ remains separately owned and pending.
 - [Setup Python action](https://github.com/actions/setup-python/tree/v6)
 - [Checkout action](https://github.com/actions/checkout/tree/v6)
 - [pytest JUnit XML reports](https://docs.pytest.org/en/stable/how-to/output.html#creating-junitxml-format-files)
+
+## Registry authentication and pull recovery — October 24, 2026
+
+The backend workflow now references the official Docker Hub `postgres:16` image.
+The prior ECR Public mirror exhausted its anonymous data-transfer allowance during
+PR #127's container initialization. Three workflow attempts failed before checkout,
+migrations or pytest; these failures provide no backend test result.
+
+Authentication belongs in `services.postgres.credentials`, because GitHub starts
+service containers before workflow steps. A later Docker-login action would be too
+late. The image remains PostgreSQL 16; its health check, disposable database,
+migration/schema checks, complete pytest suite, no-skips report gate, triggers,
+permissions and timeout remain unchanged. No dependency, application or migration
+change is part of this fix; no AWS account or resource is required.
+
+### Repository-owner setup
+
+Create a Docker Hub personal access token with only public-image pull permission
+(`Repo Public Read-only`), or the available read-only equivalent. Use an appropriate
+expiration and rotate it when necessary; no write/delete or Cloud Sandboxes access
+is needed for public PostgreSQL pulls.
+
+In RestroPilot's **Settings → Secrets and variables → Actions → Secrets**, add both
+repository secrets:
+
+| Secret | Owner-entered value |
+| --- | --- |
+| `DOCKERHUB_USERNAME` | Docker Hub username; not automatically the GitHub username or email |
+| `DOCKERHUB_TOKEN` | Read-only Docker Hub token; not the account password |
+
+Enter values only through GitHub's secret UI or another approved secure secret
+entry mechanism. Never put token values in chat, `.env`, workflow YAML, committed
+files, logs or Docker configuration output. Verification may list secret names,
+but cannot retrieve their stored values. A name appearing in the list does not
+prove a token's validity or permission scope.
+
+Both values are required for authenticated pulls. The reviewed
+[GitHub runner implementation](https://github.com/actions/runner/blob/f4a774978d9562d6539be5055c17c0eb970d08df/src/Runner.Worker/ContainerOperationProvider.cs)
+skips registry login if **either** credential is empty, then attempts an anonymous
+pull. Partial setup therefore does not establish authentication and can leave a
+quota failure unresolved. A complete but invalid credential pair fails registry
+login/container initialization rather than proving test failure. These observations
+are tied to that runner source; the installed hosted-runner version is separate
+execution evidence, not established by the source review alone.
+
+### Fork and Dependabot behavior
+
+Fork PR workflows normally do not receive repository Actions secrets. Dependabot
+PR workflows also use restricted secret access; separately configured Dependabot
+secrets are not part of this change. When the two references resolve empty, the
+runner attempts the public image anonymously. It must still start PostgreSQL,
+apply migrations and run the entire suite and no-skips report gate. Registry
+failure remains a failed CI result, never a reason to skip tests or claim success.
+
+Do not use `pull_request_target`, pass credentials to untrusted fork code, expand
+workflow permissions or expose stored Docker authentication data to work around
+secret withholding. Authenticated pulls improve quota attribution; free accounts
+and shared infrastructure still have limits. This is not a promise of unlimited
+pulls or guaranteed registry availability.
+
+### Validation for this fix
+
+Local validation used the existing system PyYAML 6.0.1 `BaseLoader`, preserving
+GitHub's `on` key instead of treating it as a YAML 1.1 boolean. Parsed before/after
+comparison proved that only the image and two credential references changed.
+All seven shell blocks passed `bash -n`; the three embedded Python blocks parsed.
+Task scope, local references/anchors and whitespace checks passed. No dependencies
+were installed. No `actionlint` executable was available; parser checks are not a
+substitute for GitHub's workflow validation.
+
+Astra final source/documentation review found no blockers. Its inspection was
+read-only; it did not execute a workflow or access credentials. Hosted
+authentication remains pending until the owner saves both secrets and an observed
+run confirms registry login, service setup, migrations, the complete backend suite
+and report gate. A successful anonymous pull alone is not authentication evidence. No application
+suite or database operation was run locally for this workflow-only change. Earlier
+application counts above are historical and are not fresh results for this fix.
+
+Official references:
+
+- [GitHub service-container registry credentials](https://docs.github.com/en/actions/tutorials/use-containerized-services/use-docker-service-containers#authenticating-with-image-registries)
+- [GitHub Actions secret availability](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets#using-secrets-in-a-workflow)
+- [Dependabot Actions restrictions](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-on-actions)
+- [Docker personal access token setup](https://docs.docker.com/security/access-tokens/personal-access-tokens/)
+- [Docker token permissions](https://docs.docker.com/security/access-tokens/reference/)
+- [Docker Hub pull limits](https://docs.docker.com/docker-hub/usage/pulls/)
