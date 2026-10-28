@@ -23,6 +23,7 @@ const LiveOrders = lazy(() => import('../features/orders/LiveOrdersPage'));
 const Orders = lazy(() => import('../features/orders/OrdersPage'));
 const Assistant = lazy(() => import('../features/assistant/AssistantPage'));
 const Connection = lazy(() => import('../features/connection/ConnectionPage'));
+const AccountDemo = lazy(() => import('../features/auth/AccountDemoPage'));
 const Login = lazy(() => import('../features/auth/LoginPage'));
 const Landing = lazy(() => import('../features/public/LandingPage'));
 class ErrorBoundary extends Component<
@@ -62,6 +63,7 @@ export default function App() {
             <Routes>
               <Route index element={<Landing />} />
               <Route path="login" element={<Login />} />
+              <Route path="account-demo" element={<AccountDemo />} />
               <Route element={<Shell />}>
                 <Route path="dashboard/demo" element={<Dashboard />} />
                 <Route path="dashboard/live" element={<LiveDashboard />} />

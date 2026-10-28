@@ -146,6 +146,7 @@ export default function Shell() {
             items: navigation.filter((n) =>
               [
                 '/dashboard/live',
+                '/orders/live',
                 '/inventory/live',
                 '/inventory/shortages',
                 '/inventory/consumption',

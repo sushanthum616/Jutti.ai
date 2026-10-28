@@ -2270,8 +2270,8 @@ tbody tr:hover {
     font-size: 13px;
 }
 .loading-logo {
-    background: #ec8065;
-    color: white;
+    background: var(--action);
+    color: var(--on-action);
     font-size: 30px;
     font-weight: 700;
     width: 46px;
