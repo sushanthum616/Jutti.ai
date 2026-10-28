@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.auth import create_auth_router
 from app.api.dashboard_summary import router as dashboard_summary_router
 from app.api.expenses import router as expenses_router
 from app.api.ingredient_consumption import router as ingredient_consumption_router
@@ -18,7 +19,8 @@ from app.api.restaurants import router as restaurants_router
 from app.core.config import CorsSettings, get_cors_settings
 
 
-def create_app(cors_settings: CorsSettings | None = None) -> FastAPI:
+def create_app(cors_settings: CorsSettings | None = None, *,
+               auth_runtime=None, auth_session_factory=None) -> FastAPI:
     settings = cors_settings if cors_settings is not None else get_cors_settings()
     application = FastAPI(title="RestroPilot API", version="0.1.0")
     application.add_middleware(
@@ -29,6 +31,8 @@ def create_app(cors_settings: CorsSettings | None = None) -> FastAPI:
         allow_credentials=False,
     )
     application.include_router(restaurants_router)
+    application.include_router(create_auth_router(
+        auth_runtime=auth_runtime, auth_session_factory=auth_session_factory))
     application.include_router(inventory_router)
     application.include_router(inventory_low_stock_router)
     application.include_router(inventory_movement_history_router)
