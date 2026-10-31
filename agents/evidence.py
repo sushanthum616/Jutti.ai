@@ -9,9 +9,10 @@ from .schemas.inventory import StockLevels
 from .schemas.sales import SalesSummary
 from .schemas.waste import IngredientWaste
 
-# Sales evidence opens the live summary, not the illustrative finance screen.
+# Evidence opens the live pages, not the illustrative demo screens
+# (/finance and /inventory show sample data that contradicts real answers).
 SALES_EVIDENCE_HREF = "/dashboard/live"
-STOCK_EVIDENCE_HREF = "/inventory"
+STOCK_EVIDENCE_HREF = "/inventory/live"
 # There is no waste page yet; waste cards open the same inventory page as stock.
 WASTE_EVIDENCE_HREF = STOCK_EVIDENCE_HREF
 # A full stock listing can have many ingredients; the cards stay readable.
