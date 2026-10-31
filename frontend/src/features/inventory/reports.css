@@ -1,0 +1,35 @@
+.inventory-reports .panel {
+    margin-block: 20px;
+}
+.inventory-reports .panel > p,
+.inventory-reports .panel > div[aria-live],
+.inventory-reports .panel > .live-restaurant-picker {
+    margin: 20px 24px;
+    line-height: 1.7;
+}
+.inventory-reports .button,
+.inventory-reports input,
+.inventory-reports select {
+    min-height: 44px;
+}
+.inventory-reports .panel-heading {
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.inventory-reports .table-scroll {
+    max-width: 100%;
+}
+.inventory-reports td {
+    overflow-wrap: anywhere;
+    max-width: 32ch;
+}
+.inventory-reports table {
+    min-width: 760px;
+}
+.inventory-reports .live-restaurant-picker select {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px;
+}
