@@ -1,13 +1,17 @@
 # Current-user API — verification and team handoff
 
-Updated **October 29, 2026** against main `5b05161`, after PRs
-[#135](https://github.com/sushanthum616/RestroPilot/pull/135) and
-[#136](https://github.com/sushanthum616/RestroPilot/pull/136).
+Updated **October 31, 2026** against main `7cd07e6`, after
+[PR #141](https://github.com/sushanthum616/RestroPilot/pull/141) merged the
+approved offline application-composition helper. Earlier HTTP/PostgreSQL work
+from PRs [#135](https://github.com/sushanthum616/RestroPilot/pull/135) and
+[#136](https://github.com/sushanthum616/RestroPilot/pull/136) remains in place.
 Milestone **#2A — Inventory Intelligence**, project-plan stage **Week 5**.
 
-**Status:** read-only HTTP account context is implemented and verified with
-synthetic credentials and PostgreSQL. Live Cognito sign-in, real onboarding,
-browser integration and public resource authorization are not accepted.
+**Status:** read-only HTTP account context and explicit offline app composition
+are implemented. The HTTP account-context path has synthetic-credential and
+PostgreSQL verification; composition has synthetic offline integration coverage.
+Live Cognito sign-in, real onboarding, browser integration and public resource
+authorization are not accepted.
 This handoff changes no code, configuration, data, milestones or approvals.
 
 ## 1. What is safe to rely on
@@ -66,6 +70,30 @@ The loader reads one caller-selected trusted local file, validates complete exac
 objects and composes existing validators. The default app does not call it, read
 an auth config path, fetch keys at startup or activate identities.
 
+The merged [create_app_from_auth_config helper](../backend/app/main.py) now joins
+the loader to the existing app factory. Its required keyword inputs are
+`config_path`, `auth_session_factory`, `monotonic_clock` and `wall_clock`, with
+optional existing `cors_settings`. It rejects a non-callable factory before file
+loading, loads once per constructed app and retains the runtime/factory through
+the existing router closure. Separate constructions have independent caches.
+A callable factory remains a trusted obligation to create a fresh dedicated
+Session; construction does not prove its return type, freshness or availability.
+
+Configured construction reads the explicit local file and preserves existing
+CORS settings behavior, which may consult `.env`. It does not invoke the Session
+factory, sample clocks, create transport, fetch provider keys or connect to a
+database. Ordinary assembly errors expose only `TokenPolicyInvalid` with its
+generic message and suppressed cause; no default/partial app is returned.
+Process-control exceptions and native missing-keyword `TypeError` remain intact.
+
+The helper does not change exported startup or choose a configuration path,
+launcher, real provider profile or deployment values. File changes do not reload
+an existing app. Successful construction proves configuration assembly only;
+`/health` remains liveness, not authentication/provider/database readiness.
+The earlier [composition proposal](cognito-app-composition-plan.md) is historical
+for its unimplemented-helper statements; PR #141 implements only its explicitly
+approved offline slice, not its remaining live-operation gates.
+
 The owner reported creating a development Cognito pool/public client on October
 28. This is owner-supplied setup context, not independently verified AWS evidence
 or an accepted live deployment profile. No AWS account was queried for this task.
@@ -79,6 +107,38 @@ A cross-origin browser Bearer flow therefore needs a separately approved CORS
 change; callback URL registration alone does not configure API CORS.
 
 ## 4. Latest verified evidence
+
+### Latest implementation checkpoint — October 31, 2026
+
+Implementation head: `af0af217e1be96c03ad1dcb35825c45d2562581c`, merged in
+main `7cd07e6` through PR #141.
+
+| Evidence | Verified result | Boundary |
+| --- | --- | --- |
+| Full hosted backend suite | **5,637 passed**, zero failures/errors/skips; one existing dependency warning | Existing disposable CI PostgreSQL environment |
+| New composition module | **24 passed** | Synthetic configuration, signed credentials, in-process transport and controlled resolver rows; no live provider/database connection |
+| Targeted local regression | **382 passed**; two existing dependency warnings | Six modules covering composition, loader, runtime, HTTP boundary, CORS and health; internet/database connections blocked |
+| Broader local offline selection | **4,271 passed**, zero failures/errors/skips; two existing dependency warnings | 76 selected modules; database/loopback-transport modules excluded; connections blocked |
+| Astra final source review | No blockers | Source review, not an independent test execution |
+
+- [Exact-commit backend run](https://github.com/sushanthum616/RestroPilot/actions/runs/41226040643).
+- [Composition tests](../backend/tests/test_cognito_app_composition.py).
+
+The captured backend job log reports `5637 passed, 1 warning`; the complete-report
+gate confirms all 5,637 tests passed with no skips. Existing migration/head/schema
+checks and the backend, frontend, ML and agent PR checks passed. These results
+belong to the implementation checkpoint, not a fresh run for this documentation
+update. Counts overlap and must not be added.
+
+New composition tests use real synthetic RS256 verification and the real context
+resolver with controlled rows, not real PostgreSQL lookup through the new helper.
+They cover one-time loading, no construction-time probes, per-app cache reuse and
+isolation, file-edit/no-reload behavior, fresh Session cleanup, verification/error
+precedence, sanitized assembly failures and preservation of the default/prior app.
+The hosted full suite also retains the existing HTTP/PostgreSQL module below;
+that does not turn the new composition tests into a live provider demonstration.
+
+### Historical HTTP/PostgreSQL checkpoint — October 28, 2026
 
 Code head: `92e7e9a584e37673fa42d98b64cb24f3274b634a`, merged in main
 `5b05161`. Verification date: **October 28, 2026**.
@@ -112,7 +172,7 @@ row/sequence snapshots and pool/Session checks verify read-only behavior and
 cleanup. Separate synthetic HTTP fault tests cover outages, cleanup faults and
 process controls; do not mislabel them as real PostgreSQL outage experiments.
 
-Before database fixture activation, the new module requires GitHub Actions and
+Before database fixture activation, the HTTP/PostgreSQL module requires GitHub Actions and
 raw equality of both database URL settings with the exact CI destination.
 Outside CI, its 16 database cases skip; in CI, absent/invalid/mismatched destination
 settings fail rather than skip. Existing CI requires a complete no-skips report.
@@ -127,20 +187,27 @@ isolation, logout revocation or agent identity propagation.
 
 | Owner | Next dependency for live authentication |
 | --- | --- |
-| Sushant — backend/database | Propose bounded app/runtime composition and readiness behavior using existing loader/injection; agree trusted profile evidence. Restricted audited identity linkage/activation and resource authorization remain separately scoped. |
-| Samir — frontend | Agree exact callback/sign-out URLs and PKCE/session lifecycle, then coordinate Bearer context handling and authenticated CORS. [Issue #134](https://github.com/sushanthum616/RestroPilot/issues/134) is open with no replies when checked October 29. No frontend change is made here. |
+| Sushant — backend/database | Use the merged composition helper; review explicit development launcher/profile selection and bounded live-provider verification scope before execution. Restricted audited identity linkage/activation and resource authorization remain separately scoped. |
+| Samir — frontend | Agree exact callback/sign-out URLs and PKCE/session lifecycle, then coordinate Bearer context handling and authenticated CORS. [Issue #134](https://github.com/sushanthum616/RestroPilot/issues/134) is open with no replies when checked October 31. No frontend change is made here. |
 | Authorized AWS operator/team | Review actual pool/client grants, issuer/profile, scopes/audience, limits and lifecycle evidence before live wiring/verification. No production administrator is appointed by this document. |
 | Ronish — agents | Later agree end-user identity propagation and restaurant scope at the separate service boundary. Frontend or backend `/me` does not automatically authorize agent tools. |
 
 Swagat's data/ML work needs no change for this handoff. Keep the existing dataset
 and deferred consumer acceptance scope unchanged.
 
-**Smallest next backend dependency:** a bounded application-composition/readiness
-plan, reviewed before implementation. Retain one explicitly configured runtime
-across requests, with a newly created dedicated Session per verified request;
-do not introduce implicit environment discovery, defaults, hot reload or a
-pre-provisioned demo actor. Live provider verification and audited activation
-remain separate prerequisites for a successful real-user demonstration.
+**Smallest next backend dependency:** review a bounded development launch/profile
+plan using the merged helper before selecting real configuration or running live
+verification. Agree who chooses the trusted local file and configured entrypoint,
+and verify provider/client/grant evidence plus explicit policy/limit values.
+A launcher must not catch configured-construction failure and serve the legacy
+unconfigured app instead. No launcher or real profile is selected by this handoff.
+
+Retain one explicitly configured runtime across requests, with a newly created
+dedicated Session per verified request; no implicit discovery, defaults, hot reload
+or pre-provisioned demo actor. Live provider verification and restricted audited
+identity activation remain separate prerequisites for a successful real-user
+`/me` demonstration. Browser integration and resource authorization remain later
+acceptance gates, not consequences of successful offline assembly.
 
 ## 6. What remains blocked or out of scope
 
