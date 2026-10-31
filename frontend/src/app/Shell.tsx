@@ -162,6 +162,7 @@ export default function Shell() {
               (n) =>
                 ![
                   '/dashboard/live',
+                  '/orders/live',
                   '/inventory/live',
                   '/inventory/reports',
                   '/inventory/shortages',

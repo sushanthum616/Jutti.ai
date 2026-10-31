@@ -29,10 +29,10 @@ export default function DashboardPage() {
   const { data, loading, error, retry } = useResource(load);
   const [metric, setMetric] = useState<'revenue' | 'orders'>('revenue');
   return (
-    <>
+    <div className="overview-workspace">
       <PageHeading
-        eyebrow="YOUR RESTAURANT, AT A GLANCE"
-        title="A fresh perspective on your day."
+        eyebrow="OVERVIEW / SAMPLE DATA"
+        title="Restaurant overview"
         description="Track sales, review your menu, and prepare for service. This overview uses sample data."
         action={
           <button
@@ -216,6 +216,6 @@ export default function DashboardPage() {
           </div>
         </>
       )}
-    </>
+    </div>
   );
 }

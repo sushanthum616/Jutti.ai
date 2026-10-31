@@ -11,7 +11,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import './dashboard.css';
-import { Badge, Panel, ResourceState } from '../../components/UI';
+import { Panel, ResourceState } from '../../components/UI';
 import { useRestaurant } from '../../app/restaurantContext';
 import { useResource } from '../../hooks/useResource';
 import { getRestaurants, type Restaurant } from '../connection/api';
@@ -188,26 +188,20 @@ export default function LiveDashboardPage() {
     <div className="operations-dashboard">
       <header className="dashboard-masthead">
         <div>
-          <span className="eyebrow">THE RESTAURANT WORKSPACE</span>
-          <h1>
-            Your service.
-            <br />
-            <span>All in perspective.</span>
-          </h1>
-          <p>From the orders you served to the ingredients you need next.</p>
+          <span className="eyebrow">OPERATIONS / SALES</span>
+          <h1>Service overview</h1>
+          <p>
+            Completed orders and recorded revenue, for the period you choose.
+          </p>
         </div>
-        <div className="dashboard-masthead-aside">
-          <span className="dashboard-emblem" aria-hidden="true">
-            <UtensilsCrossed size={40} />
-          </span>
-          <Badge tone="neutral">Read-only</Badge>
-          <span>Recorded facts. Clear decisions.</span>
-        </div>
+        <Link className="button" to="/orders/live">
+          View orders <ArrowRight size={16} aria-hidden="true" />
+        </Link>
       </header>
       <div className="dashboard-report-grid">
         <div className="dashboard-report-label">
-          <span className="eyebrow">01 / YOUR REPORT</span>
-          <span>Choose the place. Set the period.</span>
+          <span className="eyebrow">REPORT FILTERS</span>
+          <span>Restaurant-local dates · read-only</span>
         </div>
         <Panel
           className="dashboard-restaurant"
@@ -290,8 +284,8 @@ export default function LiveDashboardPage() {
       >
         <div className="dashboard-section-heading">
           <div>
-            <span className="eyebrow">02 / PLAN YOUR NEXT MOVE</span>
-            <h2 id="dashboard-tools-heading">From sales to stock.</h2>
+            <span className="eyebrow">WORKSPACE</span>
+            <h2 id="dashboard-tools-heading">Continue with inventory.</h2>
           </div>
           <p>Read-only tools for your next decision.</p>
         </div>

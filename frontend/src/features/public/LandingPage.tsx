@@ -1,306 +1,256 @@
 import {
   ArrowRight,
   ArrowUpRight,
-  BarChart3,
   Check,
-  ChefHat,
-  Clock3,
   Package,
-  Sparkles,
+  ReceiptText,
+  MessageSquare,
   UtensilsCrossed,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import PublicHeader from './PublicHeader';
-
-const features = [
-  {
-    icon: BarChart3,
-    title: 'See your sales clearly',
-    description:
-      'Review completed-order counts and recorded revenue for a restaurant and date range.',
-    label: 'Live dashboard',
-  },
-  {
-    icon: Package,
-    title: 'Keep stock in sight',
-    description:
-      'Check saved ingredient balances, estimate usage and preview shortages for a planned menu.',
-    label: 'Inventory intelligence',
-  },
-  {
-    icon: Sparkles,
-    title: 'Ask a better question',
-    description:
-      'Explore an Assistant designed to explain sales and stock with links to supporting evidence.',
-    label: 'Assistant preview',
-  },
-];
+import './landing-editorial.css';
 
 export default function LandingPage() {
   return (
-    <div className="landing-page">
+    <div className="landing-page editorial-landing">
       <a className="skip-link" href="#landing-content">
         Skip to content
       </a>
       <PublicHeader />
       <main id="landing-content">
         <section
-          className="landing-hero public-container"
+          className="editorial-hero public-container"
           aria-labelledby="landing-title"
         >
-          <div className="landing-hero-copy">
-            <span className="landing-pill">
-              <span />A clearer day starts here
+          <div className="editorial-intro">
+            <span className="editorial-kicker">
+              RESTROPILOT / RESTAURANT OPERATIONS
             </span>
             <h1 id="landing-title">
-              Less guesswork.
+              A good service
               <br />
-              <span>More good service.</span>
+              starts{' '}
+              <em>
+                behind
+                <br />
+                the scenes.
+              </em>
             </h1>
             <p>
-              Meet RestroPilot. We bring sales, inventory and decision support
-              into one restaurant workspace, so you can spend less time piecing
-              things together.
+              Sales, stock and the questions in between. A practical workspace
+              for the people running the restaurant.
             </p>
             <div className="landing-actions">
               <Link to="/dashboard/demo" className="button primary">
                 Explore the demo <ArrowRight size={18} aria-hidden="true" />
               </Link>
-              <a href="#what-we-do" className="landing-text-link">
-                See what we do <ArrowUpRight size={17} aria-hidden="true" />
-              </a>
+              <Link to="/dashboard/live" className="landing-text-link">
+                Open live workspace{' '}
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </Link>
             </div>
-            <p className="landing-demo-note">
-              Capstone preview · Sample data · No account needed to explore
+            <p className="editorial-footnote">
+              Capstone preview. Demo uses sample data; live views need connected
+              team services.
             </p>
           </div>
-
           <div
-            className="landing-product"
-            role="img"
-            aria-label="Illustrative RestroPilot workspace with sales, inventory and Assistant panels. Sample data only."
+            className="service-board"
+            aria-label="Illustrative service board, sample data"
           >
-            <div className="landing-product-bar" aria-hidden="true">
-              <span>
-                <UtensilsCrossed size={16} />
-                restropilot.
-              </span>
-              <small>WORKSPACE PREVIEW</small>
-              <span className="landing-window-dots">•••</span>
+            <div className="service-board-top">
+              <UtensilsCrossed size={22} aria-hidden="true" />
+              <span>THE SERVICE BOARD</span>
+              <span>PREVIEW</span>
             </div>
-            <div className="landing-product-body" aria-hidden="true">
-              <div className="landing-product-title">
-                <div>
-                  <small>YOUR RESTAURANT, AT A GLANCE</small>
-                  <strong>A fresh perspective on your day.</strong>
-                </div>
-                <span>
-                  <ChefHat size={22} />
-                </span>
-              </div>
-              <div className="landing-sample-metrics">
-                <div>
-                  <span>Recorded sales</span>
-                  <strong>
-                    $1,240<span>.00</span>
-                  </strong>
-                  <small>Illustrative USD total</small>
-                </div>
-                <div>
-                  <span>Completed orders</span>
-                  <strong>48</strong>
-                  <small>Sample service day</small>
-                </div>
-              </div>
-              <div className="landing-sample-chart">
-                <div>
-                  <strong>Sales at a glance</strong>
-                  <span>Sample week</span>
-                </div>
-                <svg viewBox="0 0 400 120" preserveAspectRatio="none">
-                  <path
-                    className="landing-chart-grid"
-                    d="M0 20H400 M0 60H400 M0 100H400"
-                  />
-                  <path
-                    className="landing-chart-fill"
-                    d="M0 98 C25 98 32 57 65 70 S106 107 135 68 S184 71 207 47 S248 73 280 35 S337 58 365 20 S390 17 400 8 V120 H0Z"
-                  />
-                  <path
-                    className="landing-chart-line"
-                    d="M0 98 C25 98 32 57 65 70 S106 107 135 68 S184 71 207 47 S248 73 280 35 S337 58 365 20 S390 17 400 8"
-                  />
-                </svg>
-                <div className="landing-chart-days">
-                  <span>Mon</span>
-                  <span>Tue</span>
-                  <span>Wed</span>
-                  <span>Thu</span>
-                  <span>Fri</span>
-                  <span>Sat</span>
-                  <span>Sun</span>
-                </div>
-              </div>
-              <div className="landing-stock-row">
-                <span className="landing-feature-icon">
-                  <Package size={18} />
-                </span>
-                <div>
-                  <strong>Your stock, in view</strong>
-                  <span>Ingredients and saved balances</span>
-                </div>
-                <ArrowUpRight size={16} />
-              </div>
+            <div className="service-board-title">
+              <h2>Before the next order.</h2>
+              <p>A few things worth knowing.</p>
             </div>
-            <div className="landing-assistant-chip" aria-hidden="true">
-              <Sparkles size={19} />
+            <div className="service-ticket">
               <div>
-                <strong>A little context goes a long way.</strong>
-                <span>Ask RestroPilot. Explore the evidence.</span>
+                <ReceiptText size={19} aria-hidden="true" />
+                <span>01 / SALES RECORD</span>
               </div>
+              <strong>What did we serve?</strong>
+              <p>
+                Choose a restaurant and reporting period. See completed orders
+                and recorded revenue.
+              </p>
+              <span className="ticket-foot">
+                Your records, in one view{' '}
+                <ArrowRight size={16} aria-hidden="true" />
+              </span>
             </div>
+            <div className="service-stock">
+              <div>
+                <span>02 / INGREDIENT CHECK</span>
+                <Package size={20} aria-hidden="true" />
+              </div>
+              <table>
+                <caption>Illustrative saved balances</caption>
+                <thead>
+                  <tr>
+                    <th>Ingredient</th>
+                    <th>On hand</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Rice</td>
+                    <td>5,000 g</td>
+                  </tr>
+                  <tr>
+                    <td>Chickpeas</td>
+                    <td>3,000 g</td>
+                  </tr>
+                  <tr>
+                    <td>Tomato</td>
+                    <td>2,000 g</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <Link to="/assistant" className="service-question">
+              <MessageSquare size={21} aria-hidden="true" />
+              <span>
+                Have a question?<strong>Ask RestroPilot</strong>
+              </span>
+              <ArrowUpRight size={20} aria-hidden="true" />
+            </Link>
           </div>
         </section>
-
-        <section
-          className="landing-about public-container"
-          aria-labelledby="about-title"
-        >
-          <p className="public-eyebrow">WHAT WE ARE</p>
-          <h2 id="about-title">
-            A thoughtful co-pilot for the people behind the plates.
-          </h2>
-          <p>
-            RestroPilot is a capstone project built around the everyday
-            questions of restaurant owners and managers: What sold? What stock
-            do we have? What should we look at next?
-          </p>
-        </section>
-
         <section
           id="what-we-do"
-          className="landing-features public-container"
+          className="editorial-features public-container"
           aria-labelledby="features-title"
         >
-          <div className="landing-section-heading">
-            <div>
-              <p className="public-eyebrow">WHAT WE DO</p>
-              <h2 id="features-title">Bring the daily details together.</h2>
-            </div>
-            <p>One place to look. More context for your next decision.</p>
+          <div className="editorial-section-title">
+            <span className="editorial-kicker">
+              ONE WORKSPACE / THREE WAYS IN
+            </span>
+            <h2 id="features-title">Know where to look.</h2>
           </div>
-          <div className="landing-feature-grid">
-            {features.map(({ icon: Icon, title, description, label }) => (
-              <article className="landing-feature-card" key={title}>
-                <span className="landing-feature-icon">
-                  <Icon size={23} aria-hidden="true" />
-                </span>
-                <p className="public-eyebrow">{label}</p>
-                <h3>{title}</h3>
-                <p>{description}</p>
+          <div className="editorial-feature-list">
+            {[
+              {
+                number: '01',
+                title: 'Follow the service.',
+                text: 'Review completed sales for the dates you choose. Open individual orders to see saved items and captured prices.',
+                to: '/dashboard/live',
+                link: 'Sales & orders',
+              },
+              {
+                number: '02',
+                title: 'Understand the stock.',
+                text: 'Read saved balances, inspect recorded movements and waste, and compare a menu plan with the ingredients on hand.',
+                to: '/inventory/live',
+                link: 'Inventory workspace',
+              },
+              {
+                number: '03',
+                title: 'Ask. Then check.',
+                text: 'Ask about sales or saved stock and follow the evidence back to the records. Service availability determines what the Assistant can answer.',
+                to: '/assistant',
+                link: 'Meet the Assistant',
+              },
+            ].map((item) => (
+              <article key={item.number}>
+                <span>{item.number}</span>
+                <div>
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                  <Link to={item.to}>
+                    {item.link}
+                    <ArrowUpRight size={17} aria-hidden="true" />
+                  </Link>
+                </div>
               </article>
             ))}
           </div>
         </section>
-
         <section
           id="how-it-helps"
-          className="landing-help public-container"
+          className="editorial-principles public-container"
           aria-labelledby="help-title"
         >
           <div>
-            <p className="public-eyebrow">HOW WE HELP</p>
+            <span className="editorial-kicker">
+              BUILT FOR THE WORK BETWEEN SERVICES
+            </span>
             <h2 id="help-title">
-              From scattered information
+              Less piecing
               <br />
-              to a clearer next step.
+              things together.
             </h2>
             <p>
-              Designed to support your judgment, with the facts and context
-              close at hand.
+              RestroPilot is a capstone project connecting restaurant records
+              with useful, traceable answers.
             </p>
-            <span className="landing-help-mark" aria-hidden="true">
-              <Clock3 size={24} />
-              Less searching. More understanding.
-            </span>
           </div>
-          <ol className="landing-steps">
+          <ul>
             <li>
-              <span>01</span>
+              <Check size={18} aria-hidden="true" />
               <div>
-                <h3>See what happened</h3>
+                <strong>Keep the context.</strong>
                 <p>
-                  Start with sales for an explicit date range, instead of
-                  relying on a vague snapshot.
+                  Restaurant, dates, quantities and units stay close to the
+                  information you’re reviewing.
                 </p>
               </div>
             </li>
             <li>
-              <span>02</span>
+              <Check size={18} aria-hidden="true" />
               <div>
-                <h3>Understand what you have</h3>
+                <strong>Know what’s a record.</strong>
                 <p>
-                  Review ingredient balances and estimated needs before planning
-                  your next service.
+                  Live reads and illustrative demos are clearly labeled. Missing
+                  data stays missing.
                 </p>
               </div>
             </li>
             <li>
-              <span>03</span>
+              <Check size={18} aria-hidden="true" />
               <div>
-                <h3>Make an informed call</h3>
+                <strong>You make the call.</strong>
                 <p>
-                  Use the workspace and supporting evidence to guide decisions.
-                  You stay in control.
+                  Planning previews help you think ahead. They do not reserve
+                  stock or place supplier orders.
                 </p>
               </div>
             </li>
-          </ol>
+          </ul>
         </section>
-
-        <section
-          className="landing-invitation public-container"
-          aria-labelledby="invitation-title"
-        >
+        <section className="editorial-close public-container">
           <div>
-            <span className="landing-pill">
-              <Check size={14} aria-hidden="true" />
-              Ready to explore
-            </span>
-            <h2 id="invitation-title">
-              Take a look around your next workspace.
+            <span className="editorial-kicker">TAKE A LOOK INSIDE</span>
+            <h2>
+              Your next service,
+              <br />
+              <em>with a little more context.</em>
             </h2>
-            <p>
-              The demo is open to explore. Personal sign-in is being prepared.
-            </p>
-            <div className="landing-actions">
-              <Link to="/dashboard/demo" className="button primary">
-                Explore the demo <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-              <Link to="/login" className="button">
-                Go to sign in
-              </Link>
-            </div>
           </div>
-          <aside className="landing-preview-note">
-            <strong>What’s available in this preview</strong>
+          <div>
+            <Link to="/dashboard/demo" className="button primary">
+              Explore the demo <ArrowRight size={18} aria-hidden="true" />
+            </Link>
             <p>
-              The overview and several workspace screens use sample data. Live
-              sales and inventory need connected team services. The Assistant is
-              still being verified with those services.
+              Personal sign-in is being prepared.
+              <br />
+              Private restaurant access is not enabled yet.
             </p>
-            <p>
-              Personal accounts and private restaurant access are not enabled
-              yet.
-            </p>
-          </aside>
+            <Link to="/login" className="text-link">
+              Sign-in options <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
         </section>
       </main>
       <footer className="public-footer public-container">
         <Link to="/" className="public-brand">
           restropilot<span className="brand-dot">.</span>
         </Link>
-        <p>Built for the people behind every service.</p>
+        <p>A capstone project for restaurant operations.</p>
         <Link to="/login">Sign in</Link>
       </footer>
     </div>

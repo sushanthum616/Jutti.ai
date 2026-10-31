@@ -136,13 +136,13 @@ export default function AssistantPage() {
     }
   }
   return (
-    <>
+    <div className="assistant-workspace">
       <PageHeading
-        eyebrow="A THOUGHTFUL SECOND PAIR OF EYES"
-        title="Ask a question. Find your next step."
+        eyebrow="WORKSPACE / ASSISTANT"
+        title="Ask RestroPilot"
         description={
           isDemo
-            ? 'Bring your inventory, finances, and forecasts into one conversation.'
+            ? 'Explore scripted examples with supporting sample records.'
             : 'Ask about completed sales and saved ingredient stock. Review the evidence before acting.'
         }
         action={
@@ -197,11 +197,11 @@ export default function AssistantPage() {
                 <span className="welcome-spark">
                   <Sparkles size={30} />
                 </span>
-                <h2>What’s on your mind?</h2>
+                <h2>What would you like to check?</h2>
                 <p>
-                  Start with the big picture, or get into the details.
+                  Ask a specific question about sales or stock.
                   <br />
-                  Your next good decision is a question away.
+                  Include dates when you want a sales report.
                 </p>
                 <div className="prompt-cards">
                   {(isDemo
@@ -438,12 +438,8 @@ export default function AssistantPage() {
         </section>
         <aside className="assistant-sidebar">
           <div className="assistant-context">
-            <span className="eyebrow">CONNECTED EXPERTISE</span>
-            <h3>
-              {isDemo
-                ? 'One conversation. Three perspectives.'
-                : 'Live sales and saved stock.'}
-            </h3>
+            <span className="eyebrow">AVAILABLE CONTEXT</span>
+            <h3>{isDemo ? 'Sample topics' : 'Live sales and saved stock.'}</h3>
             {(isDemo
               ? [
                   {
@@ -488,7 +484,7 @@ export default function AssistantPage() {
           </div>
           <div className="assistant-note">
             <MessageSquare size={20} />
-            <h3>You stay in control.</h3>
+            <h3>Read the source.</h3>
             <p>
               {isDemo
                 ? 'The assistant recommends. You review the evidence and decide what happens next.'
@@ -574,6 +570,6 @@ export default function AssistantPage() {
           </form>
         </Modal>
       )}
-    </>
+    </div>
   );
 }

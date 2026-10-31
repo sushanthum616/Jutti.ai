@@ -12,7 +12,7 @@ test('visitors can learn about RestroPilot, inspect sign-in availability and ent
   });
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Less guesswork.More good service.',
+    'A good servicestarts behindthe scenes.',
   );
   await page
     .getByRole('navigation', { name: 'About RestroPilot' })
@@ -20,7 +20,7 @@ test('visitors can learn about RestroPilot, inspect sign-in availability and ent
     .click();
   await expect(page).toHaveURL(/\/#what-we-do$/);
   await expect(
-    page.getByRole('heading', { name: 'Bring the daily details together.' }),
+    page.getByRole('heading', { name: 'Know where to look.' }),
   ).toBeInViewport();
   await page
     .getByRole('navigation', { name: 'About RestroPilot' })
