@@ -49,6 +49,23 @@ describe('Separate agent boundary', () => {
     expect(isDemo).toBe(true);
     expect(isAgentDemo).toBe(false);
   });
+  it('accepts a whole response with both sales and live stock evidence', async () => {
+    const mixed = {
+      ...answer,
+      evidence: [
+        ...answer.evidence,
+        {
+          tool: 'get_stock_levels',
+          label: 'Rice · on hand',
+          value: '5,000 grams',
+          href: '/inventory/live',
+        },
+      ],
+    };
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(mixed)));
+    const { askAssistant } = await import('../src/features/assistant/api');
+    expect(await askAssistant('Sales and rice stock?')).toEqual(mixed);
+  });
   it('uses the separate configured agent base and keeps decision requests on the backend', async () => {
     vi.stubEnv('VITE_AGENT_BASE_URL', 'http://agent.example:8001/api/v1/');
     const fetchMock = vi
@@ -174,6 +191,8 @@ describe('Evidence route allowlist', () => {
   it.each([
     '/dashboard/live',
     '/dashboard/live?start_date=2026-01-15',
+    '/inventory/live',
+    '/inventory/live?ingredient_id=1',
     '/finance',
     '/inventory?status=attention',
   ])('accepts %s', (href) => {
@@ -191,6 +210,12 @@ describe('Evidence route allowlist', () => {
     '/dashboard/live#bad',
     '/dashboard\\live',
     '/dashboard%2flive',
+    '/inventory/lively',
+    '/inventory/live/other',
+    '/inventory/live/../orders',
+    '/inventory/live#bad',
+    '/inventory%2flive',
+    '/inventory\\live',
   ])('rejects %s', (href) => {
     expect(
       evidenceSchema.safeParse({ ...answer.evidence[0], href }).success,

@@ -3,6 +3,45 @@
 Date: October 7, 2026. Branch: `feature/agent-dashboard-evidence`.
 Base: `main` at `3a6909a`, after pulling the merged dashboard theme work.
 
+## October 31 — stock evidence frontend dependency for PR #112
+
+Branch: `fix/frontend-stock-evidence-link`, based on main `3521507`.
+The frontend now permits the exact `/inventory/live` route (and the existing
+query-string suffix form) in `internalHref`. Legacy routes remain accepted for
+compatibility. External URLs, lookalike paths, nested paths, path traversal,
+fragments and encoded/backslash route variants remain rejected.
+
+The final pattern is:
+
+```regex
+^/(?:inventory|finance|forecast|menu|orders|dashboard/live|inventory/live)?(?:\?[^#]*)?$
+```
+
+It exactly matches PR #112's `agents/tests/test_api.py` mirror on the fetched
+`origin/fix/stock-evidence-live-link`, after removing JavaScript slash escaping.
+No agent files were edited. This frontend fix must merge before #112; neither
+PR is merged by this task.
+
+Validation: the new tests first failed for both stock route forms and a mixed
+sales/stock response. After the fix, 39 focused agent API/contract tests and
+12 desktop/mobile Assistant browser checks passed. TypeScript, ESLint,
+formatting and production build passed. Browser coverage includes existing
+unavailable-service, timeout, cancellation and retry behavior.
+
+The new controlled-response regression selects restaurant 1, renders an
+Assistant Rice card, clicks `/inventory/live`, retains restaurant 1 and requests
+its ingredient/inventory endpoints. The fixture's `5000.0000` grams renders as
+`5000.00` grams under the existing two-decimal display rule. Demo Mozzarella is
+absent. This confirms frontend behavior, not live database/model evidence.
+
+**Remaining paired check:** no services were listening locally on 8000/8001
+at preflight. Ronish must run his updated agent with the approved backend and
+this frontend, confirm their configured restaurant matches, then record actual
+backend Rice quantity/unit, agent tool result/evidence URL, browser selection
+and inventory row, service revisions, and unavailable/timeout observations.
+Use an existing approved environment; no seed/import/migration is authorized.
+Overall paired acceptance remains open until that evidence is recorded.
+
 ## October 10 continuation — PR #88
 
 The existing branch was synchronized with `origin/main` at `f817bd7` in merge
