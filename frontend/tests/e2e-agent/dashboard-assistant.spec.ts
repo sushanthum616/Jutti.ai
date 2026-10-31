@@ -247,3 +247,82 @@ test('cancelling a suggested question preserves it and does not invent evidence'
   ).toBeEnabled();
   await expect(page.locator('.evidence-block')).toHaveCount(0);
 });
+
+test('stock evidence opens live inventory and retains the selected restaurant', async ({
+  page,
+  isMobile,
+}) => {
+  const reads: string[] = [];
+  await page.route(`${backend}/restaurants/1/ingredients`, (route) => {
+    reads.push(route.request().url());
+    return route.fulfill({
+      json: [
+        {
+          id: 1,
+          restaurant_id: 1,
+          name: 'Rice',
+          unit: 'grams',
+          unit_cost: '0.0030',
+          is_active: true,
+        },
+      ],
+    });
+  });
+  await page.route(`${backend}/restaurants/1/inventory`, (route) => {
+    reads.push(route.request().url());
+    return route.fulfill({
+      json: [
+        {
+          id: 1,
+          restaurant_id: 1,
+          ingredient_id: 1,
+          quantity_on_hand: '5000.0000',
+          updated_at: '2026-01-15T18:00:00Z',
+        },
+      ],
+    });
+  });
+  await page.route(agent, (route) =>
+    route.fulfill({
+      json: {
+        ...answer,
+        answer: 'Rice on hand is 5,000 grams.',
+        evidence: [
+          {
+            tool: 'get_stock_levels',
+            label: 'Rice · on hand',
+            value: '5,000 grams',
+            href: '/inventory/live',
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto('/dashboard/live');
+  await page
+    .getByRole('combobox', { name: 'Restaurant', exact: true })
+    .selectOption('1');
+  await openAssistant(page, isMobile);
+  await page
+    .getByRole('textbox', { name: 'Your question' })
+    .fill('How much rice is on hand?');
+  await page
+    .getByRole('button', { name: 'Send question', exact: true })
+    .click();
+  await expect(
+    page.getByText('Rice on hand is 5,000 grams.', { exact: true }),
+  ).toBeVisible();
+  const stockLink = page.getByRole('link', { name: /Rice · on hand/ });
+  await expect(stockLink).toHaveAttribute('href', '/inventory/live');
+  await stockLink.click();
+  await expect(page).toHaveURL(/\/inventory\/live$/);
+  await expect(
+    page.getByRole('combobox', { name: 'Restaurant', exact: true }),
+  ).toHaveValue('1');
+  const rice = page.getByRole('row').filter({ hasText: 'Rice' });
+  await expect(rice).toContainText('5000.00');
+  await expect(rice).toContainText('grams');
+  await expect(page.getByText('Mozzarella', { exact: true })).toHaveCount(0);
+  expect(reads).toContain(`${backend}/restaurants/1/inventory`);
+  expect(reads).toContain(`${backend}/restaurants/1/ingredients`);
+});

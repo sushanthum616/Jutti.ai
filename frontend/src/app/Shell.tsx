@@ -28,7 +28,8 @@ import { useRestaurant } from './restaurantContext';
 const navigation = [
   { to: '/dashboard/live', label: 'Live dashboard', icon: LayoutDashboard },
   { to: '/dashboard/demo', label: 'Overview demo', icon: LayoutDashboard },
-  { to: '/orders', label: 'Sales & orders', icon: ShoppingBag },
+  { to: '/orders/live', label: 'Live orders', icon: ShoppingBag },
+  { to: '/orders', label: 'Orders demo', icon: ShoppingBag },
   { to: '/inventory/live', label: 'Live inventory', icon: Package },
   { to: '/inventory/shortages', label: 'Shortage preview', icon: BarChart3 },
   { to: '/inventory/consumption', label: 'Estimated usage', icon: BarChart3 },
@@ -59,6 +60,7 @@ export default function Shell() {
   const { restaurant } = useRestaurant();
   const liveAssistant = location.pathname === '/assistant' && !isAgentDemo;
   const liveView = [
+    '/orders/live',
     '/dashboard/live',
     '/inventory/live',
     '/inventory/consumption',
@@ -137,22 +139,53 @@ export default function Shell() {
         </div>
         <span className="workspace-dot" />
       </div>
-      <p className="nav-label">WORKSPACE</p>
       <nav aria-label="Main navigation">
-        {navigation.map((n) => (
-          <NavLink
-            end
-            to={n.to}
-            key={n.to}
-            onClick={() => setMobile(false)}
-            className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-          >
-            <n.icon size={18} />
-            <span>{n.label}</span>
-            {n.to === '/inventory' && isDemo && (
-              <span className="nav-count">3</span>
-            )}
-          </NavLink>
+        {[
+          {
+            label: 'LIVE OPERATIONS',
+            items: navigation.filter((n) =>
+              [
+                '/dashboard/live',
+                '/orders/live',
+                '/inventory/live',
+                '/inventory/shortages',
+                '/inventory/consumption',
+              ].includes(n.to),
+            ),
+          },
+          {
+            label: 'EXPLORATION & DEMOS',
+            items: navigation.filter(
+              (n) =>
+                ![
+                  '/dashboard/live',
+                  '/inventory/live',
+                  '/inventory/shortages',
+                  '/inventory/consumption',
+                ].includes(n.to),
+            ),
+          },
+        ].map(({ label, items }) => (
+          <div className="workspace-nav-group" key={label}>
+            <p className="nav-label">{label}</p>
+            {items.map((n) => (
+              <NavLink
+                end
+                to={n.to}
+                key={n.to}
+                onClick={() => setMobile(false)}
+                className={({ isActive }) =>
+                  `nav-link ${isActive ? 'active' : ''}`
+                }
+              >
+                <n.icon size={18} />
+                <span>{n.label}</span>
+                {n.to === '/inventory' && isDemo && (
+                  <span className="nav-count">3</span>
+                )}
+              </NavLink>
+            ))}
+          </div>
         ))}
       </nav>
       <p className="nav-label intelligence-label">INTELLIGENCE</p>

@@ -1,7 +1,17 @@
 import { useCallback, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { RefreshCw } from 'lucide-react';
-import { Badge, PageHeading, Panel, ResourceState } from '../../components/UI';
+import {
+  RefreshCw,
+  Package,
+  ClipboardList,
+  Scale,
+  CalendarDays,
+  ReceiptText,
+  UtensilsCrossed,
+  ArrowRight,
+} from 'lucide-react';
+import './dashboard.css';
+import { Badge, Panel, ResourceState } from '../../components/UI';
 import { useRestaurant } from '../../app/restaurantContext';
 import { useResource } from '../../hooks/useResource';
 import { getRestaurants, type Restaurant } from '../connection/api';
@@ -21,6 +31,7 @@ function SummaryResult({ id, period }: { id: number; period: SummaryPeriod }) {
   const { data, loading, error, retry } = useResource(loader);
   return (
     <Panel
+      className="dashboard-results"
       title="Completed sales"
       action={
         <button className="button small" onClick={retry} disabled={loading}>
@@ -43,21 +54,28 @@ function SummaryResult({ id, period }: { id: number; period: SummaryPeriod }) {
               </p>
             )}
           <div className="live-summary-metrics">
-            <article className="metric" aria-label="Completed orders">
-              <h3 className="metric-label">Completed orders</h3>
-              <p className="live-summary-value">
-                {String(data.completed_order_count)}
-              </p>
-              <p>Orders completed during this period.</p>
-            </article>
             <article className="metric" aria-label="Recorded sales revenue">
+              <span className="dashboard-metric-kicker">SALES SNAPSHOT</span>
               <h3 className="metric-label">Recorded sales revenue</h3>
               <p className="live-summary-value">
                 {data.currency} {data.sales_revenue}
               </p>
               <p>Subtotal using the prices saved on each completed order.</p>
             </article>
+            <article className="metric" aria-label="Completed orders">
+              <span className="dashboard-metric-icon">
+                <ReceiptText size={24} aria-hidden="true" />
+              </span>
+              <h3 className="metric-label">Completed orders</h3>
+              <p className="live-summary-value">
+                {String(data.completed_order_count)}
+              </p>
+              <p>Orders completed during this period.</p>
+            </article>
           </div>
+          <Link className="dashboard-orders-link" to="/orders/live">
+            Explore live orders <ArrowRight size={18} aria-hidden="true" />
+          </Link>
         </>
       )}
     </Panel>
@@ -88,7 +106,8 @@ function ReportingForm({ restaurant }: { restaurant: Restaurant }) {
   return (
     <>
       <Panel
-        title="Reporting dates"
+        className="dashboard-dates"
+        title="02 · Reporting dates"
         subtitle={`Calendar dates in ${restaurant.timezone}. Both endpoints are included.`}
       >
         <form className="live-summary-form" onSubmit={submit}>
@@ -138,7 +157,25 @@ function ReportingForm({ restaurant }: { restaurant: Restaurant }) {
           dates clears the previous result until you load the new period.
         </p>
       </Panel>
-      {period && <SummaryResult id={restaurant.id} period={period} />}
+      {period ? (
+        <SummaryResult id={restaurant.id} period={period} />
+      ) : (
+        <section className="dashboard-ready" aria-label="Report guidance">
+          <div className="dashboard-report-art" aria-hidden="true">
+            <CalendarDays size={42} />
+            <span />
+            <span />
+            <span />
+          </div>
+          <div>
+            <h2>Your records, in focus.</h2>
+            <p>
+              Choose a start and end date, then load your summary. Recorded
+              sales and completed orders will appear here.
+            </p>
+          </div>
+        </section>
+      )}
     </>
   );
 }
@@ -148,62 +185,151 @@ export default function LiveDashboardPage() {
   const { data, loading, error, retry } = useResource(getRestaurants);
   const selected = data?.find((r) => r.id === restaurant?.id) ?? null;
   return (
-    <>
-      <PageHeading
-        eyebrow="RECORDED SALES"
-        title="Your live sales summary."
-        description="Review completed orders and recorded sales for a restaurant and an explicit date range."
-        action={<Badge tone="neutral">Read-only</Badge>}
-      />
-      <Panel
-        title="Restaurant"
-        action={
-          <button className="button small" onClick={retry} disabled={loading}>
-            <RefreshCw size={14} />
-            Refresh restaurants
-          </button>
-        }
-      >
-        <ResourceState
-          {...{ loading, error, retry }}
-          empty={data?.length === 0}
-          emptyTitle="No restaurants yet"
-          emptyDescription="Choose a configured backend with restaurant records to begin."
-        />
-        {data && data.length > 0 && (
-          <div className="table-toolbar filter-controls">
-            <label className="live-restaurant-picker">
-              Restaurant
-              <select
-                aria-label="Restaurant"
-                value={selected?.id ?? ''}
-                onChange={(e) =>
-                  selectRestaurant(
-                    data.find((r) => String(r.id) === e.target.value) ?? null,
-                  )
-                }
-              >
-                <option value="">Choose a restaurant</option>
-                {data.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name} (#{r.id})
-                  </option>
-                ))}
-              </select>
-            </label>
-            <span className="muted">
-              {selected && `${selected.currency} · ${selected.timezone}`}
+    <div className="operations-dashboard">
+      <header className="dashboard-masthead">
+        <div>
+          <span className="eyebrow">THE RESTAURANT WORKSPACE</span>
+          <h1>
+            Your service.
+            <br />
+            <span>All in perspective.</span>
+          </h1>
+          <p>From the orders you served to the ingredients you need next.</p>
+        </div>
+        <div className="dashboard-masthead-aside">
+          <span className="dashboard-emblem" aria-hidden="true">
+            <UtensilsCrossed size={40} />
+          </span>
+          <Badge tone="neutral">Read-only</Badge>
+          <span>Recorded facts. Clear decisions.</span>
+        </div>
+      </header>
+      <div className="dashboard-report-grid">
+        <div className="dashboard-report-label">
+          <span className="eyebrow">01 / YOUR REPORT</span>
+          <span>Choose the place. Set the period.</span>
+        </div>
+        <Panel
+          className="dashboard-restaurant"
+          title="01 · Restaurant"
+          action={
+            <button className="button small" onClick={retry} disabled={loading}>
+              <RefreshCw size={14} />
+              Refresh restaurants
+            </button>
+          }
+        >
+          <ResourceState
+            {...{ loading, error, retry }}
+            empty={data?.length === 0}
+            emptyTitle="No restaurants yet"
+            emptyDescription="Choose a configured backend with restaurant records to begin."
+          />
+          {data && data.length > 0 && (
+            <div className="table-toolbar filter-controls">
+              <label className="live-restaurant-picker">
+                Restaurant
+                <select
+                  aria-label="Restaurant"
+                  value={selected?.id ?? ''}
+                  onChange={(e) =>
+                    selectRestaurant(
+                      data.find((r) => String(r.id) === e.target.value) ?? null,
+                    )
+                  }
+                >
+                  <option value="">Choose a restaurant</option>
+                  {data.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.name} (#{r.id})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <span className="muted">
+                {selected && `${selected.currency} · ${selected.timezone}`}
+              </span>
+            </div>
+          )}
+          {data && restaurant && !selected && (
+            <p className="info-box">
+              The previous restaurant is no longer in the returned list. Choose
+              another restaurant.
+            </p>
+          )}
+        </Panel>
+        {selected ? (
+          <ReportingForm key={selected.id} restaurant={selected} />
+        ) : (
+          <section className="dashboard-welcome" aria-label="Getting started">
+            <div className="dashboard-report-art" aria-hidden="true">
+              <UtensilsCrossed size={42} />
+              <span />
+              <span />
+              <span />
+            </div>
+            <span className="eyebrow">YOUR REPORT STARTS HERE</span>
+            <h2>
+              One restaurant.
+              <br />A shared view of the facts.
+            </h2>
+            <p>
+              Select a restaurant to choose your reporting dates. Nothing is
+              loaded from a default or sample restaurant.
+            </p>
+            <span className="dashboard-step">
+              01 Select restaurant <span aria-hidden="true">→</span> 02 Choose
+              dates
             </span>
+          </section>
+        )}
+      </div>
+      <section
+        className="dashboard-tools"
+        aria-labelledby="dashboard-tools-heading"
+      >
+        <div className="dashboard-section-heading">
+          <div>
+            <span className="eyebrow">02 / PLAN YOUR NEXT MOVE</span>
+            <h2 id="dashboard-tools-heading">From sales to stock.</h2>
           </div>
-        )}
-        {data && restaurant && !selected && (
-          <p className="info-box">
-            The previous restaurant is no longer in the returned list. Choose
-            another restaurant.
-          </p>
-        )}
-      </Panel>
-      {selected && <ReportingForm key={selected.id} restaurant={selected} />}
+          <p>Read-only tools for your next decision.</p>
+        </div>
+        <div className="dashboard-tool-grid">
+          {[
+            {
+              to: '/inventory/live',
+              title: 'Saved inventory',
+              text: 'See recorded balances, units and stock timestamps.',
+              Icon: Package,
+            },
+            {
+              to: '/inventory/consumption',
+              title: 'Estimated usage',
+              text: 'Trace completed orders to ingredient needs using current recipes.',
+              Icon: ClipboardList,
+            },
+            {
+              to: '/inventory/shortages',
+              title: 'Shortage preview',
+              text: 'Compare a manual order plan with saved stock.',
+              Icon: Scale,
+            },
+          ].map(({ to, title, text, Icon }, index) => (
+            <Link className="dashboard-tool" to={to} key={to}>
+              <div className="dashboard-tool-top">
+                <span className="dashboard-tool-number">0{index + 1}</span>
+                <Icon size={32} aria-hidden="true" />
+              </div>
+              <h3>{title}</h3>
+              <p>{text}</p>
+              <span className="dashboard-tool-action">
+                Explore tool <ArrowRight size={18} aria-hidden="true" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
       <p className="connection-note">
         This summary does not include profit, costs, refunds, taxes, trends or
         payment reconciliation.{' '}
@@ -216,6 +342,6 @@ export default function LiveDashboardPage() {
         </Link>
         .
       </p>
-    </>
+    </div>
   );
 }

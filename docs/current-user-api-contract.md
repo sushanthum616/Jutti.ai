@@ -2,11 +2,18 @@
 
 Status: **The team approved the core current-user contract: endpoint, backend
 Cognito access-token transport, response, role eligibility and errors.**
-The offline verifier, injected key-provider foundation and internal PostgreSQL
-context resolver are implemented and verified. HTTP implementation,
-provisioning, real provider configuration and public rollout remain later gates.
-No AWS resource creation is authorized.
-Prepared October 10, 2026 against main `d246404`.
+The verifier, issuer-pinned provider/fetcher, runtime factory, explicit JSON
+configuration loader and internal PostgreSQL context resolver are implemented.
+The read-only HTTP boundary is implemented and verified with synthetic signed
+credentials and PostgreSQL. Default application startup does not load or inject
+authentication components; live provider, provisioning, browser and public rollout
+acceptance remain separate gates. This document authorizes no AWS changes.
+Originally prepared October 10, 2026 against main `d246404`.
+Updated October 29, 2026 against main `5b05161`, after PRs #135 and #136.
+
+Sections 10–12 retain dated historical evidence. Their absence statements and
+earlier test counts do not describe the current HTTP implementation.
+See the [current verification and team handoff](current-user-api-handoff.md).
 Milestone **#2A — Inventory Intelligence**, project stage **Week 5**.
 Initial proposal branch: `docs/current-user-api-contract`.
 Offline implementation branch: `feature/cognito-token-verifier`, based on
@@ -14,15 +21,16 @@ main `8e69341` after PR #108 merged and the core contract was explicitly approve
 
 ## 1. Why this task comes now
 
-The internal inventory backend and its local read checkpoint are verified. The
-merged frontend sign-in preview needs an agreed user/restaurant context before
-real authentication can be implemented. This proposal supplies that small interface;
-it does not reorder milestones, resume deferred consumer acceptance, switch data
-or expand internal cancellation behavior.
+The internal inventory backend and its local read checkpoint are verified.
+The merged current-user HTTP boundary now supplies the approved compact
+user/restaurant interface when trusted components are explicitly injected.
+This update records actual behavior and remaining integration gates; it does not
+reorder milestones, resume deferred consumer acceptance, switch data or expand
+internal cancellation behavior.
 
-Acceptance for this documentation task: trace the response to existing models,
-separate approved architecture from proposed choices, define fail-closed identity
-resolution and test cases, and record every decision needed before implementation.
+The current-user response is a database snapshot, not a resource authorization
+grant. No new implementation or live-authentication approval follows from this
+documentation update.
 
 ## 2. Approved architecture and actual implementation
 
@@ -40,13 +48,19 @@ models. Links are unique by exact `(issuer, subject)` and by User, including dis
 links. They default to `disabled`, lifecycle version `1`. The identity-create helper
 compares saved evidence only; it does not provision, activate or authenticate users.
 
-There is **no current-user endpoint, live Cognito key provider, authenticated
-request principal or working provisioning/activation service**. The separately
-authorized offline verifier and internal context resolver are described below.
-The merged [offline key-provider foundation](cognito-key-provider-design.md#8-implemented-offline-foundation-and-handoff)
-also exists; these helpers do not create a usable authenticated HTTP boundary.
-Existing restaurant POST/PATCH/DELETE routes are unauthenticated. The disabled sign-in UI does not protect APIs. Internal
-owner/manager actor checks are not HTTP authentication.
+The [current-user HTTP boundary](../backend/app/api/auth.py) is implemented.
+The [app factory](../backend/app/main.py) accepts trusted `auth_runtime` and
+`auth_session_factory` inputs, but the exported `app = create_app()` supplies
+neither. The [JSON loader](../backend/app/core/cognito_runtime_config.py) and
+[runtime factory](../backend/app/core/cognito_runtime.py) exist separately;
+startup does not discover configuration or call them automatically.
+Live Cognito acceptance and working real-user provisioning/activation are not
+established.
+
+Existing restaurant POST/PATCH/DELETE routes remain unauthenticated. Public-write
+rollout is blocked by policy; these routes were not technically disabled by the
+current-user work. A sign-in preview or fictional local account demo does not
+protect APIs. Internal owner/manager actor checks are not HTTP authentication.
 
 Historical linkage/authorization inventories predate the persisted models. Their
 old absence claims are not current status; their unrelated pending decisions are
@@ -56,8 +70,9 @@ source for administrator enrollment and later operational controls.
 ## 3. Approved endpoint and response contract
 
 The approved endpoint is **GET `/api/v1/auth/me`**, a read-only context/bootstrap
-interface. It is not yet implemented.
-It creates no session, issues no token and mutates no account, link or data.
+interface, implemented in PR #135 and verified against PostgreSQL in PR #136.
+It creates no browser/login session, issues no token and mutates no account,
+link or data. A dedicated SQLAlchemy read Session is used per verified request.
 
 Approved backend credential: one `Authorization: Bearer` **Cognito end-user
 access token**. Browser storage, refresh and session lifecycle remain pending.
@@ -95,13 +110,15 @@ membership table or picker permission is not introduced.
 
 The approved `/me` eligibility allowlist is exact `owner`, `manager`, `staff`.
 The User model currently has an unconstrained role string; this is
-not an existing database enum or permission matrix. Unknown roles would be denied;
+not an existing database enum or permission matrix. Valid unsupported roles are denied;
 do not normalize case/whitespace or grant staff data/write access by implication.
 
 ## 4. Credential verification contract
 
-The offline component implements a bounded portion of this contract; real issuer,
-client, key-provider and deployment policies remain unconfigured.
+The verifier and runtime components implement signature/claim checks and bounded,
+issuer-pinned key retrieval. The default application selects no live deployment
+profile and provides no real-provider acceptance evidence. Configuration loading
+and runtime construction remain explicit caller operations.
 Provider verification requirements follow
 [AWS JWT verification guidance](https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-tokens-verifying-a-jwt.html):
 
@@ -133,8 +150,8 @@ Do not use client claims to invent a PostgreSQL user.
 
 ## 5. Implemented internal PostgreSQL context resolution
 
-The internal resolver is implemented; HTTP wiring is not. After credential
-verification, use the verified exact `(issuer, subject)` only.
+The HTTP boundary verifies the credential before creating a read Session and
+calling the internal resolver. Only the verified exact `(issuer, subject)` is used.
 Resolve link, User and the User's current Restaurant in **one coherent read snapshot**:
 
 1. Find exactly one stored identity link; preserve inactive/disabled facts for
@@ -148,16 +165,19 @@ Resolve link, User and the User's current Restaurant in **one coherent read snap
 
 Missing/disabled linkage, inactive User and valid unsupported roles receive the
 same generic internal denial. Corrupt/ambiguous relationships are inconsistent
-context failures, not successful absence or permission fallback. HTTP mapping is
-a later boundary. The internal lookup requires a newly created dedicated
-Engine-backed SQLAlchemy
-Session, with no existing transaction or pending new/dirty/deleted state. External
+context failures, not successful absence or permission fallback. The HTTP mapping
+is implemented as described in section 6. The internal lookup requires a newly
+created dedicated Engine-backed SQLAlchemy Session, with no existing transaction or pending new/dirty/deleted state. External
 Connection bindings are rejected; the effective Engine is pinned without opening
-a connection during validation. Runtime checks cannot prove complete Session
-history.
+a connection during validation.
 One scalar outer-joined SELECT is consumed fully inside `no_autoflush`, without
 ORM cache loading. No mutation or transaction management belongs to the resolver;
-the caller owns commit/rollback/close and the read transaction left by the SELECT.
+the caller owns the read transaction and Session lifetime. The HTTP caller
+revalidates and serializes the response, then rolls back and closes the accepted
+Session without committing. Verification, resolution, serialization and Session
+cleanup run on one worker thread. Runtime checks cannot prove Session history:
+the trusted factory must create a new dedicated Session every time. Invalid
+factory results are left untouched because they may contain borrowed work.
 Do not cache database roles, membership or active state across requests.
 
 This response is context at the lookup snapshot, not a durable permission grant.
@@ -172,18 +192,31 @@ this endpoint. Do not activate a link by direct SQL to manufacture acceptance.
 
 ## 6. Approved error contract, privacy and availability
 
-The team approved these outcomes for the future endpoint; they are **not yet
-implemented HTTP guarantees**:
+These generic outcomes are implemented for the controlled GET boundary:
 
 | Condition | HTTP | Approved generic detail |
 | --- | ---: | --- |
 | Missing/malformed credential, bad signature, wrong issuer/client/audience/purpose, expiry or disallowed machine credential | 401 | Authentication required. |
 | Verified identity with no usable local mapping, disabled link, inactive User or unsupported role | 403 | Access denied. |
-| Identity store outage, unavailable required verification keys/status check or missing rollout prerequisites | 503 | Authentication service unavailable. |
+| Missing runtime/factory, unavailable verification keys/service, Session-factory/store outage or ordinary Session-cleanup failure | 503 | Authentication service unavailable. |
 | Corrupt/ambiguous stored identity or invalid required response context | 500 | Unable to resolve account context. |
 | Unsupported input after identity checks | 422 | Unsupported request input. |
 
-The approved Bearer contract includes its authentication challenge on 401.
+401 includes `WWW-Authenticate: Bearer`. Controlled success and error responses
+include `Cache-Control: no-store`. With default `app = create_app()`, missing or
+malformed credentials return 401; a syntactically accepted Bearer credential
+returns 503 because trusted auth components are absent, without a database lookup.
+
+Invalid verifier results, unsupported Session bindings/state, response validation
+or serialization faults and unexpected ordinary internal errors return sanitized
+500 responses. Cleanup failure can supersede a prepared result with 503.
+Process-control exceptions are preserved after cleanup attempts; they are not
+converted into ordinary HTTP success/error guarantees.
+
+Query/body rejection occurs only after successful credential and context checks,
+including Session cleanup. A denial or unavailability takes precedence over 422.
+The body stream is checked without buffering the whole body and stops at the first
+nonempty chunk.
 Do not expose account existence, role, restaurant, provider claims or detailed
 token failures in error bodies. A verified subject with no mapping is not 404
 and does not trigger auto-enrollment.
@@ -221,11 +254,11 @@ not proof of Cognito revocation or cancellation of in-flight requests. Team poli
 must explicitly select token lifetime, logout/offboarding behavior and any
 revocation-aware mechanism. No instantaneous global logout is claimed.
 
-## 8. Decisions required before implementation
+## 8. Remaining integration and rollout decisions
 
 | Decision | Review owner / boundary |
 | --- | --- |
-| Endpoint, exact response/errors and `/me` role eligibility | Approved core contract; implement only in a later authorized HTTP slice, with no inferred resource permissions |
+| Endpoint, exact response/errors and `/me` role eligibility | Implemented and verified with synthetic credentials; no inferred resource permissions |
 | Cognito environment, trusted issuer/key location and interactive client allowlist | Team AWS owner + backend; no resources are created by approval of this document |
 | Offline verification library and local limits | Authorized first slice: PyJWT crypto pin, bounded token/header/key ID and clock tolerance; not a production client configuration |
 | Production resource/scopes and live key rotation | Backend + team; explicit accepted mode and refresh/network policy, no broad token acceptance |
@@ -238,39 +271,43 @@ revocation-aware mechanism. No instantaneous global logout is claimed.
 No schema change is presently indicated for this response. The offline verifier
 and its pinned dependency were separately authorized. The internal PostgreSQL
 lookup and its isolated synthetic verification were subsequently authorized and
-completed. Live configuration/key retrieval, HTTP boundary, new controlled
-identity fixtures and
-provisioning prerequisites still require their own authorization.
+completed. The HTTP boundary and CI-only synthetic HTTP/PostgreSQL verification
+were subsequently authorized and merged. Live configuration/application wiring,
+real provider verification, real identity onboarding/activation and rollout still
+need their separately approved scope and prerequisites.
 This documentation update creates no test user, identity link, account or role.
 The prior disposable fixture scope is recorded in section 12.
 
-## 9. Future end-to-end acceptance — not yet established
+## 9. Verified boundary versus remaining end-to-end acceptance
 
-Internal verifier/resolver coverage is recorded below. Later HTTP/provider/browser
-tests must establish:
+Merged synthetic HTTP tests and CI PostgreSQL tests establish:
 
-- Valid interactive user token plus approved active mapping returns exact database
-  context; token groups/role/email/custom IDs cannot override it.
-- Missing, tampered, expired, wrong issuer/client/purpose/algorithm and unsupported
-  audience/scope credentials fail; M2M tokens and UUID-based user guessing fail.
-- Key rotation, unknown keys, verifier outages, bounded refresh and missing config
-  fail closed with the approved invalid-versus-unavailable distinction.
-- Disabled/unmapped identity, inactive User, unknown role and corrupt/ambiguous
-  records fail without side effects or account disclosure.
-- Same subject in another issuer cannot resolve this User; changed role/membership
-  or activity is reread on later requests; response snapshot limits are explicit.
-- Success/failure have no-store headers and sanitized errors/logs; unsupported
-  input cannot choose user, role or restaurant or leak submitted credentials.
-- Lookup performs no writes/flush/provisioning; controlled database snapshots and
-  sequences remain unchanged. Existing internal lifecycle tests remain valid.
-- Separately approved two-user/two-restaurant fixtures demonstrate actual resource
-  isolation on every rolled-out API, including direct URL/body tampering.
-- Browser restoration/expiry/logout/context switches clear prior data; agent facts
-  and evidence retain the same authorized restaurant under the approved mechanism.
+- Signed credentials resolve exact database context; invalid credentials fail
+  before Session creation. Mapping denial and corrupt context fail safely.
+- Current role, restaurant membership, link state and activity are reread across
+  requests. A signed credential for another issuer cannot select this mapping.
+- Controlled responses have no-store headers and the 401 Bearer challenge.
+  Query/body inputs cannot choose identity, role or restaurant.
+- Real PostgreSQL requests issue one lookup SELECT after verification (zero for
+  rejected credentials), preserve rows/sequences and release their read Sessions.
+  Fault-injection tests separately cover cleanup, outage and process-control paths.
 
-New fixtures, Cognito access and live user activation require separate authorization.
-The completed disposable fixture approval is not a standing grant.
-Unit mocks alone will not establish live provider or browser acceptance.
+Still unverified as a live integrated product:
+
+- Approved deployment inputs and application lifecycle/readiness wiring, followed
+  by real fixed-endpoint Cognito verification and rotation/availability evidence.
+- Restricted, audited real identity linkage and activation. Synthetic active links
+  in a disposable CI database are not operational provisioning.
+- Browser sign-in, restoration, expiry, refresh, logout and scoped-data clearing,
+  plus separately approved authenticated CORS and callback/logout URLs.
+- Resource-by-resource authorization and read privacy, including existing
+  restaurant mutations; approved two-user/two-restaurant isolation evidence.
+- End-user identity propagation and restaurant scope in the separate agent service.
+
+New live fixtures, Cognito access and real user activation require separate
+authorization. CI fixture approval is not a standing grant to touch development
+data, activate users or roll out public writes. These results do not prove live
+provider/browser acceptance.
 
 ## 10. Historical proposal verification
 
@@ -391,47 +428,52 @@ verification received separate explicit owner approvals.
 
 ## 13. Task result, remaining gates and next step
 
-**Task result:** record the merged, verified credential/context foundations without
-changing behavior or approvals. The separately approved one-line frontend demo
-browser-test correction in PR #109 preserved its assertion and application behavior;
-the verifier implementation inventory above describes its original commit scope.
+**Current result:** PR #135 implemented the explicitly injected read-only HTTP
+boundary. PR #136 added CI-only signed HTTP/PostgreSQL acceptance tests. Both are
+merged into main `5b05161`. See the
+[verification and team handoff](current-user-api-handoff.md) for supported
+behavior, test boundaries and owner dependencies.
 
-**Stage progress:** Week 5 has verified internal identity/context and offline
-key-provider foundations (PR #115), plus the separately approved, unwired HTTPX
-fetcher. It is tested only with injected responses; live retrieval remains unverified.
-There is still no `/api/v1/auth/me` route, configured live key provider,
-authenticated request principal or real-user provisioning/activation path. HTTP no-store, challenges and
-error mapping remain approved requirements, not implemented guarantees.
+**Latest verified code checkpoint — October 28, 2026:**
 
-**Milestone progress:** #2A remains open. Trusted internal inventory work is not
-blocked by unfinished authentication. Consumer acceptance and dataset changes
-remain deferred; existing unauthenticated restaurant writes/read privacy remain
-rollout gaps. These helpers do not protect existing APIs.
+- PR #136 head `92e7e9a584e37673fa42d98b64cb24f3274b634a`.
+- **5,613 full hosted backend tests passed**, zero failures/errors/skips;
+  one existing dependency deprecation warning. Both the
+  [exact-commit branch run](https://github.com/sushanthum616/RestroPilot/actions/runs/40781956102)
+  and [PR backend run](https://github.com/sushanthum616/RestroPilot/actions/runs/40784010811)
+  passed their complete-report gate.
+- **34 added cases:** 16 HTTP/PostgreSQL cases and 18 database-free guard checks.
+  The broader local offline selection passed **4,247 tests** with PostgreSQL and
+  internet connections blocked. Counts overlap; do not add them.
+- Astra source review found no blockers. The primary session executed validation;
+  Astra did not independently execute the suite.
+- PostgreSQL HTTP cases ran only in the existing disposable CI database.
+  They did not access the local development database or live Cognito/AWS.
+  This documentation task does not rerun those suites or access a database.
 
-**Current timeout decision:** the owner approved the [MVP cooperative policy](cognito-key-provider-design.md#94-approved-mvp-cooperative-timeout-policy)
-on October 17, 2026: five seconds is a result-acceptance budget, not hard DNS/OS
-cancellation. No automatic provider-instance replacement may abandon a blocked
-callback. Existing validation, freshness and authorization boundaries remain.
+The 267, 142/3,589, 145/5,005 and intermediate adapter 479/3,926 results are
+historical checkpoints, not current totals. The cooperative five-second
+result-acceptance timeout remains the
+[approved policy](cognito-key-provider-design.md#94-approved-mvp-cooperative-timeout-policy),
+not hard DNS/OS cancellation.
 
-**Latest offline adapter checkpoint:** the owner separately approved the seven-file
-HTTPX fetcher slice and promotion of the existing exact `httpx==0.28.1` pin into
-runtime requirements. No package installation or application wiring occurred.
-**479 targeted** and **3,926 broader database-free** tests passed, with zero
-failures/errors/skips and two existing warnings in the broader run. Totals overlap.
-The broader selection excludes database-backed modules and the unchanged localhost
-experiment; this is not a new full PostgreSQL/CI or live authentication result.
-See [the exact adapter handoff](cognito-key-provider-design.md#10-implemented-offline-httpx-fetcher-and-verification-handoff).
+**Next dependency:** separately review trusted runtime/application wiring and its
+readiness/failure behavior using the existing explicit JSON loader and app
+injection points. Real provider settings/evidence, restricted onboarding and
+activation, and frontend callback/session/CORS decisions remain independent
+prerequisites for a positive live sign-in demonstration.
 
-**Single recommended next task:** prepare a separately reviewed controlled
-transport-verification plan for this adapter. Do not open a listener or make
-network calls under the completed offline scope. Preserve the other eleven numeric
-limits and issuer/client, audience/scope, browser and provisioning choices as
-pending; do not create AWS resources.
-Later work needs separate bounded authorization. Temporary fixture approval and
-merging these foundations grant no real-user activation or public rollout scope.
+**Milestone:** #2A remains open. Internal inventory/order work need not wait for
+live authentication. Existing unauthenticated resource routes, deferred consumer
+acceptance and dataset decisions are unchanged. No live auth or public-write
+rollout is approved by this documentation update.
 
 ## Repository sources
 
+- [Current HTTP verification and team handoff](current-user-api-handoff.md).
+- [HTTP boundary](../backend/app/api/auth.py).
+- [HTTP tests](../backend/tests/test_current_user_api.py).
+- [CI HTTP/PostgreSQL tests](../backend/tests/test_current_user_api_postgres.py).
 - [Frontend authentication needs](frontend-landing-auth-handoff.md).
 - [Approved MVP administrative boundary](identity-admin-invocation-design.md).
 - [Historical linkage and request/offboarding semantics](cognito-user-linkage-design.md).

@@ -1,40 +1,44 @@
 /* Shared surfaces and readable foregrounds, used by every workspace screen. */
 :root {
-    --canvas: #f5f7f4;
+    --canvas: #f2f8f7;
     --surface: #ffffff;
-    --surface-subtle: #f3f6f2;
-    --surface-raised: #e7ede6;
-    --text: #223c32;
-    --muted: #58695f;
-    --line: #dfe7e1;
-    --accent-soft: #eaf2e5;
-    --success-text: #326348;
+    --surface-subtle: #edf8f5;
+    --surface-raised: #d6f0e8;
+    --text: #153e38;
+    --muted: #49665f;
+    --line: #c8e3da;
+    --accent-soft: #d8f5e7;
+    --success-text: #146449;
     --warning-soft: #fcf0da;
     --warning-text: #80571e;
-    --danger-soft: #fbece6;
-    --danger-text: #a0442f;
+    --danger-soft: #ffe8de;
+    --danger-text: #ab3e22;
+    --brand-soft: #fff0e2;
+    --brand-text: #9d3e1e;
     --on-action: #ffffff;
-    --action: #23766a;
-    --focus: #bb542f;
+    --action: #007f70;
+    --focus: #b84620;
     --chart-grid: #e3eae4;
     --chart-previous: #849c91;
     --chart-bar: #d4e2d7;
     --shadow: 0 4px 24px #1b392807;
 }
 :root[data-theme='dark'] {
-    --canvas: #101a18;
-    --surface: #192823;
-    --surface-subtle: #20332c;
-    --surface-raised: #2b4237;
-    --text: #edf4ed;
-    --muted: #b2c3b8;
-    --line: #3d5548;
-    --accent-soft: #253d2f;
-    --success-text: #9ad8af;
+    --brand-soft: #4a3028;
+    --brand-text: #ffbd94;
+    --canvas: #0b1c21;
+    --surface: #132e32;
+    --surface-subtle: #193c3f;
+    --surface-raised: #245252;
+    --text: #effcf7;
+    --muted: #b3d8cf;
+    --line: #3c6967;
+    --accent-soft: #174938;
+    --success-text: #8ce8bc;
     --warning-soft: #403422;
     --warning-text: #f2cb87;
-    --danger-soft: #422d29;
-    --danger-text: #ffb39c;
+    --danger-soft: #512d28;
+    --danger-text: #ffb194;
     --teal: #8fd9c8;
     --focus: #ffc193;
     --chart-grid: #35493f;
@@ -54,7 +58,7 @@
     font-synthesis: none;
     font-weight: 400;
     font-size: 14px;
-    --coral: #ec8065;
+    --coral: #ff7854;
     --teal: #23766a;
     --sidebar: 232px;
     --radius: 14px;
@@ -325,8 +329,8 @@ small {
     color: var(--success-text);
 }
 .nav-link.active {
-    background: var(--surface-subtle);
-    color: var(--danger-text);
+    background: var(--brand-soft);
+    color: var(--brand-text);
     font-weight: 650;
 }
 .nav-link.active svg {
@@ -2266,8 +2270,8 @@ tbody tr:hover {
     font-size: 13px;
 }
 .loading-logo {
-    background: #ec8065;
-    color: white;
+    background: var(--action);
+    color: var(--on-action);
     font-size: 30px;
     font-weight: 700;
     width: 46px;

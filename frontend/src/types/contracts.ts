@@ -3,7 +3,7 @@ const internalHref = z
   .string()
   .refine(
     (value) =>
-      /^\/(?:inventory|finance|forecast|menu|orders|dashboard\/live)?(?:\?[^#]*)?$/.test(
+      /^\/(?:inventory|finance|forecast|menu|orders|dashboard\/live|inventory\/live)?(?:\?[^#]*)?$/.test(
         value,
       ),
     'Evidence links must point to a supported workspace page',
