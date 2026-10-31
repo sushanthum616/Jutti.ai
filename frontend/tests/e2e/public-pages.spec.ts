@@ -12,7 +12,7 @@ test('visitors can learn about RestroPilot, inspect sign-in availability and ent
   });
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'A good servicestarts behindthe scenes.',
+    'Behind every service.A clearer picture.',
   );
   await page
     .getByRole('navigation', { name: 'About RestroPilot' })

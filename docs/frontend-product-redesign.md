@@ -16,9 +16,11 @@ These informed compact navigation, grouped metrics and conversation-first layout
 No external component source, install script, assets or new dependency was copied.
 The local UI UX Pro Max guidance supported responsive/contrast checks.
 
-- Landing: a service-board composition, restrained serif emphasis, concrete
-  product descriptions and clearly labeled illustrative inventory. Removes the
-  decorative sales curve and floating Assistant chip.
+- Landing: inspired by the user-supplied cinematic React hero reference: oversized
+  typography, deep blue illuminated product stage, dimensional mobile preview and
+  clearly labeled illustrative balances. Implemented with existing React/CSS; no
+  GSAP, Tailwind or shadcn installation. Normal scrolling, visible content by
+  default and a reduced-motion fallback replace the reference’s pinned timeline.
 - Live dashboard: concise heading, compact restaurant/date controls, a divided
   metric band and linked tool rows. Existing requests and exact values preserved.
 - Demo overview: grouped metrics and reduced card decoration. Still sample data.
@@ -46,3 +48,12 @@ values are fixtures or controlled responses, not current restaurant evidence.
 
 The preceding account adapter is not connected to real sign-in. No Cognito/AWS,
 backend, database, dataset or migration changes are part of this design commit.
+
+## Cinematic landing follow-up
+
+Production build and ESLint passed. All 10 targeted public-page and product
+preview browser checks passed on desktop/mobile, with both themes and automated
+WCAG A/AA scans. Desktop light and mobile dark captures were visually inspected.
+The earlier 404-unit/42-browser result above belongs to the preceding design
+checkpoint; those broader suites were not rerun for this landing-only iteration.
+Landing previews refreshed. No backend, authentication or data behavior changed.

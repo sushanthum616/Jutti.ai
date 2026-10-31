@@ -20,26 +20,22 @@ export default function LandingPage() {
       <PublicHeader />
       <main id="landing-content">
         <section
-          className="editorial-hero public-container"
+          className="cinema-hero public-container"
           aria-labelledby="landing-title"
         >
-          <div className="editorial-intro">
+          <div className="cinema-intro">
             <span className="editorial-kicker">
-              RESTROPILOT / RESTAURANT OPERATIONS
+              RESTROPILOT / THE RESTAURANT WORKSPACE
             </span>
             <h1 id="landing-title">
-              A good service
+              Behind every service.
               <br />
-              starts{' '}
-              <em>
-                behind
-                <br />
-                the scenes.
-              </em>
+              <span>A clearer picture.</span>
             </h1>
             <p>
-              Sales, stock and the questions in between. A practical workspace
-              for the people running the restaurant.
+              Know what sold. See what’s in stock.
+              <br />
+              Get answers you can trace back to the records.
             </p>
             <div className="landing-actions">
               <Link to="/dashboard/demo" className="button primary">
@@ -50,76 +46,96 @@ export default function LandingPage() {
                 <ArrowUpRight size={17} aria-hidden="true" />
               </Link>
             </div>
-            <p className="editorial-footnote">
-              Capstone preview. Demo uses sample data; live views need connected
-              team services.
-            </p>
           </div>
           <div
-            className="service-board"
-            aria-label="Illustrative service board, sample data"
+            className="cinema-stage"
+            aria-label="Illustrative RestroPilot mobile workspace, sample data"
           >
-            <div className="service-board-top">
-              <UtensilsCrossed size={22} aria-hidden="true" />
-              <span>THE SERVICE BOARD</span>
-              <span>PREVIEW</span>
-            </div>
-            <div className="service-board-title">
-              <h2>Before the next order.</h2>
-              <p>A few things worth knowing.</p>
-            </div>
-            <div className="service-ticket">
-              <div>
-                <ReceiptText size={19} aria-hidden="true" />
-                <span>01 / SALES RECORD</span>
-              </div>
-              <strong>What did we serve?</strong>
+            <div className="cinema-stage-copy">
+              <span className="cinema-label">01 / A VIEW OF YOUR SERVICE</span>
+              <h2>
+                Small details.
+                <br />
+                The whole picture.
+              </h2>
               <p>
-                Choose a restaurant and reporting period. See completed orders
-                and recorded revenue.
+                Sales, ingredients and useful answers. Together, wherever the
+                service takes you.
               </p>
-              <span className="ticket-foot">
-                Your records, in one view{' '}
-                <ArrowRight size={16} aria-hidden="true" />
-              </span>
+              <Link to="/inventory/live">
+                Explore inventory <ArrowUpRight size={17} aria-hidden="true" />
+              </Link>
             </div>
-            <div className="service-stock">
-              <div>
-                <span>02 / INGREDIENT CHECK</span>
-                <Package size={20} aria-hidden="true" />
+            <div className="cinema-device">
+              <div className="cinema-speaker" aria-hidden="true" />
+              <div className="cinema-device-top">
+                <UtensilsCrossed size={19} aria-hidden="true" />
+                <strong>restropilot.</strong>
+                <span>Sample</span>
               </div>
-              <table>
-                <caption>Illustrative saved balances</caption>
-                <thead>
-                  <tr>
-                    <th>Ingredient</th>
-                    <th>On hand</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Rice</td>
-                    <td>5,000 g</td>
-                  </tr>
-                  <tr>
-                    <td>Chickpeas</td>
-                    <td>3,000 g</td>
-                  </tr>
-                  <tr>
-                    <td>Tomato</td>
-                    <td>2,000 g</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <Link to="/assistant" className="service-question">
-              <MessageSquare size={21} aria-hidden="true" />
-              <span>
-                Have a question?<strong>Ask RestroPilot</strong>
+              <span className="cinema-label">YOUR WORKSPACE</span>
+              <h3>
+                Ready for
+                <br />
+                the next service.
+              </h3>
+              <div className="cinema-balance">
+                <Package size={23} aria-hidden="true" />
+                <span>
+                  Saved rice balance
+                  <strong>
+                    5,000.00 <small>g</small>
+                  </strong>
+                </span>
+              </div>
+              <div className="cinema-stock-row">
+                <span>Chickpeas</span>
+                <strong>3,000.00 g</strong>
+              </div>
+              <div className="cinema-stock-row">
+                <span>Tomato</span>
+                <strong>2,000.00 g</strong>
+              </div>
+              <div className="cinema-note">
+                <ReceiptText size={18} aria-hidden="true" />
+                <p>
+                  Every quantity has context.
+                  <br />
+                  <strong>Ingredients. Units. Records.</strong>
+                </p>
+              </div>
+              <Link to="/assistant" className="cinema-ask">
+                <MessageSquare size={18} aria-hidden="true" />
+                Ask RestroPilot
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </Link>
+              <span className="cinema-device-caption">
+                Illustrative preview · sample balances
               </span>
-              <ArrowUpRight size={20} aria-hidden="true" />
-            </Link>
+            </div>
+            <div className="cinema-stage-aside">
+              <span className="cinema-label">FROM QUESTION TO RECORD</span>
+              <p>
+                Ask.
+                <br />
+                Check.
+                <br />
+                <em>Understand.</em>
+              </p>
+              <span>
+                Follow Assistant evidence
+                <br />
+                back to your workspace.
+              </span>
+            </div>
+            <div className="cinema-stage-footer">
+              <span>BUILT FOR THE WORK BETWEEN SERVICES</span>
+              <span>RESTROPILOT — CAPSTONE PREVIEW</span>
+            </div>
           </div>
+          <p className="cinema-disclaimer">
+            Demo uses sample data. Live views require connected team services.
+          </p>
         </section>
         <section
           id="what-we-do"
