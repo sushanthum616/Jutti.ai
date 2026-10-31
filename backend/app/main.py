@@ -17,6 +17,8 @@ from app.api.orders import router as orders_router
 from app.api.recipe_items import router as recipe_items_router
 from app.api.restaurants import router as restaurants_router
 from app.core.config import CorsSettings, get_cors_settings
+from app.core.cognito_runtime_config import load_cognito_runtime
+from app.core.cognito_token_verifier import TokenPolicyInvalid
 
 
 def create_app(cors_settings: CorsSettings | None = None, *,
@@ -52,6 +54,27 @@ def create_app(cors_settings: CorsSettings | None = None, *,
         return {"status": "ok"}
 
     return application
+
+
+def create_app_from_auth_config(*, config_path, auth_session_factory,
+                                monotonic_clock, wall_clock,
+                                cors_settings: CorsSettings | None = None) -> FastAPI:
+    """Assemble one explicitly configured app without probing provider or store.
+
+    The trusted caller selects the local file and owns the Engine/factory. A
+    callable factory must return a new dedicated Session for each verified request;
+    construction does not invoke it. Assembly alone establishes no live readiness
+    or resource authorization. The legacy default app remains unconfigured.
+    """
+    try:
+        if not callable(auth_session_factory):
+            raise TokenPolicyInvalid()
+        runtime = load_cognito_runtime(
+            config_path, monotonic_clock=monotonic_clock, wall_clock=wall_clock)
+        return create_app(cors_settings, auth_runtime=runtime,
+                          auth_session_factory=auth_session_factory)
+    except Exception:
+        raise TokenPolicyInvalid() from None
 
 
 app = create_app()
