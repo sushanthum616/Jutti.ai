@@ -1,10 +1,11 @@
-"""Development-only, local create-disabled enrollment command.
+"""Development-only, local create-disabled or explicit first-activation command.
 
 Authority is the real/effective Linux execution principal plus a private local
 policy file approved for this one Cognito identity -> User 1 mapping. That file
 is trusted policy, not tamperproof against the same authorized OS user. Email is
 never an association key. This is neither a production administrator appointment
-nor a public endpoint. It cannot activate, disable, offboard, or change User data.
+nor a public endpoint. Activation requires its own private policy pinned to link 1
+and version 1. It cannot disable, offboard, or change User data.
 Run with explicit --enrollment, --database-env, audit references and --apply.
 """
 
@@ -23,7 +24,7 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
-from app.schemas.user_identity import UserIdentityCreateRequest
+from app.schemas.user_identity import UserIdentityActivateRequest, UserIdentityCreateRequest
 
 
 ISSUER = "https://cognito-idp.us-west-1.amazonaws.com/us-west-1_MIhFfzc4c"
@@ -56,6 +57,11 @@ class Enrollment(BaseModel):
     database_name: StrictStr
 
 
+class ActivationEnrollment(Enrollment):
+    link_id: StrictInt
+    expected_version: StrictInt
+
+
 def _reject() -> None:
     raise EnrollmentError("Development enrollment validation failed.")
 
@@ -85,9 +91,17 @@ def _unique_pairs(pairs):
     return result
 
 
-def _validate_policy(policy: Enrollment) -> None:
+def _validate_policy(policy: Enrollment, *, action="create") -> None:
+    if action not in ("create", "activate"):
+        _reject()
+    if action == "activate":
+        if (not isinstance(policy, ActivationEnrollment)
+                or policy.link_id != 1 or policy.expected_version != 1):
+            _reject()
+    elif isinstance(policy, ActivationEnrollment):
+        _reject()
     expected = {
-        "version": 1, "kind": "restropilot-development-identity-create",
+        "version": 1, "kind": "restropilot-development-identity-" + action,
         "linux_user": "sushant10", "uid": 1000, "user_id": 1,
         "restaurant_id": 1, "role": "manager", "is_active": True,
         "region": "us-west-1", "pool_id": "us-west-1_MIhFfzc4c",
@@ -104,7 +118,7 @@ def _validate_policy(policy: Enrollment) -> None:
         _reject()
 
 
-def load_enrollment(filename: str) -> Enrollment:
+def load_enrollment(filename: str, *, action="create") -> Enrollment:
     """Open a private regular file relative to its verified private parent."""
     path = Path(filename)
     directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
@@ -128,8 +142,11 @@ def load_enrollment(filename: str) -> Enrollment:
             os.close(fd)
     finally:
         os.close(directory)
-    policy = Enrollment.model_validate(json.loads(raw, object_pairs_hook=_unique_pairs))
-    _validate_policy(policy)
+    if action not in ("create", "activate"):
+        _reject()
+    schema = ActivationEnrollment if action == "activate" else Enrollment
+    policy = schema.model_validate(json.loads(raw, object_pairs_hook=_unique_pairs))
+    _validate_policy(policy, action=action)
     return policy
 
 
@@ -167,11 +184,18 @@ def verify_provider(policy: Enrollment) -> None:
         _reject()
 
 
-def authorizer(policy: Enrollment):
+def authorizer(policy: Enrollment, *, action="create"):
     """A fresh principal and locked-target check on every service attempt/replay."""
     def authorize(request, target):
         verify_execution_principal()
-        _validate_policy(policy)
+        _validate_policy(policy, action=action)
+        if action == "create" and isinstance(request, UserIdentityActivateRequest):
+            _reject()
+        if action == "activate" and (
+                not isinstance(request, UserIdentityActivateRequest)
+                or request.link_id != policy.link_id
+                or request.expected_version != policy.expected_version):
+            _reject()
         if (request.user_id != policy.user_id or request.issuer != policy.issuer
                 or request.subject != policy.subject
                 or target.user_id != policy.user_id
@@ -187,12 +211,28 @@ def _create(session, request, *, authorize):
     return create_user_identity_link(session, request, authorize=authorize)
 
 
+def _activate(session, request, *, authorize):
+    from app.services.user_identity_provisioning import activate_user_identity_link
+    return activate_user_identity_link(session, request, authorize=authorize)
+
+
 def execute(args):
     verify_execution_principal()
-    policy = load_enrollment(args.enrollment)
-    request = UserIdentityCreateRequest(
+    action = getattr(args, "action", "create")
+    if action == "create":
+        policy = load_enrollment(args.enrollment)
+        request_type = UserIdentityCreateRequest
+        extra = {}
+    elif action == "activate":
+        policy = load_enrollment(args.enrollment, action="activate")
+        request_type = UserIdentityActivateRequest
+        extra = dict(link_id=policy.link_id, expected_version=policy.expected_version)
+    else:
+        _reject()
+    request = request_type(
         command_ref=args.command_ref, user_id=policy.user_id, issuer=policy.issuer,
         subject=policy.subject, approval_ref=args.approval_ref, reason=args.reason,
+        **extra,
     )
     url = database_url(args.database_env, policy)
     verify_provider(policy)
@@ -205,7 +245,11 @@ def execute(args):
 
     try:
         with Session(engine) as session:
-            result = _create(session, request, authorize=authorizer(policy))
+            if action == "activate":
+                result = _activate(session, request,
+                                   authorize=authorizer(policy, action="activate"))
+            else:
+                result = _create(session, request, authorize=authorizer(policy))
             return result
     finally:
         engine.dispose()
@@ -220,6 +264,7 @@ def main(argv=None) -> int:
     parser = _Parser(description=__doc__)
     for name in ("enrollment", "database-env", "command-ref", "approval-ref", "reason"):
         parser.add_argument("--" + name, required=True)
+    parser.add_argument("--action", choices=("create", "activate"), default="create")
     parser.add_argument("--apply", action="store_true", required=True)
     try:
         args = parser.parse_args(argv)

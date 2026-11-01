@@ -1,7 +1,7 @@
-"""Identity-create SQL only; the service owns authorization and transactions."""
+"""Identity lifecycle SQL; the service owns authorization and transactions."""
 import hashlib
 
-from sqlalchemy import insert, or_, select, text
+from sqlalchemy import func, insert, or_, select, text, update
 from app.models import User, UserIdentityEvent, UserIdentityLink
 
 
@@ -43,3 +43,12 @@ def insert_identity_link(session, **values):
 def insert_identity_event(session, **values):
     return session.execute(insert(UserIdentityEvent).values(**values)
         .returning(UserIdentityEvent.__table__)).mappings().one()
+
+
+def activate_identity_link(session, link_id, expected_version):
+    return session.execute(update(UserIdentityLink.__table__).where(
+        UserIdentityLink.id == link_id, UserIdentityLink.state == "disabled",
+        UserIdentityLink.lifecycle_version == expected_version,
+    ).values(state="active", lifecycle_version=expected_version + 1,
+             updated_at=func.clock_timestamp()).returning(UserIdentityLink.__table__)
+    ).mappings().one_or_none()
