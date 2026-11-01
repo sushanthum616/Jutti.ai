@@ -15,7 +15,8 @@ from sqlalchemy import create_engine, delete, event, func, insert, inspect, sele
 from sqlalchemy.orm import Session
 
 from app.models import Base, Ingredient, Inventory, Restaurant, User, UserIdentityEvent, UserIdentityLink
-from app.schemas.user_identity import UserIdentityCreateRequest
+from app.schemas.user_identity import UserIdentityCreateRequest, UserIdentityActivateRequest
+from app.services.user_identity_activation_evidence import identity_activate_request_fingerprint
 import app.services.user_identity_provisioning as service
 from test_user_identity_postgres import scratch_database_url, verify_scratch_connection
 
@@ -174,7 +175,9 @@ def test_old_create_replay_reports_newer_state_without_activation(db):
     command=request(db);first=invoke(db,command)
     with db["engine"].begin() as c:
         c.execute(update(UserIdentityLink).where(UserIdentityLink.id==first.current.link_id).values(state="active",lifecycle_version=2,updated_at=func.clock_timestamp()))
-        c.execute(insert(UserIdentityEvent).values(link_id=first.current.link_id,user_id=command.user_id,issuer=command.issuer,subject=command.subject,command_ref=uuid4(),action="activate",outcome="applied",expected_version=1,previous_version=1,previous_state="disabled",resulting_version=2,resulting_state="active",previous_user_is_active=True,resulting_user_is_active=True,operator_ref="synthetic-lifecycle-fixture",approval_ref="synthetic-fixture-only",reason="Fixture represents later lifecycle evidence; no activation service",request_fingerprint="a"*64))
+        values=dict(link_id=first.current.link_id,user_id=command.user_id,issuer=command.issuer,subject=command.subject,command_ref=uuid4(),action="activate",outcome="applied",expected_version=1,previous_version=1,previous_state="disabled",resulting_version=2,resulting_state="active",previous_user_is_active=True,resulting_user_is_active=True,operator_ref="synthetic-lifecycle-fixture",approval_ref="synthetic-fixture-only",reason="Fixture represents later lifecycle evidence; no activation service",request_fingerprint="a"*64)
+        values["request_fingerprint"]=identity_activate_request_fingerprint(values["operator_ref"], {k:values[k] for k in UserIdentityActivateRequest.model_fields})
+        c.execute(insert(UserIdentityEvent).values(**values))
     before=snapshot(db);replay=invoke(db,command)
     assert replay.receipt==first.receipt and replay.current.state=="active" and replay.current.lifecycle_version==2
     assert snapshot(db)==before

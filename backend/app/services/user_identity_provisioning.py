@@ -1,4 +1,4 @@
-"""Owned, internal create-disabled transaction; no administrative entry point.
+"""Owned, internal create-disabled and explicit activation transactions.
 
 The required authorizer is independently trusted application composition, not a
 request field or a proof merely because it is callable. It receives immutable
@@ -6,8 +6,9 @@ locked User facts, must verify the exact external identity/approved local scope,
 and returns the independently established operator audit reference. No default
 policy exists. Roles alone never establish identity-administration authority.
 
-Compatible lifecycle writers must use command -> User -> link locking. This
-service never changes an existing link, User, membership or operational data.
+Compatible lifecycle writers must use command -> User -> link locking.
+Creation never changes an existing link. Explicit activation changes only its
+state/version/timestamp; neither operation changes User or operational data.
 """
 from dataclasses import dataclass
 from datetime import datetime
@@ -18,16 +19,21 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from app.repositories.user_identity_provisioning import (
-    get_identity_command, get_identity_history, insert_identity_event,
+    activate_identity_link, get_identity_command, get_identity_history, insert_identity_event,
     insert_identity_link, lock_identity_claims, lock_identity_command,
     lock_identity_user,
 )
 from app.schemas.user_identity import (
     UserIdentityCreateRequest, UserIdentityCreateReceipt, UserIdentityCreateResult,
-    UserIdentitySnapshot,
+    UserIdentitySnapshot, UserIdentityActivateRequest, UserIdentityActivateReceipt,
+    UserIdentityActivateResult,
 )
 from app.services.user_identity_create import (
     identity_create_request_fingerprint, match_identity_create_evidence,
+)
+
+from app.services.user_identity_activation_evidence import (
+    identity_activate_request_fingerprint, match_identity_activate_evidence,
 )
 
 
@@ -50,9 +56,9 @@ def _error(code):
     raise UserIdentityProvisioningError(code) from None
 
 
-def _request(value):
+def _request(value, schema=UserIdentityCreateRequest):
     # Preserve extras introduced through model_copy/model_construct too.
-    if isinstance(value, UserIdentityCreateRequest):
+    if isinstance(value, schema):
         raw = dict(vars(value))
         raw.update(value.__pydantic_extra__ or {})
     elif isinstance(value, dict):
@@ -60,7 +66,7 @@ def _request(value):
     else:
         _error("identity_input_invalid")
     try:
-        return UserIdentityCreateRequest.model_validate(raw)
+        return schema.model_validate(raw)
     except Exception:
         _error("identity_input_invalid")
 
@@ -113,9 +119,9 @@ def _receipt(row):
 def _validate_history(rows, snapshot):
     """Check committed history/state agreement; execute no lifecycle action.
 
-    Create fingerprints use the existing canonical helper. Future lifecycle
-    writers own their action-specific canonical fingerprints; this reader checks
-    their bounded structural chain rather than inventing another hash contract.
+    Create and activation fingerprints use their canonical helpers. Future disable/
+    offboard writers own their action-specific hashes; those records are checked
+    structurally rather than assigning them an invented hash contract.
     """
     version = state = None
     if not rows:
@@ -145,6 +151,11 @@ def _validate_history(rows, snapshot):
                 # Existing DDL also checks these shapes. Recheck loaded facts
                 # before reporting current state alongside a historical receipt.
                 action, outcome = row["action"], row["outcome"]
+                if action == "activate":
+                    original = UserIdentityActivateRequest.model_validate({
+                        key: row[key] for key in UserIdentityActivateRequest.model_fields})
+                    if not match_identity_activate_evidence(row, row["operator_ref"], original):
+                        raise ValueError()
                 previous_active, active = row["previous_user_is_active"], row["resulting_user_is_active"]
                 after = row["resulting_state"]
                 if (version is None or action not in {"activate", "disable", "offboard"}
@@ -248,16 +259,8 @@ def _execute(session, request, authorize):
         _error("identity_evidence_inconsistent")
 
 
-def create_user_identity_link(session: Session, request, *, authorize):
-    """Create disabled v1 + audit atomically; caller owns the Session lifetime.
-
-    No automatic transaction retry. Known concurrent claims return a code-only
-    retry requirement *after rollback*. A fresh invocation authorizes again and
-    rereads the committed winner. Unknown commit outcomes require the SAME key.
-    """
-    request = _request(request)
-    if not callable(authorize):
-        _error("identity_operator_not_authorized")
+def _owned_identity_transaction(session, action):
+    """Shared transaction ownership only; no lifecycle business logic here."""
     try:
         if (not isinstance(session, Session) or session.in_transaction()
                 or session.new or session.dirty or session.deleted):
@@ -277,7 +280,7 @@ def create_user_identity_link(session: Session, request, *, authorize):
         if (connection.connection.driver_connection.autocommit
                 or connection.get_isolation_level() != "READ COMMITTED"):
             _error("read_committed_transaction_required")
-        result = _execute(session, request, authorize)
+        result = action()
     except BaseException as error:
         try:
             session.rollback()
@@ -305,3 +308,106 @@ def create_user_identity_link(session: Session, request, *, authorize):
             pass
         _error("identity_commit_outcome_unknown")
     return result
+
+
+def create_user_identity_link(session: Session, request, *, authorize):
+    """Create disabled v1 + audit atomically; no implicit activation or retry."""
+    request = _request(request)
+    if not callable(authorize):
+        _error("identity_operator_not_authorized")
+    return _owned_identity_transaction(session, lambda: _execute(session, request, authorize))
+
+
+def _activation_receipt(row):
+    try:
+        data = dict(row)
+        data.pop("request_fingerprint")
+        data["event_id"] = data.pop("id")
+        if not isinstance(data["occurred_at"], datetime):
+            raise ValueError()
+        return UserIdentityActivateReceipt.model_validate(data)
+    except Exception:
+        _error("identity_evidence_inconsistent")
+
+
+def _execute_activation(session, request, authorize):
+    lock_identity_command(session, request.command_ref)
+    target = _target(lock_identity_user(session, request.user_id), request.user_id)
+    try:
+        operator_ref = authorize(request, target)
+        fingerprint = identity_activate_request_fingerprint(operator_ref, request)
+    except Exception:
+        _error("identity_operator_not_authorized")
+    # Required independently of the administrative policy, including old retries.
+    if not target.is_active:
+        _error("identity_target_not_eligible")
+    saved = get_identity_command(session, request.command_ref)
+    if saved is not None:
+        if saved["action"] != "activate":
+            _error("identity_command_conflict")
+        try:
+            matches = match_identity_activate_evidence(saved, operator_ref, request)
+        except Exception:
+            _error("identity_evidence_inconsistent")
+        if not matches:
+            _error("identity_command_conflict")
+    links = lock_identity_claims(session, request.user_id, request.issuer, request.subject)
+    if not links:
+        _error("identity_link_not_found")
+    if (len(links) != 1 or links[0]["id"] != request.link_id
+            or links[0]["user_id"] != request.user_id or links[0]["issuer"] != request.issuer
+            or links[0]["subject"] != request.subject):
+        _error("identity_link_conflict")
+    snapshot = _snapshot(links[0], target, request)
+    _validate_history(get_identity_history(session, snapshot.link_id), snapshot)
+    if saved is not None:
+        # Historical receipt is not a new activation or a current access grant.
+        try:
+            return UserIdentityActivateResult(receipt=_activation_receipt(saved), current=snapshot)
+        except UserIdentityProvisioningError:
+            raise
+        except Exception:
+            _error("identity_evidence_inconsistent")
+    if request.expected_version != snapshot.lifecycle_version:
+        _error("identity_version_conflict")
+    previous = snapshot
+    outcome = "no_change"
+    if snapshot.state == "disabled":
+        changed = activate_identity_link(session, snapshot.link_id, snapshot.lifecycle_version)
+        if changed is None:
+            _error("identity_state_inconsistent")
+        snapshot = _snapshot(changed, target, request)
+        if snapshot.state != "active" or snapshot.lifecycle_version != previous.lifecycle_version + 1:
+            _error("identity_state_inconsistent")
+        outcome = "applied"
+    row = insert_identity_event(
+        session, link_id=request.link_id, user_id=request.user_id,
+        issuer=request.issuer, subject=request.subject, command_ref=request.command_ref,
+        action="activate", outcome=outcome, expected_version=request.expected_version,
+        previous_version=previous.lifecycle_version, previous_state=previous.state,
+        resulting_version=snapshot.lifecycle_version, resulting_state=snapshot.state,
+        previous_user_is_active=True, resulting_user_is_active=True,
+        operator_ref=operator_ref, approval_ref=request.approval_ref, reason=request.reason,
+        request_fingerprint=fingerprint,
+    )
+    try:
+        if not match_identity_activate_evidence(row, operator_ref, request):
+            raise ValueError()
+        return UserIdentityActivateResult(receipt=_activation_receipt(row), current=snapshot)
+    except UserIdentityProvisioningError:
+        raise
+    except Exception:
+        _error("identity_evidence_inconsistent")
+
+
+def activate_user_identity_link(session: Session, request, *, authorize):
+    """Activate an existing exact link with expected-version and durable replay.
+
+    This never creates/remaps a link or changes User, role, membership or stock.
+    Same-command recovery reauthorizes and returns the historical receipt plus
+    current state; it never reverses a newer disable/offboard decision.
+    """
+    request = _request(request, UserIdentityActivateRequest)
+    if not callable(authorize):
+        _error("identity_operator_not_authorized")
+    return _owned_identity_transaction(session, lambda: _execute_activation(session, request, authorize))

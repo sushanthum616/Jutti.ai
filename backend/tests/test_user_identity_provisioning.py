@@ -8,7 +8,8 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
 import app.services.user_identity_provisioning as service
-from app.schemas.user_identity import UserIdentityCreateRequest
+from app.schemas.user_identity import UserIdentityCreateRequest, UserIdentityActivateRequest
+from app.services.user_identity_activation_evidence import identity_activate_request_fingerprint
 
 
 @pytest.fixture
@@ -172,6 +173,8 @@ def lifecycle(data,action):
            'resulting_state':'active' if action=='activate' else 'disabled',
            'previous_user_is_active':active,'resulting_user_is_active':False if action=='offboard' else active,
            'request_fingerprint':'a'*64}
+    if action=='activate':
+        event['request_fingerprint']=identity_activate_request_fingerprint(event['operator_ref'], {k:event[k] for k in UserIdentityActivateRequest.model_fields})
     link.update(state=event['resulting_state'],lifecycle_version=version+1)
     data[4]['is_active']=event['resulting_user_is_active']
     rows['events'].append(event)
@@ -202,6 +205,8 @@ def test_no_change_lifecycle_history_is_read_without_reapplying(setup,action):
            'previous_version':link['lifecycle_version'],'resulting_version':link['lifecycle_version'],
            'previous_state':link['state'],'resulting_state':link['state'],
            'previous_user_is_active':active,'resulting_user_is_active':active,'request_fingerprint':'a'*64}
+    if action=='activate':
+        event['request_fingerprint']=identity_activate_request_fingerprint(event['operator_ref'], {k:event[k] for k in UserIdentityActivateRequest.model_fields})
     setup[3]['events'].append(event)
     result=invoke(setup)
     assert result.receipt==first.receipt and result.current.state==link['state']

@@ -77,10 +77,11 @@ constraints reserve User and exact `(issuer, subject)` across disabled/active li
   with another User: conflict, including disabled links. Never overwrite/remap.
 
 Existing canonical create fingerprint/evidence helpers are reused. The service
-checks create-history fingerprints and link/history agreement. Later lifecycle
+checks create/activation fingerprints and link/history agreement. Disable/offboard
 records are checked structurally; their action-specific fingerprint algorithms
-belong to their future executors. History-reading tests do not implement activation,
-disable or offboarding. A historical create receipt is not a current access grant.
+belong to their future executors. The separate activation executor is described in
+[the activation contract](development-identity-activation-contract.md); history
+fixtures do not implement disable or offboarding. A historical create receipt is not a current access grant.
 User activity may change independently of link version.
 
 Successful state/evidence commits are atomic. The service never updates/deletes
@@ -159,8 +160,10 @@ Keep the command UUID/reference outside Git for safe replay.
 - Full backend verification uses a uniquely owned migrated scratch database and
   compares development row/schema/sequence fingerprints before and after.
 
-Actual account activation is a separate audited command with its own expected
-version, permission and verification. No activation executor is implemented here.
+Account activation is a separate audited command with its own expected version,
+permission and verification. The later [activation slice](development-identity-activation-contract.md)
+adds an explicit executor and action-bound policy. Create inserts new links disabled
+and never activates an existing link.
 Browser callback/session/CORS integration, live `/me` acceptance and public
 operational authorization remain separate tasks. This work does not authorize
 public write rollout or make the website's sign-in flow complete.
