@@ -224,11 +224,16 @@ revocation or agent identity propagation.
 Swagat's data/ML work needs no change for this handoff. Keep the existing dataset
 and deferred consumer acceptance scope unchanged.
 
-**Smallest next backend dependency:** review a reproducible development launch/profile
-handoff using the live-verified configured factory. Keep explicit trusted-file
-selection, fresh dedicated Sessions and fail-closed construction; never silently
-serve the legacy app if configured construction fails. No installed product
-launcher or deployment profile is selected by this verification handoff.
+A later [source-only development startup adapter](authenticated-development-startup.md)
+now reuses the configured app factory and the existing shared `SessionLocal`.
+It requires explicit trusted files and a fresh process, fails without serving the
+legacy app on configured-construction errors, and leaves CORS/resource permissions
+unchanged. Its offline tests do not establish a real launch.
+
+**Smallest next backend dependency:** review private profile/database selection and
+perform a separately scoped controlled acceptance of that entry point. No standing
+service, installed real profile or deployment configuration is selected by this
+verification handoff.
 
 The earlier live-provider/onboarding prerequisites were satisfied for this one
 development account and diagnostic. Browser integration, resource authorization,
