@@ -1,18 +1,19 @@
 # Current-user API — verification and team handoff
 
-Updated **October 31, 2026** against main `7cd07e6`, after
-[PR #141](https://github.com/sushanthum616/RestroPilot/pull/141) merged the
-approved offline application-composition helper. Earlier HTTP/PostgreSQL work
-from PRs [#135](https://github.com/sushanthum616/RestroPilot/pull/135) and
-[#136](https://github.com/sushanthum616/RestroPilot/pull/136) remains in place.
+Updated **November 1, 2026** against main `a6e589a`, after
+[PR #145](https://github.com/sushanthum616/RestroPilot/pull/145) and
+[PR #146](https://github.com/sushanthum616/RestroPilot/pull/146) added the
+restricted development identity-create and first-activation paths. The earlier
+HTTP/PostgreSQL and configured application-composition implementations remain in place.
 Milestone **#2A — Inventory Intelligence**, project-plan stage **Week 5**.
 
-**Status:** read-only HTTP account context and explicit offline app composition
-are implemented. The HTTP account-context path has synthetic-credential and
-PostgreSQL verification; composition has synthetic offline integration coverage.
-Live Cognito sign-in, real onboarding, browser integration and public resource
-authorization are not accepted.
-This handoff changes no code, configuration, data, milestones or approvals.
+**Status:** read-only HTTP account context, explicit app composition and the
+restricted local onboarding/activation paths are implemented. One real Cognito
+credential has now resolved the intended PostgreSQL account over loopback HTTP;
+see the [live verification record](live-current-user-verification.md). This was an
+explicit private diagnostic, not installed application startup or browser acceptance.
+Browser integration and public resource authorization remain unaccepted.
+This documentation update changes no code, configuration, data, milestones or approvals.
 
 ## 1. What is safe to rely on
 
@@ -94,13 +95,15 @@ The earlier [composition proposal](cognito-app-composition-plan.md) is historica
 for its unimplemented-helper statements; PR #141 implements only its explicitly
 approved offline slice, not its remaining live-operation gates.
 
-The owner reported creating a development Cognito pool/public client on October
-28. This is owner-supplied setup context, not independently verified AWS evidence
-or an accepted live deployment profile. No AWS account was queried for this task.
+The development provider/account association was subsequently checked through
+approved onboarding and the [audited create](development-identity-create-contract.md)
+and [activation](development-identity-activation-contract.md) paths. A real credential
+and provider signing keys were used by the November 1 loopback `/me` diagnostic.
+Its explicitly selected private profile/read-only factory does not establish an
+installed development service or an approved deployment profile.
 The dated [development setup proposal](cognito-development-setup-plan.md) predates
-the JSON loader and HTTP implementation; its absence/next-step statements are
-historical. Its pending integration, provisioning and rollout gates are not
-silently approved or removed here.
+these implementations; its absence/next-step statements are historical. Browser,
+resource-authorization and deployment acceptance are not silently granted here.
 
 Current CORS allows `Content-Type`, not `Authorization`, with credentials disabled.
 A cross-origin browser Bearer flow therefore needs a separately approved CORS
@@ -108,7 +111,32 @@ change; callback URL registration alone does not configure API CORS.
 
 ## 4. Latest verified evidence
 
-### Latest implementation checkpoint — October 31, 2026
+### Live development checkpoint — November 1, 2026
+
+Application main: `a6e589a24212d5a5f3a1d5de727cb7128cb0d8ad`.
+The [full live record](live-current-user-verification.md) describes conditions,
+source integrity and evidence coverage.
+
+| Evidence | Verified result | Boundary |
+| --- | --- | --- |
+| Real Cognito -> loopback HTTP -> PostgreSQL `/me` | Authenticated 200; intended User 1 / Restaurant 1 / manager | Private configured diagnostic, real credential/signing keys and existing demo records |
+| Missing credential and cache handling | 401 without credential; both `/me` responses no-store | These observed cases only; not every live negative/rotation scenario |
+| Compared public database evidence | Unchanged in the live check | Public rows, selected schema metadata and sequence state; separate read-only transactions |
+| Private helper checks | 27 diagnostic + 26 reused sign-in checks passed | Offline helper checks, separate from backend suite totals |
+| Latest hosted backend implementation suite | **5,909 passed, zero skips** | [PR #146 job](https://github.com/sushanthum616/RestroPilot/actions/runs/41282248362/job/124776356719); one existing dependency warning |
+| Astra final review | No blockers after corrections | Source review; observed execution remains primary/user evidence |
+
+The temporary server stopped. No application files, persistent startup settings,
+AWS settings, identity state or operational records were changed by the check.
+The active association came from the earlier separately approved activation task.
+Entered sign-in passwords and bearer tokens were not persisted. The private
+connection file, profile, receipt and manifest remain outside Git. The separate
+read-only preflight observed 18 public tables / 17 sequences; the live receipt
+records coverage categories rather than counts. Browser login, standard product
+startup and public-write readiness are not established. No full backend suite was
+rerun for this documentation update; historical counts below remain separate.
+
+### Historical composition checkpoint — October 31, 2026
 
 Implementation head: `af0af217e1be96c03ad1dcb35825c45d2562581c`, merged in
 main `7cd07e6` through PR #141.
@@ -179,40 +207,41 @@ settings fail rather than skip. Existing CI requires a complete no-skips report.
 It does not create a local database, migrate development, reset sequences or grant
 permission for future database work.
 
-This evidence establishes the tested HTTP account-context path. It does not
-establish live Cognito fetching, real user activation, browser sign-in, resource
-isolation, logout revocation or agent identity propagation.
+That historical synthetic-credential evidence establishes the tested HTTP
+account-context path. The newer live record adds one observed real-credential
+backend flow; neither establishes browser sign-in, resource isolation, logout
+revocation or agent identity propagation.
 
 ## 5. Remaining team dependencies
 
 | Owner | Next dependency for live authentication |
 | --- | --- |
-| Sushant — backend/database | Use the merged composition helper; review explicit development launcher/profile selection and bounded live-provider verification scope before execution. Restricted audited identity linkage/activation and resource authorization remain separately scoped. |
-| Samir — frontend | Agree exact callback/sign-out URLs and PKCE/session lifecycle, then coordinate Bearer context handling and authenticated CORS. [Issue #134](https://github.com/sushanthum616/RestroPilot/issues/134) is open with no replies when checked October 31. No frontend change is made here. |
-| Authorized AWS operator/team | Review actual pool/client grants, issuer/profile, scopes/audience, limits and lifecycle evidence before live wiring/verification. No production administrator is appointed by this document. |
+| Sushant — backend/database | Review reproducible configured development startup/profile selection using the now live-verified composition path. Keep resource authorization independently scoped. |
+| Samir — frontend | Coordinate exact callback/sign-out/PKCE/session behavior, Bearer context handling and authenticated CORS through [issue #134](https://github.com/sushanthum616/RestroPilot/issues/134). Its discussion status was not rechecked for this verification record. No frontend change is made here. |
+| Authorized AWS operator/team | Review any broader client/configuration or deployment decisions separately. A successful diagnostic profile is not deployment approval; no production administrator is appointed here. |
 | Ronish — agents | Later agree end-user identity propagation and restaurant scope at the separate service boundary. Frontend or backend `/me` does not automatically authorize agent tools. |
 
 Swagat's data/ML work needs no change for this handoff. Keep the existing dataset
 and deferred consumer acceptance scope unchanged.
 
-**Smallest next backend dependency:** review a bounded development launch/profile
-plan using the merged helper before selecting real configuration or running live
-verification. Agree who chooses the trusted local file and configured entrypoint,
-and verify provider/client/grant evidence plus explicit policy/limit values.
-A launcher must not catch configured-construction failure and serve the legacy
-unconfigured app instead. No launcher or real profile is selected by this handoff.
+**Smallest next backend dependency:** review a reproducible development launch/profile
+handoff using the live-verified configured factory. Keep explicit trusted-file
+selection, fresh dedicated Sessions and fail-closed construction; never silently
+serve the legacy app if configured construction fails. No installed product
+launcher or deployment profile is selected by this verification handoff.
 
-Retain one explicitly configured runtime across requests, with a newly created
-dedicated Session per verified request; no implicit discovery, defaults, hot reload
-or pre-provisioned demo actor. Live provider verification and restricted audited
-identity activation remain separate prerequisites for a successful real-user
-`/me` demonstration. Browser integration and resource authorization remain later
-acceptance gates, not consequences of successful offline assembly.
+The earlier live-provider/onboarding prerequisites were satisfied for this one
+development account and diagnostic. Browser integration, resource authorization,
+agent scope and deployment remain later acceptance gates. Retain one explicitly
+configured runtime across requests, without implicit discovery/defaults/hot reload
+or a pre-provisioned fallback actor.
 
 ## 6. What remains blocked or out of scope
 
-- No live Cognito configuration selection, AWS changes, real account enrollment,
-  activation, token capture or development database modification.
+- No installed development/deployment startup profile or broader AWS configuration
+  change is approved by this check. Approved local onboarding/activation happened
+  earlier; this diagnostic selected a private profile and performed read-only lookup.
+  Entered sign-in passwords and bearer tokens were not persisted or committed.
 - No frontend callback/session implementation, CORS rollout or agent identity
   propagation is approved by this handoff.
 - Public-write rollout remains blocked by policy. Existing unauthenticated
