@@ -322,8 +322,12 @@ The earlier configuration/replay demonstration is also a historical checkpoint.
 
 For the November 2 private implementation, see the
 [current verification checkpoint](inventory-low-stock-authorization-design.md#10-implementation-verification-checkpoint):
-**4,681 broader offline tests passed**, zero failures/skips; hosted PostgreSQL
-verification is recorded separately after execution. No development database,
+**4,681 broader offline tests passed**, zero failures/skips. The separate
+[hosted PostgreSQL run](https://github.com/sushanthum616/RestroPilot/actions/runs/41547294652)
+passed **6,103 full backend tests**, zero failures/errors/skips, one existing
+warning, at code head `ee47a1783b15530e54c828d35ac74cdb315f7a24`. All 33 low-stock
+HTTP/PostgreSQL cases passed; counts overlap and must not be added.
+No development database,
 real configuration, frontend/ML/agent source or live consumer was changed.
 
 **Single next backend task:** coordinate the configured low-stock read acceptance

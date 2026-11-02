@@ -281,9 +281,20 @@ November 2, 2026, branch `feature/low-stock-read-authorization`, base `c4ba3d2`.
   and real signed credentials while preserving report payload, query-count,
   read-only snapshot and pool-cleanup assertions. It covers changing role/activity/
   link/membership and admission during concurrent account changes.
-- Astra reviewed the implementation and found no blocking code defect. Hosted
-  PostgreSQL/full-suite verification is pending at this local checkpoint; it will
-  use the existing disposable workflow, not the development database.
+- **6,103 full backend tests passed**, zero failures/errors/skips, one existing
+  dependency warning, in the [hosted PostgreSQL run](https://github.com/sushanthum616/RestroPilot/actions/runs/41547294652)
+  for exact code head `ee47a1783b15530e54c828d35ac74cdb315f7a24`.
+  The existing disposable workflow applied migrations, verified head/model-table
+  parity and required a complete no-skips report. All **33** low-stock HTTP/
+  PostgreSQL cases passed, including real SQL failure/cleanup/recovery.
+- Initial head `2771ebb` had one test-instrumentation failure: a deliberately
+  rewritten error query lost its report-name substring in the capture listener.
+  The correction attributes attempts using original compiled SQL while preserving
+  actual statement count/type, error/sanitization, snapshots, cleanup and recovery
+  assertions. An offline listener-order reproduction and the full rerun passed.
+- Astra found no source/documentation blockers after corrections and reviewed the
+  test-only instrumentation fix. Neither the hosted run nor offline checks used
+  the local development database or a real provider/account credential.
 
 Counts overlap and must not be added. Offline tests do not establish live Cognito,
 PostgreSQL, browser or deployment acceptance. No local database, AWS setting,

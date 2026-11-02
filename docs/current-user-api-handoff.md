@@ -125,14 +125,18 @@ callback registration alone does not configure API CORS or establish browser acc
 ## 4. Latest verified evidence
 
 
-### Private low-stock offline checkpoint — November 2, 2026
+### Private low-stock implementation checkpoint — November 2, 2026
 
 The approved resource boundary is implemented on its feature branch; see the
 [low-stock implementation checkpoint](inventory-low-stock-authorization-design.md#10-implementation-verification-checkpoint).
 The broad offline selection passed **4,681 tests** across 84 modules with zero
 failures/skips. Database and real-transport modules were excluded; connection
 guards observed no external attempts. These overlapping counts must not be added
-to prior totals. Hosted PostgreSQL evidence is recorded separately after execution.
+to prior totals. The separate [hosted PostgreSQL run](https://github.com/sushanthum616/RestroPilot/actions/runs/41547294652)
+passed **6,103 full backend tests**, zero failures/errors/skips, one existing
+warning, at code head `ee47a1783b15530e54c828d35ac74cdb315f7a24`. Existing migrations
+and table parity passed; no local development database was accessed. Consumer/
+runtime cutover remains gated before merge/deployment.
 
 ### Scoped CORS offline checkpoint — November 1, 2026
 
