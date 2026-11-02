@@ -1,6 +1,7 @@
 # Current-user API — verification and team handoff
 
-Updated **November 1, 2026**, America/Los_Angeles, against main `b6793c2`, after
+Updated **November 1, 2026**, America/Los_Angeles, against base main `c8fc9f2`, with
+the approved default-off CORS slice on `feature/auth-context-cors`. Earlier,
 [PR #148](https://github.com/sushanthum616/RestroPilot/pull/148) added the explicit
 configured development launcher. The earlier HTTP/PostgreSQL, application-composition
 and restricted identity-create/first-activation implementations remain in place.
@@ -13,7 +14,8 @@ through the actual configured launcher; see the
 [live startup verification](live-configured-startup-verification.md). This was a
 brief controlled process, not an installed standing service or browser acceptance.
 Browser integration and public resource authorization remain unaccepted.
-This documentation update changes no code, configuration, data, milestones or approvals.
+The scoped CORS foundation changes backend browser policy and a disabled template
+setting only; filled local configuration, data and the milestone plan remain unchanged.
 
 ## 1. What is safe to rely on
 
@@ -105,11 +107,33 @@ The dated [development setup proposal](cognito-development-setup-plan.md) predat
 these implementations; its absence/next-step statements are historical. Browser,
 resource-authorization and deployment acceptance are not silently granted here.
 
-Current CORS allows `Content-Type`, not `Authorization`, with credentials disabled.
-A cross-origin browser Bearer flow therefore needs a separately approved CORS
-change; callback URL registration alone does not configure API CORS.
+CORS remains default-off for Bearer preflight, with credentials disabled.
+The [approved offline scoped policy](authenticated-browser-cors-design.md) adds
+`CORS_AUTH_CONTEXT_ENABLED=false`: only an explicit opt-in permits GET Authorization
+preflight at `/api/v1/auth/me`, using the existing origins after every one is
+reviewed. Other routes retain their existing policy. No real setting was enabled;
+callback registration alone does not configure API CORS or establish browser acceptance.
 
 ## 4. Latest verified evidence
+
+
+### Scoped CORS offline checkpoint — November 1, 2026
+
+The explicitly approved backend policy is implemented on
+`feature/auth-context-cors`, based on main `c8fc9f2`, with its switch still false
+and no selected real origins. See the [implementation record](authenticated-browser-cors-design.md).
+
+- **65** new scoped-policy cases; **182** targeted and **359** existing
+  startup/composition/configuration regressions passed in separate overlapping runs.
+- **4,608** broader offline tests passed across 83 modules, zero failures/skips;
+  39 database/real-transport modules excluded. Connection guards observed no I/O.
+- Two existing dependency warnings; Astra found no code blockers. No full local
+  PostgreSQL suite or real browser/provider/database check was run for this slice.
+  Hosted full-suite results must be tied to the exact implementation commit.
+
+The helper's earlier live launcher evidence below remains distinct. This feature
+permits a reviewed browser preflight only when explicitly enabled; it does not
+authorize operational APIs or change the default unconfigured `app.main:app`.
 
 ### Configured launcher checkpoint — November 1, 2026 (PST)
 
@@ -233,7 +257,7 @@ revocation or agent identity propagation.
 
 | Owner | Next dependency for live authentication |
 | --- | --- |
-| Sushant — backend/database | Coordinate the exact authenticated browser/CORS contract with Samir after the controlled launcher acceptance. Review policy before implementation; keep resource authorization independently scoped. |
+| Sushant — backend/database | Coordinate exact real origins and browser/session acceptance with Samir before enabling the implemented default-off scoped CORS policy. Keep resource authorization independently scoped. |
 | Samir — frontend | Coordinate exact callback/sign-out/PKCE/session behavior, Bearer context handling and authenticated CORS through [issue #134](https://github.com/sushanthum616/RestroPilot/issues/134). Its discussion status was not rechecked for this verification record. No frontend change is made here. |
 | Authorized AWS operator/team | Review any broader client/configuration or deployment decisions separately. A successful diagnostic profile is not deployment approval; no production administrator is appointed here. |
 | Ronish — agents | Later agree end-user identity propagation and restaurant scope at the separate service boundary. Frontend or backend `/me` does not automatically authorize agent tools. |
@@ -249,13 +273,14 @@ requires explicit trusted files and a fresh process, fails without serving the
 legacy app on configured-construction errors, and leaves CORS/resource permissions
 unchanged.
 
-**Smallest next backend dependency:** coordinate exact authenticated browser/CORS
-policy and acceptance with Samir before implementation. This record does not
-verify the present frontend/issue status, install a standing service or approve
-a deployment profile. Keep public resource authorization independently gated.
-The [scoped authenticated-browser CORS proposal](authenticated-browser-cors-design.md)
-records the pending policy and acceptance decisions; it is not implementation or
-live-configuration approval.
+**Smallest next backend dependency:** coordinate exact real origins and browser/
+session acceptance with Samir before enabling the scoped policy for live use.
+The approved offline implementation is default-off. This handoff does not verify
+current frontend/issue status, install a standing service or approve deployment.
+Keep public resource authorization independently gated.
+The [scoped authenticated-browser CORS foundation](authenticated-browser-cors-design.md)
+records the explicitly approved offline policy implementation. Exact real origins,
+session behavior and live acceptance remain pending; the default switch is off.
 
 The earlier live-provider/onboarding prerequisites were satisfied for this one
 development account and diagnostic. Browser integration, resource authorization,

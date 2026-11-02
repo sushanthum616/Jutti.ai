@@ -29,6 +29,7 @@ class CorsSettings(BaseSettings):
 
     model_config = Settings.model_config
     cors_allowed_origins: list[AnyHttpUrl] = Field(default_factory=list)
+    cors_auth_context_enabled: bool = False
 
     @field_validator("cors_allowed_origins")
     @classmethod
