@@ -167,10 +167,20 @@ def test_actual_responses_preserve_auth_contract(setup, mode, status, with_origi
         allowed(response)
     else:
         assert "access-control-allow-origin" not in response.headers
-        assert "vary" not in response.headers
+        assert "access-control-allow-credentials" not in response.headers
+        assert "access-control-expose-headers" not in response.headers
+        # Framework releases may add Vary: Origin even without request Origin.
+        # The contract is unchanged legacy behavior, not absence of that header.
+        baseline_app = application(None if mode == "unconfigured" else setup, enabled=False)
+        with TestClient(baseline_app) as client:
+            baseline = client.get(PATH + ("?private=x" if mode == "input" else ""), headers=headers)
+        assert response.status_code == baseline.status_code
+        assert response.content == baseline.content
+        assert response.headers == baseline.headers
     if mode in {"success", "denied", "input"}:
-        assert len(setup.sessions) == 1
-        setup.sessions[0].close.assert_called_once()
+        assert len(setup.sessions) == (1 if with_origin else 2)
+        for session in setup.sessions:
+            session.close.assert_called_once()
     else:
         assert not setup.sessions
 

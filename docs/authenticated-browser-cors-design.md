@@ -184,6 +184,13 @@ Branch: `feature/auth-context-cors`, based on main `c8fc9f2`.
   Its correction now checks agreement with actual routing and separately verifies
   direct ASGI paths receive no extra middleware decoding. No production fix or
   alias normalization was needed.
+- Initial hosted run `41406850784` on `d9daab4` reported eight new no-Origin test
+  failures and 6,014 passes. CI resolved Starlette 1.10.0; local tests used 1.6.0.
+  The newer middleware legitimately adds `Vary: Origin` without an Origin input.
+  Tests now compare enabled versus legacy status/body/full headers, retain explicit
+  no cross-origin/credentials/exposed-header assertions and check both Sessions
+  are closed. No production behavior or dependency was changed for this correction;
+  Astra confirmed the approved contract is parity with legacy, not header absence.
 - Astra final source/test review found no code blockers. Its stale handoff wording
   corrections were applied. Link/privacy/whitespace and task-only diff checks are
   part of final verification; no dependency or migration was added.
