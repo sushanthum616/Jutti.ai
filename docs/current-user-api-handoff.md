@@ -253,6 +253,9 @@ unchanged.
 policy and acceptance with Samir before implementation. This record does not
 verify the present frontend/issue status, install a standing service or approve
 a deployment profile. Keep public resource authorization independently gated.
+The [scoped authenticated-browser CORS proposal](authenticated-browser-cors-design.md)
+records the pending policy and acceptance decisions; it is not implementation or
+live-configuration approval.
 
 The earlier live-provider/onboarding prerequisites were satisfied for this one
 development account and diagnostic. Browser integration, resource authorization,
