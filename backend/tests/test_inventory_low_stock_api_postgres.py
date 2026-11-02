@@ -91,10 +91,15 @@ def request(http, *, restaurant_id=None, params=None, body=None, expected_querie
     """Capture only the endpoint; setup and snapshots are outside instrumentation."""
     engine = http.db.engine
     before = snapshot(engine)
-    statements = []
+    statements, report_attempts = [], []
 
     def capture(connection, cursor, statement, parameters, context, executemany):
         statements.append(statement)
+        # A prior fault-injection listener may replace the executed SQL. Attribute
+        # the report attempt using its original compilation, while still checking
+        # the actual statement count/type and database error/recovery below.
+        compiled = context.compiled
+        report_attempts.append(compiled is not None and "low_stock_facts" in str(compiled))
 
     def forbidden(*args):
         raise AssertionError("Low-stock HTTP read must not flush or commit")
@@ -118,7 +123,7 @@ def request(http, *, restaurant_id=None, params=None, body=None, expected_querie
     assert all(sql.lstrip().upper().startswith("SELECT") for sql in statements)
     if url is None and statements:
         assert "user_identity_links" in statements[0]
-        assert sum("low_stock_facts" in sql for sql in statements) == int(expected_queries == 2)
+        assert sum(report_attempts) == int(expected_queries == 2)
     if url is None:
         assert response.headers["cache-control"] == "no-store"
     assert engine.pool.checkedout() == 0
