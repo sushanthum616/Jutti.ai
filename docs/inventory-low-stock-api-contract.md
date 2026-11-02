@@ -3,7 +3,11 @@
 Originally proposed October 6, 2026 against main `d9b63c8`.
 HTTP slice verified October 6, 2026 on `feature/inventory-low-stock-api`, from main
 `c190670`. Milestone: **#2A — Inventory Intelligence**, project stage **Week 5**.
-Status: **Implemented local read endpoint; consumer integration remains pending.**
+Status: **Private-read boundary implemented on `feature/low-stock-read-authorization`,
+from main `c4ba3d2`, under the owner's November 2 approval.** Merge/deployment waits
+for coordinated consumer/runtime cutover; no live configuration is changed here.
+See the [approved authorization design](inventory-low-stock-authorization-design.md).
+Historical unauthenticated verification below remains tied to its original source.
 
 Configured local checkpoint: [approved synthetic configuration/replay verification](inventory-threshold-demo-verification.md)
 records revision `9eaf31c8d742` and the retained Rice policy. The earlier HTTP-slice
@@ -24,9 +28,14 @@ GET /api/v1/restaurants/{restaurant_id}/inventory/low-stock
 
 - Parsed restaurant ID must be an integer from `1` through `2147483647`, following
   the existing backend path-validation convention.
-- No query parameters are supported in this first slice. Reject any supplied
-  query parameters with 422 before database access, including filters, dates,
-  ingredient IDs, stock/threshold overrides and repeated keys.
+- Require one `Authorization: Bearer <access-token>` using the configured Cognito
+  runtime and current active PostgreSQL link/User membership. Only exact owner/
+  manager roles may read their own restaurant; staff remains eligible for `/me`
+  context but is denied this report.
+- No query parameters are supported. After authentication, role/path/scope checks,
+  reject supplied keys with generic 422 before **report** SQL, including filters,
+  dates, ingredient IDs, stock/threshold overrides and repeats. Identity SQL occurs
+  first; the old before-any-database-access guarantee is superseded.
 - No request body is declared or parsed. Supplied body content, including malformed
   JSON, is ignored rather than validated. Client-provided quantities, units, roles
   or restaurant overrides never configure policy, authorize access or change the read.
@@ -37,13 +46,15 @@ GET /api/v1/restaurants/{restaurant_id}/inventory/low-stock
   `InventoryLowStockRead` response. No alternate arithmetic or new migration.
 - The saved-inventory, usage and planned-demand shortage endpoints remain unchanged.
 
-This HTTP slice has no authentication and is intended for the existing trusted
-local development environment. Restaurant IDs and ownership checks are not
-authentication or authorization.
-Approved Cognito/PostgreSQL identity decisions remain unchanged; broader access
-requires its separately implemented and verified access boundary. This HTTP slice
-adds no auth mechanism and does not block internal Milestone #2A development.
-Public threshold/stock writes remain behind the existing auth/authorization gate.
+A foreign parsed restaurant ID returns generic 403 before requested-target
+existence/report access. There is no public fallback: default unconfigured startup
+returns 401 for missing credentials and 503 for syntactically valid Bearer input.
+The existing success payload and ignored-body behavior stay unchanged.
+
+The scoped browser CORS policy still permits Authorization preflight only at `/me`
+when enabled. This implementation does not extend it to this route, choose real
+origins, modify AWS or complete browser acceptance. Other APIs retain their existing
+access behavior. Public writes and wider privacy/deployment gates remain separate.
 
 ## Successful response
 
@@ -142,9 +153,18 @@ global handlers. These mappings are implemented and verified.
 
 | HTTP | Condition | Response |
 | --- | --- | --- |
-| 404 | Restaurant missing in the selected scope. | `{"detail": "Restaurant not found."}` |
-| 422 | Invalid path ID or any unsupported query parameter. | Standard FastAPI validation list in `detail`, with path/query locations; reject before SQL. |
-| 500 | Database failure or `InventoryLowStockConsistencyError`. | `{"detail": "Unable to assess inventory low stock."}` |
+| 401 | Missing/malformed/rejected credential, before Session creation | `{"detail": "Authentication required."}` |
+| 403 | Unusable context, denied role or foreign restaurant | `{"detail": "Access denied."}` |
+| 404 | Report returns None after successful matching-restaurant admission | `{"detail": "Restaurant not found."}` |
+| 422 | Invalid path or query after authentication/role and applicable scope checks | `{"detail": "Unsupported request input."}`; no validation-list/request-value echo |
+| 500 | Corrupt context/factory/result, report SQL/consistency or serialization failure | `{"detail": "Unable to assess inventory low stock."}` |
+| 503 | Missing runtime/factory, provider/identity-store/factory outage or cleanup failure | `{"detail": "Authentication service unavailable."}` |
+
+Every controlled success/error is `Cache-Control: no-store`; final 401 responses
+also carry `WWW-Authenticate: Bearer`. Authentication/role failures outrank invalid
+path/query, and foreign scope outranks query errors. Ordinary cleanup failure can
+replace a prepared response with 503. Nonmatching routes/methods/framework redirects
+retain their own behavior; do not extend this precedence to all 404/405 responses.
 
 The internal consistency code is `low_stock_state_inconsistent`. It is not a new
 public success status or a claim of a stable public error-code envelope. Log only
@@ -164,8 +184,12 @@ cannot be silently omitted. Scalar reads avoid stale ORM identity-map values.
 A result belongs to one database statement snapshot. An existing caller transaction
 may supply an older snapshot and its own already-flushed writes; coherent does not
 mean latest. The service neither flushes pending work nor refreshes ORM objects,
-changes isolation, commits or rolls back the caller transaction. The router uses
-the existing request-scoped database dependency and session lifecycle.
+changes isolation, commits or rolls back the caller transaction. The private
+HTTP boundary owns one fresh conventional Session bound to one Engine for context
+and report. Both reads/serialization/rollback/close share one worker, without
+commit/autoflush. Context and report are separate READ COMMITTED statement
+snapshots: an admitted request may finish after identity changes; next requests
+resolve again. The router no longer uses ordinary `get_db` for this protected read.
 
 Assessment does not configure policy, update timestamps, reconcile the ledger,
 restore/deduct/reserve stock, create movements or purchases, or transition orders.
@@ -190,15 +214,13 @@ Frontend and agent owners review this implemented contract before integration. T
 - Do not add threshold-edit controls, stock writes, automatic ordering or agent
   actions through this read. Frontend and agent changes are separate owned tasks.
 
-HTTP tests cover route/OpenAPI registration; positive ID bounds; 422 before SQL
-for unsupported/repeated queries; 404 versus valid empty; all status labels and
-nullable/boundary cases; exact four-place strings and UTC timestamps; whole-response
-failure for malformed or foreign-scoped state; sanitized database errors and recovery;
-CORS; and an unchanged original inventory API. Owned scratch verification confirms
-one SELECT and no flush/commit or stored row/sequence changes. Path validation may
-open and close a lazy session but executes no SQL; unsupported queries reject
-before the database dependency. Consumer checks and real browser evidence remain
-separate future verification.
+The earlier unauthenticated HTTP/SQL counts and validation precedence below are
+historical. Current tests preserve the exact business cases under trusted
+synthetic context, add signed identities and denial-before-report evidence, and
+check fresh permissions, single-Engine ownership, cleanup and admission races.
+See the [implementation checkpoint](inventory-low-stock-authorization-design.md)
+for observed local/hosted evidence and exclusions. Consumer/browser acceptance
+remains separate.
 
 ## Verified foundation versus pending work
 
@@ -216,7 +238,7 @@ These historical results verify the internal foundation. The earlier documentati
 checkpoint also passed **187** database-free tests and validated the example/links;
 it did not exercise an HTTP endpoint.
 
-Current HTTP-slice verification:
+Historical unauthenticated HTTP-slice verification — October 6, 2026:
 
 - **257** targeted database-free HTTP/service/schema/calculation tests passed,
   including **30** new HTTP tests.
@@ -230,11 +252,14 @@ Current HTTP-slice verification:
 - An actual SQL failure returned the safe 500 response, released its request session,
   and a following request recovered through a new session.
 
-Runtime prerequisite: the target database must include the current migration chain
-through `66026180a7bf`, including `inventory_thresholds`. A database missing the
-threshold table cannot serve this read; it returns the safe database-failure 500,
-not a successful unconfigured assessment. Check revision/schema before a local demo;
-applying development migrations is a separately authorized operation.
+Runtime prerequisite for the private implementation: apply the existing current
+migration chain, including threshold and identity-link persistence. The guarded
+PostgreSQL fixture expects head `54e79c2ab610`; `66026180a7bf` above is an earlier
+historical checkpoint, not a sufficient private-route prerequisite. No new
+migration is added or applied locally by this slice. Missing identity storage
+fails account resolution; missing report storage fails the assessment, never a
+successful unconfigured report. Verify target revision/schema separately; any
+development migration requires its own authorization.
 
 Consumer integration and real browser acceptance remain unverified by this slice.
 Configuration execution, public writes/auth rollout, forecasting, frontend and

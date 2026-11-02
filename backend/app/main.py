@@ -6,7 +6,7 @@ from app.api.expenses import router as expenses_router
 from app.api.ingredient_consumption import router as ingredient_consumption_router
 from app.api.ingredients import router as ingredients_router
 from app.api.inventory import router as inventory_router
-from app.api.inventory_low_stock import router as inventory_low_stock_router
+from app.api.inventory_low_stock import create_inventory_low_stock_router
 from app.api.inventory_movement_history import router as inventory_movement_history_router
 from app.api.inventory_shortage import router as inventory_shortage_router
 from app.api.inventory_waste_report import router as inventory_waste_report_router
@@ -34,7 +34,8 @@ def create_app(cors_settings: CorsSettings | None = None, *,
     application.include_router(create_auth_router(
         auth_runtime=auth_runtime, auth_session_factory=auth_session_factory))
     application.include_router(inventory_router)
-    application.include_router(inventory_low_stock_router)
+    application.include_router(create_inventory_low_stock_router(
+        auth_runtime=auth_runtime, auth_session_factory=auth_session_factory))
     application.include_router(inventory_movement_history_router)
     application.include_router(inventory_shortage_router)
     application.include_router(inventory_waste_report_router)
