@@ -35,7 +35,9 @@ Both file arguments are required absolute paths. There is no default/discovered
 auth profile or database file, no token/credential URL argument, and no host/reload/
 worker-count override. HTTP port defaults to 8000 and must be 1–65535. Uvicorn uses
 literal `127.0.0.1`, one worker, no reload, no access log and no proxy-header trust.
-This task did **not** run that real service command or select its standing profile.
+The original source-only task did **not** run that service command. A later
+[controlled launcher acceptance](live-configured-startup-verification.md) exercised
+it with private diagnostic settings; no standing profile was installed.
 
 Keep filled settings outside Git and restrict local access. File selection is
 trusted server-side operator input, not request data or proof of administrator
@@ -115,11 +117,14 @@ These tests are not a real launch of this new entry point.
 
 The earlier [live `/me` record](live-current-user-verification.md) establishes a
 separate real-credential loopback diagnostic through the existing app factory.
-It must not be relabeled as execution of this later launcher. The next acceptance
-step is a separately scoped controlled launch using reviewed private settings,
-followed by liveness, missing-credential and real-token `/me` checks. Preserve the
-same explicit source/target and data boundaries; do not seed, activate or migrate
-merely to make startup succeed.
+It must not be relabeled as execution of this later launcher. A subsequent
+[controlled exact-launcher acceptance](live-configured-startup-verification.md)
+now records liveness, missing/malformed-credential and real-token `/me` checks,
+confirmed shutdown and unchanged compared database evidence. The full API was
+briefly reachable on loopback; launcher Sessions were not enforced read-only.
+This does not install a standing service or accept browser/resource authorization.
+Preserve the same source/target and data boundaries; do not seed, activate or
+migrate merely to make startup succeed.
 
 Browser callback/sign-out/PKCE/session and CORS coordination with Samir, per-action
 resource authorization, agent identity propagation and public deployment remain
@@ -136,9 +141,11 @@ independent work. The operational dataset stays unchanged.
 - Syntax, Markdown links, whitespace and task-only diff checks passed.
 
 No full PostgreSQL backend suite or real launch was run for this source-only slice.
-Full hosted CI remains a later PR check; historical backend totals must not be
-presented as a fresh result for this change. No real credential/configuration or
-provider/database resource was used by these offline acceptance cases.
+Subsequent PR #148 hosted CI reported **5,957 passed**, with one existing warning;
+the [later live acceptance record](live-configured-startup-verification.md) keeps
+that implementation result separate from the documentation-only handoff and
+actual launcher check. No real credential/configuration or provider/database
+resource was used by the offline acceptance cases above.
 
 ## Repository references
 

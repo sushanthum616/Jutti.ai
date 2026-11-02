@@ -1,17 +1,17 @@
 # Current-user API — verification and team handoff
 
-Updated **November 1, 2026** against main `a6e589a`, after
-[PR #145](https://github.com/sushanthum616/RestroPilot/pull/145) and
-[PR #146](https://github.com/sushanthum616/RestroPilot/pull/146) added the
-restricted development identity-create and first-activation paths. The earlier
-HTTP/PostgreSQL and configured application-composition implementations remain in place.
+Updated **November 1, 2026**, America/Los_Angeles, against main `b6793c2`, after
+[PR #148](https://github.com/sushanthum616/RestroPilot/pull/148) added the explicit
+configured development launcher. The earlier HTTP/PostgreSQL, application-composition
+and restricted identity-create/first-activation implementations remain in place.
 Milestone **#2A — Inventory Intelligence**, project-plan stage **Week 5**.
 
 **Status:** read-only HTTP account context, explicit app composition and the
 restricted local onboarding/activation paths are implemented. One real Cognito
-credential has now resolved the intended PostgreSQL account over loopback HTTP;
-see the [live verification record](live-current-user-verification.md). This was an
-explicit private diagnostic, not installed application startup or browser acceptance.
+credential has resolved the intended PostgreSQL account over loopback HTTP
+through the actual configured launcher; see the
+[live startup verification](live-configured-startup-verification.md). This was a
+brief controlled process, not an installed standing service or browser acceptance.
 Browser integration and public resource authorization remain unaccepted.
 This documentation update changes no code, configuration, data, milestones or approvals.
 
@@ -111,7 +111,24 @@ change; callback URL registration alone does not configure API CORS.
 
 ## 4. Latest verified evidence
 
-### Live development checkpoint — November 1, 2026
+### Configured launcher checkpoint — November 1, 2026 (PST)
+
+Application main: `b6793c212cd02774c2e88616040797ffa2227e5f`.
+The [exact-launcher record](live-configured-startup-verification.md) documents the
+real-credential receipt, distinct from the earlier app-factory diagnostic below.
+
+- Actual `app.dev_auth` child: health 200, missing/malformed credential 401,
+  authenticated `/me` 200 with exact User 1 / Restaurant 1 / manager; no-store.
+- Owned loopback listener checked; child stopped before final public-row,
+  selected-schema-metadata and sequence comparison, which remained unchanged.
+- Full existing API briefly reachable; launcher Sessions not enforced read-only.
+  No standing service, browser/CORS or resource-authorization acceptance.
+- **84 private helper tests and 42 subtests passed**, separate from **5,957 hosted
+  backend tests passed** in [PR #148](https://github.com/sushanthum616/RestroPilot/actions/runs/41286890494/job/124789898472).
+  The hosted result has one existing warning; counts overlap and must not be added.
+  No full backend suite was rerun for this documentation-only update.
+
+### Earlier app-factory live checkpoint — November 1, 2026
 
 Application main: `a6e589a24212d5a5f3a1d5de727cb7128cb0d8ad`.
 The [full live record](live-current-user-verification.md) describes conditions,
@@ -123,7 +140,7 @@ source integrity and evidence coverage.
 | Missing credential and cache handling | 401 without credential; both `/me` responses no-store | These observed cases only; not every live negative/rotation scenario |
 | Compared public database evidence | Unchanged in the live check | Public rows, selected schema metadata and sequence state; separate read-only transactions |
 | Private helper checks | 27 diagnostic + 26 reused sign-in checks passed | Offline helper checks, separate from backend suite totals |
-| Latest hosted backend implementation suite | **5,909 passed, zero skips** | [PR #146 job](https://github.com/sushanthum616/RestroPilot/actions/runs/41282248362/job/124776356719); one existing dependency warning |
+| Historical activation implementation suite | **5,909 passed, zero skips** | [PR #146 job](https://github.com/sushanthum616/RestroPilot/actions/runs/41282248362/job/124776356719); one existing dependency warning |
 | Astra final review | No blockers after corrections | Source review; observed execution remains primary/user evidence |
 
 The temporary server stopped. No application files, persistent startup settings,
@@ -216,7 +233,7 @@ revocation or agent identity propagation.
 
 | Owner | Next dependency for live authentication |
 | --- | --- |
-| Sushant — backend/database | Review reproducible configured development startup/profile selection using the now live-verified composition path. Keep resource authorization independently scoped. |
+| Sushant — backend/database | Coordinate the exact authenticated browser/CORS contract with Samir after the controlled launcher acceptance. Review policy before implementation; keep resource authorization independently scoped. |
 | Samir — frontend | Coordinate exact callback/sign-out/PKCE/session behavior, Bearer context handling and authenticated CORS through [issue #134](https://github.com/sushanthum616/RestroPilot/issues/134). Its discussion status was not rechecked for this verification record. No frontend change is made here. |
 | Authorized AWS operator/team | Review any broader client/configuration or deployment decisions separately. A successful diagnostic profile is not deployment approval; no production administrator is appointed here. |
 | Ronish — agents | Later agree end-user identity propagation and restaurant scope at the separate service boundary. Frontend or backend `/me` does not automatically authorize agent tools. |
@@ -224,16 +241,18 @@ revocation or agent identity propagation.
 Swagat's data/ML work needs no change for this handoff. Keep the existing dataset
 and deferred consumer acceptance scope unchanged.
 
-A later [source-only development startup adapter](authenticated-development-startup.md)
-now reuses the configured app factory and the existing shared `SessionLocal`.
-It requires explicit trusted files and a fresh process, fails without serving the
+The [development startup adapter](authenticated-development-startup.md) reuses the
+configured app factory and existing shared `SessionLocal`. Its later
+[controlled live acceptance](live-configured-startup-verification.md) now proves
+one actual real-credential launch; offline tests remain separate evidence. It
+requires explicit trusted files and a fresh process, fails without serving the
 legacy app on configured-construction errors, and leaves CORS/resource permissions
-unchanged. Its offline tests do not establish a real launch.
+unchanged.
 
-**Smallest next backend dependency:** review private profile/database selection and
-perform a separately scoped controlled acceptance of that entry point. No standing
-service, installed real profile or deployment configuration is selected by this
-verification handoff.
+**Smallest next backend dependency:** coordinate exact authenticated browser/CORS
+policy and acceptance with Samir before implementation. This record does not
+verify the present frontend/issue status, install a standing service or approve
+a deployment profile. Keep public resource authorization independently gated.
 
 The earlier live-provider/onboarding prerequisites were satisfied for this one
 development account and diagnostic. Browser integration, resource authorization,
