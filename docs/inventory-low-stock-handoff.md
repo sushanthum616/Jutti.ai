@@ -7,6 +7,11 @@ Owners: **Sushant — backend/database; Samir — frontend; Ronish — agents**.
 Status: **backend read and one configured synthetic API/PostgreSQL demonstration
 verified; low-stock frontend/agent consumers and their acceptance remain pending**.
 
+A [first resource-read authorization proposal](inventory-low-stock-authorization-design.md)
+is now prepared for review. It does not change the current endpoint or approve
+permissions, implementation or a consumer cutover; its future rules are distinct
+from the currently implemented producer contract below.
+
 ## 1. What is available now
 
 Use the implemented read-only assessment:
