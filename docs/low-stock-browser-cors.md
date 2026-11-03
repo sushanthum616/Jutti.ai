@@ -78,7 +78,7 @@ activity. Controlled ASGI success/error responses verify CORS/header preservatio
 Those responses are deliberate test fixtures, **not authenticated low-stock
 integration evidence**. Existing `/me` and legacy tests remain unchanged.
 
-### November 2 offline implementation checkpoint
+### November 2 implementation verification checkpoint
 
 - **90** new low-stock CORS cases passed. An overlapping focused run including
   existing `/me` CORS, legacy CORS and current-user HTTP tests passed **272 tests**.
@@ -88,9 +88,14 @@ integration evidence**. Existing `/me` and legacy tests remain unchanged.
 - Two existing Starlette/TestClient dependency deprecation warnings. Astra final
   source/documentation review found no blockers. Python syntax, local Markdown
   targets, credential/conflict-marker patterns and `git diff --check` passed.
-- Full hosted PostgreSQL/backend verification is pending at this local checkpoint;
-  it will use the existing disposable CI workflow. No local database, provider,
-  filled environment, consumer source or live listener was changed.
+- **6,112 full backend tests passed**, zero failures/errors/skips, one existing
+  dependency warning, in the [hosted PostgreSQL run](https://github.com/sushanthum616/RestroPilot/actions/runs/41595645336)
+  at exact implementation head `db2a115648c9b3711049b2ec266c91ed1ebd53b1`.
+  All 90 new CORS cases passed. Existing migrations, migration-head/model-table
+  parity and the complete no-skips report gate passed in disposable CI PostgreSQL.
+- No local database, provider, filled environment, consumer source or live
+  listener was changed. This source is based on main `c4ba3d2`, not PR #153;
+  its count must not be presented as verification of those branches combined.
 
 Counts overlap and must not be added. No local database or real provider
 credential is required for this policy foundation.
