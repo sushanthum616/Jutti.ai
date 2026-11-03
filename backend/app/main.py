@@ -29,6 +29,7 @@ def create_app(cors_settings: CorsSettings | None = None, *,
         ScopedCORSMiddleware,
         allow_origins=[str(origin).rstrip("/") for origin in settings.cors_allowed_origins],
         auth_context_enabled=settings.cors_auth_context_enabled,
+        low_stock_enabled=settings.cors_low_stock_enabled,
     )
     application.include_router(restaurants_router)
     application.include_router(create_auth_router(
