@@ -1,7 +1,8 @@
 # Current-user API — verification and team handoff
 
-Updated **November 1, 2026**, America/Los_Angeles, against base main `c8fc9f2`, with
-the approved default-off CORS slice on `feature/auth-context-cors`. Earlier,
+Updated **November 2, 2026**, America/Los_Angeles, against main `c4ba3d2`, with
+the approved private low-stock slice on `feature/low-stock-read-authorization`.
+The default-off `/me` CORS foundation is merged through PR #151. Earlier,
 [PR #148](https://github.com/sushanthum616/RestroPilot/pull/148) added the explicit
 configured development launcher. The earlier HTTP/PostgreSQL, application-composition
 and restricted identity-create/first-activation implementations remain in place.
@@ -13,9 +14,16 @@ credential has resolved the intended PostgreSQL account over loopback HTTP
 through the actual configured launcher; see the
 [live startup verification](live-configured-startup-verification.md). This was a
 brief controlled process, not an installed standing service or browser acceptance.
-Browser integration and public resource authorization remain unaccepted.
+Live browser acceptance and broader resource authorization remain pending.
+The first low-stock resource policy is approved for bounded branch implementation.
 The scoped CORS foundation changes backend browser policy and a disabled template
 setting only; filled local configuration, data and the milestone plan remain unchanged.
+
+The approved [private low-stock read implementation](inventory-low-stock-authorization-design.md)
+on `feature/low-stock-read-authorization` reuses the verifier/context lifecycle and
+adds owner/manager plus restaurant checks for that report only. Staff `/me`
+eligibility is unchanged. Consumer/runtime coordination is required before merging
+that access-breaking replacement; no low-stock CORS/live configuration is enabled.
 
 ## 1. What is safe to rely on
 
@@ -116,6 +124,19 @@ callback registration alone does not configure API CORS or establish browser acc
 
 ## 4. Latest verified evidence
 
+
+### Private low-stock implementation checkpoint — November 2, 2026
+
+The approved resource boundary is implemented on its feature branch; see the
+[low-stock implementation checkpoint](inventory-low-stock-authorization-design.md#10-implementation-verification-checkpoint).
+The broad offline selection passed **4,681 tests** across 84 modules with zero
+failures/skips. Database and real-transport modules were excluded; connection
+guards observed no external attempts. These overlapping counts must not be added
+to prior totals. The separate [hosted PostgreSQL run](https://github.com/sushanthum616/RestroPilot/actions/runs/41547294652)
+passed **6,103 full backend tests**, zero failures/errors/skips, one existing
+warning, at code head `ee47a1783b15530e54c828d35ac74cdb315f7a24`. Existing migrations
+and table parity passed; no local development database was accessed. Consumer/
+runtime cutover remains gated before merge/deployment.
 
 ### Scoped CORS offline checkpoint — November 1, 2026
 
@@ -258,7 +279,7 @@ revocation or agent identity propagation.
 | Owner | Next dependency for live authentication |
 | --- | --- |
 | Sushant — backend/database | Coordinate exact real origins and browser/session acceptance with Samir before enabling the implemented default-off scoped CORS policy. Keep resource authorization independently scoped. |
-| Samir — frontend | Coordinate exact callback/sign-out/PKCE/session behavior, Bearer context handling and authenticated CORS through [issue #134](https://github.com/sushanthum616/RestroPilot/issues/134). Its discussion status was not rechecked for this verification record. No frontend change is made here. |
+| Samir — frontend | Implement the separately approved development callback/sign-out/PKCE/session contract in [issue #134](https://github.com/sushanthum616/RestroPilot/issues/134#issuecomment-6590509787), then coordinate Bearer context handling and live CORS acceptance. No frontend change is made here. |
 | Authorized AWS operator/team | Review any broader client/configuration or deployment decisions separately. A successful diagnostic profile is not deployment approval; no production administrator is appointed here. |
 | Ronish — agents | Later agree end-user identity propagation and restaurant scope at the separate service boundary. Frontend or backend `/me` does not automatically authorize agent tools. |
 
@@ -279,8 +300,10 @@ The approved offline implementation is default-off. This handoff does not verify
 current frontend/issue status, install a standing service or approve deployment.
 Keep public resource authorization independently gated.
 The [scoped authenticated-browser CORS foundation](authenticated-browser-cors-design.md)
-records the explicitly approved offline policy implementation. Exact real origins,
-session behavior and live acceptance remain pending; the default switch is off.
+records the explicitly approved offline policy implementation. Real origin enablement and
+live acceptance remain pending; the default switch is off. The development
+browser/session design was separately approved in issue #134; implementation and
+real configuration are distinct from that design approval.
 
 The earlier live-provider/onboarding prerequisites were satisfied for this one
 development account and diagnostic. Browser integration, resource authorization,
@@ -294,8 +317,10 @@ or a pre-provisioned fallback actor.
   change is approved by this check. Approved local onboarding/activation happened
   earlier; this diagnostic selected a private profile and performed read-only lookup.
   Entered sign-in passwords and bearer tokens were not persisted or committed.
-- No frontend callback/session implementation, CORS rollout or agent identity
-  propagation is approved by this handoff.
+- The separately approved development browser contract is recorded in
+  [issue #134](https://github.com/sushanthum616/RestroPilot/issues/134#issuecomment-6590509787).
+  This backend slice implements no frontend callback/session code, AWS callback
+  registration, live CORS rollout or agent identity propagation.
 - Public-write rollout remains blocked by policy. Existing unauthenticated
   restaurant POST/PATCH/DELETE routes are still present and were not technically
   disabled or protected by `/me`. Read privacy and action permissions need their

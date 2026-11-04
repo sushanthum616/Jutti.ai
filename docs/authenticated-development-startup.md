@@ -8,8 +8,10 @@ This slice adds the adapter and offline tests; it does not install a real profil
 start a standing development server, query Cognito/PostgreSQL, change AWS settings,
 seed/migrate data, or alter CORS/resource permissions.
 
-**Only `/api/v1/auth/me` has configured credential verification and account-context
-resolution.** The full existing API is served, and operational routes retain their
+Configured verification supplies `/api/v1/auth/me` and, on the approved private-read
+implementation branch, the [low-stock read boundary](inventory-low-stock-authorization-design.md).
+That replacement must not merge/deploy before consumer/runtime coordination.
+The full existing API is served, and other operational routes retain their
 existing authorization gaps. Loopback binding is not an authorization policy.
 Public-write rollout remains blocked; do not expose this development entry point
 through a public listener/proxy as if the rest of the API were protected.
@@ -80,6 +82,9 @@ that conflict. TLS key-log inheritance is disabled in the new process.
 The existing `core.database.SessionLocal` is passed directly to
 `create_app_from_auth_config`. Authenticated context requests and legacy business
 `get_db` dependencies therefore use the same existing Engine/database selection.
+The private low-stock factory receives the same runtime/factory and checks bindings
+for its context/report tables; default unconfigured startup cannot fall back to
+an unauthenticated low-stock report after the approved cutover.
 The factory remains lazy: each verified request receives a new dedicated Session.
 The caller owns the Engine; the launcher disposes it after server exit/failure.
 A cleanup failure must not replace an existing startup error or interrupt.

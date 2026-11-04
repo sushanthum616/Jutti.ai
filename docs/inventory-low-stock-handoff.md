@@ -7,10 +7,12 @@ Owners: **Sushant — backend/database; Samir — frontend; Ronish — agents**.
 Status: **backend read and one configured synthetic API/PostgreSQL demonstration
 verified; low-stock frontend/agent consumers and their acceptance remain pending**.
 
-A [first resource-read authorization proposal](inventory-low-stock-authorization-design.md)
-is now prepared for review. It does not change the current endpoint or approve
-permissions, implementation or a consumer cutover; its future rules are distinct
-from the currently implemented producer contract below.
+**November 2 private-read implementation:** the owner approved the
+[authorization policy](inventory-low-stock-authorization-design.md). The feature
+branch now requires a valid access token and current same-restaurant owner/manager.
+**Hold merge/deployment until consumer/runtime cutover is coordinated.** CORS
+still permits Bearer preflight only at `/me`; no live origins or AWS settings are
+changed. Dated configured-demo evidence below predates this authorization change.
 
 ## 1. What is available now
 
@@ -40,8 +42,9 @@ claims that low-stock integration is already done.
 | Boundary | Contract |
 | --- | --- |
 | Method and full path | GET `/api/v1/restaurants/{restaurant_id}/inventory/low-stock` |
-| ID | Parsed positive integer from `1` through `2147483647` |
-| Query parameters | None; every supplied key is rejected with 422 |
+| Credential/role | One Bearer access token; active linked same-restaurant owner/manager after the coordinated cutover |
+| ID | Parsed positive integer from `1` through `2147483647`, checked after identity/role |
+| Query parameters | None; keys return generic 422 after identity/role/scope, before report SQL |
 | Request body | None declared; supplied content is ignored, not validated |
 | Result scope | All restaurant ingredients, including inactive and missing-fact rows; no pagination |
 | Target | Existing backend API, not the separate agent query service |
@@ -52,17 +55,23 @@ The usual local backend is port 8000; the agent query API on 8001 does not suppl
 this route. Agree the actual public API base URL, reachable target and exact
 browser CORS origin with the backend owner before live validation.
 
+For the private cutover, use the restaurant from the trusted current-user context,
+not an arbitrary picker value; send its access token only to the approved backend
+route. Update denied/expired/unavailable and stale-request handling before cutover.
+Samir PR #143's current report adapter has no token and must be coordinated.
+Agent access requires a separate approved end-user scope contract.
+
 Send no filters, dates, ingredient IDs, quantities, roles or threshold overrides
 as query/body fields. Filter a fully validated result locally if needed, explicitly
 labeling a subset. Do not claim server filtering or a dated reporting period.
 
-Samir obtains restaurant context from the existing selected restaurant state and
-returned restaurant records. Ronish obtains it from trusted application
-configuration/context, never LLM-supplied restaurant IDs, custom URLs or actor
-claims. Validate scope before a request and reject a response for another
-restaurant. These checks do not authenticate users or authorize broader access.
-This route currently targets trusted local development; Cognito/PostgreSQL
-access enforcement is a separate prerequisite for broader rollout.
+For the private route, authenticated `/me` membership is authoritative. Samir's
+selected-restaurant state must be constrained to that membership, never treated
+as permission. Ronish's future tool must use separately approved trusted end-user
+scope, never LLM-supplied restaurant IDs, custom URLs or actor claims. Validate
+response scope too. These consumer checks supplement the implemented backend
+owner/manager admission; they do not replace credential verification or authorize
+broader access. Consumer/runtime cutover and any browser CORS extension remain gated.
 
 ## 3. Strict response and exact data handling
 
@@ -199,14 +208,18 @@ fixtures belong in controlled consumer tests or separately authorized scratch da
 | --- | --- |
 | 200 with ingredients: [] | Valid existing restaurant with no ingredients; distinct empty state |
 | 200 with unknown/unconfigured rows | Valid facts with missing stock/policy; not request failure |
-| 404 with exact `detail: Restaurant not found.` | Refresh/reselect restaurant; clear stale assessment |
+| 401 | Clear expired/invalid credentials and stale report; require sign-in, no demo fallback |
+| 403 | Clear report and show access denied; a valid staff `/me` context does not imply this permission |
+| 404 with exact `detail: Restaurant not found.` | Matching admitted target disappeared; clear report and refresh trusted context |
 | Other/unknown 404 | Endpoint/target/configuration unavailable; do not claim a restaurant was deleted |
 | 422 | Reject/correct bounded ID or unsupported parameters; no guessing or hidden query retry |
 | 500 with `detail: Unable to assess inventory low stock.` | Unavailable assessment with safe retry/error state |
+| 503 | Authentication/configuration/store/cleanup unavailable; no public/report fallback |
 | Network, timeout, non-JSON, malformed or mismatched response | Unavailable; no partial data, demo fallback, zeros or empty-success replacement |
 
-Validation errors use the existing FastAPI `detail` list; there is no new public
-machine error-code envelope. Do not expose raw exceptions, stored rows, SQL,
+The private boundary uses sanitized string `detail` for 422 instead of the legacy
+FastAPI validation list; no request values or new machine-code envelope. Identity
+SQL can precede validation, but denied requests never query the report. Do not expose raw exceptions, stored rows, SQL,
 credentials or tracebacks in UI/tool error text. Unknown stock is a successful
 status, while database/consistency failure rejects the whole assessment.
 
@@ -230,10 +243,12 @@ status/detail, allowing the same precise distinction in its new adapter.
    Assessment supplies names/units/facts itself; it needs one GET, not a new
    ingredient/inventory join. Use the real endpoint even when separate analytics
    views stay in demo mode; failed reads must never switch to fixture values.
-2. In a subsequent UI task, reuse selected restaurant context from
+2. In a subsequent UI task, constrain selected restaurant context to authenticated
+   `/me` membership; reuse
    [RestaurantProvider](../frontend/src/app/RestaurantProvider.tsx) and
    [resource/cancellation handling](../frontend/src/hooks/useResource.ts).
-   Clear old data on context changes and cancel/ignore obsolete responses. Keep
+   The picker is not an authorization source. Clear old data on identity/context
+   changes and cancel/ignore obsolete responses. Keep
    loading, valid empty, missing-fact, unavailable and retry states distinct.
 3. Present saved quantities, exact units, configured thresholds, semantic text
    labels and saved timestamps. Never show an unknown quantity as zero or hide
@@ -295,23 +310,30 @@ credentials, private database archives or source-row dumps in shared evidence.
 
 ## 10. Verification boundary and next backend task
 
-This handoff is documentation only. It performs no new live database call,
-service startup, policy write, persisted test-data mutation, authentication rollout
-or teammate implementation. Its recorded JSON example matched the private
-verified response, current JSON response schema and explicit exact-string checks;
-formatting, local links and privacy checks passed.
+The original October handoff was documentation only and made no new live call or
+teammate implementation. Its JSON example matched an unauthenticated response
+captured in private local evidence storage, the response schema and exact-string
+checks. “Private storage” did not mean an authenticated private-route check.
 
-Fresh producer regression validation for this handoff: **257 database-free HTTP,
-schema, calculation and service tests passed**, with two existing dependency
-deprecation warnings. HTTP cases used controlled Session facts, not live PostgreSQL.
-These rerun existing producer tests; they are not new frontend/tool tests or new
-live consumer evidence. No full backend or PostgreSQL suite was rerun. The earlier
-configuration/replay proof remains a linked historical operational checkpoint.
+Historical producer regression for that handoff: **257 database-free HTTP,
+schema, calculation and service tests passed**, with two existing warnings.
+Those controlled-Session checks were not new PostgreSQL or frontend/tool evidence.
+The earlier configuration/replay demonstration is also a historical checkpoint.
+
+For the November 2 private implementation, see the
+[current verification checkpoint](inventory-low-stock-authorization-design.md#10-implementation-verification-checkpoint):
+**4,681 broader offline tests passed**, zero failures/skips. The separate
+[hosted PostgreSQL run](https://github.com/sushanthum616/RestroPilot/actions/runs/41547294652)
+passed **6,103 full backend tests**, zero failures/errors/skips, one existing
+warning, at code head `ee47a1783b15530e54c828d35ac74cdb315f7a24`. All 33 low-stock
+HTTP/PostgreSQL cases passed; counts overlap and must not be added.
+No development database,
+real configuration, frontend/ML/agent source or live consumer was changed.
 
 **Single next backend task:** coordinate the configured low-stock read acceptance
 with Samir and Ronish, confirming the intended local dataset and independently
 checking returned evidence without writes. Their adapters/UI/tools remain owned
-by them. Public write exposure, Cognito integration and overall milestone sign-off
+by them. Public write exposure, live consumer/runtime cutover and overall milestone sign-off
 retain their existing separate gates and feature order.
 
 ## References
