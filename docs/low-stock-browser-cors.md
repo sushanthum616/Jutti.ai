@@ -122,6 +122,28 @@ test boundaries.
 This result applies to the two pinned sources and their offline composition.
 Consumer/runtime coordination and live browser acceptance remain release gates.
 
+### November 3 combined PostgreSQL checkpoint
+
+The combined tree `88c304c4eb9eb35f4847890bf653c69a0a806d92` joins PR #153
+at `6561c92` and PR #154 at `d3bd901`. Its backend and environment
+template match the previously tested offline tree. PostgreSQL 16.15 ran
+from Ubuntu packages extracted into scratch space. The test runner verified
+ownership and an empty schema before applying migrations. The migration head
+and all model tables matched afterward.
+
+The focused run passed **79 cases** with zero failures and two existing
+dependency warnings. It included 33 low-stock HTTP/PostgreSQL cases, 24
+low-stock PostgreSQL and target-guard cases, 18 current-user target-guard
+cases, and four temporary composition probes. The probes used signed
+synthetic credentials and real PostgreSQL membership and report rows.
+All four flag combinations preserved authorized reads, staff and foreign
+denials, invalid-token rejection and preflight isolation from SQL, session
+creation and runtime verification. Sixteen current-user cases skipped under
+their existing hosted-CI-only guard.
+
+The scratch server stopped after the run. The joint browser, consumer and
+configured runtime checks remain release gates.
+
 ## 4. Remaining integration and release gate
 
 1. Review the combined result with PR #153. The November 3 checkpoint above
