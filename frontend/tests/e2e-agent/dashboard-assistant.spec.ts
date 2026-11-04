@@ -42,7 +42,10 @@ const answer = {
 };
 const question = 'What were completed sales on January 15, 2026?';
 async function openAssistant(page: Page, isMobile: boolean) {
-  if (isMobile)
+  if (
+    isMobile ||
+    (await page.getByRole('button', { name: 'Open navigation' }).isVisible())
+  )
     await page.getByRole('button', { name: 'Open navigation' }).click();
   await page
     .getByRole('link', { name: 'Ask RestroPilot', exact: false })

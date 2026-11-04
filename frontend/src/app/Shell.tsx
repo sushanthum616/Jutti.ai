@@ -59,7 +59,9 @@ export default function Shell() {
   const [notifications, setNotifications] = useState(false);
   const [guide, setGuide] = useState(false);
   const location = useLocation();
-  const deskView = location.pathname.startsWith('/dashboard/');
+  const deskView =
+    location.pathname.startsWith('/dashboard/') ||
+    location.pathname === '/assistant';
   const { restaurant } = useRestaurant();
   const liveAssistant = location.pathname === '/assistant' && !isAgentDemo;
   const liveView = [

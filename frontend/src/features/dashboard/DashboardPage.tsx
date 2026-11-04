@@ -52,7 +52,9 @@ export default function DashboardPage() {
             <section className="desk-ledger" aria-labelledby="ledger-title">
               <div className="desk-section-heading">
                 <h2 id="ledger-title">01 / Sales ledger</h2>
-                <span>{data.period_label} · Sample data</span>
+                <span>
+                  <span>{data.period_label}</span> · Sample data
+                </span>
               </div>
               <div className="desk-sales-total">
                 <div>
