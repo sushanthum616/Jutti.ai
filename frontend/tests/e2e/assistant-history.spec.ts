@@ -6,6 +6,9 @@ test('chat history restores separate conversations and clears on reload', async 
   await expect(
     page.getByRole('textbox', { name: 'Your question' }),
   ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'What would you like to check?' }),
+  ).toBeInViewport();
   await page.screenshot({
     path: test.info().outputPath('assistant-empty.png'),
     fullPage: true,

@@ -102,3 +102,18 @@ that final styling.
 The #143 inventory-test fix was pushed as `8e2d471`. The new Assistant/auth work
 is preserved locally on `feature/frontend-product-redesign`; no merge, force-push,
 AWS registration, live CORS enablement, database or dataset changes were performed.
+
+## Resumed verification and publication — November 4, 2026
+
+Approval review became available again. The previously blocked full general
+browser suite passed **74/74**. The actual screenshot review identified collapsed
+empty-chat content; corrected its flex sizing and added an in-viewport assertion.
+All six focused desktop/mobile visual/history checks then passed, and the final
+light/dark conversation and empty-state captures were refreshed and inspected.
+The earlier approval-service blocker is resolved.
+
+Implementation commits `e61d94d`, `fa7dacf` and `d993e47` were pushed to #144.
+Its description now includes the exact implementation handoff for Sushant.
+All four checks on #143 were confirmed green after its inventory-test fix.
+Final #144 GitHub checks must be read at the latest commit, not inferred from local
+checks. Real provider registration/CORS and live team acceptance remain pending.

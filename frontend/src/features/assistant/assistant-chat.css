@@ -79,7 +79,7 @@
     justify-content: center;
 }
 .assistant-workspace.chat-workspace .chat-empty .conversation-body {
-    flex: 0;
+    flex: 0 0 auto;
 }
 .assistant-workspace.chat-workspace .assistant-welcome {
     padding: 20px 0;
