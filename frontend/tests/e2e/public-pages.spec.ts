@@ -12,7 +12,7 @@ test('visitors can learn about RestroPilot, inspect sign-in availability and ent
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Behind every service.A clearer picture.',
+    'Run the service.Know the details.',
   );
   await page
     .getByRole('navigation', { name: 'About RestroPilot' })
@@ -31,8 +31,10 @@ test('visitors can learn about RestroPilot, inspect sign-in availability and ent
     page.getByRole('heading', { name: 'Welcome back.' }),
   ).toBeVisible();
   await expect(
-    page.getByRole('button', { name: 'Continue to sign in' }),
-  ).toBeDisabled();
+    page.getByRole('button', { name: 'Check account access' }),
+  ).toBeEnabled();
+  await page.getByRole('button', { name: 'Check account access' }).click();
+  await expect(page.getByRole('status')).toContainText('What’s needed');
   await expect(page.getByText('Sign-in is being set up')).toBeVisible();
   await expect(page.getByRole('textbox')).toHaveCount(0);
   expect(serviceRequests).toEqual([]);
@@ -84,3 +86,24 @@ for (const theme of ['light', 'dark'] as const) {
     );
   });
 }
+
+test('product walkthrough switches between sample stock and evidence previews', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const choices = page.getByRole('group', {
+    name: 'Explore product capabilities',
+  });
+  await choices.getByRole('button', { name: 'Inventory', exact: true }).click();
+  await expect(page.getByText('5,000.00 g', { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Open saved inventory' }),
+  ).toHaveAttribute('href', '/inventory/live');
+  await choices.getByRole('button', { name: 'Assistant', exact: true }).click();
+  await expect(
+    page.getByText('How much rice is on hand?', { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: /Rice · saved inventory/ }),
+  ).toHaveAttribute('href', '/inventory/live');
+});

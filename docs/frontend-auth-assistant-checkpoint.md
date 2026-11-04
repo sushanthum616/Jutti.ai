@@ -117,3 +117,32 @@ Its description now includes the exact implementation handoff for Sushant.
 All four checks on #143 were confirmed green after its inventory-test fix.
 Final #144 GitHub checks must be read at the latest commit, not inferred from local
 checks. Real provider registration/CORS and live team acceptance remain pending.
+
+## Product workspace makeover — November 4, 2026
+
+The earlier palette-only iteration was rejected during review. The subsequent
+implementation changes page structure as well as styling:
+
+- Dashboard/Assistant desktop shortcut rail; mobile retains the accessible drawer.
+- Overview metric cards, separate sales/attention panels, channel-mix chart and menu table.
+- Live reporting controls above the result area and inventory actions as cards.
+- Landing split hero with an interactive Sales/Inventory/Assistant walkthrough,
+  a receipt visual, relative stock bars and a conversation/evidence preview.
+- Account entry split into an introduction and functional account/demo choices.
+  Missing provider configuration explains the next steps instead of a dead button.
+- Neutral light/charcoal dark surfaces, system sans-serif type and blue actions.
+
+The walkthrough values are explicitly illustrative; stock bars compare displayed
+quantities and do not claim capacity or threshold acceptance. The dashboard demo
+uses existing fixtures. Backend, agent, account authorization and data contracts
+are unchanged. Real sign-in and paired live agent acceptance retain their existing
+configuration/operational blockers.
+
+Validation: build, lint, formatting and 438 unit/component tests passed. All 18
+focused browser checks passed, including light/dark accessibility, responsive
+layouts, chat history and walkthrough interactions. The remaining 58 general browser regressions also passed (76 total across two
+non-overlapping runs). Screenshots in
+`docs/evidence/product-redesign/` were refreshed for landing, overview, Assistant
+and login; these are visual/controlled-response evidence, not live model/database
+evidence. The prior GitHub checkpoint at `664cd84` had all four checks green;
+that result does not establish CI status for this new change.

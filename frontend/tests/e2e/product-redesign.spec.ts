@@ -9,6 +9,7 @@ for (const theme of ['light', 'dark'] as const) {
       ['landing', '/'],
       ['overview', '/dashboard/demo'],
       ['assistant', '/assistant'],
+      ['login', '/login'],
     ]) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

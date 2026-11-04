@@ -5,7 +5,7 @@ import { getDashboard } from './api';
 import { useResource } from '../../hooks/useResource';
 import { usePeriod } from '../../app/period';
 import { ResourceState } from '../../components/UI';
-import { RevenueChart, TrendData } from '../../components/Charts';
+import { RevenueChart, TrendData, ChannelChart } from '../../components/Charts';
 import { currency, exportCsv } from '../../utils/format';
 import './service-desk.css';
 
@@ -22,12 +22,10 @@ export default function DashboardPage() {
       <header className="desk-heading">
         <div>
           <span className="desk-index">THE OLIVE TABLE / SAMPLE WORKSPACE</span>
-          <h1>
-            The service desk<span>.</span>
-          </h1>
+          <h1>Overview</h1>
         </div>
         <p>
-          A record of the week.
+          Your restaurant, at a glance.
           <br />A place to plan the next service.
         </p>
       </header>
@@ -48,19 +46,29 @@ export default function DashboardPage() {
       <ResourceState {...{ loading, error, retry }} />
       {data && (
         <>
+          <dl className="overview-metrics">
+            {data.metrics.map((m, index) => (
+              <div
+                key={m.label}
+                className={index === 0 ? 'metric-primary' : ''}
+              >
+                <dt>{m.label}</dt>
+                <dd>
+                  <strong>{m.value}</strong>
+                  <span>{m.change} vs. previous period</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
           <div className="desk-body">
             <section className="desk-ledger" aria-labelledby="ledger-title">
               <div className="desk-section-heading">
-                <h2 id="ledger-title">01 / Sales ledger</h2>
+                <h2 id="ledger-title">Sales performance</h2>
                 <span>
                   <span>{data.period_label}</span> · Sample data
                 </span>
               </div>
               <div className="desk-sales-total">
-                <div>
-                  <span>{data.metrics[0].label}</span>
-                  <strong>{data.metrics[0].value}</strong>
-                </div>
                 <button
                   className="button small"
                   onClick={() =>
@@ -106,30 +114,10 @@ export default function DashboardPage() {
               </div>
               <RevenueChart data={data.trend} metric={metric} />
               <TrendData data={data.trend} />
-              <dl className="desk-totals">
-                {data.metrics.slice(1).map((m) => (
-                  <div key={m.label}>
-                    <dt>{m.label}</dt>
-                    <dd>
-                      {m.value}
-                      <small>{m.change} vs. previous period</small>
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="desk-channels">
-                <h3>Order channels</h3>
-                {data.channels.map((c) => (
-                  <div key={c.name}>
-                    <span>{c.name}</span>
-                    <strong>{c.value}%</strong>
-                  </div>
-                ))}
-              </div>
             </section>
             <aside className="desk-notes" aria-labelledby="notes-title">
               <div className="desk-section-heading">
-                <h2 id="notes-title">02 / Service notes</h2>
+                <h2 id="notes-title">Needs your attention</h2>
                 <span>Sample insights</span>
               </div>
               {data.alerts.map((a, i) => (
@@ -170,9 +158,17 @@ export default function DashboardPage() {
               </p>
             </aside>
           </div>
+          <section className="channel-panel" aria-labelledby="channels-title">
+            <div>
+              <span className="desk-index">THE SHAPE OF YOUR SERVICE</span>
+              <h2 id="channels-title">Where orders come from</h2>
+              <p>Channel mix for the selected sample period.</p>
+            </div>
+            <ChannelChart data={data.channels} total={data.metrics[1].value} />
+          </section>
           <section className="desk-menu" aria-labelledby="menu-ledger-title">
             <div className="desk-section-heading">
-              <h2 id="menu-ledger-title">03 / What’s selling</h2>
+              <h2 id="menu-ledger-title">Menu performance</h2>
               <Link to="/menu">
                 Full menu <ArrowUpRight size={15} />
               </Link>

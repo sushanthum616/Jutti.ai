@@ -265,6 +265,29 @@ export default function Shell() {
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
+      {!compact && deskView && (
+        <nav className="product-rail" aria-label="Workspace shortcuts">
+          <NavLink to="/" className="rail-brand" aria-label="RestroPilot home">
+            <UtensilsCrossed size={23} />
+          </NavLink>
+          {[
+            {
+              to: '/dashboard/live',
+              label: 'Dashboard',
+              icon: LayoutDashboard,
+            },
+            { to: '/orders/live', label: 'Orders', icon: ShoppingBag },
+            { to: '/inventory/live', label: 'Stock', icon: Package },
+            { to: '/assistant', label: 'Assistant', icon: Sparkles },
+            { to: '/account', label: 'Account', icon: LogIn },
+          ].map(({ to, label, icon: Icon }) => (
+            <NavLink key={to} to={to}>
+              <Icon size={21} />
+              <span>{label}</span>
+            </NavLink>
+          ))}
+        </nav>
+      )}
       {!compact && !deskView && (
         <aside className="sidebar">{sidebarContent}</aside>
       )}

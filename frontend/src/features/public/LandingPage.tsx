@@ -1,17 +1,57 @@
+import { useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
   Check,
   Package,
-  ReceiptText,
   MessageSquare,
-  UtensilsCrossed,
+  ReceiptText,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import PublicHeader from './PublicHeader';
 import './landing-editorial.css';
 
+const walkthrough = {
+  Sales: {
+    title: 'Start with the service.',
+    detail:
+      'Choose a restaurant and dates. Review completed sales, then open the orders behind the total.',
+    rows: [
+      ['Completed orders', '1'],
+      ['Recorded revenue', 'USD 27.00'],
+      ['Recorded date', '15 Jan 2026'],
+    ],
+    to: '/dashboard/live',
+    action: 'Open sales reporting',
+  },
+  Inventory: {
+    title: 'See what you have.',
+    detail:
+      'Read saved quantities with their ingredient, unit and restaurant context. No estimates disguised as stock.',
+    rows: [
+      ['Rice', '5,000.00 g'],
+      ['Chickpeas', '3,000.00 g'],
+      ['Tomato', '2,000.00 g'],
+    ],
+    to: '/inventory/live',
+    action: 'Open saved inventory',
+  },
+  Assistant: {
+    title: 'Ask, then check.',
+    detail:
+      'Ask a restaurant question. Follow the answer’s evidence to its source records. A connected agent is required for live answers.',
+    rows: [
+      ['Question', 'How much rice is on hand?'],
+      ['Sample answer', '5,000.00 grams'],
+      ['Evidence destination', 'Live inventory'],
+    ],
+    to: '/assistant',
+    action: 'Open the Assistant',
+  },
+};
 export default function LandingPage() {
+  const [tour, setTour] = useState<keyof typeof walkthrough>('Sales');
+  const step = walkthrough[tour];
   return (
     <div className="landing-page editorial-landing">
       <a className="skip-link" href="#landing-content">
@@ -20,122 +60,139 @@ export default function LandingPage() {
       <PublicHeader />
       <main id="landing-content">
         <section
-          className="cinema-hero public-container"
+          className="product-intro public-container"
           aria-labelledby="landing-title"
         >
-          <div className="cinema-intro">
+          <div className="product-intro-copy">
             <span className="editorial-kicker">
-              RESTROPILOT / THE RESTAURANT WORKSPACE
+              A WORKSPACE FOR RESTAURANT TEAMS
             </span>
             <h1 id="landing-title">
-              Behind every service.
+              Run the service.
               <br />
-              <span>A clearer picture.</span>
+              <span>Know the details.</span>
             </h1>
             <p>
-              Know what sold. See what’s in stock.
-              <br />
-              Get answers you can trace back to the records.
+              Orders, stock and answers. One place to understand what’s
+              happening in your restaurant.
             </p>
             <div className="landing-actions">
-              <Link to="/dashboard/demo" className="button primary">
-                Explore the demo <ArrowRight size={18} aria-hidden="true" />
+              <Link to="/login" className="button primary">
+                Enter your workspace <ArrowRight size={18} />
               </Link>
-              <Link to="/dashboard/live" className="landing-text-link">
-                Open live workspace{' '}
-                <ArrowUpRight size={17} aria-hidden="true" />
+              <Link to="/dashboard/demo" className="landing-text-link">
+                Explore the demo <ArrowUpRight size={18} />
               </Link>
+            </div>
+            <div className="intro-footnote">
+              Built for the people behind every service.
+              <br />
+              Live records and sample previews are always labeled.
             </div>
           </div>
-          <div
-            className="cinema-stage"
-            aria-label="Illustrative RestroPilot mobile workspace, sample data"
-          >
-            <div className="cinema-stage-copy">
-              <span className="cinema-label">01 / A VIEW OF YOUR SERVICE</span>
-              <h2>
-                Small details.
-                <br />
-                The whole picture.
-              </h2>
-              <p>
-                Sales, ingredients and useful answers. Together, wherever the
-                service takes you.
-              </p>
-              <Link to="/inventory/live">
-                Explore inventory <ArrowUpRight size={17} aria-hidden="true" />
+          <div className="product-tour">
+            <div className="tour-title">
+              <span>Inside RestroPilot</span>
+              <span className="tour-label">Illustrative walkthrough</span>
+            </div>
+            <div
+              className="tour-switch"
+              role="group"
+              aria-label="Explore product capabilities"
+            >
+              {(Object.keys(walkthrough) as (keyof typeof walkthrough)[]).map(
+                (name) => (
+                  <button
+                    key={name}
+                    aria-pressed={name === tour}
+                    onClick={() => setTour(name)}
+                  >
+                    {name}
+                  </button>
+                ),
+              )}
+            </div>
+            <div className="tour-content" aria-live="polite">
+              <span className="tour-label">
+                SAMPLE RECORDS · NOT A LIVE CONNECTION
+              </span>
+              <h2>{step.title}</h2>
+              <p>{step.detail}</p>
+              {tour === 'Sales' && (
+                <div className="tour-sales-visual">
+                  <div className="tour-receipt">
+                    <ReceiptText size={22} />
+                    <span>15 JAN 2026</span>
+                    <strong>USD 27.00</strong>
+                    <small>1 completed order · sample</small>
+                  </div>
+                  <div className="receipt-bars" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                  <div className="tour-flow">
+                    <span>Order completed</span>
+                    <ArrowRight size={16} />
+                    <span>Sales recorded</span>
+                  </div>
+                </div>
+              )}
+              {tour === 'Inventory' && (
+                <div className="tour-stock-visual">
+                  {step.rows.map(([name, value], i) => (
+                    <div key={name}>
+                      <div className="stock-visual-icon">
+                        <Package size={24} />
+                      </div>
+                      <div>
+                        <span>{name}</span>
+                        <strong>{value}</strong>
+                        <div className="stock-visual-bar" aria-hidden="true">
+                          <i style={{ width: `${[100, 60, 40][i]}%` }} />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  <small>
+                    Relative quantities · not capacity or safety thresholds
+                  </small>
+                </div>
+              )}
+              {tour === 'Assistant' && (
+                <div className="tour-chat-visual">
+                  <div className="tour-question">How much rice is on hand?</div>
+                  <div className="tour-answer">
+                    <MessageSquare size={24} />
+                    <p>
+                      Rice has a saved balance of{' '}
+                      <strong>5,000.00 grams.</strong>
+                    </p>
+                  </div>
+                  <Link className="tour-evidence" to="/inventory/live">
+                    <Package size={20} />
+                    <span>
+                      Rice · saved inventory
+                      <small>View the source record</small>
+                    </span>
+                    <ArrowUpRight size={17} />
+                  </Link>
+                  <small>
+                    Illustrative conversation · not a live agent answer
+                  </small>
+                </div>
+              )}
+              <Link to={step.to}>
+                {step.action}
+                <ArrowUpRight size={18} />
               </Link>
             </div>
-            <div className="cinema-device">
-              <div className="cinema-speaker" aria-hidden="true" />
-              <div className="cinema-device-top">
-                <UtensilsCrossed size={19} aria-hidden="true" />
-                <strong>restropilot.</strong>
-                <span>Sample</span>
-              </div>
-              <span className="cinema-label">YOUR WORKSPACE</span>
-              <h3>
-                Ready for
-                <br />
-                the next service.
-              </h3>
-              <div className="cinema-balance">
-                <Package size={23} aria-hidden="true" />
-                <span>
-                  Saved rice balance
-                  <strong>
-                    5,000.00 <small>g</small>
-                  </strong>
-                </span>
-              </div>
-              <div className="cinema-stock-row">
-                <span>Chickpeas</span>
-                <strong>3,000.00 g</strong>
-              </div>
-              <div className="cinema-stock-row">
-                <span>Tomato</span>
-                <strong>2,000.00 g</strong>
-              </div>
-              <div className="cinema-note">
-                <ReceiptText size={18} aria-hidden="true" />
-                <p>
-                  Every quantity has context.
-                  <br />
-                  <strong>Ingredients. Units. Records.</strong>
-                </p>
-              </div>
-              <Link to="/assistant" className="cinema-ask">
-                <MessageSquare size={18} aria-hidden="true" />
-                Ask RestroPilot
-                <ArrowUpRight size={17} aria-hidden="true" />
-              </Link>
-              <span className="cinema-device-caption">
-                Illustrative preview · sample balances
-              </span>
-            </div>
-            <div className="cinema-stage-aside">
-              <span className="cinema-label">FROM QUESTION TO RECORD</span>
-              <p>
-                Ask.
-                <br />
-                Check.
-                <br />
-                <em>Understand.</em>
-              </p>
-              <span>
-                Follow Assistant evidence
-                <br />
-                back to your workspace.
-              </span>
-            </div>
-            <div className="cinema-stage-footer">
-              <span>BUILT FOR THE WORK BETWEEN SERVICES</span>
-              <span>RESTROPILOT — CAPSTONE PREVIEW</span>
+            <div className="tour-bottom">
+              Restaurant context → saved records → traceable answers
             </div>
           </div>
-          <p className="cinema-disclaimer">
-            Demo uses sample data. Live views require connected team services.
-          </p>
         </section>
         <section
           id="what-we-do"

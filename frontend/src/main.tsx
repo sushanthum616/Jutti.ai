@@ -4,6 +4,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './app/App';
 import './app/styles.css';
+import './app/product-ui.css';
 import { applyTheme, readThemePreference } from './app/theme';
 applyTheme(readThemePreference());
 ReactDOM.createRoot(document.getElementById('root')!).render(
