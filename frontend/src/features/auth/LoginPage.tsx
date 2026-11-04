@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { authSettings, startSignIn } from './session';
 import {
   ArrowLeft,
   ArrowRight,
@@ -13,6 +15,9 @@ import './login.css';
 
 /** Entry-page foundation only. Enable sign-in after the real auth contract exists. */
 export default function LoginPage() {
+  const enabled = !!authSettings();
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   return (
     <div className="login-page">
       <a className="skip-link" href="#sign-in">
@@ -91,20 +96,36 @@ export default function LoginPage() {
           </p>
 
           <div className="login-availability" id="login-availability">
-            <strong>Sign-in is being set up</strong>
+            <strong>
+              {enabled
+                ? 'Continue with your restaurant account'
+                : 'Sign-in is being set up'}
+            </strong>
             <p>
-              Personal accounts are not available yet. This page does not sign
-              you in or restrict access to the current workspace.
+              {enabled
+                ? 'Your password and verification are handled by the identity provider. Restaurant access is confirmed by our backend.'
+                : 'Personal accounts are not available yet. This page does not sign you in or restrict access to the current workspace.'}
             </p>
           </div>
           <button
             type="button"
             className="button primary login-submit"
-            disabled
+            disabled={!enabled || busy}
+            onClick={() => {
+              setBusy(true);
+              setError('');
+              void startSignIn().catch(() => {
+                setBusy(false);
+                setError(
+                  'Unable to start sign-in. Please check the configured service and try again.',
+                );
+              });
+            }}
             aria-describedby="login-availability"
           >
             Continue to sign in <ArrowRight size={18} aria-hidden="true" />
           </button>
+          {error && <p role="alert">{error}</p>}
           <p className="login-account-help">
             Need an account? Contact your restaurant administrator when account
             access opens.

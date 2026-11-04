@@ -1,6 +1,15 @@
-import { lazy, Suspense, Component, type ReactNode } from 'react';
+import {
+  lazy,
+  Suspense,
+  Component,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { BrowserRouter, Route, Routes, Link } from 'react-router-dom';
 import Shell from './Shell';
+import { getSession, subscribeSession } from '../features/auth/session';
+const AuthCallback = lazy(() => import('../features/auth/AuthCallbackPage'));
+const Account = lazy(() => import('../features/auth/AccountPage'));
 import RestaurantProvider from './RestaurantProvider';
 const Dashboard = lazy(() => import('../features/dashboard/DashboardPage'));
 const LiveDashboard = lazy(
@@ -50,6 +59,7 @@ class ErrorBoundary extends Component<
   }
 }
 export default function App() {
+  const session = useSyncExternalStore(subscribeSession, getSession);
   return (
     <ErrorBoundary>
       <BrowserRouter>
@@ -64,8 +74,10 @@ export default function App() {
             <Routes>
               <Route index element={<Landing />} />
               <Route path="login" element={<Login />} />
+              <Route path="auth/callback" element={<AuthCallback />} />
+              <Route path="account" element={<Account />} />
               <Route path="account-demo" element={<AccountDemo />} />
-              <Route element={<Shell />}>
+              <Route element={<Shell key={session.revision} />}>
                 <Route path="dashboard/demo" element={<Dashboard />} />
                 <Route path="dashboard/live" element={<LiveDashboard />} />
                 <Route path="inventory" element={<Inventory />} />

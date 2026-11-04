@@ -1,10 +1,15 @@
+import { getSession, subscribeSession } from '../auth/session';
 import './reports.css';
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge, PageHeading, Panel, ResourceState } from '../../components/UI';
 import RestaurantScope from '../../components/RestaurantScope';
 import { useResource } from '../../hooks/useResource';
-import { type Restaurant } from '../connection/api';
+import { type Restaurant as RestaurantRecord } from '../connection/api';
+type Restaurant = Pick<
+  RestaurantRecord,
+  'id' | 'name' | 'currency' | 'timezone'
+>;
 import { getLowStock, getHistory, getWaste } from './reportApi';
 import {
   summaryPeriodSchema,
@@ -417,6 +422,8 @@ function Assessment({ restaurant }: { restaurant: Restaurant }) {
   );
 }
 export default function LiveReportsPage() {
+  const { account } = useSyncExternalStore(subscribeSession, getSession);
+  const protectedMode = import.meta.env.VITE_AUTHENTICATED_LOW_STOCK === 'true';
   return (
     <div className="inventory-reports">
       <PageHeading
@@ -425,11 +432,32 @@ export default function LiveReportsPage() {
         description="Review saved stock thresholds and inspect ingredient records."
         action={<Badge tone="neutral">Read-only</Badge>}
       />
-      <RestaurantScope>
-        {(restaurant) => (
-          <Assessment key={restaurant.id} restaurant={restaurant} />
-        )}
-      </RestaurantScope>
+      {protectedMode ? (
+        account ? (
+          account.user.role === 'staff' ? (
+            <p role="alert">This report requires owner or manager access.</p>
+          ) : (
+            <>
+              <p>{account.restaurant.name} · Verified account membership</p>
+              <Assessment
+                key={account.restaurant.id}
+                restaurant={account.restaurant}
+              />
+            </>
+          )
+        ) : (
+          <p>
+            Please <Link to="/login">sign in</Link> to view your restaurant
+            report.
+          </p>
+        )
+      ) : (
+        <RestaurantScope>
+          {(restaurant) => (
+            <Assessment key={restaurant.id} restaurant={restaurant} />
+          )}
+        </RestaurantScope>
+      )}
       <p className="connection-note">
         <Link className="text-link" to="/inventory/live">
           View saved inventory
