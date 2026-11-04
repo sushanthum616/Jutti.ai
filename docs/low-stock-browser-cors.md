@@ -100,11 +100,33 @@ integration evidence**. Existing `/me` and legacy tests remain unchanged.
 Counts overlap and must not be added. No local database or real provider
 credential is required for this policy foundation.
 
+### November 3 combined offline checkpoint
+
+Git combined PR #153 at `6561c922aff9283fa78018a7f1c9fb24a6444173` with
+the CORS branch at `7569e240d7e1129145782fd6594b8e31b1a3aab7` into tree
+`0f662a1235f05e86d4f08175307d5bb32610297a` without conflicts. An isolated
+export ran **389 passing cases**, with zero failures or skips and two existing
+dependency warnings. The run included 375 existing authorization, low-stock,
+current-user and CORS cases and 14 temporary composition probes.
+
+The probes used the real FastAPI route and RS256 verifier with synthetic signed
+tokens, a controlled key transport and controlled persistence. They verified
+independent flags, exact preflight routing, no preflight side effects, owner
+and manager success, staff and foreign-restaurant denial, missing and invalid
+credentials, query rejection, and fail-closed behavior without a runtime.
+They also verified allowed-origin response headers, the absence of an
+allow-origin header for an unlisted origin, and preserved no-store and
+Bearer challenge headers. The credential and storage fixtures enforce offline
+test boundaries.
+
+This result applies to the two pinned sources and their offline composition.
+Consumer/runtime coordination and live browser acceptance remain release gates.
+
 ## 4. Remaining integration and release gate
 
-1. Review and test the combined result with PR #153 before either merge or live
-   enablement: real boundary success/denial using controlled signed credentials,
-   unchanged no-store/challenge, independent flags and no public fallback.
+1. Review the combined result with PR #153. The November 3 checkpoint above
+   verifies the offline composition. Recheck the composition if either branch's
+   implementation changes before merge or live enablement.
 2. Coordinate Samir's consumer/session work in
    [issue #134](https://github.com/sushanthum616/RestroPilot/issues/134#issuecomment-6597643968).
    Use authenticated PostgreSQL restaurant membership and the access token, with
