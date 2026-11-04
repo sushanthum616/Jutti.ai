@@ -3,16 +3,16 @@ import AxeBuilder from '@axe-core/playwright';
 
 test('visitors can learn about RestroPilot, inspect sign-in availability and enter the demo', async ({
   page,
-  isMobile,
 }) => {
   const serviceRequests: string[] = [];
   page.on('request', (request) => {
     if (['fetch', 'xhr'].includes(request.resourceType()))
       serviceRequests.push(request.url());
   });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Less guesswork.More good service.',
+    'Behind every service.A clearer picture.',
   );
   await page
     .getByRole('navigation', { name: 'About RestroPilot' })
@@ -20,7 +20,7 @@ test('visitors can learn about RestroPilot, inspect sign-in availability and ent
     .click();
   await expect(page).toHaveURL(/\/#what-we-do$/);
   await expect(
-    page.getByRole('heading', { name: 'Bring the daily details together.' }),
+    page.getByRole('heading', { name: 'Know where to look.' }),
   ).toBeInViewport();
   await page
     .getByRole('navigation', { name: 'About RestroPilot' })
@@ -42,9 +42,7 @@ test('visitors can learn about RestroPilot, inspect sign-in availability and ent
     .click();
   await expect(page).toHaveURL(/\/dashboard\/demo$/);
   await expect(page.getByText('$29,750', { exact: true })).toBeVisible();
-  if (isMobile) {
-    await page.getByRole('button', { name: 'Open navigation' }).click();
-  }
+  await page.getByRole('button', { name: 'Open navigation' }).click();
   await page
     .getByRole('link', { name: /restropilot/ })
     .first()

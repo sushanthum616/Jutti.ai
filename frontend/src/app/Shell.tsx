@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { Badge, Modal, SearchInput } from '../components/UI';
 import ThemeSelect from './ThemeSelect';
+import '../features/dashboard/service-desk.css';
 import { isDemo, isAgentDemo } from '../services/apiClient';
 import { usePeriod } from './period';
 import { useRestaurant } from './restaurantContext';
@@ -58,6 +59,9 @@ export default function Shell() {
   const [notifications, setNotifications] = useState(false);
   const [guide, setGuide] = useState(false);
   const location = useLocation();
+  const deskView =
+    location.pathname.startsWith('/dashboard/') ||
+    location.pathname === '/assistant';
   const { restaurant } = useRestaurant();
   const liveAssistant = location.pathname === '/assistant' && !isAgentDemo;
   const liveView = [
@@ -162,6 +166,7 @@ export default function Shell() {
               (n) =>
                 ![
                   '/dashboard/live',
+                  '/orders/live',
                   '/inventory/live',
                   '/inventory/reports',
                   '/inventory/shortages',
@@ -256,12 +261,14 @@ export default function Shell() {
     </>
   );
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${deskView ? 'desk-shell' : ''}`}>
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
-      {!compact && <aside className="sidebar">{sidebarContent}</aside>}
-      {compact && mobile && (
+      {!compact && !deskView && (
+        <aside className="sidebar">{sidebarContent}</aside>
+      )}
+      {(compact || deskView) && mobile && (
         <Modal
           title="Navigation"
           className="navigation-drawer"

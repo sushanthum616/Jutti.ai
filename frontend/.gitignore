@@ -6,3 +6,6 @@ dist/
 *.tsbuildinfo
 playwright-report/
 test-results/
+
+playwright-report-auth/
+test-results-auth/

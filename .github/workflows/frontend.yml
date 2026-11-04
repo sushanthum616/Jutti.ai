@@ -29,6 +29,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - run: npm run test:e2e:agent
+      - run: npm run test:e2e:auth
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -38,3 +39,5 @@ jobs:
             frontend/test-results/
             frontend/playwright-report-agent/
             frontend/test-results-agent/
+            frontend/playwright-report-auth/
+            frontend/test-results-auth/
