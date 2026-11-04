@@ -315,3 +315,148 @@
         transition: none;
     }
 }
+/* Report desk: controls stay beside the document they configure. */
+.desk-shell .operations-dashboard .dashboard-masthead {
+    border: 0;
+    padding-block: 16px 28px;
+    margin: 0;
+}
+.desk-shell .dashboard-masthead h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(40px, 5vw, 68px);
+    font-weight: 400;
+    letter-spacing: -0.055em;
+}
+.desk-shell .dashboard-report-grid {
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 0 40px;
+    border-top: 2px solid var(--text);
+}
+.desk-shell .dashboard-report-label {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 24px;
+}
+.desk-shell .dashboard-restaurant {
+    grid-column: 1;
+    grid-row: 2;
+}
+.desk-shell .dashboard-dates {
+    grid-column: 1;
+    grid-row: 3;
+}
+.desk-shell .dashboard-restaurant,
+.desk-shell .dashboard-dates {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+}
+.desk-shell .dashboard-restaurant .panel-heading,
+.desk-shell .dashboard-dates .panel-heading {
+    padding: 0 0 16px;
+}
+.desk-shell .dashboard-restaurant .filter-controls,
+.desk-shell .dashboard-dates .live-summary-form {
+    padding: 0 0 20px;
+}
+.desk-shell .dashboard-dates .connection-note {
+    padding: 0 0 20px;
+}
+.desk-shell .dashboard-results,
+.desk-shell .dashboard-ready,
+.desk-shell .dashboard-welcome {
+    grid-column: 2;
+    grid-row: 2 / 4;
+    border: 0;
+    border-left: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    min-height: 420px;
+}
+.desk-shell .dashboard-welcome,
+.desk-shell .dashboard-ready {
+    padding: 48px;
+}
+.desk-shell .dashboard-report-art {
+    display: none;
+}
+.desk-shell .dashboard-ready {
+    align-items: center;
+}
+.desk-shell .dashboard-welcome h2,
+.desk-shell .dashboard-ready h2 {
+    font-family: Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(30px, 3.5vw, 46px);
+    line-height: 1.2;
+}
+.desk-shell .dashboard-results .live-summary-metrics {
+    grid-template-columns: 1fr;
+}
+.desk-shell .dashboard-results .metric {
+    padding: 20px 0;
+}
+.desk-shell .dashboard-results .metric:first-child {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+}
+.desk-shell .dashboard-results .live-summary-value {
+    font-size: clamp(32px, 4.5vw, 64px);
+    overflow-wrap: anywhere;
+}
+.desk-shell .dashboard-tools {
+    border-top: 2px solid var(--text);
+    padding-top: 24px;
+}
+.desk-shell .dashboard-tool-grid {
+    grid-template-columns: 1fr;
+    border: 0;
+    background: transparent;
+}
+.desk-shell .dashboard-tool {
+    display: grid;
+    grid-template-columns: 60px 180px 1fr 120px;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+}
+.desk-shell .dashboard-tool h3,
+.desk-shell .dashboard-tool p {
+    margin: 0;
+}
+.desk-shell .dashboard-tool-action {
+    margin: 0;
+}
+@media (max-width: 800px) {
+    .desk-shell .dashboard-report-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .desk-shell .dashboard-report-grid > * {
+        grid-column: 1;
+        grid-row: auto;
+    }
+    .desk-shell .dashboard-results,
+    .desk-shell .dashboard-ready,
+    .desk-shell .dashboard-welcome {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+        min-height: 260px;
+    }
+    .desk-shell .dashboard-welcome,
+    .desk-shell .dashboard-ready {
+        padding: 28px 0;
+    }
+    .desk-shell .dashboard-tool {
+        grid-template-columns: 35px minmax(0, 1fr);
+        gap: 12px;
+    }
+    .desk-shell .dashboard-tool p,
+    .desk-shell .dashboard-tool-action {
+        grid-column: 2;
+    }
+    .desk-shell .dashboard-tool-top svg {
+        display: none;
+    }
+}

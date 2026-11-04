@@ -12,8 +12,24 @@ for (const theme of ['light', 'dark'] as const) {
     ]) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      if (name === 'overview')
+      if (name === 'overview') {
         await expect(page.getByText('$29,750', { exact: true })).toBeVisible();
+        await page.getByRole('button', { name: 'Open navigation' }).click();
+        const navigation = page.getByRole('dialog', { name: 'Navigation' });
+        await expect(navigation).toBeVisible();
+        await expect(
+          navigation.getByRole('link', { name: 'Live orders', exact: true }),
+        ).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(navigation).toHaveCount(0);
+        await page.getByRole('button', { name: 'Orders', exact: true }).click();
+        await expect(
+          page.getByRole('button', { name: 'Orders', exact: true }),
+        ).toHaveAttribute('aria-pressed', 'true');
+        await page
+          .getByRole('button', { name: 'Revenue', exact: true })
+          .click();
+      }
       if (name === 'assistant') {
         await expect(
           page.getByRole('textbox', { name: 'Your question' }),

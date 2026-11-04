@@ -57,3 +57,24 @@ WCAG A/AA scans. Desktop light and mobile dark captures were visually inspected.
 The earlier 404-unit/42-browser result above belongs to the preceding design
 checkpoint; those broader suites were not rerun for this landing-only iteration.
 Landing previews refreshed. No backend, authentication or data behavior changed.
+
+## Dashboard structure rebuild — November 4, 2026
+
+Dashboard pages now use a full-width service desk with a navigation drawer on
+both desktop and mobile. The demo replaces the four-card opening, donut chart,
+decorative banner and panel grid with a sales ledger, a service-notes column,
+inline channel figures and a full-width menu ledger. Revenue/orders selection,
+accessible chart data and CSV export remain available. All figures remain sample data.
+
+The live dashboard places restaurant/date controls beside the report on desktop,
+then stacks them on mobile. Inventory tools become compact rows. Existing request,
+scoping, cancellation, exact-money, date-validation and failure behavior is preserved.
+Other application routes retain their existing navigation layout.
+
+Validation: build, TypeScript and ESLint passed; 11 live dashboard component tests
+passed. Eight live dashboard browser checks passed. The four product visual checks
+initially found invalid definition-list markup; after correction all four passed,
+including navigation-drawer access, Escape dismissal, chart switching, both themes,
+responsive fit and automated accessibility scans. Desktop light and mobile dark
+screenshots were inspected and refreshed. Browser API responses are controlled
+fixtures, not live database evidence. No backend or dataset changes.
