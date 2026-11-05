@@ -78,10 +78,16 @@ owner must clear its in-memory credential and other workspace caches on logout.
 This consumer receives that session from its caller. Callback handling,
 provider logout and global workspace-session management remain integration work.
 
-Before the private backend cutover, the approved login bootstrap must pass
-account mode into the running application. Coordinate this with PR #153,
-the scoped CORS policy in PR #154 and issue #134. Actual provider configuration
-and browser acceptance retain their existing approval gates.
+PRs #143, #153 and #154 have since merged into main `f0abcab`. This feature
+integrates that main and retains Samir's waste-summary assertion. Its frontend
+production source, configuration and dependencies match the source tested below.
+
+Before live account reports are enabled, the approved login bootstrap must pass
+account mode into the running application. The current App bootstrap explicitly
+selects checkpoint mode, whose anonymous low-stock request receives a denial
+from the private backend. Coordinate provider/session wiring through issue #134.
+Actual provider configuration and browser acceptance retain their existing
+approval gates.
 
 
 ### Consumer verification
@@ -90,11 +96,13 @@ and browser acceptance retain their existing approval gates.
   **31** new account-consumer cases and normal App-route wiring.
 - All **68** regular browser cases and **12** agent-browser cases passed with
   one worker and zero retries. These use controlled service responses.
+- After integrating main, all four report browser cases passed again using
+  Samir's retained selector. These cases overlap the 68-case suite.
 - Formatting, ESLint, TypeScript and production build passed.
 - Earlier high-concurrency local runs hit test timeouts. The passing runs used
   bounded concurrency with the original assertions and per-test timeouts.
-- Astra found no remaining source blockers after the expiry-timer and account
-  sidebar corrections.
+- Astra reviewed the consumer source and main-integration plan with no blockers
+  after the expiry-timer and account-sidebar corrections.
 
 The new tests cover the two credentialed reads, server-derived membership,
 owner/manager eligibility, staff and server denial, response scope/format,
