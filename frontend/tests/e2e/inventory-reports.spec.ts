@@ -49,7 +49,9 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.getByRole('alert')).not.toContainText('private');
     fail = false;
     await page.getByRole('button', { name: 'Try again' }).click();
-    await expect(page.getByText('0.50 grams', { exact: false })).toBeVisible();
+    await expect(
+      page.getByText('Gross recorded waste: 0.50 grams', { exact: true }),
+    ).toBeVisible();
     expect(
       (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze())
         .violations,
