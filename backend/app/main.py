@@ -1,5 +1,4 @@
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.auth import create_auth_router
 from app.api.dashboard_summary import router as dashboard_summary_router
@@ -7,7 +6,7 @@ from app.api.expenses import router as expenses_router
 from app.api.ingredient_consumption import router as ingredient_consumption_router
 from app.api.ingredients import router as ingredients_router
 from app.api.inventory import router as inventory_router
-from app.api.inventory_low_stock import router as inventory_low_stock_router
+from app.api.inventory_low_stock import create_inventory_low_stock_router
 from app.api.inventory_movement_history import router as inventory_movement_history_router
 from app.api.inventory_shortage import router as inventory_shortage_router
 from app.api.inventory_waste_report import router as inventory_waste_report_router
@@ -17,6 +16,7 @@ from app.api.orders import router as orders_router
 from app.api.recipe_items import router as recipe_items_router
 from app.api.restaurants import router as restaurants_router
 from app.core.config import CorsSettings, get_cors_settings
+from app.core.cors import ScopedCORSMiddleware
 from app.core.cognito_runtime_config import load_cognito_runtime
 from app.core.cognito_token_verifier import TokenPolicyInvalid
 
@@ -26,17 +26,17 @@ def create_app(cors_settings: CorsSettings | None = None, *,
     settings = cors_settings if cors_settings is not None else get_cors_settings()
     application = FastAPI(title="RestroPilot API", version="0.1.0")
     application.add_middleware(
-        CORSMiddleware,
+        ScopedCORSMiddleware,
         allow_origins=[str(origin).rstrip("/") for origin in settings.cors_allowed_origins],
-        allow_methods=["GET", "POST", "PATCH", "DELETE"],
-        allow_headers=["Content-Type"],
-        allow_credentials=False,
+        auth_context_enabled=settings.cors_auth_context_enabled,
+        low_stock_enabled=settings.cors_low_stock_enabled,
     )
     application.include_router(restaurants_router)
     application.include_router(create_auth_router(
         auth_runtime=auth_runtime, auth_session_factory=auth_session_factory))
     application.include_router(inventory_router)
-    application.include_router(inventory_low_stock_router)
+    application.include_router(create_inventory_low_stock_router(
+        auth_runtime=auth_runtime, auth_session_factory=auth_session_factory))
     application.include_router(inventory_movement_history_router)
     application.include_router(inventory_shortage_router)
     application.include_router(inventory_waste_report_router)

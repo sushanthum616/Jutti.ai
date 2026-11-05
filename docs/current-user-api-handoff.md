@@ -1,18 +1,29 @@
 # Current-user API — verification and team handoff
 
-Updated **October 31, 2026** against main `7cd07e6`, after
-[PR #141](https://github.com/sushanthum616/RestroPilot/pull/141) merged the
-approved offline application-composition helper. Earlier HTTP/PostgreSQL work
-from PRs [#135](https://github.com/sushanthum616/RestroPilot/pull/135) and
-[#136](https://github.com/sushanthum616/RestroPilot/pull/136) remains in place.
+Updated **November 2, 2026**, America/Los_Angeles, against main `c4ba3d2`, with
+the approved private low-stock slice on `feature/low-stock-read-authorization`.
+The default-off `/me` CORS foundation is merged through PR #151. Earlier,
+[PR #148](https://github.com/sushanthum616/RestroPilot/pull/148) added the explicit
+configured development launcher. The earlier HTTP/PostgreSQL, application-composition
+and restricted identity-create/first-activation implementations remain in place.
 Milestone **#2A — Inventory Intelligence**, project-plan stage **Week 5**.
 
-**Status:** read-only HTTP account context and explicit offline app composition
-are implemented. The HTTP account-context path has synthetic-credential and
-PostgreSQL verification; composition has synthetic offline integration coverage.
-Live Cognito sign-in, real onboarding, browser integration and public resource
-authorization are not accepted.
-This handoff changes no code, configuration, data, milestones or approvals.
+**Status:** read-only HTTP account context, explicit app composition and the
+restricted local onboarding/activation paths are implemented. One real Cognito
+credential has resolved the intended PostgreSQL account over loopback HTTP
+through the actual configured launcher; see the
+[live startup verification](live-configured-startup-verification.md). This was a
+brief controlled process, not an installed standing service or browser acceptance.
+Live browser acceptance and broader resource authorization remain pending.
+The first low-stock resource policy is approved for bounded branch implementation.
+The scoped CORS foundation changes backend browser policy and a disabled template
+setting only; filled local configuration, data and the milestone plan remain unchanged.
+
+The approved [private low-stock read implementation](inventory-low-stock-authorization-design.md)
+on `feature/low-stock-read-authorization` reuses the verifier/context lifecycle and
+adds owner/manager plus restaurant checks for that report only. Staff `/me`
+eligibility is unchanged. Consumer/runtime coordination is required before merging
+that access-breaking replacement; no low-stock CORS/live configuration is enabled.
 
 ## 1. What is safe to rely on
 
@@ -94,21 +105,100 @@ The earlier [composition proposal](cognito-app-composition-plan.md) is historica
 for its unimplemented-helper statements; PR #141 implements only its explicitly
 approved offline slice, not its remaining live-operation gates.
 
-The owner reported creating a development Cognito pool/public client on October
-28. This is owner-supplied setup context, not independently verified AWS evidence
-or an accepted live deployment profile. No AWS account was queried for this task.
+The development provider/account association was subsequently checked through
+approved onboarding and the [audited create](development-identity-create-contract.md)
+and [activation](development-identity-activation-contract.md) paths. A real credential
+and provider signing keys were used by the November 1 loopback `/me` diagnostic.
+Its explicitly selected private profile/read-only factory does not establish an
+installed development service or an approved deployment profile.
 The dated [development setup proposal](cognito-development-setup-plan.md) predates
-the JSON loader and HTTP implementation; its absence/next-step statements are
-historical. Its pending integration, provisioning and rollout gates are not
-silently approved or removed here.
+these implementations; its absence/next-step statements are historical. Browser,
+resource-authorization and deployment acceptance are not silently granted here.
 
-Current CORS allows `Content-Type`, not `Authorization`, with credentials disabled.
-A cross-origin browser Bearer flow therefore needs a separately approved CORS
-change; callback URL registration alone does not configure API CORS.
+CORS remains default-off for Bearer preflight, with credentials disabled.
+The [approved offline scoped policy](authenticated-browser-cors-design.md) adds
+`CORS_AUTH_CONTEXT_ENABLED=false`: only an explicit opt-in permits GET Authorization
+preflight at `/api/v1/auth/me`, using the existing origins after every one is
+reviewed. Other routes retain their existing policy. No real setting was enabled;
+callback registration alone does not configure API CORS or establish browser acceptance.
 
 ## 4. Latest verified evidence
 
-### Latest implementation checkpoint — October 31, 2026
+
+### Private low-stock implementation checkpoint — November 2, 2026
+
+The approved resource boundary is implemented on its feature branch; see the
+[low-stock implementation checkpoint](inventory-low-stock-authorization-design.md#10-implementation-verification-checkpoint).
+The broad offline selection passed **4,681 tests** across 84 modules with zero
+failures/skips. Database and real-transport modules were excluded; connection
+guards observed no external attempts. These overlapping counts must not be added
+to prior totals. The separate [hosted PostgreSQL run](https://github.com/sushanthum616/RestroPilot/actions/runs/41547294652)
+passed **6,103 full backend tests**, zero failures/errors/skips, one existing
+warning, at code head `ee47a1783b15530e54c828d35ac74cdb315f7a24`. Existing migrations
+and table parity passed; no local development database was accessed. Consumer/
+runtime cutover remains gated before merge/deployment.
+
+### Scoped CORS offline checkpoint — November 1, 2026
+
+The explicitly approved backend policy is implemented on
+`feature/auth-context-cors`, based on main `c8fc9f2`, with its switch still false
+and no selected real origins. See the [implementation record](authenticated-browser-cors-design.md).
+
+- **65** new scoped-policy cases; **182** targeted and **359** existing
+  startup/composition/configuration regressions passed in separate overlapping runs.
+- **4,608** broader offline tests passed across 83 modules, zero failures/skips;
+  39 database/real-transport modules excluded. Connection guards observed no I/O.
+- Two existing dependency warnings; Astra found no code blockers. No full local
+  PostgreSQL suite or real browser/provider/database check was run for this slice.
+  Hosted full-suite results must be tied to the exact implementation commit.
+
+The helper's earlier live launcher evidence below remains distinct. This feature
+permits a reviewed browser preflight only when explicitly enabled; it does not
+authorize operational APIs or change the default unconfigured `app.main:app`.
+
+### Configured launcher checkpoint — November 1, 2026 (PST)
+
+Application main: `b6793c212cd02774c2e88616040797ffa2227e5f`.
+The [exact-launcher record](live-configured-startup-verification.md) documents the
+real-credential receipt, distinct from the earlier app-factory diagnostic below.
+
+- Actual `app.dev_auth` child: health 200, missing/malformed credential 401,
+  authenticated `/me` 200 with exact User 1 / Restaurant 1 / manager; no-store.
+- Owned loopback listener checked; child stopped before final public-row,
+  selected-schema-metadata and sequence comparison, which remained unchanged.
+- Full existing API briefly reachable; launcher Sessions not enforced read-only.
+  No standing service, browser/CORS or resource-authorization acceptance.
+- **84 private helper tests and 42 subtests passed**, separate from **5,957 hosted
+  backend tests passed** in [PR #148](https://github.com/sushanthum616/RestroPilot/actions/runs/41286890494/job/124789898472).
+  The hosted result has one existing warning; counts overlap and must not be added.
+  No full backend suite was rerun for this documentation-only update.
+
+### Earlier app-factory live checkpoint — November 1, 2026
+
+Application main: `a6e589a24212d5a5f3a1d5de727cb7128cb0d8ad`.
+The [full live record](live-current-user-verification.md) describes conditions,
+source integrity and evidence coverage.
+
+| Evidence | Verified result | Boundary |
+| --- | --- | --- |
+| Real Cognito -> loopback HTTP -> PostgreSQL `/me` | Authenticated 200; intended User 1 / Restaurant 1 / manager | Private configured diagnostic, real credential/signing keys and existing demo records |
+| Missing credential and cache handling | 401 without credential; both `/me` responses no-store | These observed cases only; not every live negative/rotation scenario |
+| Compared public database evidence | Unchanged in the live check | Public rows, selected schema metadata and sequence state; separate read-only transactions |
+| Private helper checks | 27 diagnostic + 26 reused sign-in checks passed | Offline helper checks, separate from backend suite totals |
+| Historical activation implementation suite | **5,909 passed, zero skips** | [PR #146 job](https://github.com/sushanthum616/RestroPilot/actions/runs/41282248362/job/124776356719); one existing dependency warning |
+| Astra final review | No blockers after corrections | Source review; observed execution remains primary/user evidence |
+
+The temporary server stopped. No application files, persistent startup settings,
+AWS settings, identity state or operational records were changed by the check.
+The active association came from the earlier separately approved activation task.
+Entered sign-in passwords and bearer tokens were not persisted. The private
+connection file, profile, receipt and manifest remain outside Git. The separate
+read-only preflight observed 18 public tables / 17 sequences; the live receipt
+records coverage categories rather than counts. Browser login, standard product
+startup and public-write readiness are not established. No full backend suite was
+rerun for this documentation update; historical counts below remain separate.
+
+### Historical composition checkpoint — October 31, 2026
 
 Implementation head: `af0af217e1be96c03ad1dcb35825c45d2562581c`, merged in
 main `7cd07e6` through PR #141.
@@ -179,42 +269,58 @@ settings fail rather than skip. Existing CI requires a complete no-skips report.
 It does not create a local database, migrate development, reset sequences or grant
 permission for future database work.
 
-This evidence establishes the tested HTTP account-context path. It does not
-establish live Cognito fetching, real user activation, browser sign-in, resource
-isolation, logout revocation or agent identity propagation.
+That historical synthetic-credential evidence establishes the tested HTTP
+account-context path. The newer live record adds one observed real-credential
+backend flow; neither establishes browser sign-in, resource isolation, logout
+revocation or agent identity propagation.
 
 ## 5. Remaining team dependencies
 
 | Owner | Next dependency for live authentication |
 | --- | --- |
-| Sushant — backend/database | Use the merged composition helper; review explicit development launcher/profile selection and bounded live-provider verification scope before execution. Restricted audited identity linkage/activation and resource authorization remain separately scoped. |
-| Samir — frontend | Agree exact callback/sign-out URLs and PKCE/session lifecycle, then coordinate Bearer context handling and authenticated CORS. [Issue #134](https://github.com/sushanthum616/RestroPilot/issues/134) is open with no replies when checked October 31. No frontend change is made here. |
-| Authorized AWS operator/team | Review actual pool/client grants, issuer/profile, scopes/audience, limits and lifecycle evidence before live wiring/verification. No production administrator is appointed by this document. |
+| Sushant — backend/database | Coordinate exact real origins and browser/session acceptance with Samir before enabling the implemented default-off scoped CORS policy. Keep resource authorization independently scoped. |
+| Samir — frontend | Implement the separately approved development callback/sign-out/PKCE/session contract in [issue #134](https://github.com/sushanthum616/RestroPilot/issues/134#issuecomment-6590509787), then coordinate Bearer context handling and live CORS acceptance. No frontend change is made here. |
+| Authorized AWS operator/team | Review any broader client/configuration or deployment decisions separately. A successful diagnostic profile is not deployment approval; no production administrator is appointed here. |
 | Ronish — agents | Later agree end-user identity propagation and restaurant scope at the separate service boundary. Frontend or backend `/me` does not automatically authorize agent tools. |
 
 Swagat's data/ML work needs no change for this handoff. Keep the existing dataset
 and deferred consumer acceptance scope unchanged.
 
-**Smallest next backend dependency:** review a bounded development launch/profile
-plan using the merged helper before selecting real configuration or running live
-verification. Agree who chooses the trusted local file and configured entrypoint,
-and verify provider/client/grant evidence plus explicit policy/limit values.
-A launcher must not catch configured-construction failure and serve the legacy
-unconfigured app instead. No launcher or real profile is selected by this handoff.
+The [development startup adapter](authenticated-development-startup.md) reuses the
+configured app factory and existing shared `SessionLocal`. Its later
+[controlled live acceptance](live-configured-startup-verification.md) now proves
+one actual real-credential launch; offline tests remain separate evidence. It
+requires explicit trusted files and a fresh process, fails without serving the
+legacy app on configured-construction errors, and leaves CORS/resource permissions
+unchanged.
 
-Retain one explicitly configured runtime across requests, with a newly created
-dedicated Session per verified request; no implicit discovery, defaults, hot reload
-or pre-provisioned demo actor. Live provider verification and restricted audited
-identity activation remain separate prerequisites for a successful real-user
-`/me` demonstration. Browser integration and resource authorization remain later
-acceptance gates, not consequences of successful offline assembly.
+**Smallest next backend dependency:** coordinate exact real origins and browser/
+session acceptance with Samir before enabling the scoped policy for live use.
+The approved offline implementation is default-off. This handoff does not verify
+current frontend/issue status, install a standing service or approve deployment.
+Keep public resource authorization independently gated.
+The [scoped authenticated-browser CORS foundation](authenticated-browser-cors-design.md)
+records the explicitly approved offline policy implementation. Real origin enablement and
+live acceptance remain pending; the default switch is off. The development
+browser/session design was separately approved in issue #134; implementation and
+real configuration are distinct from that design approval.
+
+The earlier live-provider/onboarding prerequisites were satisfied for this one
+development account and diagnostic. Browser integration, resource authorization,
+agent scope and deployment remain later acceptance gates. Retain one explicitly
+configured runtime across requests, without implicit discovery/defaults/hot reload
+or a pre-provisioned fallback actor.
 
 ## 6. What remains blocked or out of scope
 
-- No live Cognito configuration selection, AWS changes, real account enrollment,
-  activation, token capture or development database modification.
-- No frontend callback/session implementation, CORS rollout or agent identity
-  propagation is approved by this handoff.
+- No installed development/deployment startup profile or broader AWS configuration
+  change is approved by this check. Approved local onboarding/activation happened
+  earlier; this diagnostic selected a private profile and performed read-only lookup.
+  Entered sign-in passwords and bearer tokens were not persisted or committed.
+- The separately approved development browser contract is recorded in
+  [issue #134](https://github.com/sushanthum616/RestroPilot/issues/134#issuecomment-6590509787).
+  This backend slice implements no frontend callback/session code, AWS callback
+  registration, live CORS rollout or agent identity propagation.
 - Public-write rollout remains blocked by policy. Existing unauthenticated
   restaurant POST/PATCH/DELETE routes are still present and were not technically
   disabled or protected by `/me`. Read privacy and action permissions need their
