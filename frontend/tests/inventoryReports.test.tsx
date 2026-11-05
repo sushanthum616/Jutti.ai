@@ -28,7 +28,7 @@ function mount() {
   render(
     <MemoryRouter>
       <RestaurantProvider>
-        <LiveReportsPage />
+        <LiveReportsPage access={{ mode: 'checkpoint' }} />
       </RestaurantProvider>
     </MemoryRouter>,
   );
