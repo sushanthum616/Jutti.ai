@@ -39,7 +39,11 @@ const navigation = [
   { to: '/forecast', label: 'Takeaway model', icon: BarChart3 },
   { to: '/menu', label: 'Menu performance', icon: UtensilsCrossed },
 ];
-export default function Shell() {
+export default function Shell({
+  reportsAccountMode = false,
+}: {
+  reportsAccountMode?: boolean;
+}) {
   const [mobile, setMobile] = useState(false);
   const [compact, setCompact] = useState(
     () => window.matchMedia('(max-width: 1024px)').matches,
@@ -59,6 +63,8 @@ export default function Shell() {
   const [guide, setGuide] = useState(false);
   const location = useLocation();
   const { restaurant } = useRestaurant();
+  const accountReports =
+    reportsAccountMode && location.pathname === '/inventory/reports';
   const liveAssistant = location.pathname === '/assistant' && !isAgentDemo;
   const liveView = [
     '/orders/live',
@@ -117,15 +123,17 @@ export default function Shell() {
         </div>
         <div>
           <strong>
-            {liveAssistant
-              ? 'Agent workspace'
-              : takeawayView
-                ? 'Takeaway datasets'
-                : liveView
-                  ? (restaurant?.name ?? 'Choose a restaurant')
-                  : isDemo
-                    ? 'The Olive Table'
-                    : 'Restaurant workspace'}
+            {accountReports
+              ? 'Account workspace'
+              : liveAssistant
+                ? 'Agent workspace'
+                : takeawayView
+                  ? 'Takeaway datasets'
+                  : liveView
+                    ? (restaurant?.name ?? 'Choose a restaurant')
+                    : isDemo
+                      ? 'The Olive Table'
+                      : 'Restaurant workspace'}
           </strong>
           <small>
             {liveAssistant

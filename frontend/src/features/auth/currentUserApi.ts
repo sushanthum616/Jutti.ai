@@ -31,6 +31,14 @@ export const currentUserSchema = z.strictObject({
   }),
 });
 export type CurrentUser = z.infer<typeof currentUserSchema>;
+/** In-memory credential from verified sign-in, with expiresAt in epoch milliseconds. */
+export type AccountSession = Readonly<{
+  accessToken: string;
+  expiresAt: number;
+}>;
+export type ReportsAccess =
+  | Readonly<{ mode: 'account'; session: AccountSession | null }>
+  | Readonly<{ mode: 'checkpoint' }>;
 export type AccountErrorKind =
   'signed-out' | 'denied' | 'unavailable' | 'invalid' | 'timeout' | 'cancelled';
 export class AccountError extends Error {
@@ -43,11 +51,22 @@ export class AccountError extends Error {
   }
 }
 
-/** Only /auth/me receives this credential. It never enables operational API access. */
-export async function getCurrentUser(
+export function getCurrentUser(accessToken: string, signal?: AbortSignal) {
+  return readAccountResource(
+    '/auth/me',
+    currentUserSchema,
+    accessToken,
+    signal,
+  );
+}
+
+/** Shared transport for the two explicitly scoped authenticated reads. */
+export async function readAccountResource<T>(
+  path: '/auth/me' | `/restaurants/${number}/inventory/low-stock`,
+  schema: z.ZodType<T>,
   accessToken: string,
   signal?: AbortSignal,
-): Promise<CurrentUser> {
+): Promise<T> {
   if (
     !/^[A-Za-z0-9\-._~+/]+=*$/.test(accessToken) ||
     accessToken.length > 16384
@@ -57,7 +76,15 @@ export async function getCurrentUser(
   const base = (
     import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1'
   ).replace(/\/$/, '');
-  const url = new URL(base);
+  let url: URL;
+  try {
+    url = new URL(base);
+  } catch {
+    throw new AccountError(
+      'unavailable',
+      'The account service address is invalid.',
+    );
+  }
   if (
     url.username ||
     url.password ||
@@ -76,11 +103,12 @@ export async function getCurrentUser(
   }
   const controller = new AbortController();
   const abort = () => controller.abort();
+  if (signal?.aborted)
+    throw new AccountError('cancelled', 'Account lookup cancelled.');
   signal?.addEventListener('abort', abort, { once: true });
-  if (signal?.aborted) controller.abort();
   const timeout = setTimeout(abort, 15000);
   try {
-    const response = await fetch(`${base}/auth/me`, {
+    const response = await fetch(`${base}${path}`, {
       method: 'GET',
       headers: { Authorization: `Bearer ${accessToken}` },
       credentials: 'omit',
@@ -104,11 +132,13 @@ export async function getCurrentUser(
         'Account access is unavailable. Please try again.',
       );
     const body: unknown = await response.json().catch(() => null);
-    const result = currentUserSchema.safeParse(body);
+    const result = schema.safeParse(body);
     if (!result.success)
       throw new AccountError(
         'invalid',
-        'We could not verify your account details. Please contact your administrator.',
+        path === '/auth/me'
+          ? 'We could not verify your account details. Please contact your administrator.'
+          : 'We could not verify the stock report. Please try again.',
       );
     return result.data;
   } catch (error) {
