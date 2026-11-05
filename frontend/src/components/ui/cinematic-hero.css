@@ -1,0 +1,113 @@
+#root .cinematic-landing > main {
+    padding: 0;
+    max-width: none;
+}
+.cinematic-hero {
+    isolation: isolate;
+}
+#root .cinematic-hero .cinematic-title {
+    font-size: inherit;
+}
+#root .cinematic-hero .cinematic-title > span {
+    display: block;
+    font-size: clamp(44px, 6vw, 88px);
+    line-height: 1.1;
+}
+#root .cinematic-hero .card-right-text h2 {
+    font-size: clamp(28px, 4vw, 58px);
+    overflow-wrap: anywhere;
+    text-transform: none;
+}
+#root .cinematic-hero .card-left-text h3 {
+    font-size: clamp(24px, 2.8vw, 38px);
+}
+#root .cinematic-hero .cta-wrapper h2 {
+    font-size: clamp(30px, 4vw, 58px);
+}
+#root .cinematic-hero .cta-wrapper p {
+    margin: 20px auto 32px;
+}
+.cinematic-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 18px 28px;
+    border-radius: 18px;
+    text-decoration: none;
+    min-height: 48px;
+}
+.cinematic-hero .text-silver-matte {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    color: var(--muted);
+}
+.cinematic-hero .progress-ring {
+    stroke-dashoffset: 60;
+}
+.cinematic-hero .card-left-text p {
+    margin-top: 20px;
+}
+@media (max-width: 1023px), (prefers-reduced-motion: reduce) {
+    #root .cinematic-hero {
+        height: auto;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        padding: 44px 16px;
+        gap: 36px;
+    }
+    #root .cinematic-hero .hero-text-wrapper,
+    #root .cinematic-hero .cta-wrapper {
+        position: relative;
+        width: 100%;
+    }
+    #root .cinematic-hero > .absolute.inset-0.z-20 {
+        position: relative;
+        width: 100%;
+        order: 1;
+    }
+    #root .cinematic-hero .cta-wrapper {
+        order: 2;
+    }
+    #root .cinematic-hero .main-card {
+        width: 100%;
+        height: auto;
+        min-height: 700px;
+        border-radius: 28px;
+    }
+    #root .cinematic-hero .main-card > .relative {
+        display: flex;
+        flex-direction: column;
+        padding: 32px 16px;
+        gap: 24px;
+    }
+    #root .cinematic-hero .card-right-text {
+        order: 0;
+    }
+    #root .cinematic-hero .mockup-scroll-wrapper {
+        order: 1;
+        height: 430px;
+    }
+    #root .cinematic-hero .mockup-scroll-wrapper > div {
+        transform: scale(0.72);
+    }
+    #root .cinematic-hero .card-left-text {
+        order: 2;
+    }
+    #root .cinematic-hero .card-left-text p {
+        display: block;
+    }
+    #root .cinematic-hero .floating-badge {
+        display: none;
+    }
+    #root .cinematic-hero .gsap-reveal {
+        visibility: visible;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .cinematic-hero * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

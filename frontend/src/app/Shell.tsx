@@ -14,6 +14,8 @@ import {
   LogIn,
   Menu,
   Package,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
   ShoppingBag,
   Sparkles,
@@ -42,6 +44,7 @@ const navigation = [
 ];
 export default function Shell() {
   const [mobile, setMobile] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [compact, setCompact] = useState(
     () => window.matchMedia('(max-width: 1024px)').matches,
   );
@@ -145,6 +148,17 @@ export default function Shell() {
         </div>
         <span className="workspace-dot" />
       </div>
+      <button
+        className="sidebar-search"
+        onClick={() => {
+          setMobile(false);
+          setSearch(true);
+        }}
+      >
+        <Search size={16} />
+        <span>Quick search</span>
+        <kbd>⌘ K</kbd>
+      </button>
       <nav aria-label="Main navigation">
         {[
           {
@@ -261,37 +275,16 @@ export default function Shell() {
     </>
   );
   return (
-    <div className={`app-shell ${deskView ? 'desk-shell' : ''}`}>
+    <div
+      className={`app-shell workspace-frame ${deskView ? 'desk-shell' : ''} ${sidebarCollapsed ? 'sidebar-is-collapsed' : ''}`}
+    >
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
-      {!compact && deskView && (
-        <nav className="product-rail" aria-label="Workspace shortcuts">
-          <NavLink to="/" className="rail-brand" aria-label="RestroPilot home">
-            <UtensilsCrossed size={23} />
-          </NavLink>
-          {[
-            {
-              to: '/dashboard/live',
-              label: 'Dashboard',
-              icon: LayoutDashboard,
-            },
-            { to: '/orders/live', label: 'Orders', icon: ShoppingBag },
-            { to: '/inventory/live', label: 'Stock', icon: Package },
-            { to: '/assistant', label: 'Assistant', icon: Sparkles },
-            { to: '/account', label: 'Account', icon: LogIn },
-          ].map(({ to, label, icon: Icon }) => (
-            <NavLink key={to} to={to}>
-              <Icon size={21} />
-              <span>{label}</span>
-            </NavLink>
-          ))}
-        </nav>
+      {!compact && !sidebarCollapsed && !mobile && (
+        <aside className="sidebar reference-sidebar">{sidebarContent}</aside>
       )}
-      {!compact && !deskView && (
-        <aside className="sidebar">{sidebarContent}</aside>
-      )}
-      {(compact || deskView) && mobile && (
+      {mobile && (
         <Modal
           title="Navigation"
           className="navigation-drawer"
@@ -303,6 +296,22 @@ export default function Shell() {
       <div className="main-shell">
         <header className="topbar">
           <div className="breadcrumb">
+            {!compact && (
+              <button
+                className="icon-button"
+                aria-label={
+                  sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'
+                }
+                aria-expanded={!sidebarCollapsed}
+                onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+              >
+                {sidebarCollapsed ? (
+                  <PanelLeftOpen size={20} />
+                ) : (
+                  <PanelLeftClose size={20} />
+                )}
+              </button>
+            )}
             <button
               className="icon-button mobile-menu"
               aria-label="Open navigation"

@@ -87,23 +87,24 @@ for (const theme of ['light', 'dark'] as const) {
   });
 }
 
-test('product walkthrough switches between sample stock and evidence previews', async ({
+test('cinematic preview uses restaurant content and working workspace links', async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  const choices = page.getByRole('group', {
-    name: 'Explore product capabilities',
-  });
-  await choices.getByRole('button', { name: 'Inventory', exact: true }).click();
-  await expect(page.getByText('5,000.00 g', { exact: true })).toBeVisible();
+  const hero = page.locator('.cinematic-hero');
+  await expect(hero.getByText('Inventory', { exact: true })).toBeVisible();
   await expect(
-    page.getByRole('link', { name: 'Open saved inventory' }),
-  ).toHaveAttribute('href', '/inventory/live');
-  await choices.getByRole('button', { name: 'Assistant', exact: true }).click();
-  await expect(
-    page.getByText('How much rice is on hand?', { exact: true }),
+    hero.getByText('Grams of rice · sample', { exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole('link', { name: /Rice · saved inventory/ }),
-  ).toHaveAttribute('href', '/inventory/live');
+    hero.getByRole('link', { name: /Explore the demo/ }),
+  ).toHaveAttribute('href', '/dashboard/demo');
+  await expect(hero.getByRole('link', { name: /Sign in/ })).toHaveAttribute(
+    'href',
+    '/login',
+  );
+  await expect(
+    hero.getByText(/Sobers|Days Sober|Sponsor Update|App Store/),
+  ).toHaveCount(0);
 });
