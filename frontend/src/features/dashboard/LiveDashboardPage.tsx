@@ -11,6 +11,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import './dashboard.css';
+import { WorkspaceBanner } from '../../components/WorkspaceBanner';
 import { Panel, ResourceState } from '../../components/UI';
 import { useRestaurant } from '../../app/restaurantContext';
 import { useResource } from '../../hooks/useResource';
@@ -186,18 +187,11 @@ export default function LiveDashboardPage() {
   const selected = data?.find((r) => r.id === restaurant?.id) ?? null;
   return (
     <div className="operations-dashboard">
-      <header className="dashboard-masthead">
-        <div>
-          <span className="eyebrow">OPERATIONS / SALES</span>
-          <h1>Service overview</h1>
-          <p>
-            Completed orders and recorded revenue, for the period you choose.
-          </p>
-        </div>
-        <Link className="button" to="/orders/live">
-          View orders <ArrowRight size={16} aria-hidden="true" />
-        </Link>
-      </header>
+      <WorkspaceBanner
+        title="Service overview"
+        eyebrow="OPERATIONS / SALES"
+        description="Completed orders and recorded revenue, for the period you choose."
+      />
       <div className="dashboard-report-grid">
         <div className="dashboard-report-label">
           <span className="eyebrow">REPORT FILTERS</span>

@@ -6,7 +6,10 @@ import {
   CheckCircle2,
   Clock3,
   LoaderCircle,
+  MessageSquareText,
   Package,
+  PanelLeftClose,
+  PanelLeftOpen,
   Send,
   Sparkles,
   TrendingUp,
@@ -26,6 +29,7 @@ import './assistant-chat.css';
 type Entry = { question: string; response: AssistantResponse };
 export default function AssistantPage() {
   const { restaurant } = useRestaurant();
+  const [historyOpen, setHistoryOpen] = useState(() => window.innerWidth > 800);
   const [params] = useSearchParams();
   const [input, setInput] = useState(params.get('question') ?? '');
   const [history, setHistory] = useState<Entry[]>([]);
@@ -164,9 +168,26 @@ export default function AssistantPage() {
     }
   }
   return (
-    <div className="assistant-workspace chat-workspace">
+    <div
+      className={`assistant-workspace chat-workspace ${historyOpen ? 'history-open' : 'history-closed'}`}
+    >
       <header className="chat-page-heading">
-        <h1>RestroPilot Assistant</h1>
+        <div className="chat-title-controls">
+          <button
+            className="icon-button"
+            aria-label={historyOpen ? 'Hide chat history' : 'Show chat history'}
+            aria-expanded={historyOpen}
+            aria-controls="chat-history"
+            onClick={() => setHistoryOpen(!historyOpen)}
+          >
+            {historyOpen ? (
+              <PanelLeftClose size={20} />
+            ) : (
+              <PanelLeftOpen size={20} />
+            )}
+          </button>
+          <h1>RestroPilot Assistant</h1>
+        </div>
         <Badge tone="coral">
           {isDemo ? 'Scripted demo' : 'Read-only Assistant'}
         </Badge>
@@ -193,30 +214,43 @@ export default function AssistantPage() {
         </div>
       )}
       <div className="assistant-layout">
-        <aside className="chat-history" aria-label="Chat history">
-          <button
-            className="button"
-            onClick={() => changeChat()}
-            disabled={busy || saving}
+        {historyOpen && (
+          <aside
+            id="chat-history"
+            className="chat-history"
+            aria-label="Chat history"
           >
-            + New chat
-          </button>
-          <h2>Recent chats</h2>
-          <p>Only kept while this page is open.</p>
-          {!visibleChats.length && <p>Your conversations will appear here.</p>}
-          {visibleChats.map((chat) => (
             <button
-              key={chat.id}
-              className="chat-history-item"
-              aria-pressed={chat.id === activeChat}
+              className="button"
+              onClick={() => changeChat()}
               disabled={busy || saving}
-              onClick={() => changeChat(chat.id)}
             >
-              {chat.entries[0].question}
+              + New chat
             </button>
-          ))}
-          <Link to="/dashboard/live">Back to live dashboard</Link>
-        </aside>
+            <h2>
+              <MessageSquareText size={16} aria-hidden="true" /> Recent chats
+            </h2>
+            <p>Only kept while this page is open.</p>
+            {!visibleChats.length && (
+              <div className="chat-history-empty">
+                <MessageSquareText size={30} aria-hidden="true" />
+                <p>Your conversations will appear here.</p>
+              </div>
+            )}
+            {visibleChats.map((chat) => (
+              <button
+                key={chat.id}
+                className="chat-history-item"
+                aria-pressed={chat.id === activeChat}
+                disabled={busy || saving}
+                onClick={() => changeChat(chat.id)}
+              >
+                {chat.entries[0].question}
+              </button>
+            ))}
+            <Link to="/dashboard/live">Back to live dashboard</Link>
+          </aside>
+        )}
         <section
           className={`conversation-panel ${!history.length && !busy ? 'chat-empty' : ''}`}
           aria-label="Assistant conversation"
@@ -238,57 +272,16 @@ export default function AssistantPage() {
           <div className="conversation-body">
             {!history.length && !busy && (
               <div className="assistant-welcome">
-                <span className="welcome-spark">
-                  <Sparkles size={30} />
-                </span>
-                <h2>What would you like to check?</h2>
-                <p>
-                  Ask a specific question about sales or stock.
-                  <br />
-                  Include dates when you want a sales report.
-                </p>
-                <div className="prompt-cards">
-                  {(isDemo
-                    ? [
-                        {
-                          icon: TrendingUp,
-                          q: 'Are we prepared for Saturday?',
-                          label: 'Plan the weekend',
-                        },
-                        {
-                          icon: Package,
-                          q: 'Which ingredients are running low?',
-                          label: 'Check your stock',
-                        },
-                        {
-                          icon: Wallet,
-                          q: 'How is profit looking this week?',
-                          label: 'Understand your finances',
-                        },
-                      ]
-                    : [
-                        {
-                          icon: Wallet,
-                          q: 'What were completed sales yesterday?',
-                          label: 'Review completed sales',
-                        },
-                        {
-                          icon: Package,
-                          q: 'What stock do we have on hand?',
-                          label: 'Review saved stock',
-                        },
-                      ]
-                  ).map((p) => (
-                    <button
-                      key={p.q}
-                      onClick={() => void submit(undefined, p.q)}
-                    >
-                      <p.icon size={19} />
-                      <strong>{p.label}</strong>
-                      <span>{p.q}</span>
-                      <ArrowUpRight size={15} />
-                    </button>
-                  ))}
+                <div className="chat-introduction">
+                  <span className="welcome-spark" aria-hidden="true">
+                    <Sparkles size={30} />
+                  </span>
+                  <h2>What would you like to check?</h2>
+                  <p>
+                    Ask a specific question about sales or stock.
+                    <br />
+                    Include dates when you want a sales report.
+                  </p>
                 </div>
               </div>
             )}
@@ -479,6 +472,48 @@ export default function AssistantPage() {
               <span>↵ Send · Shift ↵ New line</span>
             </div>
           </form>
+          {!history.length && !busy && (
+            <div className="prompt-cards">
+              {(isDemo
+                ? [
+                    {
+                      icon: TrendingUp,
+                      q: 'Are we prepared for Saturday?',
+                      label: 'Plan the weekend',
+                    },
+                    {
+                      icon: Package,
+                      q: 'Which ingredients are running low?',
+                      label: 'Check your stock',
+                    },
+                    {
+                      icon: Wallet,
+                      q: 'How is profit looking this week?',
+                      label: 'Understand your finances',
+                    },
+                  ]
+                : [
+                    {
+                      icon: Wallet,
+                      q: 'What were completed sales yesterday?',
+                      label: 'Review completed sales',
+                    },
+                    {
+                      icon: Package,
+                      q: 'What stock do we have on hand?',
+                      label: 'Review saved stock',
+                    },
+                  ]
+              ).map((p) => (
+                <button key={p.q} onClick={() => void submit(undefined, p.q)}>
+                  <p.icon size={19} />
+                  <strong>{p.label}</strong>
+                  <span>{p.q}</span>
+                  <ArrowUpRight size={15} />
+                </button>
+              ))}
+            </div>
+          )}
         </section>
       </div>
       {decisionTarget && (

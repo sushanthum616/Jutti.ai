@@ -62,6 +62,7 @@ export default function Shell() {
   const [notifications, setNotifications] = useState(false);
   const [guide, setGuide] = useState(false);
   const location = useLocation();
+  const chatView = location.pathname === '/assistant';
   const deskView =
     location.pathname.startsWith('/dashboard/') ||
     location.pathname === '/assistant';
@@ -276,12 +277,12 @@ export default function Shell() {
   );
   return (
     <div
-      className={`app-shell workspace-frame ${deskView ? 'desk-shell' : ''} ${sidebarCollapsed ? 'sidebar-is-collapsed' : ''}`}
+      className={`app-shell workspace-frame ${deskView ? 'desk-shell' : ''} ${sidebarCollapsed || chatView ? 'sidebar-is-collapsed' : ''} ${chatView ? 'chat-shell' : ''}`}
     >
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
-      {!compact && !sidebarCollapsed && !mobile && (
+      {!chatView && !compact && !sidebarCollapsed && !mobile && (
         <aside className="sidebar reference-sidebar">{sidebarContent}</aside>
       )}
       {mobile && (
@@ -296,7 +297,7 @@ export default function Shell() {
       <div className="main-shell">
         <header className="topbar">
           <div className="breadcrumb">
-            {!compact && (
+            {!chatView && !compact && (
               <button
                 className="icon-button"
                 aria-label={

@@ -8,6 +8,7 @@ import { ResourceState } from '../../components/UI';
 import { RevenueChart, TrendData, ChannelChart } from '../../components/Charts';
 import { currency, exportCsv } from '../../utils/format';
 import './service-desk.css';
+import { WorkspaceBanner } from '../../components/WorkspaceBanner';
 
 export default function DashboardPage() {
   const [period] = usePeriod();
@@ -19,16 +20,11 @@ export default function DashboardPage() {
   const [metric, setMetric] = useState<'revenue' | 'orders'>('revenue');
   return (
     <div className="service-desk">
-      <header className="desk-heading">
-        <div>
-          <span className="desk-index">THE OLIVE TABLE / SAMPLE WORKSPACE</span>
-          <h1>Overview</h1>
-        </div>
-        <p>
-          Your restaurant, at a glance.
-          <br />A place to plan the next service.
-        </p>
-      </header>
+      <WorkspaceBanner
+        title="Overview"
+        eyebrow="THE OLIVE TABLE / SAMPLE WORKSPACE"
+        description="Your restaurant, at a glance. A place to plan the next service."
+      />
       <nav className="desk-tabs" aria-label="Dashboard workspaces">
         <Link to="/dashboard/demo" aria-current="page">
           Weekly review
