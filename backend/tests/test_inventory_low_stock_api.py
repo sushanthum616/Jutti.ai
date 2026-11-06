@@ -1,19 +1,24 @@
 """HTTP boundaries using the real low-stock service and scalar repository."""
 
-from contextlib import contextmanager
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
 from sqlalchemy.exc import OperationalError
 
 from app.api.dependencies import get_db
 from app.api import inventory as inventory_api
 from app.core.config import CorsSettings
 from app.main import create_app
+import app.services.current_user as current_user_service
+from test_current_user_api import IDENTITY, HEADERS, no_network_or_database
+from test_current_user_service import fact as context_fact
 
 
 PATH = "/api/v1/restaurants/1/inventory/low-stock"
@@ -53,54 +58,52 @@ def saved_facts():
 
 
 @pytest.fixture
-def http():
-    state = SimpleNamespace(rows=saved_facts(), queries=[], events=[], failure=None)
+def http(monkeypatch):
+    state = SimpleNamespace(rows=saved_facts(), queries=[], events=[], failure=None,
+                            context_reads=[], restaurant_id=1)
+    engine = create_engine("sqlite://")  # Construct only; never connect.
 
-    class ReadOnlySession:
-        def __init__(self):
-            self.suppressed = False
+    def factory():
+        state.events.append("open")
+        session = Session(engine)
 
-        @property
-        @contextmanager
-        def no_autoflush(self):
-            self.suppressed = True
-            try:
-                yield
-            finally:
-                self.suppressed = False
-
-        def execute(self, statement):
-            assert self.suppressed and statement.is_select
+        def execute(statement, **kwargs):
+            assert not session.autoflush and statement.is_select
             state.queries.append(statement)
             if state.failure is not None:
                 raise state.failure
-            return self
+            result = Mock()
+            result.mappings.side_effect = lambda: iter(state.rows)
+            return result
 
-        def mappings(self):
-            assert self.suppressed
-            return iter(state.rows)
+        session.execute = execute
+        session.commit = Mock(side_effect=AssertionError("Assessment must not commit"))
+        session.flush = Mock(side_effect=AssertionError("Assessment must not flush"))
+        session.rollback = Mock(side_effect=lambda: state.events.append("rollback"))
+        session.close = Mock(side_effect=lambda: state.events.append("close"))
+        return session
 
-        def commit(self):
-            pytest.fail("Assessment must not commit")
-
-        def flush(self):
-            pytest.fail("Assessment must not flush")
-
-        def rollback(self):
-            pytest.fail("Assessment must not roll back")
+    def read_context(session, issuer, subject):
+        assert (issuer, subject) == (IDENTITY.issuer, IDENTITY.subject)
+        state.context_reads.append(session)
+        return [context_fact(issuer=issuer, subject=subject,
+                             restaurant_id=state.restaurant_id,
+                             user_restaurant_id=state.restaurant_id)]
 
     def database_override():
-        state.events.append("open")
-        session = ReadOnlySession()
+        # Legacy inventory remains on its existing, separate dependency.
+        state.events.append("legacy-open")
         try:
-            yield session
+            yield Session(engine)
         finally:
-            assert not session.suppressed
-            state.events.append("close")
+            state.events.append("legacy-close")
 
-    application = create_app(CorsSettings(_env_file=None, cors_allowed_origins=[ORIGIN]))
+    monkeypatch.setattr(current_user_service, "get_current_user_rows", read_context)
+    runtime = SimpleNamespace(verify=lambda token: IDENTITY)
+    application = create_app(CorsSettings(_env_file=None, cors_allowed_origins=[ORIGIN]),
+                             auth_runtime=runtime, auth_session_factory=factory)
     application.dependency_overrides[get_db] = database_override
-    with TestClient(application) as client:
+    with TestClient(application, headers=HEADERS) as client:
         yield client, state
 
 
@@ -130,8 +133,8 @@ def test_exact_response_one_select_per_request_and_unchanged_facts(http):
     for _ in range(2):
         response = client.get(PATH)
         assert response.status_code == 200 and response.json() == expected
-    assert len(state.queries) == 2
-    assert state.events == ["open", "close"] * 2 and state.rows == before
+    assert len(state.queries) == 2 and len(state.context_reads) == 2
+    assert state.events == ["open", "rollback", "close"] * 2 and state.rows == before
 
 
 def test_missing_restaurant_and_valid_empty_assessment_are_distinct(http):
@@ -147,7 +150,7 @@ def test_missing_restaurant_and_valid_empty_assessment_are_distinct(http):
         "restaurant_id": 1, "calculation_basis": "saved_stock_and_configured_thresholds",
         "ingredients": [],
     }
-    assert len(state.queries) == 2 and state.events == ["open", "close"] * 2
+    assert len(state.queries) == 2 and state.events == ["open", "rollback", "close"] * 2
 
 
 @pytest.mark.parametrize("identifier", ["0", "-1", "2147483648", "abc", "1.5"])
@@ -155,13 +158,15 @@ def test_invalid_path_never_executes_sql(http, identifier):
     client, state = http
     response = client.get(PATH.replace("/1/", f"/{identifier}/"))
     assert response.status_code == 422
-    assert response.json()["detail"][0]["loc"] == ["path", "restaurant_id"]
+    assert response.json() == {"detail": "Unsupported request input."}
+    assert len(state.context_reads) == 1
     assert not state.queries
 
 
 def test_maximum_path_identifier_is_accepted(http):
     client, state = http
     state.rows = [fact(selected_restaurant_id=2147483647)]
+    state.restaurant_id = 2147483647
     response = client.get(PATH.replace("/1/", "/2147483647/"))
     assert response.status_code == 200 and response.json()["restaurant_id"] == 2147483647
     assert len(state.queries) == 1
@@ -173,16 +178,13 @@ def test_maximum_path_identifier_is_accepted(http):
     {"role": "admin"}, {"limit": "1"}, [("status", "inactive"), ("status", "low_stock")],
     [("", "")],
 ])
-def test_any_query_is_rejected_before_database_dependency(http, params):
+def test_any_query_is_rejected_after_context_before_report(http, params):
     client, state = http
     response = client.get(PATH, params=params)
     assert response.status_code == 422
-    detail = response.json()["detail"]
-    assert detail and all(error["loc"][0] == "query" for error in detail)
-    assert all(error["type"] == "extra_forbidden" for error in detail)
-    if isinstance(params, list) and params[0][0] == "status":
-        assert detail[0]["input"] == ["inactive", "low_stock"]
-    assert not state.queries and not state.events
+    assert response.json() == {"detail": "Unsupported request input."}
+    assert not state.queries and len(state.context_reads) == 1
+    assert state.events == ["open", "rollback", "close"]
 
 
 @pytest.mark.parametrize("content", [
@@ -218,10 +220,10 @@ def test_safe_failures_with_cors_and_new_request_recovery(http, caplog, failure)
     assert expected_class in caplog.text
     assert "private-" not in response.text + caplog.text
     assert all(not record.exc_info for record in caplog.records)
-    assert state.events == ["open", "close"] and len(state.queries) == 1
+    assert state.events == ["open", "rollback", "close"] and len(state.queries) == 1
     state.failure, state.rows = None, good_rows
     assert client.get(PATH).status_code == 200
-    assert state.events == ["open", "close"] * 2 and len(state.queries) == 2
+    assert state.events == ["open", "rollback", "close"] * 2 and len(state.queries) == 2
 
 
 @pytest.mark.parametrize("method", ["POST", "PUT", "PATCH", "DELETE"])
@@ -251,7 +253,7 @@ def test_openapi_read_contract_and_original_inventory_registration(http, monkeyp
     path = document["paths"]["/api/v1/restaurants/{restaurant_id}/inventory/low-stock"]
     assert set(path) == {"get"}
     operation = path["get"]
-    assert {"200", "404", "422", "500"} <= set(operation["responses"])
+    assert {"200", "401", "403", "404", "422", "500", "503"} <= set(operation["responses"])
     assert "requestBody" not in operation
     assert len(operation["parameters"]) == 1
     parameter = operation["parameters"][0]
@@ -286,4 +288,4 @@ def test_openapi_read_contract_and_original_inventory_registration(http, monkeyp
     monkeypatch.setattr(inventory_api, "list_restaurant_inventory", original_inventory_read)
     original = client.get("/api/v1/restaurants/1/inventory")
     assert original.status_code == 200 and original.json() == []
-    assert calls == [1] and state.events == ["open", "close"] and not state.queries
+    assert calls == [1] and state.events == ["legacy-open", "legacy-close"] and not state.queries

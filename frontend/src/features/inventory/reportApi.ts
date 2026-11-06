@@ -1,6 +1,11 @@
 import { readOwnLowStock } from '../auth/protectedRead';
 import { z } from 'zod';
 import { request } from '../../services/apiClient';
+import {
+  AccountError,
+  readAccountResource,
+  type CurrentUser,
+} from '../auth/currentUserApi';
 import { restaurantSchema } from '../connection/api';
 import {
   summaryPeriodSchema,
@@ -218,6 +223,24 @@ export function getLowStock(restaurantId: number, signal?: AbortSignal) {
     `/restaurants/${scope}/inventory/low-stock`,
     lowStockSchema.refine((row) => row.restaurant_id === scope),
     { signal },
+  );
+}
+export async function getAccountLowStock(
+  account: CurrentUser,
+  accessToken: string,
+  signal?: AbortSignal,
+) {
+  if (account.user.role !== 'owner' && account.user.role !== 'manager')
+    throw new AccountError(
+      'denied',
+      'Stock assessment requires owner or manager access.',
+    );
+  const scope = id.parse(account.restaurant.id);
+  return readAccountResource(
+    `/restaurants/${scope}/inventory/low-stock`,
+    lowStockSchema.refine((row) => row.restaurant_id === scope),
+    accessToken,
+    signal,
   );
 }
 export function getHistory(

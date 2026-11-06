@@ -1,4 +1,4 @@
-"""Identity create representations only; no runtime identity or persistence work.
+"""Identity create and activation representations; no runtime or persistence work.
 
 Validation proves no identity verification, administrative authority, approval
 proof, database persistence, freshness, successful replay or authorization grant.
@@ -153,6 +153,75 @@ class UserIdentityCreateResult(_IdentityModel):
 
     @model_validator(mode="after")
     def require_matching_target_and_version(self) -> "UserIdentityCreateResult":
+        for field in ("link_id", "user_id", "issuer", "subject"):
+            if getattr(self.receipt, field) != getattr(self.current, field):
+                raise ValueError("Receipt and current snapshot must describe the same target")
+        if self.current.lifecycle_version < self.receipt.resulting_version:
+            raise ValueError("Current version must not precede the receipt result")
+        if (self.current.lifecycle_version == self.receipt.resulting_version
+                and self.current.state != self.receipt.resulting_state):
+            raise ValueError("Equal versions require equal link states")
+        return self
+
+
+class UserIdentityActivateRequest(UserIdentityCreateRequest):
+    """Activation audit input; validation proves no approval or authority."""
+
+    link_id: IngredientIdentifier
+    expected_version: IngredientIdentifier
+
+
+class UserIdentityActivateReceipt(_IdentityModel):
+    """Historical activation evidence; it never establishes current access."""
+
+    event_id: IngredientIdentifier
+    link_id: IngredientIdentifier
+    user_id: IngredientIdentifier
+    issuer: Issuer
+    subject: Subject
+    command_ref: UUID
+    action: Literal["activate"]
+    outcome: Literal["applied", "no_change"]
+    expected_version: IngredientIdentifier
+    previous_version: IngredientIdentifier
+    previous_state: IdentityState
+    resulting_version: IngredientIdentifier
+    resulting_state: Literal["active"]
+    previous_user_is_active: StrictBool
+    resulting_user_is_active: StrictBool
+    operator_ref: AuditReference
+    approval_ref: AuditReference
+    reason: AuditReason
+    occurred_at: AwareDatetime
+
+    @model_validator(mode="after")
+    def require_activate_shape(self) -> "UserIdentityActivateReceipt":
+        if not self.previous_user_is_active or not self.resulting_user_is_active:
+            raise ValueError("Activation requires an active User")
+        if self.expected_version != self.previous_version:
+            raise ValueError("Activation requires the expected previous version")
+        if self.outcome == "applied":
+            if (self.previous_state != "disabled"
+                    or self.resulting_version != self.previous_version + 1):
+                raise ValueError("Applied activation requires disabled to active and next version")
+        elif (self.previous_state != "active"
+                or self.resulting_version != self.previous_version):
+            raise ValueError("No-change activation requires unchanged active link")
+        return self
+
+
+class UserIdentityActivateResult(_IdentityModel):
+    """Historical activation receipt and current snapshot, never a current grant.
+
+    A later disable or independent User activity change may already have occurred.
+    Validation cannot establish snapshot freshness or successful replay.
+    """
+
+    receipt: UserIdentityActivateReceipt
+    current: UserIdentitySnapshot
+
+    @model_validator(mode="after")
+    def require_matching_target_and_version(self) -> "UserIdentityActivateResult":
         for field in ("link_id", "user_id", "issuer", "subject"):
             if getattr(self.receipt, field) != getattr(self.current, field):
                 raise ValueError("Receipt and current snapshot must describe the same target")

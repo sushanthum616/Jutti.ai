@@ -1,21 +1,34 @@
-import { getSession, subscribeSession } from '../auth/session';
 import './reports.css';
-import { useCallback, useState, useSyncExternalStore } from 'react';
+import { getSession, subscribeSession } from '../auth/session';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge, PageHeading, Panel, ResourceState } from '../../components/UI';
 import RestaurantScope from '../../components/RestaurantScope';
 import { useResource } from '../../hooks/useResource';
-import { type Restaurant as RestaurantRecord } from '../connection/api';
-type Restaurant = Pick<
-  RestaurantRecord,
-  'id' | 'name' | 'currency' | 'timezone'
->;
-import { getLowStock, getHistory, getWaste } from './reportApi';
+import { type Restaurant } from '../connection/api';
+import {
+  getAccountLowStock,
+  getLowStock,
+  getHistory,
+  getWaste,
+} from './reportApi';
+import {
+  AccountError,
+  getCurrentUser,
+  type AccountSession,
+  type CurrentUser,
+  type ReportsAccess,
+} from '../auth/currentUserApi';
 import {
   summaryPeriodSchema,
   type SummaryPeriod,
 } from '../dashboard/summaryApi';
 import { inventoryQuantity } from '../../utils/format';
+
+type ReportRestaurant = Pick<
+  Restaurant,
+  'id' | 'name' | 'currency' | 'timezone'
+>;
 
 const labels = {
   inactive: 'Inactive',
@@ -29,7 +42,7 @@ function savedQuantity(value: string | null, unit: string) {
     ? 'Not recorded'
     : `${inventoryQuantity(value)} ${unit}`;
 }
-function localTime(value: string | null, restaurant: Restaurant) {
+function localTime(value: string | null, restaurant: ReportRestaurant) {
   return value === null ? (
     'Not recorded'
   ) : (
@@ -47,7 +60,7 @@ function WasteResult({
   ingredientId,
   period,
 }: {
-  restaurant: Restaurant;
+  restaurant: ReportRestaurant;
   ingredientId: number;
   period: SummaryPeriod;
 }) {
@@ -97,7 +110,7 @@ function WasteReport({
   restaurant,
   ingredientId,
 }: {
-  restaurant: Restaurant;
+  restaurant: ReportRestaurant;
   ingredientId: number;
 }) {
   const [start, setStart] = useState(''),
@@ -180,7 +193,7 @@ function History({
   restaurant,
   ingredientId,
 }: {
-  restaurant: Restaurant;
+  restaurant: ReportRestaurant;
   ingredientId: number;
 }) {
   const [cursors, setCursors] = useState<(number | null)[]>([null]);
@@ -310,11 +323,13 @@ function History({
     </>
   );
 }
-function Assessment({ restaurant }: { restaurant: Restaurant }) {
-  const loader = useCallback(
-    (signal: AbortSignal) => getLowStock(restaurant.id, signal),
-    [restaurant.id],
-  );
+function Assessment({
+  restaurant,
+  loader,
+}: {
+  restaurant: ReportRestaurant;
+  loader: (signal: AbortSignal) => ReturnType<typeof getLowStock>;
+}) {
   const { data, loading, error, retry } = useResource(loader);
   const [ingredientId, setIngredientId] = useState<number | null>(null);
   const selected = data?.ingredients.find(
@@ -421,9 +436,106 @@ function Assessment({ restaurant }: { restaurant: Restaurant }) {
     </>
   );
 }
-export default function LiveReportsPage() {
+function LegacyAssessment({ restaurant }: { restaurant: ReportRestaurant }) {
+  const loader = useCallback(
+    (signal: AbortSignal) => getLowStock(restaurant.id, signal),
+    [restaurant.id],
+  );
+  return <Assessment restaurant={restaurant} loader={loader} />;
+}
+
+function ScopedAssessment({
+  account,
+  session,
+}: {
+  account: CurrentUser;
+  session: AccountSession;
+}) {
+  const { accessToken, expiresAt } = session;
+  const loader = useCallback(
+    async (signal: AbortSignal) => {
+      if (Date.now() >= expiresAt)
+        throw new AccountError(
+          'signed-out',
+          'Your sign-in has expired. Please sign in again.',
+        );
+      return getAccountLowStock(account, accessToken, signal);
+    },
+    [account, accessToken, expiresAt],
+  );
+  return <Assessment restaurant={account.restaurant} loader={loader} />;
+}
+
+function AccountAssessment({ session }: { session: AccountSession }) {
+  const { accessToken, expiresAt } = session;
+  const loadAccount = useCallback(
+    async (signal: AbortSignal) => {
+      if (!Number.isFinite(expiresAt) || Date.now() >= expiresAt)
+        throw new AccountError(
+          'signed-out',
+          'Your sign-in has expired. Please sign in again.',
+        );
+      return getCurrentUser(accessToken, signal);
+    },
+    [accessToken, expiresAt],
+  );
+  const { data, loading, error, retry } = useResource(loadAccount);
+  if (!data) return <ResourceState {...{ loading, error, retry }} />;
+  if (data.user.role === 'staff')
+    return (
+      <p role="alert">Stock assessment requires owner or manager access.</p>
+    );
+  return (
+    <>
+      <button className="button small" onClick={retry}>
+        Refresh account
+      </button>
+      <ScopedAssessment account={data} session={session} />
+    </>
+  );
+}
+
+function AccountReports({ session }: { session: AccountSession | null }) {
+  const expiresAt = session?.expiresAt;
+  const [expiredAt, setExpiredAt] = useState<number | undefined>();
+  useEffect(() => {
+    if (expiresAt === undefined || !Number.isFinite(expiresAt)) return;
+    let timer: number;
+    const checkExpiry = () => {
+      const remaining = expiresAt - Date.now();
+      if (remaining <= 0) setExpiredAt(expiresAt);
+      else
+        timer = window.setTimeout(
+          checkExpiry,
+          Math.min(2_147_483_647, remaining),
+        );
+    };
+    timer = window.setTimeout(
+      checkExpiry,
+      Math.min(2_147_483_647, Math.max(0, expiresAt - Date.now())),
+    );
+    return () => window.clearTimeout(timer);
+  }, [expiresAt]);
+  if (!session || expiredAt === expiresAt)
+    return (
+      <p role="status">
+        Sign in to view your restaurant’s stock assessment.{' '}
+        <Link to="/login">Go to sign in</Link>
+      </p>
+    );
+  return <AccountAssessment session={session} />;
+}
+
+export default function LiveReportsPage({
+  access,
+}: {
+  access?: ReportsAccess;
+}) {
   const { account } = useSyncExternalStore(subscribeSession, getSession);
-  const protectedMode = import.meta.env.VITE_AUTHENTICATED_LOW_STOCK === 'true';
+  const sessionMode =
+    access === undefined &&
+    import.meta.env.VITE_AUTHENTICATED_LOW_STOCK === 'true';
+  const resolvedAccess = access ?? { mode: 'account', session: null };
   return (
     <div className="inventory-reports">
       <PageHeading
@@ -432,14 +544,14 @@ export default function LiveReportsPage() {
         description="Review saved stock thresholds and inspect ingredient records."
         action={<Badge tone="neutral">Read-only</Badge>}
       />
-      {protectedMode ? (
+      {sessionMode ? (
         account ? (
           account.user.role === 'staff' ? (
             <p role="alert">This report requires owner or manager access.</p>
           ) : (
             <>
               <p>{account.restaurant.name} · Verified account membership</p>
-              <Assessment
+              <LegacyAssessment
                 key={account.restaurant.id}
                 restaurant={account.restaurant}
               />
@@ -451,12 +563,14 @@ export default function LiveReportsPage() {
             report.
           </p>
         )
-      ) : (
+      ) : resolvedAccess.mode === 'checkpoint' ? (
         <RestaurantScope>
           {(restaurant) => (
-            <Assessment key={restaurant.id} restaurant={restaurant} />
+            <LegacyAssessment key={restaurant.id} restaurant={restaurant} />
           )}
         </RestaurantScope>
+      ) : (
+        <AccountReports session={resolvedAccess.session} />
       )}
       <p className="connection-note">
         <Link className="text-link" to="/inventory/live">

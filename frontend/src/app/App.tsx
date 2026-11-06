@@ -11,6 +11,7 @@ import { getSession, subscribeSession } from '../features/auth/session';
 const AuthCallback = lazy(() => import('../features/auth/AuthCallbackPage'));
 const Account = lazy(() => import('../features/auth/AccountPage'));
 import RestaurantProvider from './RestaurantProvider';
+import type { ReportsAccess } from '../features/auth/currentUserApi';
 const Dashboard = lazy(() => import('../features/dashboard/DashboardPage'));
 const LiveDashboard = lazy(
   () => import('../features/dashboard/LiveDashboardPage'),
@@ -58,8 +59,18 @@ class ErrorBoundary extends Component<
     );
   }
 }
-export default function App() {
+export default function App({
+  reportsAccess,
+}: {
+  reportsAccess?: ReportsAccess;
+}) {
   const session = useSyncExternalStore(subscribeSession, getSession);
+  const access =
+    reportsAccess ??
+    (import.meta.env.VITE_AUTHENTICATED_LOW_STOCK === 'true'
+      ? undefined
+      : ({ mode: 'checkpoint' } as const));
+
   return (
     <ErrorBoundary>
       <BrowserRouter>
@@ -77,12 +88,24 @@ export default function App() {
               <Route path="auth/callback" element={<AuthCallback />} />
               <Route path="account" element={<Account />} />
               <Route path="account-demo" element={<AccountDemo />} />
-              <Route element={<Shell key={session.revision} />}>
+              <Route
+                element={
+                  <Shell
+                    key={session.revision}
+                    reportsAccountMode={
+                      access === undefined || access.mode === 'account'
+                    }
+                  />
+                }
+              >
                 <Route path="dashboard/demo" element={<Dashboard />} />
                 <Route path="dashboard/live" element={<LiveDashboard />} />
                 <Route path="inventory" element={<Inventory />} />
                 <Route path="inventory/live" element={<LiveInventory />} />
-                <Route path="inventory/reports" element={<LiveReports />} />
+                <Route
+                  path="inventory/reports"
+                  element={<LiveReports access={access} />}
+                />
                 <Route
                   path="inventory/consumption"
                   element={<LiveConsumption />}
