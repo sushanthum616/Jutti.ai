@@ -64,19 +64,19 @@ trusted deployment configuration remains an operator responsibility.
   JWKS before returning a session: issuer, client audience, subject, expiration,
   issued-at, nonce, ID-token use and authorized-party rules. JWT headers cannot
   redirect key retrieval. Required claims cannot be omitted.
-- A usable Bearer access token and finite safe future normalized expiry are
-  required; the library's seconds-based expiry becomes milliseconds. This is
-  not strict validation of raw `expires_in`: the library coerces numeric strings
-  and can accept a provider-supplied `expires_at`. Refresh tokens and ID-token
-  profiles are not exposed through the session contract.
+- A usable Bearer access token and a finite future expiry are required. The
+  exchange accepts a numeric or numeric-string `expires_in`, rounds the duration
+  down to whole seconds and calculates expiry in epoch milliseconds. A provider
+  `expires_at` field is ignored, and `expires_in` is required. The result exposes
+  only the access token and expiry.
 - Failures produce fixed sanitized errors. Raw provider responses, callback
   codes and tokens are never logged by the adapter.
 
-The installed OIDC library follows token-endpoint redirects by default. Its
-15-second request timer bounds waiting for headers, not the entire response body.
-This slice does not claim redirect rejection or a whole-response deadline.
-Transport behavior must be reviewed and accepted or hardened before live UI
-rollout; offline mocked responses do not verify browser/provider CORS.
+The OIDC library creates the authorization request. After consuming and validating
+saved state, the adapter sends the code and PKCE verifier directly to the configured
+Cognito token endpoint. Fetch rejects redirects, omits cookies and bypasses caches.
+A 15-second abort timer covers the request through response-body reading. The
+adapter then verifies the signed ID token against the configured issuer's keys.
 
 These checks validate the browser protocol, not restaurant access. The backend
 must independently verify the access token and resolve the active PostgreSQL
@@ -107,8 +107,13 @@ membership, logout, and signed-out reload. ESLint, TypeScript, the production
 build and formatting of changed files passed. Earlier worker/navigation and menu
 timing failures cleared on serial verification with the original timeouts.
 
-Before live rollout, review token-endpoint transport and verify the real provider,
-exact callback and logout registration, and approved API/CORS configuration.
+The token transport change passed a 628-test frontend run, 39 focused session
+and authentication integration tests, eight mocked browser cases, lint and the
+TypeScript production build. The final 99-case protocol run includes the
+additional regression for HTTP 200 carrying both tokens and an OAuth error.
+
+Live rollout still requires verification of the real provider, exact callback and
+logout registration, and approved API/CORS configuration.
 The browser suite intercepts the identity provider and backend; it does not
 establish live sign-in, real account access or token revocation. No AWS settings,
 credentials, runtime flags, database data or public write routes are changed.

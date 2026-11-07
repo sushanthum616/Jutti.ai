@@ -32,10 +32,12 @@ function deferred<T>() {
   });
   return { promise, resolve };
 }
-function callback(url = authorization) {
+function callback(url = authorization, code = 'offline-code') {
   return (
     config.redirectUri +
-    '?code=offline-code&state=' +
+    '?code=' +
+    encodeURIComponent(code) +
+    '&state=' +
     url.searchParams.get('state')
   );
 }
@@ -177,17 +179,33 @@ describe('CognitoProtocol offline OIDC and JOSE integration', () => {
     const verifier = (JSON.parse(envelope().value) as { code_verifier: string })
       .code_verifier;
     const writes = vi.spyOn(Storage.prototype, 'setItem');
-    const result = await protocol.completeSignin(callback());
+    const code = 'offline+code /&=';
+    const result = await protocol.completeSignin(callback(authorization, code));
     expect(result).toEqual({ accessToken, expiresAt: clock + 3_600_000 });
     expect(Object.isFrozen(result)).toBe(true);
     expect(tokenCalls()).toHaveLength(1);
     const init = tokenCalls()[0][1] as RequestInit;
     const body = new URLSearchParams(String(init.body));
-    expect(body.get('grant_type')).toBe('authorization_code');
-    expect(body.get('code')).toBe('offline-code');
-    expect(body.get('code_verifier')).toBe(verifier);
-    expect(body.get('redirect_uri')).toBe(config.redirectUri);
-    expect(init.credentials).toBe('omit');
+    expect([...body].sort()).toEqual([
+      ['client_id', config.clientId],
+      ['code', code],
+      ['code_verifier', verifier],
+      ['grant_type', 'authorization_code'],
+      ['redirect_uri', config.redirectUri],
+    ]);
+    expect(init).toMatchObject({
+      method: 'POST',
+      credentials: 'omit',
+      redirect: 'error',
+      cache: 'no-store',
+    });
+    expect(
+      new Request(config.domain + '/oauth2/token', init).headers.get(
+        'content-type',
+      ),
+    ).toMatch(/^application\/x-www-form-urlencoded(?:;|$)/i);
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+    expect(init.signal?.aborted).toBe(false);
     expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
       config.domain + '/oauth2/token',
       config.issuer + '/.well-known/jwks.json',
@@ -252,9 +270,15 @@ describe('CognitoProtocol offline OIDC and JOSE integration', () => {
     ['blank access token', { access_token: '' }],
     ['invalid access token characters', { access_token: 'secret token' }],
     ['oversized access token', { access_token: 'a'.repeat(16385) }],
-    ['missing expiry', { expires_in: undefined }],
+    [
+      'missing duration with absolute expiry',
+      { expires_in: undefined, expires_at: 1_800_003_600 },
+    ],
     ['zero expiry', { expires_in: 0 }],
     ['negative expiry', { expires_in: -1 }],
+    ['subsecond expiry', { expires_in: 0.9 }],
+    ['boolean expiry', { expires_in: true }],
+    ['array expiry', { expires_in: [3600] }],
     ['invalid expiry', { expires_in: 'invalid' }],
     ['unsafe expiry', { expires_in: Number.MAX_SAFE_INTEGER }],
     ['infinite expiry string', { expires_in: 'Infinity' }],
@@ -267,14 +291,22 @@ describe('CognitoProtocol offline OIDC and JOSE integration', () => {
     await invalid(protocol.completeSignin(callback()));
   });
 
-  it('accepts the library-normalized numeric string expiry in milliseconds', async () => {
-    await begin();
-    tokenResponse = { ...(tokenResponse as object), expires_in: '3600' };
-    await expect(protocol.completeSignin(callback())).resolves.toEqual({
-      accessToken,
-      expiresAt: clock + 3_600_000,
-    });
-  });
+  it.each([3600.75, '3600.75'])(
+    'floors the clock and expiry duration %s and ignores absolute expiry',
+    async (expiresIn) => {
+      clock += 750;
+      await begin();
+      tokenResponse = {
+        ...(tokenResponse as object),
+        expires_in: expiresIn,
+        expires_at: 1_800_000_001,
+      };
+      await expect(protocol.completeSignin(callback())).resolves.toEqual({
+        accessToken,
+        expiresAt: 1_800_003_600_000,
+      });
+    },
+  );
 
   it.each(['replace', 'cancel'] as const)(
     'invalidates an older pending PKCE operation using %s',
@@ -549,11 +581,102 @@ describe('CognitoProtocol offline OIDC and JOSE integration', () => {
       expect(sessionStorage.getItem(slot)).toBeNull();
     },
   );
-  it('sanitizes token endpoint failures without disclosing response text or authorization code', async () => {
+  it.each([
+    [
+      'HTTP error',
+      () =>
+        new Response('private code=offline-code token=secret', { status: 500 }),
+    ],
+    [
+      'malformed JSON',
+      () =>
+        new Response('private malformed response', {
+          headers: { 'Content-Type': 'application/json' },
+        }),
+    ],
+    [
+      'OAuth error alongside otherwise valid tokens',
+      () =>
+        Response.json({ ...(tokenResponse as object), error: 'invalid_grant' }),
+    ],
+    ['null JSON', () => Response.json(null)],
+    ['array JSON', () => Response.json([])],
+    [
+      'redirect refused by fetch',
+      () => {
+        throw new TypeError('private redirect target');
+      },
+    ],
+  ] as const)('sanitizes %s and consumes state', async (_name, response) => {
     await begin();
-    fetchMock.mockResolvedValueOnce(
-      new Response('private code=offline-code token=secret', { status: 500 }),
-    );
-    await invalid(protocol.completeSignin(callback()));
+    fetchMock.mockImplementationOnce(async () => response());
+    vi.useFakeTimers();
+    try {
+      const timerCount = vi.getTimerCount();
+      await invalid(protocol.completeSignin(callback()));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(vi.getTimerCount()).toBe(timerCount);
+      expect(sessionStorage.getItem(slot)).toBeNull();
+      await invalid(protocol.completeSignin(callback()));
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
+
+  it.each(['headers', 'body'] as const)(
+    'aborts a token request stalled at %s after 15 seconds and consumes state',
+    async (stage) => {
+      await begin();
+      const started = deferred<void>();
+      fetchMock.mockImplementationOnce((_input, init) => {
+        const signal = init?.signal;
+        if (stage === 'headers') {
+          return new Promise<Response>((_resolve, reject) => {
+            signal?.addEventListener('abort', () => reject(signal.reason), {
+              once: true,
+            });
+            started.resolve();
+          });
+        }
+        const response = new Response(
+          new ReadableStream({
+            start(controller) {
+              signal?.addEventListener(
+                'abort',
+                () => controller.error(signal.reason),
+                {
+                  once: true,
+                },
+              );
+            },
+          }),
+        );
+        const json = response.json.bind(response);
+        vi.spyOn(response, 'json').mockImplementation(() => {
+          started.resolve();
+          return json();
+        });
+        return Promise.resolve(response);
+      });
+      vi.useFakeTimers();
+      try {
+        const timerCount = vi.getTimerCount();
+        const rejected = invalid(protocol.completeSignin(callback()));
+        await started.promise;
+        const signal = tokenCalls()[0][1]?.signal;
+        await vi.advanceTimersByTimeAsync(14_999);
+        expect(signal?.aborted).toBe(false);
+        await vi.advanceTimersByTimeAsync(1);
+        expect(signal?.aborted).toBe(true);
+        await rejected;
+        expect(vi.getTimerCount()).toBe(timerCount);
+        expect(sessionStorage.getItem(slot)).toBeNull();
+        await invalid(protocol.completeSignin(callback()));
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
 });
