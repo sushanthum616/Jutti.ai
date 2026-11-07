@@ -3,6 +3,8 @@ import type { AccountSession } from './currentUserApi';
 import { createIdTokenValidator } from './idTokenValidation';
 import { CognitoProtocolError, RedirectStateStore } from './redirectStateStore';
 
+const TOKEN_EXCHANGE_TIMEOUT_MS = 15_000;
+
 export type CognitoProtocolConfig = Readonly<{
   issuer: string;
   clientId: string;
@@ -91,16 +93,64 @@ export class CognitoProtocol {
       scope: 'openid',
       disablePKCE: false,
       loadUserInfo: false,
-      requestTimeoutInSeconds: 15,
-      fetchRequestCredentials: 'omit',
       stateStore: store,
       metadata: {
         issuer: this.config.issuer,
         authorization_endpoint: this.config.domain + '/oauth2/authorize',
-        token_endpoint: this.config.domain + '/oauth2/token',
-        jwks_uri: this.config.issuer + '/.well-known/jwks.json',
       },
     });
+  }
+
+  private async exchangeCode(code: string, verifier: string) {
+    const controller = new AbortController();
+    const timer = setTimeout(
+      () => controller.abort(),
+      TOKEN_EXCHANGE_TIMEOUT_MS,
+    );
+    try {
+      const response = await fetch(this.config.domain + '/oauth2/token', {
+        method: 'POST',
+        redirect: 'error',
+        credentials: 'omit',
+        cache: 'no-store',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+          grant_type: 'authorization_code',
+          code,
+          redirect_uri: this.config.redirectUri,
+          client_id: this.config.clientId,
+          code_verifier: verifier,
+        }),
+        signal: controller.signal,
+      });
+      const contentType = response.headers.get('content-type');
+      if (
+        !response.ok ||
+        response.redirected ||
+        (contentType &&
+          contentType.split(';', 1)[0].trim().toLowerCase() !==
+            'application/json')
+      ) {
+        controller.abort();
+        throw new CognitoProtocolError('invalid-response');
+      }
+
+      const result: unknown = await response.json();
+      if (
+        controller.signal.aborted ||
+        typeof result !== 'object' ||
+        result === null ||
+        Array.isArray(result) ||
+        'error' in result
+      )
+        throw new CognitoProtocolError('invalid-response');
+      return result as Record<string, unknown>;
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   async beginSignin(): Promise<string> {
@@ -167,6 +217,7 @@ export class CognitoProtocol {
       )
         throw new CognitoProtocolError('invalid-response');
 
+      const code = params.get('code');
       const id = params.get('state')!;
       // Consume before any code exchange. Parallel/reloaded callbacks cannot replay it.
       const raw = await this.store.remove(id);
@@ -191,29 +242,18 @@ export class CognitoProtocol {
       )
         throw new CognitoProtocolError('invalid-response');
 
-      // The library consumes this private handoff once; nothing stores returned tokens.
-      let pending: string | null = raw;
-      const handoff: StateStore = {
-        set: async () => {
-          throw new CognitoProtocolError('invalid-response');
-        },
-        get: async (key) => {
-          this.check(generation);
-          return key === id ? pending : null;
-        },
-        remove: async (key) => {
-          this.check(generation);
-          if (key !== id) return null;
-          const result = pending;
-          pending = null;
-          return result;
-        },
-        getAllKeys: async () => (pending ? [id] : []),
-      };
-      const result =
-        await this.client(handoff).processSigninResponse(callbackUrl);
+      // A matching provider error consumes the transaction without exchanging a code.
+      if (!code) throw new CognitoProtocolError('invalid-response');
+      const result = await this.exchangeCode(code, state.code_verifier);
       this.check(generation);
-      const expiresAt = (result.expires_at ?? NaN) * 1000;
+      const lifetime =
+        typeof result.expires_in === 'number' ||
+        typeof result.expires_in === 'string'
+          ? Number(result.expires_in)
+          : NaN;
+      // Normalize the duration in seconds. Provider expires_at cannot override it.
+      const expiresAt =
+        (Math.floor(this.now() / 1000) + Math.floor(lifetime)) * 1000;
       if (
         typeof result.access_token !== 'string' ||
         result.access_token.length > 16384 ||
@@ -222,6 +262,7 @@ export class CognitoProtocol {
         result.token_type.toLowerCase() !== 'bearer' ||
         !Number.isSafeInteger(expiresAt) ||
         expiresAt <= this.now() ||
+        typeof result.id_token !== 'string' ||
         !result.id_token
       )
         throw new CognitoProtocolError('invalid-response');
