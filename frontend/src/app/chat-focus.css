@@ -1,0 +1,253 @@
+/* An open, conversation-first canvas. Dashboard artwork stays on the dashboard. */
+#root .chat-shell .main-shell {
+    margin-left: 0;
+}
+#root .chat-shell #main-content {
+    max-width: 1600px;
+    padding: 16px 28px 24px;
+    width: 100%;
+}
+#root .chat-shell .context-row {
+    margin-bottom: 12px;
+    min-height: 24px;
+}
+#root .chat-shell .app-footer {
+    font-size: 10px;
+    padding-block: 12px;
+}
+#root .chat-workspace .chat-page-heading {
+    padding: 0 0 18px;
+    gap: 12px;
+}
+.chat-title-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+#root .chat-workspace .chat-page-heading h1 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+}
+#root .assistant-workspace.chat-workspace .assistant-layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 32px;
+    background: transparent;
+    border: 0;
+    overflow: visible;
+    border-radius: 0;
+}
+#root .assistant-workspace.history-closed .assistant-layout {
+    grid-template-columns: minmax(0, 1fr);
+}
+#root .chat-workspace .chat-history {
+    padding: 18px 14px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--surface-subtle);
+    min-height: 560px;
+}
+#root .chat-workspace .chat-history > .button {
+    justify-content: flex-start;
+    border: 0;
+    background: var(--surface-raised);
+    border-radius: 24px;
+    padding-inline: 18px;
+    min-height: 44px;
+}
+#root .chat-workspace .chat-history h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 28px;
+    font-size: 12px;
+}
+#root .chat-workspace .chat-history p {
+    font-size: 12px;
+}
+#root .chat-workspace .chat-history-empty {
+    padding: 20px 0;
+    color: var(--muted);
+}
+#root .chat-workspace .chat-history-empty > svg {
+    display: none;
+}
+#root .chat-workspace .chat-history-item {
+    min-height: 44px;
+}
+#root .assistant-workspace.chat-workspace .conversation-panel {
+    min-height: min(680px, calc(100svh - 240px));
+    padding: 24px 16px;
+    background: transparent;
+    gap: 0;
+}
+#root .assistant-workspace.chat-workspace .chat-empty {
+    justify-content: center;
+}
+#root .assistant-workspace.chat-workspace .conversation-body {
+    width: min(100%, 760px);
+    max-width: 760px;
+    padding: 0;
+    margin-inline: auto;
+}
+#root .assistant-workspace.chat-workspace .assistant-welcome {
+    padding: 0;
+    max-width: none;
+    text-align: center;
+    margin: 0;
+}
+#root .chat-workspace .chat-introduction {
+    padding: 0 0 28px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+#root .assistant-workspace.chat-workspace .welcome-spark {
+    display: inline-grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    color: var(--brand-text);
+    margin-bottom: 14px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    transform: none;
+}
+#root .assistant-workspace.chat-workspace .assistant-welcome h2 {
+    font-size: clamp(28px, 3.5vw, 42px);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1.2;
+    margin: 0 0 14px;
+    color: var(--text);
+}
+#root .chat-workspace .chat-introduction p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+}
+#root .assistant-workspace.chat-workspace .composer {
+    width: min(100%, 760px);
+    margin: 0 auto;
+    padding: 20px;
+    background: var(--surface);
+    border-radius: 28px;
+    border: 1px solid var(--line);
+    box-shadow: 0 6px 28px #12203d08;
+}
+#root .chat-workspace .composer:focus-within {
+    border-color: var(--focus);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+}
+#root .chat-workspace .composer textarea {
+    font-size: 16px;
+    min-height: 58px;
+}
+#root .chat-workspace .send-button {
+    border-radius: 50%;
+}
+#root .chat-workspace .composer-caption {
+    border-top: 0;
+    padding-top: 12px;
+    font-size: 10px;
+}
+#root .assistant-workspace.chat-workspace .prompt-cards {
+    width: min(100%, 760px);
+    margin: 18px auto 0;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    border: 0;
+    flex-wrap: wrap;
+}
+#root .assistant-workspace.chat-workspace .prompt-cards button {
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    min-height: 44px;
+    padding: 10px 14px;
+    gap: 8px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: transparent;
+    transition: background 160ms ease;
+}
+#root .assistant-workspace.chat-workspace .prompt-cards button:hover {
+    background: var(--surface-raised);
+}
+#root .assistant-workspace.chat-workspace .prompt-cards button > span,
+#root
+    .assistant-workspace.chat-workspace
+    .prompt-cards
+    button
+    > svg:last-child {
+    display: none;
+}
+#root .assistant-workspace.chat-workspace .prompt-cards strong {
+    font-size: 12px;
+    font-weight: 500;
+}
+#root
+    .assistant-workspace.chat-workspace
+    .prompt-cards
+    button
+    > svg:first-child {
+    color: var(--brand-text);
+}
+#root .chat-workspace .conversation-turn {
+    padding: 10px 0;
+}
+#root .chat-workspace .user-message {
+    border-radius: 22px;
+}
+#root .chat-workspace .assistant-message {
+    padding-block: 28px;
+}
+@media (max-width: 800px) {
+    #root .chat-shell #main-content {
+        padding: 14px 16px 24px;
+    }
+    #root .assistant-workspace.chat-workspace .assistant-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+    #root .chat-workspace .chat-history {
+        min-height: 0;
+        max-height: 220px;
+        overflow-y: auto;
+    }
+    #root .chat-workspace .chat-history h2 {
+        margin-top: 8px;
+    }
+    #root .chat-workspace .chat-history-empty {
+        padding: 4px 0;
+    }
+    #root .chat-workspace .chat-page-heading {
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    #root .chat-workspace .chat-page-heading h1 {
+        font-size: 16px;
+    }
+    #root .assistant-workspace.chat-workspace .conversation-panel {
+        padding: 24px 0;
+        min-height: calc(100svh - 270px);
+    }
+    #root .chat-workspace .chat-introduction {
+        padding-bottom: 24px;
+    }
+    #root .chat-workspace .composer-caption {
+        flex-wrap: wrap;
+    }
+    #root .assistant-workspace.chat-workspace .prompt-cards {
+        gap: 8px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    #root .assistant-workspace.chat-workspace .prompt-cards button {
+        transition: none;
+    }
+}

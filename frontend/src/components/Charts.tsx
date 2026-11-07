@@ -43,8 +43,8 @@ export function RevenueChart({
         >
           <defs>
             <linearGradient id={`fill-${metric}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#f28b70" stopOpacity={0.22} />
-              <stop offset="100%" stopColor="#f28b70" stopOpacity={0} />
+              <stop offset="0%" stopColor="var(--coral)" stopOpacity={0.22} />
+              <stop offset="100%" stopColor="var(--coral)" stopOpacity={0} />
             </linearGradient>
           </defs>
           <CartesianGrid vertical={false} stroke={grid} strokeDasharray="3 4" />
@@ -86,7 +86,7 @@ export function RevenueChart({
             type="monotone"
             dataKey={metric}
             name="Current period"
-            stroke="#ec8065"
+            stroke="var(--coral)"
             strokeWidth={3}
             fill={`url(#fill-${metric})`}
             activeDot={{ r: 6, strokeWidth: 3, stroke: 'white' }}

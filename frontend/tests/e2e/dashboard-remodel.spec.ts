@@ -40,7 +40,9 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(
       page.getByRole('link', { name: 'Explore live orders' }),
     ).toHaveAttribute('href', '/orders/live');
-    const tools = page.getByRole('region', { name: 'From sales to stock.' });
+    const tools = page.getByRole('region', {
+      name: 'Continue with inventory.',
+    });
     await expect(tools.getByRole('link')).toHaveCount(3);
     for (const width of [375, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 1000 });
