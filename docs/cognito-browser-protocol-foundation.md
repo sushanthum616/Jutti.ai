@@ -1,24 +1,37 @@
 # Cognito browser protocol foundation
 
-Status: offline protocol foundation only. Connecting this adapter to the existing
-React session owner and verifying live sign-in remain separate slices. No AWS
-setting, account, database or runtime flag is changed by this implementation.
+Status: the offline-tested protocol is connected to the existing browser session.
+Live Cognito sign-in, deployment configuration and rollout remain unverified.
 
-## Integration after PR #156
+## Existing browser session
 
-Latest main adds Samir's login/callback UI and `session.ts`, which owns a separate
-OIDC implementation. This foundation's `CognitoProtocol` is not wired into that
-session owner. Resolving the package conflicts preserves main's dependency files
-and UI unchanged; it does not consolidate or enable either authentication flow.
-Review and agree one protocol owner before replacing or connecting the existing
-session implementation. The offline results below apply to this adapter only.
+`session.ts` delegates authorization and callback verification to one
+`CognitoProtocol` instance per page lifetime. The existing login, callback and
+account pages keep their routes and layout. The session owner publishes account
+state only after `/auth/me` confirms membership and the verified credential
+remains current and unexpired. Tokens stay in memory.
+
+- Callback values are captured once and scrubbed immediately. Only an identical
+  in-flight callback shares a promise; React StrictMode replay cannot exchange
+  the transaction twice. A callback page can cancel only its own pending
+  operation; unrelated or stale callbacks cannot clear a newer attempt.
+- A fresh callback page can consume saved redirect state. Starting over, signing
+  out or clearing the session invalidates earlier work, aborts account lookup and
+  clears local credentials. The legacy redirect key is discarded, not migrated.
+- Clearing without an initialized protocol still removes its saved redirect
+  state. If the browser blocks deletion, the current page still clears credentials
+  and requires a fresh start before accepting another callback. This in-memory
+  guard cannot revoke a retained redirect record across a full reload; matching
+  state, the five-minute TTL and provider code reuse rules still apply.
+- A stale or aborted low-stock response cannot sign out a newer account. Current
+  unauthorized responses retain their existing signed-out behavior.
 
 ## Delivered boundary
 
 The adapter uses exact dependencies `oidc-client-ts@3.5.0` and `jose@6.2.15`.
-The application must keep one protocol instance per tab session and pass that
-tab's sessionStorage explicitly. Cancellation generations are instance-local;
-recreating the adapter cannot cancel an older instance's in-flight result.
+The session owner passes the tab's sessionStorage explicitly. Cancellation
+generations are instance-local; replacing the adapter cannot cancel a previous
+instance's in-flight result.
 It returns an authorization URL or an in-memory
 `AccountSession { accessToken, expiresAt }`. Expiration uses epoch milliseconds.
 It does not navigate, publish a React session, persist tokens, refresh tokens,
@@ -76,7 +89,7 @@ Cognito or development data. They cover claims/signatures, one-use storage,
 malformed/expired state, code replay, duplicate callbacks, cancellation and
 replacement races, endpoint restrictions and token/expiry handling.
 
-Pre-merge local verification: **125 targeted tests passed** and **560 frontend
+Foundation pre-merge verification: **125 targeted tests passed** and **560 frontend
 unit tests passed across 20 files** with two workers. ESLint, TypeScript, source/config
 formatting and the production build passed. The repository-wide formatting
 command separately flags a pre-existing ignored browser-results JSON artifact;
@@ -87,18 +100,18 @@ tests passed** and **594 frontend unit tests passed across 23 files**. These
 are merged-tree offline results, not a live sign-in acceptance result. ESLint,
 TypeScript, PR-file formatting and the production build also passed after sync.
 
-The follow-up integration must consolidate the existing UI protocol owner
-before wiring this adapter deliberately. Capture callback values
-in memory and scrub the callback address on every outcome. Keep the session in
-memory, clear scoped data and cancel pending requests on logout/identity change,
-and distinguish backend 401 from authorization denial. Reload/expiry requires a
-new sign-in. Managed logout must clear local credentials before redirecting.
-Do not expose the current login button as working merely because this primitive
-exists.
+Session integration verification: **234 targeted tests** and **618 frontend unit
+tests across 24 files** passed. All **eight mocked desktop/mobile browser cases**
+passed, including one token exchange and one account lookup per attempt, denied
+membership, logout, and signed-out reload. ESLint, TypeScript, the production
+build and formatting of changed files passed. Earlier worker/navigation and menu
+timing failures cleared on serial verification with the original timeouts.
 
-React routes/provider wiring, live provider verification, callback/logout
-registration changes, deployment configuration, token revocation behavior,
-public write endpoints and authentication rollout are not completed here.
+Before live rollout, review token-endpoint transport and verify the real provider,
+exact callback and logout registration, and approved API/CORS configuration.
+The browser suite intercepts the identity provider and backend; it does not
+establish live sign-in, real account access or token revocation. No AWS settings,
+credentials, runtime flags, database data or public write routes are changed.
 
 ## Official references
 

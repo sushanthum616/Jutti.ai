@@ -1,130 +1,87 @@
-import { OidcClient, type StateStore } from 'oidc-client-ts';
-import { createRemoteJWKSet, jwtVerify } from 'jose';
+import {
+  CognitoProtocol,
+  clearPendingCognitoSignin,
+  validateCognitoProtocolConfig,
+  type CognitoProtocolConfig,
+} from './cognitoProtocol';
 import {
   AccountError,
   getCurrentUser,
+  type AccountSession,
   type CurrentUser,
 } from './currentUserApi';
 
-const transactionKey = 'restropilot.oidc.transaction';
-const lifetime = 10 * 60 * 1000;
-function clearTransaction() {
+const callbackUri = 'http://127.0.0.1:5173/auth/callback';
+const failureMessage =
+  'Sign-in could not be completed. The request may have expired, been cancelled, or your account may not have restaurant access. Please start again.';
+
+function clearLegacyTransaction() {
   try {
-    sessionStorage.removeItem(transactionKey);
+    // Discard only the old protocol's exact key; never migrate or trust it.
+    sessionStorage.removeItem('restropilot.oidc.transaction');
   } catch {
-    /* Storage may be blocked; in-memory credentials are still cleared. */
+    // Blocked storage must not prevent in-memory sign-out.
   }
 }
-export const transactionStore: StateStore = {
-  async set(key, value) {
-    if (value.length > 24000)
-      throw new Error('Sign-in transaction is too large.');
-    sessionStorage.setItem(
-      transactionKey,
-      JSON.stringify({ key, value, created: Date.now() }),
-    );
-  },
-  async get(key) {
-    try {
-      const raw = sessionStorage.getItem(transactionKey);
-      if (!raw) return null;
-      const entry = JSON.parse(raw);
-      if (
-        typeof entry.created !== 'number' ||
-        entry.created > Date.now() ||
-        Date.now() - entry.created > lifetime ||
-        typeof entry.value !== 'string' ||
-        entry.value.length > 24000
-      ) {
-        clearTransaction();
-        return null;
-      }
-      return entry.key === key ? entry.value : null;
-    } catch {
-      clearTransaction();
-      return null;
-    }
-  },
-  async remove(key) {
-    const value = await this.get(key);
-    clearTransaction();
-    return value;
-  },
-  async getAllKeys() {
-    try {
-      const entry = JSON.parse(
-        sessionStorage.getItem(transactionKey) ?? 'null',
-      );
-      return entry && typeof entry.key === 'string' ? [entry.key] : [];
-    } catch {
-      return [];
-    }
-  },
-};
+
 export function authSettings() {
   const authority = import.meta.env.VITE_COGNITO_AUTHORITY;
   const domain = import.meta.env.VITE_COGNITO_DOMAIN;
   const clientId = import.meta.env.VITE_COGNITO_CLIENT_ID;
   if (!authority || !domain || !clientId) return null;
   try {
-    const issuer = new URL(authority);
-    const hosted = new URL(domain);
-    if (
-      issuer.protocol !== 'https:' ||
-      hosted.protocol !== 'https:' ||
-      issuer.username ||
-      issuer.password ||
-      issuer.search ||
-      issuer.hash ||
-      hosted.username ||
-      hosted.password ||
-      hosted.search ||
-      hosted.hash ||
-      hosted.pathname !== '/' ||
-      !/^[a-zA-Z0-9]+$/.test(clientId)
-    )
-      return null;
     if (window.location.origin !== 'http://127.0.0.1:5173') return null;
-    return {
-      authority: issuer.href.replace(/\/$/, ''),
-      domain: hosted.origin,
+    validateCognitoProtocolConfig({
+      issuer: authority,
+      domain,
       clientId,
-    };
+      redirectUri: callbackUri,
+    });
+    return { authority, domain, clientId };
   } catch {
     return null;
   }
 }
-export function createAuthClient() {
-  const config = authSettings();
-  if (!config)
+
+let protocol: CognitoProtocol | undefined;
+let protocolConfiguration: string | undefined;
+function getProtocol() {
+  const settings = authSettings();
+  if (!settings)
     throw new Error('Sign-in configuration is not available for this origin.');
-  return new OidcClient({
-    authority: config.authority,
-    client_id: config.clientId,
-    redirect_uri: 'http://127.0.0.1:5173/auth/callback',
-    response_type: 'code',
-    scope: 'openid',
-    loadUserInfo: false,
-    disablePKCE: false,
-    stateStore: transactionStore,
-    staleStateAgeInSeconds: 600,
-    requestTimeoutInSeconds: 15,
-    fetchRequestCredentials: 'omit',
-    metadata: {
-      issuer: config.authority,
-      authorization_endpoint: `${config.domain}/oauth2/authorize`,
-      token_endpoint: `${config.domain}/oauth2/token`,
-      jwks_uri: `${config.authority}/.well-known/jwks.json`,
-    },
-  });
+  const config: CognitoProtocolConfig = {
+    issuer: settings.authority,
+    domain: settings.domain,
+    clientId: settings.clientId,
+    redirectUri: callbackUri,
+  };
+  const fingerprint = JSON.stringify(config);
+  if (protocol && protocolConfiguration !== fingerprint)
+    throw new Error('Sign-in configuration changed. Reload before signing in.');
+  if (!protocol) {
+    clearLegacyTransaction();
+    // A fresh callback page must consume existing state without clearing it.
+    protocol = new CognitoProtocol(config, sessionStorage);
+    protocolConfiguration = fingerprint;
+  }
+  return protocol;
 }
+
 type Session = { account: CurrentUser | null; revision: number };
+type CallbackOperation = {
+  generation: number;
+  url: string;
+  controller: AbortController;
+  promise: Promise<CurrentUser>;
+};
 let snapshot: Session = { account: null, revision: 0 };
 let accessToken: string | null = null;
 let expiresAt = 0;
 let expiryTimer: ReturnType<typeof setTimeout> | undefined;
-let pending: AbortController | null = null;
-let callback: Promise<CurrentUser> | null = null;
+let generation = 0;
+// A fresh redirect page may complete saved state; explicit clearing revokes it locally.
+let requiresFreshStart = false;
+let callback: CallbackOperation | null = null;
 const listeners = new Set<() => void>();
 export const getSession = () => snapshot;
 export const subscribeSession = (listener: () => void) => {
@@ -138,12 +95,23 @@ function publish(account: CurrentUser | null) {
   listeners.forEach((listener) => listener());
 }
 export function clearSession() {
+  ++generation;
+  requiresFreshStart = true;
   clearTimeout(expiryTimer);
-  pending?.abort();
-  pending = null;
+  expiryTimer = undefined;
+  const previous = callback;
+  callback = null;
+  previous?.controller.abort();
   accessToken = null;
   expiresAt = 0;
-  clearTransaction();
+  try {
+    if (protocol) protocol.cancel();
+    else clearPendingCognitoSignin(sessionStorage);
+  } catch {
+    // cancel invalidates protocol results before a storage failure can throw.
+    // Credentials, pending account reads and subscribers must still be cleared.
+  }
+  clearLegacyTransaction();
   publish(null);
 }
 export function accountAccessToken() {
@@ -151,81 +119,127 @@ export function accountAccessToken() {
     throw new Error('Please sign in to access this report.');
   return accessToken;
 }
+function owns(operation: CallbackOperation) {
+  return (
+    callback === operation &&
+    operation.generation === generation &&
+    !operation.controller.signal.aborted
+  );
+}
+function requireOwner(operation: CallbackOperation) {
+  if (!owns(operation)) throw new Error('Sign-in cancelled.');
+}
+function hasTimeRemaining(credential: AccountSession) {
+  return (
+    Number.isSafeInteger(credential.expiresAt) &&
+    credential.expiresAt > Date.now()
+  );
+}
+function scheduleExpiry(owner: number) {
+  expiryTimer = setTimeout(
+    () => {
+      if (owner !== generation || !accessToken) return;
+      if (Date.now() < expiresAt) {
+        scheduleExpiry(owner);
+        return;
+      }
+      clearSession();
+      window.location.replace('/login');
+    },
+    Math.min(Math.max(0, expiresAt - Date.now()), 2147483647),
+  );
+}
+
 export async function startSignIn() {
   clearSession();
-  callback = null;
-  const revision = snapshot.revision;
-  const request = await createAuthClient().createSigninRequest({
-    nonce: crypto.randomUUID(),
-  });
-  if (snapshot.revision !== revision) throw new Error('Sign-in cancelled.');
-  window.location.assign(request.url);
+  const owner = generation;
+  try {
+    const url = await getProtocol().beginSignin();
+    if (generation !== owner) throw new Error('Sign-in cancelled.');
+    requiresFreshStart = false;
+    window.location.assign(url);
+  } catch {
+    if (generation !== owner) throw new Error('Sign-in cancelled.');
+    clearSession();
+    throw new Error(
+      'Sign-in could not be started. Please check the configuration and try again.',
+    );
+  }
 }
-export function completeSignIn(url = window.location.href) {
-  if (callback) return callback;
-  const revision = snapshot.revision;
-  const controller = new AbortController();
-  pending = controller;
-  callback = (async () => {
-    try {
-      const response = await createAuthClient().processSigninResponse(url);
-      if (
-        !response.access_token ||
-        !response.expires_at ||
-        response.expires_at * 1000 <= Date.now()
-      )
-        throw new Error('Your sign-in has expired. Please try again.');
-      const config = authSettings();
-      if (!config || !response.id_token)
-        throw new Error('Identity token missing.');
-      const keys = createRemoteJWKSet(
-        new URL(`${config.authority}/.well-known/jwks.json`),
-        { timeoutDuration: 15000 },
-      );
-      const identity = await jwtVerify(response.id_token, keys, {
-        issuer: config.authority,
-        audience: config.clientId,
-        algorithms: ['RS256'],
-        requiredClaims: ['exp', 'iat', 'sub', 'nonce'],
-      });
-      if (identity.payload.token_use !== 'id')
-        throw new Error('Wrong token type.');
-      const account = await getCurrentUser(
-        response.access_token,
-        controller.signal,
-      );
-      if (controller.signal.aborted || revision !== snapshot.revision)
-        throw new Error('Sign-in cancelled.');
-      accessToken = response.access_token;
-      expiresAt = response.expires_at * 1000;
-      publish(account);
-      expiryTimer = setTimeout(
-        () => {
-          clearSession();
-          window.location.replace('/login');
-        },
-        Math.min(expiresAt - Date.now(), 2147483647),
-      );
-      return account;
-    } catch (error) {
-      if (snapshot.revision === revision) clearSession();
-      if (error instanceof AccountError) throw error;
-      // eslint-disable-next-line preserve-caught-error -- Provider errors may include sensitive callback details.
-      throw new Error(
-        'Sign-in could not be completed. The request may have expired, been cancelled, or your account may not have restaurant access. Please start again.',
-      );
-    } finally {
-      callback = null;
-    }
-  })();
-  return callback;
+
+async function finishSignIn(
+  operation: CallbackOperation,
+): Promise<CurrentUser> {
+  let verified = false;
+  try {
+    requireOwner(operation);
+    const credential = await getProtocol().completeSignin(operation.url);
+    requireOwner(operation);
+    verified = true;
+    if (!hasTimeRemaining(credential)) throw new Error('Sign-in expired.');
+    const account = await getCurrentUser(
+      credential.accessToken,
+      operation.controller.signal,
+    );
+    requireOwner(operation);
+    if (!hasTimeRemaining(credential)) throw new Error('Sign-in expired.');
+    accessToken = credential.accessToken;
+    expiresAt = credential.expiresAt;
+    publish(account);
+    requireOwner(operation);
+    scheduleExpiry(operation.generation);
+    return account;
+  } catch (error) {
+    const current = owns(operation);
+    // Protocol rejection may mean an old state arrived while a new one is pending.
+    // Only an accepted, current credential owns cleanup of failed account lookup.
+    if (verified && current) clearSession();
+    if (current && error instanceof AccountError) throw error;
+    // eslint-disable-next-line preserve-caught-error -- Provider errors may contain sensitive callback values.
+    throw new Error(failureMessage);
+  } finally {
+    // Old operations must never detach a newer callback or its controller.
+    if (callback === operation) callback = null;
+  }
 }
+
+export function completeSignIn(
+  url = window.location.href,
+): Promise<CurrentUser> {
+  // StrictMode may repeat the same callback; unrelated callbacks must not borrow it.
+  if (callback) {
+    return callback.generation === generation && callback.url === url
+      ? callback.promise
+      : Promise.reject(new Error(failureMessage));
+  }
+  if (requiresFreshStart || snapshot.account)
+    return Promise.reject(new Error(failureMessage));
+  const operation: CallbackOperation = {
+    generation,
+    url,
+    controller: new AbortController(),
+    promise: Promise.resolve().then(() => finishSignIn(operation)),
+  };
+  callback = operation;
+  return operation.promise;
+}
+/** Unmount cleanup may cancel only the operation the callback page started. */
+export function cancelSignInCallback(completion: Promise<CurrentUser>) {
+  if (callback && callback.promise === completion && owns(callback))
+    clearSession();
+}
+
 export function signOut() {
   const settings = authSettings();
   clearSession();
-  // A full navigation drops in-memory chats, scoped caches and pending page requests.
+  // Full navigation drops in-memory chats, scoped caches and pending page requests.
   const destination = settings
-    ? `${settings.domain}/logout?${new URLSearchParams({ client_id: settings.clientId, logout_uri: 'http://127.0.0.1:5173/login' })}`
+    ? settings.domain +
+      '/logout?' +
+      new URLSearchParams({
+        client_id: settings.clientId,
+        logout_uri: 'http://127.0.0.1:5173/login',
+      })
     : '/login';
   window.location.replace(destination);
 }

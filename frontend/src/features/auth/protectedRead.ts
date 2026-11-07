@@ -62,6 +62,14 @@ export async function readOwnLowStock<T>(
         cache: 'no-store',
       },
     );
+    const ensureCurrent = () => {
+      if (
+        controller.signal.aborted ||
+        getSession().revision !== session.revision
+      )
+        throw new AccountError('cancelled', 'Report request cancelled.');
+    };
+    ensureCurrent();
     if (response.status === 401) {
       clearSession();
       throw new AccountError(
@@ -79,14 +87,15 @@ export async function readOwnLowStock<T>(
         'unavailable',
         `The report is unavailable (${response.status}). Please try again.`,
       );
-    const result = schema.safeParse(await response.json());
+    const body: unknown = await response.json();
+    ensureCurrent();
+    const result = schema.safeParse(body);
     if (!result.success)
       throw new AccountError(
         'invalid',
         'The report does not match the agreed data format.',
       );
-    if (controller.signal.aborted || getSession().revision !== session.revision)
-      throw new AccountError('cancelled', 'Report request cancelled.');
+    ensureCurrent();
     accountAccessToken();
     return result.data;
   } catch (error) {

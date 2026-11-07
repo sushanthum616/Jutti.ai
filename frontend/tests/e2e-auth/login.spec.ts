@@ -1,15 +1,27 @@
 import { test, expect } from '@playwright/test';
 import { generateKeyPair, exportJWK, SignJWT } from 'jose';
-const issuer = 'https://cognito-idp.us-west-1.amazonaws.com/test';
+const issuer = 'https://cognito-idp.us-west-1.amazonaws.com/us-west-1_TestPool';
 const domain = 'https://restropilot-test.auth.us-west-1.amazoncognito.com';
-for (const denied of [false, true]) {
-  test(`simulated provider callback ${denied ? 'denies membership' : 'renders membership and signs out'}`, async ({
+test.beforeEach(async ({ page }) => {
+  // Only the local Vite application may reach the network. More-specific routes
+  // below fulfill every simulated provider/backend response.
+  await page.route('**/*', (route) =>
+    new URL(route.request().url()).origin === 'http://127.0.0.1:5173'
+      ? route.continue()
+      : route.abort(),
+  );
+});
+for (const outcome of ['success', 'denied', 'reload'] as const) {
+  const denied = outcome === 'denied';
+  test(`simulated provider callback ${denied ? 'denies membership' : outcome === 'reload' ? 'requires sign-in after reload' : 'renders membership and signs out'}`, async ({
     page,
   }) => {
     const key = await generateKeyPair('RS256');
     const jwk = await exportJWK(key.publicKey);
     let nonce = '';
     let exchangeBody = '';
+    let exchanges = 0;
+    let accountReads = 0;
     await page.route(`${domain}/oauth2/authorize**`, (route) =>
       route.fulfill({
         contentType: 'text/html',
@@ -23,6 +35,7 @@ for (const denied of [false, true]) {
       }),
     );
     await page.route(`${domain}/oauth2/token`, async (route) => {
+      ++exchanges;
       exchangeBody = route.request().postData() ?? '';
       const jwt = await new SignJWT({ nonce, token_use: 'id' })
         .setProtectedHeader({ alg: 'RS256', kid: 'test-key' })
@@ -47,6 +60,7 @@ for (const denied of [false, true]) {
       }),
     );
     await page.route('**/api/v1/auth/me', async (route) => {
+      ++accountReads;
       expect(route.request().headers().authorization).toBe(
         'Bearer fake.access.token',
       );
@@ -81,6 +95,10 @@ for (const denied of [false, true]) {
         'does not have restaurant access',
       );
       await expect(page.getByRole('alert')).not.toContainText('private');
+      expect(new URL(page.url()).search).toBe('');
+      expect(new URL(page.url()).hash).toBe('');
+      expect(exchanges).toBe(1);
+      expect(accountReads).toBe(1);
     } else {
       await expect(
         page.getByRole('heading', { name: 'Verified test restaurant' }),
@@ -88,6 +106,20 @@ for (const denied of [false, true]) {
       expect(exchangeBody).toContain('code_verifier=');
       await expect(page).toHaveURL(/\/account$/);
       expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+      expect(exchanges).toBe(1);
+      expect(accountReads).toBe(1);
+      if (outcome === 'reload') {
+        await page.reload();
+        await expect(
+          page.getByText(
+            'Please sign in to verify your restaurant membership.',
+            { exact: false },
+          ),
+        ).toBeVisible();
+        expect(exchanges).toBe(1);
+        expect(accountReads).toBe(1);
+        return;
+      }
       await page.getByRole('button', { name: 'Sign out', exact: true }).click();
       await expect(page).toHaveURL(/\/logout\?/);
       await page.goto('/account');

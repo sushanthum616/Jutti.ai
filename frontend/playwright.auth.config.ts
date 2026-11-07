@@ -14,7 +14,7 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       VITE_COGNITO_AUTHORITY:
-        'https://cognito-idp.us-west-1.amazonaws.com/test',
+        'https://cognito-idp.us-west-1.amazonaws.com/us-west-1_TestPool',
       VITE_COGNITO_DOMAIN:
         'https://restropilot-test.auth.us-west-1.amazoncognito.com',
       VITE_COGNITO_CLIENT_ID: 'testclient',
