@@ -19,6 +19,7 @@ const session = {
 };
 let fetchMock: ReturnType<typeof vi.fn>;
 beforeEach(() => {
+  vi.clearAllMocks();
   mocks.get.mockReturnValue(session);
   mocks.token.mockReturnValue('access.token');
   mocks.subscribe.mockReturnValue(() => {});
@@ -79,4 +80,82 @@ it('rejects insecure nonlocal API configuration', async () => {
   vi.stubEnv('VITE_API_BASE_URL', 'http://example.com/api/v1');
   await expect(readOwnLowStock(7, z.unknown())).rejects.toThrow('secure');
   expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it('keeps the new account when an old request receives a late 401', async () => {
+  let resolve!: (response: Response) => void;
+  fetchMock.mockReturnValue(
+    new Promise<Response>((done) => {
+      resolve = done;
+    }),
+  );
+  const request = readOwnLowStock(7, z.unknown());
+  const rejected = expect(request).rejects.toMatchObject({ kind: 'cancelled' });
+  // Revision validation must protect the new account even before a subscription runs.
+  const replacement = {
+    ...session,
+    revision: 2,
+    account: {
+      user: { role: 'owner' },
+      restaurant: { id: 8 },
+    },
+  };
+  mocks.get.mockReturnValue(replacement);
+  resolve(new Response('private old account response', { status: 401 }));
+  await rejected;
+  expect(mocks.clear).not.toHaveBeenCalled();
+  expect(mocks.get()).toBe(replacement);
+});
+it.each([200, 401, 403])(
+  'ignores an aborted request response with status %s before processing it',
+  async (status) => {
+    let resolve!: (response: Response) => void;
+    fetchMock.mockReturnValue(
+      new Promise<Response>((done) => {
+        resolve = done;
+      }),
+    );
+    const controller = new AbortController();
+    const schema = z.unknown();
+    const parse = vi.spyOn(schema, 'safeParse');
+    const response = new Response('private response', { status });
+    const json = vi.spyOn(response, 'json');
+    const request = readOwnLowStock(7, schema, controller.signal);
+    const rejected = expect(request).rejects.toMatchObject({
+      kind: 'cancelled',
+    });
+    controller.abort();
+    resolve(response);
+    await rejected;
+    expect(mocks.clear).not.toHaveBeenCalled();
+    expect(json).not.toHaveBeenCalled();
+    expect(parse).not.toHaveBeenCalled();
+  },
+);
+it('ignores an account change while the response body is pending', async () => {
+  let resolve!: (body: unknown) => void;
+  const response = new Response('{}');
+  vi.spyOn(response, 'json').mockReturnValue(
+    new Promise((done) => {
+      resolve = done;
+    }),
+  );
+  fetchMock.mockResolvedValue(response);
+  const schema = z.unknown();
+  const parse = vi.spyOn(schema, 'safeParse');
+  const request = readOwnLowStock(7, schema);
+  const rejected = expect(request).rejects.toMatchObject({ kind: 'cancelled' });
+  await Promise.resolve();
+  mocks.get.mockReturnValue({ ...session, revision: 2 });
+  resolve({ ok: true });
+  await rejected;
+  expect(parse).not.toHaveBeenCalled();
+  expect(mocks.clear).not.toHaveBeenCalled();
+});
+it('preserves denial without clearing the current session', async () => {
+  fetchMock.mockResolvedValue(new Response('private', { status: 403 }));
+  await expect(readOwnLowStock(7, z.unknown())).rejects.toMatchObject({
+    kind: 'denied',
+  });
+  expect(mocks.clear).not.toHaveBeenCalled();
 });

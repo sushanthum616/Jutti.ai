@@ -10,8 +10,13 @@ export type CognitoProtocolConfig = Readonly<{
   redirectUri: string;
 }>;
 
+/** Clear saved redirect state even when a page has not created its protocol owner. */
+export function clearPendingCognitoSignin(storage: Storage): void {
+  new RedirectStateStore(storage).clear();
+}
+
 /** This slice accepts only the approved local callback. Deployment is a later gate. */
-function validateConfig(config: CognitoProtocolConfig) {
+export function validateCognitoProtocolConfig(config: CognitoProtocolConfig) {
   const issuer = new URL(config.issuer);
   const domain = new URL(config.domain);
   const match =
@@ -58,7 +63,7 @@ export class CognitoProtocol {
     private readonly now: () => number = Date.now,
   ) {
     try {
-      validateConfig(config);
+      validateCognitoProtocolConfig(config);
     } catch {
       throw new CognitoProtocolError('invalid-response');
     }

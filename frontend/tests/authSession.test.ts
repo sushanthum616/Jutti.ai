@@ -1,23 +1,24 @@
-import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 const mocks = vi.hoisted(() => ({
-  process: vi.fn(),
-  create: vi.fn(),
+  construct: vi.fn(),
+  begin: vi.fn(),
+  complete: vi.fn(),
+  cancel: vi.fn(),
   me: vi.fn(),
-  verify: vi.fn(),
-  settings: vi.fn(),
 }));
-vi.mock('oidc-client-ts', () => ({
-  OidcClient: class {
-    constructor(settings: unknown) {
-      mocks.settings(settings);
+vi.mock('../src/features/auth/cognitoProtocol', async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import('../src/features/auth/cognitoProtocol')
+  >()),
+  CognitoProtocol: class {
+    constructor(...args: unknown[]) {
+      mocks.construct(...args);
     }
-    processSigninResponse = mocks.process;
-    createSigninRequest = mocks.create;
+    beginSignin = mocks.begin;
+    completeSignin = mocks.complete;
+    cancel = mocks.cancel;
   },
-}));
-vi.mock('jose', () => ({
-  createRemoteJWKSet: vi.fn(),
-  jwtVerify: mocks.verify,
 }));
 vi.mock('../src/features/auth/currentUserApi', async (importOriginal) => ({
   ...(await importOriginal<
@@ -25,6 +26,11 @@ vi.mock('../src/features/auth/currentUserApi', async (importOriginal) => ({
   >()),
   getCurrentUser: mocks.me,
 }));
+
+const issuer = 'https://cognito-idp.us-west-1.amazonaws.com/us-west-1_TestPool';
+const domain = 'https://test.auth.us-west-1.amazoncognito.com';
+const callbackA = 'http://127.0.0.1:5173/auth/callback?code=a&state=a';
+const callbackB = 'http://127.0.0.1:5173/auth/callback?code=b&state=b';
 const account = {
   user: { id: 1, name: 'Samir', role: 'manager' },
   restaurant: {
@@ -34,48 +40,59 @@ const account = {
     timezone: 'UTC',
   },
 };
+type Credentials = { accessToken: string; expiresAt: number };
 let session: typeof import('../src/features/auth/session');
 const storage = new Map<string, string>();
 const assign = vi.fn(),
   replace = vi.fn();
+const removeItem = vi.fn((key: string) => {
+  storage.delete(key);
+});
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: unknown) => void;
+  const promise = new Promise<T>((yes, no) => {
+    resolve = yes;
+    reject = no;
+  });
+  return { promise, resolve, reject };
+}
+const credentials = (): Credentials => ({
+  accessToken: 'access.token',
+  expiresAt: Date.now() + 60_000,
+});
+async function flush() {
+  await vi.advanceTimersByTimeAsync(0);
+}
+
 beforeEach(async () => {
   vi.resetModules();
-  vi.clearAllMocks();
+  vi.resetAllMocks();
   vi.useFakeTimers();
   storage.clear();
+  removeItem.mockImplementation((key) => {
+    storage.delete(key);
+  });
   vi.stubGlobal('sessionStorage', {
     getItem: (key: string) => storage.get(key) ?? null,
     setItem: (key: string, value: string) => storage.set(key, value),
-    removeItem: (key: string) => storage.delete(key),
+    removeItem,
   });
   vi.stubGlobal('window', {
     history: window.history,
     location: {
       origin: 'http://127.0.0.1:5173',
-      href: 'http://127.0.0.1:5173/auth/callback?code=example&state=example',
+      href: callbackA,
       assign,
       replace,
     },
   });
-  vi.stubEnv(
-    'VITE_COGNITO_AUTHORITY',
-    'https://cognito-idp.us-west-1.amazonaws.com/test',
-  );
-  vi.stubEnv(
-    'VITE_COGNITO_DOMAIN',
-    'https://test.auth.us-west-1.amazoncognito.com',
-  );
+  vi.stubEnv('VITE_COGNITO_AUTHORITY', issuer);
+  vi.stubEnv('VITE_COGNITO_DOMAIN', domain);
   vi.stubEnv('VITE_COGNITO_CLIENT_ID', 'publicclient');
-  mocks.process.mockResolvedValue({
-    access_token: 'access.token',
-    id_token: 'identity.token',
-    expires_at: Date.now() / 1000 + 60,
-  });
-  mocks.verify.mockResolvedValue({ payload: { token_use: 'id' } });
+  mocks.begin.mockResolvedValue(domain + '/oauth2/authorize');
+  mocks.complete.mockImplementation(async () => credentials());
   mocks.me.mockResolvedValue(account);
-  mocks.create.mockResolvedValue({
-    url: 'https://test.auth.us-west-1.amazoncognito.com/oauth2/authorize',
-  });
   session = await import('../src/features/auth/session');
 });
 afterEach(() => {
@@ -83,22 +100,28 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
-describe('account session, mocked provider and backend', () => {
-  it('uses code/PKCE, minimal scope and approved callback', async () => {
+
+describe('account session with a persistent protocol owner', () => {
+  it('lazily constructs one protocol owner and uses its authorization URL', async () => {
+    expect(mocks.construct).not.toHaveBeenCalled();
     await session.startSignIn();
-    expect(mocks.settings).toHaveBeenCalledWith(
-      expect.objectContaining({
-        response_type: 'code',
-        disablePKCE: false,
-        scope: 'openid',
-        redirect_uri: 'http://127.0.0.1:5173/auth/callback',
-      }),
-    );
-    expect(mocks.create).toHaveBeenCalledWith({ nonce: expect.any(String) });
-    expect(assign).toHaveBeenCalled();
-  });
-  it('establishes membership only from /me using the access token', async () => {
     await session.completeSignIn();
+    await session.startSignIn();
+    expect(mocks.construct).toHaveBeenCalledTimes(1);
+    expect(mocks.construct).toHaveBeenCalledWith(
+      {
+        issuer,
+        domain,
+        clientId: 'publicclient',
+        redirectUri: 'http://127.0.0.1:5173/auth/callback',
+      },
+      sessionStorage,
+    );
+    expect(assign).toHaveBeenCalledWith(domain + '/oauth2/authorize');
+  });
+  it('uses /me as the account authority and keeps credentials in memory', async () => {
+    await session.completeSignIn();
+    expect(mocks.complete).toHaveBeenCalledWith(callbackA);
     expect(mocks.me).toHaveBeenCalledWith(
       'access.token',
       expect.any(AbortSignal),
@@ -106,109 +129,230 @@ describe('account session, mocked provider and backend', () => {
     expect(session.getSession().account).toEqual(account);
     expect(session.accountAccessToken()).toBe('access.token');
     expect(storage.size).toBe(0);
-    expect(mocks.verify).toHaveBeenCalledWith(
-      'identity.token',
-      undefined,
-      expect.objectContaining({
-        audience: 'publicclient',
-        algorithms: ['RS256'],
-        requiredClaims: ['exp', 'iat', 'sub', 'nonce'],
-      }),
-    );
   });
-  it('deduplicates StrictMode callbacks', async () => {
-    await Promise.all([session.completeSignIn(), session.completeSignIn()]);
-    expect(mocks.process).toHaveBeenCalledTimes(1);
+  it('coalesces only the identical active callback URL', async () => {
+    const pending = deferred<Credentials>();
+    mocks.complete.mockReturnValue(pending.promise);
+    const first = session.completeSignIn(callbackA);
+    const duplicate = session.completeSignIn(callbackA);
+    const unrelated = session.completeSignIn(callbackB);
+    await expect(unrelated).rejects.toThrow();
+    session.cancelSignInCallback(unrelated);
+    expect(mocks.complete).toHaveBeenCalledTimes(1);
+    expect(mocks.cancel).not.toHaveBeenCalled();
+    pending.resolve(credentials());
+    await expect(first).resolves.toEqual(account);
+    await expect(duplicate).resolves.toEqual(account);
     expect(mocks.me).toHaveBeenCalledTimes(1);
   });
-  it.each([
-    'state mismatch',
-    'PKCE rejection',
-    'nonce mismatch',
-    'provider cancellation',
-  ])('fails closed on %s', async (message) => {
-    mocks.process.mockRejectedValue(new Error(message));
-    await expect(session.completeSignIn()).rejects.toThrow(
-      'could not be completed',
+  it('sanitizes provider errors without authorizing an account', async () => {
+    mocks.complete.mockRejectedValue(new Error('private provider detail'));
+    await expect(session.completeSignIn()).rejects.not.toThrow(
+      'private provider detail',
     );
     expect(mocks.me).not.toHaveBeenCalled();
     expect(session.getSession().account).toBeNull();
-    expect(storage.size).toBe(0);
+    expect(() => session.accountAccessToken()).toThrow();
   });
-  it('rejects signature/issuer/audience/expiry verification failures', async () => {
-    mocks.verify.mockRejectedValue(new Error('invalid JWT'));
-    await expect(session.completeSignIn()).rejects.toThrow();
-    expect(mocks.me).not.toHaveBeenCalled();
-  });
-  it('rejects wrong token use', async () => {
-    mocks.verify.mockResolvedValue({ payload: { token_use: 'access' } });
-    await expect(session.completeSignIn()).rejects.toThrow();
-    expect(mocks.me).not.toHaveBeenCalled();
-  });
-  it('does not authorize after denied membership', async () => {
-    mocks.me.mockRejectedValue(new Error('403 private detail'));
+  it('does not authorize denied membership', async () => {
+    mocks.me.mockRejectedValue(new Error('private membership detail'));
     await expect(session.completeSignIn()).rejects.not.toThrow(
-      'private detail',
+      'private membership detail',
     );
     expect(session.getSession().account).toBeNull();
     expect(() => session.accountAccessToken()).toThrow();
   });
-  it('expires credentials and clears the workspace', async () => {
+  it.each([NaN, Infinity, -Infinity, 0])(
+    'rejects malformed or expired expiry %s before /me',
+    async (expiresAt) => {
+      mocks.complete.mockResolvedValue({
+        accessToken: 'access.token',
+        expiresAt,
+      });
+      await expect(session.completeSignIn()).rejects.toThrow();
+      expect(mocks.me).not.toHaveBeenCalled();
+      expect(() => session.accountAccessToken()).toThrow();
+    },
+  );
+  it('rechecks expiry after /me', async () => {
+    const lookup = deferred<typeof account>();
+    mocks.complete.mockResolvedValue({
+      accessToken: 'access.token',
+      expiresAt: Date.now() + 1000,
+    });
+    mocks.me.mockReturnValue(lookup.promise);
+    const pending = session.completeSignIn();
+    const rejected = expect(pending).rejects.toThrow();
+    await flush();
+    await vi.advanceTimersByTimeAsync(1001);
+    lookup.resolve(account);
+    await rejected;
+    expect(session.getSession().account).toBeNull();
+  });
+  it('aborts /me and publishes a cleared session even if protocol cancellation and storage fail', async () => {
+    const lookup = deferred<typeof account>();
+    mocks.me.mockReturnValue(lookup.promise);
+    const pending = session.completeSignIn();
+    const rejected = expect(pending).rejects.toThrow();
+    await flush();
+    const signal = mocks.me.mock.calls[0][1] as AbortSignal;
+    const listener = vi.fn();
+    const unsubscribe = session.subscribeSession(listener);
+    mocks.cancel.mockImplementation(() => {
+      throw new Error('blocked storage');
+    });
+    removeItem.mockImplementation(() => {
+      throw new Error('blocked storage');
+    });
+    expect(() => session.clearSession()).not.toThrow();
+    expect(signal.aborted).toBe(true);
+    expect(listener).toHaveBeenCalled();
+    lookup.resolve(account);
+    await rejected;
+    expect(session.getSession().account).toBeNull();
+    expect(() => session.accountAccessToken()).toThrow();
+    unsubscribe();
+  });
+  it('does not enter protocol exchange after immediate explicit cancellation', async () => {
+    const pending = session.completeSignIn(callbackA);
+    const rejected = expect(pending).rejects.toThrow();
+    session.clearSession();
+    await rejected;
+    expect(mocks.complete).not.toHaveBeenCalled();
+    expect(mocks.me).not.toHaveBeenCalled();
+  });
+  it('invalidates a late authorization navigation', async () => {
+    const begin = deferred<string>();
+    mocks.begin.mockReturnValue(begin.promise);
+    const pending = session.startSignIn();
+    const rejected = expect(pending).rejects.toThrow();
+    session.clearSession();
+    begin.resolve(domain + '/oauth2/authorize');
+    await rejected;
+    expect(assign).not.toHaveBeenCalled();
+  });
+  it('keeps a newer attempt when an old protocol callback fails', async () => {
+    const old = deferred<Credentials>();
+    mocks.complete.mockReturnValueOnce(old.promise);
+    const pending = session.completeSignIn(callbackA);
+    const rejected = expect(pending).rejects.toThrow();
+    await flush();
+    await session.startSignIn();
+    const cancellations = mocks.cancel.mock.calls.length;
+    old.reject(new Error('old provider failure'));
+    await rejected;
+    expect(mocks.cancel).toHaveBeenCalledTimes(cancellations);
+    await session.completeSignIn(callbackB);
+    expect(session.getSession().account).toEqual(account);
+  });
+  it('does not let an old finally erase a newer pending callback or its abort controller', async () => {
+    const oldLookup = deferred<typeof account>();
+    const newLookup = deferred<typeof account>();
+    mocks.me
+      .mockReturnValueOnce(oldLookup.promise)
+      .mockReturnValueOnce(newLookup.promise);
+    const old = session.completeSignIn(callbackA);
+    const oldRejected = expect(old).rejects.toThrow();
+    await flush();
+    const oldSignal = mocks.me.mock.calls[0][1] as AbortSignal;
+    await session.startSignIn();
+    expect(oldSignal.aborted).toBe(true);
+    const current = session.completeSignIn(callbackB);
+    const currentRejected = expect(current).rejects.toThrow();
+    await flush();
+    const currentSignal = mocks.me.mock.calls[1][1] as AbortSignal;
+    session.cancelSignInCallback(old);
+    expect(currentSignal.aborted).toBe(false);
+    oldLookup.resolve(account);
+    await oldRejected;
+    const duplicate = session.completeSignIn(callbackB);
+    const duplicateRejected = expect(duplicate).rejects.toThrow();
+    expect(mocks.complete).toHaveBeenCalledTimes(2);
+    session.cancelSignInCallback(current);
+    expect(currentSignal.aborted).toBe(true);
+    newLookup.resolve(account);
+    await Promise.all([currentRejected, duplicateRejected]);
+    expect(session.getSession().account).toBeNull();
+  });
+  it('expires credentials and clears the account', async () => {
     await session.completeSignIn();
-    await vi.advanceTimersByTimeAsync(61000);
+    await vi.advanceTimersByTimeAsync(60_001);
     expect(session.getSession().account).toBeNull();
     expect(() => session.accountAccessToken()).toThrow();
     expect(replace).toHaveBeenCalledWith('/login');
   });
-  it('ignores a callback completed after logout', async () => {
-    let resolve!: (value: unknown) => void;
-    mocks.me.mockImplementation(
-      () =>
-        new Promise((r) => {
-          resolve = r;
-        }),
-    );
-    const result = session.completeSignIn();
-    await vi.advanceTimersByTimeAsync(0);
-    session.clearSession();
-    resolve(account);
-    await expect(result).rejects.toThrow();
-    expect(session.getSession().account).toBeNull();
+  it('does not let an older session timer clear newer credentials', async () => {
+    mocks.complete.mockResolvedValueOnce({
+      accessToken: 'old.token',
+      expiresAt: Date.now() + 1000,
+    });
+    await session.completeSignIn(callbackA);
+    await session.startSignIn();
+    await session.completeSignIn(callbackB);
+    await vi.advanceTimersByTimeAsync(1001);
+    expect(session.accountAccessToken()).toBe('access.token');
+    expect(session.getSession().account).toEqual(account);
+    expect(replace).not.toHaveBeenCalled();
   });
-  it('logout clears state before provider navigation', async () => {
+  it('clears before logout navigation even if cancellation storage fails', async () => {
     await session.completeSignIn();
-    session.signOut();
+    mocks.cancel.mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    expect(() => session.signOut()).not.toThrow();
     expect(session.getSession().account).toBeNull();
-    expect(storage.size).toBe(0);
+    expect(() => session.accountAccessToken()).toThrow();
     expect(replace).toHaveBeenCalledWith(
       expect.stringContaining('/logout?client_id=publicclient&logout_uri='),
     );
   });
-  it('does not restore tokens after module reload', async () => {
+  it('does not restore credentials on reload and can complete a persisted callback without begin', async () => {
     await session.completeSignIn();
     vi.resetModules();
-    const fresh = await import('../src/features/auth/session');
-    expect(fresh.getSession().account).toBeNull();
+    session = await import('../src/features/auth/session');
+    expect(session.getSession().account).toBeNull();
+    expect(() => session.accountAccessToken()).toThrow();
+    await session.completeSignIn(callbackB);
+    expect(mocks.begin).not.toHaveBeenCalled();
+    expect(session.getSession().account).toEqual(account);
   });
-  it('rejects missing config and unapproved origins', () => {
+  it('removes only the obsolete transaction key without migrating it', async () => {
+    storage.set('restropilot.oidc.transaction', 'old verifier');
+    storage.set('unrelated', 'keep');
+    await session.startSignIn();
+    expect(storage.has('restropilot.oidc.transaction')).toBe(false);
+    expect(storage.get('unrelated')).toBe('keep');
+  });
+  it.each([
+    [
+      'VITE_COGNITO_AUTHORITY',
+      'https://cognito-idp.us-west-1.amazonaws.com/test',
+    ],
+    ['VITE_COGNITO_DOMAIN', domain + '/'],
+    ['VITE_COGNITO_DOMAIN', 'https://test.auth.us-east-1.amazoncognito.com'],
+    ['VITE_COGNITO_DOMAIN', 'https://example.com'],
+    ['VITE_COGNITO_CLIENT_ID', 'bad client'],
+    ['VITE_COGNITO_CLIENT_ID', ''],
+  ])(
+    'rejects invalid %s configuration through the real pure validator',
+    (name, value) => {
+      vi.stubEnv(name, value);
+      expect(session.authSettings()).toBeNull();
+      expect(mocks.construct).not.toHaveBeenCalled();
+    },
+  );
+  it('rejects unapproved origins', () => {
     Object.defineProperty(window.location, 'origin', {
       value: 'http://localhost:5173',
       configurable: true,
     });
     expect(session.authSettings()).toBeNull();
   });
-  it('bounds and consumes redirect state', async () => {
-    await session.transactionStore.set('one', 'verifier');
-    expect(await session.transactionStore.remove('one')).toBe('verifier');
-    expect(await session.transactionStore.remove('one')).toBeNull();
-    await session.transactionStore.set('two', 'verifier');
-    await vi.advanceTimersByTimeAsync(600001);
-    expect(await session.transactionStore.get('two')).toBeNull();
-    expect(storage.size).toBe(0);
-  });
-  it('rejects oversized transaction storage', async () => {
-    await expect(
-      session.transactionStore.set('one', 'x'.repeat(24001)),
-    ).rejects.toThrow();
+  it('fails closed if validated configuration changes during the page lifetime', async () => {
+    await session.startSignIn();
+    vi.stubEnv('VITE_COGNITO_CLIENT_ID', 'differentclient');
+    await expect(session.completeSignIn()).rejects.toThrow();
+    expect(mocks.construct).toHaveBeenCalledTimes(1);
+    expect(mocks.complete).not.toHaveBeenCalled();
   });
 });
