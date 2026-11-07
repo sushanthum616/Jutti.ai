@@ -1,3 +1,4 @@
+import { readOwnLowStock } from '../auth/protectedRead';
 import { z } from 'zod';
 import { request } from '../../services/apiClient';
 import {
@@ -212,6 +213,12 @@ export const wasteSchema = z
   });
 export function getLowStock(restaurantId: number, signal?: AbortSignal) {
   const scope = id.parse(restaurantId);
+  if (import.meta.env.VITE_AUTHENTICATED_LOW_STOCK === 'true')
+    return readOwnLowStock(
+      scope,
+      lowStockSchema.refine((row) => row.restaurant_id === scope),
+      signal,
+    );
   return request(
     `/restaurants/${scope}/inventory/low-stock`,
     lowStockSchema.refine((row) => row.restaurant_id === scope),

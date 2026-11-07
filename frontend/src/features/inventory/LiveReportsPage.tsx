@@ -1,5 +1,6 @@
 import './reports.css';
-import { useCallback, useEffect, useState } from 'react';
+import { getSession, subscribeSession } from '../auth/session';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge, PageHeading, Panel, ResourceState } from '../../components/UI';
 import RestaurantScope from '../../components/RestaurantScope';
@@ -526,10 +527,15 @@ function AccountReports({ session }: { session: AccountSession | null }) {
 }
 
 export default function LiveReportsPage({
-  access = { mode: 'account', session: null },
+  access,
 }: {
   access?: ReportsAccess;
 }) {
+  const { account } = useSyncExternalStore(subscribeSession, getSession);
+  const sessionMode =
+    access === undefined &&
+    import.meta.env.VITE_AUTHENTICATED_LOW_STOCK === 'true';
+  const resolvedAccess = access ?? { mode: 'account', session: null };
   return (
     <div className="inventory-reports">
       <PageHeading
@@ -538,14 +544,33 @@ export default function LiveReportsPage({
         description="Review saved stock thresholds and inspect ingredient records."
         action={<Badge tone="neutral">Read-only</Badge>}
       />
-      {access.mode === 'checkpoint' ? (
+      {sessionMode ? (
+        account ? (
+          account.user.role === 'staff' ? (
+            <p role="alert">This report requires owner or manager access.</p>
+          ) : (
+            <>
+              <p>{account.restaurant.name} · Verified account membership</p>
+              <LegacyAssessment
+                key={account.restaurant.id}
+                restaurant={account.restaurant}
+              />
+            </>
+          )
+        ) : (
+          <p>
+            Please <Link to="/login">sign in</Link> to view your restaurant
+            report.
+          </p>
+        )
+      ) : resolvedAccess.mode === 'checkpoint' ? (
         <RestaurantScope>
           {(restaurant) => (
             <LegacyAssessment key={restaurant.id} restaurant={restaurant} />
           )}
         </RestaurantScope>
       ) : (
-        <AccountReports session={access.session} />
+        <AccountReports session={resolvedAccess.session} />
       )}
       <p className="connection-note">
         <Link className="text-link" to="/inventory/live">

@@ -14,6 +14,8 @@ import {
   LogIn,
   Menu,
   Package,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
   ShoppingBag,
   Sparkles,
@@ -22,6 +24,7 @@ import {
 } from 'lucide-react';
 import { Badge, Modal, SearchInput } from '../components/UI';
 import ThemeSelect from './ThemeSelect';
+import '../features/dashboard/service-desk.css';
 import { isDemo, isAgentDemo } from '../services/apiClient';
 import { usePeriod } from './period';
 import { useRestaurant } from './restaurantContext';
@@ -45,6 +48,7 @@ export default function Shell({
   reportsAccountMode?: boolean;
 }) {
   const [mobile, setMobile] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [compact, setCompact] = useState(
     () => window.matchMedia('(max-width: 1024px)').matches,
   );
@@ -62,6 +66,10 @@ export default function Shell({
   const [notifications, setNotifications] = useState(false);
   const [guide, setGuide] = useState(false);
   const location = useLocation();
+  const chatView = location.pathname === '/assistant';
+  const deskView =
+    location.pathname.startsWith('/dashboard/') ||
+    location.pathname === '/assistant';
   const { restaurant } = useRestaurant();
   const accountReports =
     reportsAccountMode && location.pathname === '/inventory/reports';
@@ -149,6 +157,17 @@ export default function Shell({
         </div>
         <span className="workspace-dot" />
       </div>
+      <button
+        className="sidebar-search"
+        onClick={() => {
+          setMobile(false);
+          setSearch(true);
+        }}
+      >
+        <Search size={16} />
+        <span>Quick search</span>
+        <kbd>⌘ K</kbd>
+      </button>
       <nav aria-label="Main navigation">
         {[
           {
@@ -170,6 +189,7 @@ export default function Shell({
               (n) =>
                 ![
                   '/dashboard/live',
+                  '/orders/live',
                   '/inventory/live',
                   '/inventory/reports',
                   '/inventory/shortages',
@@ -264,12 +284,16 @@ export default function Shell({
     </>
   );
   return (
-    <div className="app-shell">
+    <div
+      className={`app-shell workspace-frame ${deskView ? 'desk-shell' : ''} ${sidebarCollapsed || chatView ? 'sidebar-is-collapsed' : ''} ${chatView ? 'chat-shell' : ''}`}
+    >
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
-      {!compact && <aside className="sidebar">{sidebarContent}</aside>}
-      {compact && mobile && (
+      {!chatView && !compact && !sidebarCollapsed && !mobile && (
+        <aside className="sidebar reference-sidebar">{sidebarContent}</aside>
+      )}
+      {mobile && (
         <Modal
           title="Navigation"
           className="navigation-drawer"
@@ -281,6 +305,22 @@ export default function Shell({
       <div className="main-shell">
         <header className="topbar">
           <div className="breadcrumb">
+            {!chatView && !compact && (
+              <button
+                className="icon-button"
+                aria-label={
+                  sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'
+                }
+                aria-expanded={!sidebarCollapsed}
+                onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+              >
+                {sidebarCollapsed ? (
+                  <PanelLeftOpen size={20} />
+                ) : (
+                  <PanelLeftClose size={20} />
+                )}
+              </button>
+            )}
             <button
               className="icon-button mobile-menu"
               aria-label="Open navigation"

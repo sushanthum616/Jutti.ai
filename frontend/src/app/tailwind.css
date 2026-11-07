@@ -1,0 +1,8 @@
+@layer theme, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@theme inline {
+    --color-background: var(--canvas);
+    --color-foreground: var(--text);
+    --color-muted-foreground: var(--muted);
+}

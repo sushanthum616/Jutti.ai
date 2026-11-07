@@ -1,8 +1,17 @@
 # Cognito browser protocol foundation
 
-Status: offline protocol foundation only. React integration and live sign-in
-remain separate slices. No AWS setting, account, database or runtime flag is
-changed by this implementation.
+Status: offline protocol foundation only. Connecting this adapter to the existing
+React session owner and verifying live sign-in remain separate slices. No AWS
+setting, account, database or runtime flag is changed by this implementation.
+
+## Integration after PR #156
+
+Latest main adds Samir's login/callback UI and `session.ts`, which owns a separate
+OIDC implementation. This foundation's `CognitoProtocol` is not wired into that
+session owner. Resolving the package conflicts preserves main's dependency files
+and UI unchanged; it does not consolidate or enable either authentication flow.
+Review and agree one protocol owner before replacing or connecting the existing
+session implementation. The offline results below apply to this adapter only.
 
 ## Delivered boundary
 
@@ -67,13 +76,19 @@ Cognito or development data. They cover claims/signatures, one-use storage,
 malformed/expired state, code replay, duplicate callbacks, cancellation and
 replacement races, endpoint restrictions and token/expiry handling.
 
-Local verification: **125 targeted tests passed** and **560 frontend unit tests
-passed across 20 files** with two workers. ESLint, TypeScript, source/config
+Pre-merge local verification: **125 targeted tests passed** and **560 frontend
+unit tests passed across 20 files** with two workers. ESLint, TypeScript, source/config
 formatting and the production build passed. The repository-wide formatting
 command separately flags a pre-existing ignored browser-results JSON artifact;
 it was left untouched. These results do not establish live Cognito integration.
 
-The next UI slice must wire the adapter deliberately. Capture callback values
+After synchronizing with main `f54ee11`, **210 targeted authentication/account
+tests passed** and **594 frontend unit tests passed across 23 files**. These
+are merged-tree offline results, not a live sign-in acceptance result. ESLint,
+TypeScript, PR-file formatting and the production build also passed after sync.
+
+The follow-up integration must consolidate the existing UI protocol owner
+before wiring this adapter deliberately. Capture callback values
 in memory and scrub the callback address on every outcome. Keep the session in
 memory, clear scoped data and cancel pending requests on logout/identity change,
 and distinguish backend 401 from authorization denial. Reload/expiry requires a

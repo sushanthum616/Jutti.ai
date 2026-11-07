@@ -49,6 +49,7 @@ test('two fictional users verify, sign in and see their own sample profiles with
       requests.push(request.url());
   });
   await page.goto('/login');
+  await page.getByRole('button', { name: 'Explore demo', exact: true }).click();
   await page.getByRole('link', { name: /Try the local account demo/ }).click();
   await signup(page);
   await verify(page);

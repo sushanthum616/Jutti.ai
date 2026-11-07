@@ -4,18 +4,19 @@ import {
   ArrowUpRight,
   Check,
   CheckCircle2,
-  ChevronRight,
   Clock3,
   LoaderCircle,
-  MessageSquare,
+  MessageSquareText,
   Package,
+  PanelLeftClose,
+  PanelLeftOpen,
   Send,
   Sparkles,
   TrendingUp,
   Wallet,
 } from 'lucide-react';
 import { askAssistant, decide } from './api';
-import { Badge, Modal, PageHeading, StatusBadge } from '../../components/UI';
+import { Badge, Modal, StatusBadge } from '../../components/UI';
 import { isAgentDemo as isDemo } from '../../services/apiClient';
 import { useRestaurant } from '../../app/restaurantContext';
 import { currency } from '../../utils/format';
@@ -24,12 +25,35 @@ import type {
   Decision,
   Recommendation,
 } from '../../types/contracts';
+import './assistant-chat.css';
 type Entry = { question: string; response: AssistantResponse };
 export default function AssistantPage() {
   const { restaurant } = useRestaurant();
+  const [historyOpen, setHistoryOpen] = useState(() => window.innerWidth > 800);
   const [params] = useSearchParams();
   const [input, setInput] = useState(params.get('question') ?? '');
   const [history, setHistory] = useState<Entry[]>([]);
+  const [chats, setChats] = useState<{ id: number; entries: Entry[] }[]>([]);
+  const [activeChat, setActiveChat] = useState(1);
+  const nextChat = useRef(2);
+  function changeChat(id?: number) {
+    if (busy || saving) return;
+    setChats((previous) => {
+      const saved = previous.filter((chat) => chat.id !== activeChat);
+      return history.length
+        ? [...saved, { id: activeChat, entries: history }]
+        : saved;
+    });
+    setHistory(id ? (chats.find((chat) => chat.id === id)?.entries ?? []) : []);
+    setActiveChat(id ?? nextChat.current++);
+    setInput('');
+    setError('');
+    setDecisionTarget(null);
+  }
+  const visibleChats = [
+    ...chats.filter((chat) => chat.id !== activeChat),
+    ...(history.length ? [{ id: activeChat, entries: history }] : []),
+  ].sort((a, b) => b.id - a.id);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [decisionTarget, setDecisionTarget] = useState<{
@@ -51,7 +75,15 @@ export default function AssistantPage() {
     };
   }, []);
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (history.length || busy)
+      endRef.current?.scrollIntoView({
+        behavior:
+          (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ??
+          true)
+            ? 'auto'
+            : 'smooth',
+        block: 'nearest',
+      });
   }, [history, busy]);
   async function submit(e?: FormEvent, question = input) {
     e?.preventDefault();
@@ -136,21 +168,30 @@ export default function AssistantPage() {
     }
   }
   return (
-    <>
-      <PageHeading
-        eyebrow="A THOUGHTFUL SECOND PAIR OF EYES"
-        title="Ask a question. Find your next step."
-        description={
-          isDemo
-            ? 'Bring your inventory, finances, and forecasts into one conversation.'
-            : 'Ask about completed sales and saved ingredient stock. Review the evidence before acting.'
-        }
-        action={
-          <Badge tone="coral">
-            {isDemo ? 'Scripted demo' : 'Manager assistant'}
-          </Badge>
-        }
-      />
+    <div
+      className={`assistant-workspace chat-workspace ${historyOpen ? 'history-open' : 'history-closed'}`}
+    >
+      <header className="chat-page-heading">
+        <div className="chat-title-controls">
+          <button
+            className="icon-button"
+            aria-label={historyOpen ? 'Hide chat history' : 'Show chat history'}
+            aria-expanded={historyOpen}
+            aria-controls="chat-history"
+            onClick={() => setHistoryOpen(!historyOpen)}
+          >
+            {historyOpen ? (
+              <PanelLeftClose size={20} />
+            ) : (
+              <PanelLeftOpen size={20} />
+            )}
+          </button>
+          <h1>RestroPilot Assistant</h1>
+        </div>
+        <Badge tone="coral">
+          {isDemo ? 'Scripted demo' : 'Read-only Assistant'}
+        </Badge>
+      </header>
       {!isDemo && (
         <div
           className="info-box"
@@ -173,8 +214,45 @@ export default function AssistantPage() {
         </div>
       )}
       <div className="assistant-layout">
+        {historyOpen && (
+          <aside
+            id="chat-history"
+            className="chat-history"
+            aria-label="Chat history"
+          >
+            <button
+              className="button"
+              onClick={() => changeChat()}
+              disabled={busy || saving}
+            >
+              + New chat
+            </button>
+            <h2>
+              <MessageSquareText size={16} aria-hidden="true" /> Recent chats
+            </h2>
+            <p>Only kept while this page is open.</p>
+            {!visibleChats.length && (
+              <div className="chat-history-empty">
+                <MessageSquareText size={30} aria-hidden="true" />
+                <p>Your conversations will appear here.</p>
+              </div>
+            )}
+            {visibleChats.map((chat) => (
+              <button
+                key={chat.id}
+                className="chat-history-item"
+                aria-pressed={chat.id === activeChat}
+                disabled={busy || saving}
+                onClick={() => changeChat(chat.id)}
+              >
+                {chat.entries[0].question}
+              </button>
+            ))}
+            <Link to="/dashboard/live">Back to live dashboard</Link>
+          </aside>
+        )}
         <section
-          className="conversation-panel"
+          className={`conversation-panel ${!history.length && !busy ? 'chat-empty' : ''}`}
           aria-label="Assistant conversation"
         >
           <div className="conversation-heading">
@@ -194,57 +272,16 @@ export default function AssistantPage() {
           <div className="conversation-body">
             {!history.length && !busy && (
               <div className="assistant-welcome">
-                <span className="welcome-spark">
-                  <Sparkles size={30} />
-                </span>
-                <h2>What’s on your mind?</h2>
-                <p>
-                  Start with the big picture, or get into the details.
-                  <br />
-                  Your next good decision is a question away.
-                </p>
-                <div className="prompt-cards">
-                  {(isDemo
-                    ? [
-                        {
-                          icon: TrendingUp,
-                          q: 'Are we prepared for Saturday?',
-                          label: 'Plan the weekend',
-                        },
-                        {
-                          icon: Package,
-                          q: 'Which ingredients are running low?',
-                          label: 'Check your stock',
-                        },
-                        {
-                          icon: Wallet,
-                          q: 'How is profit looking this week?',
-                          label: 'Understand your finances',
-                        },
-                      ]
-                    : [
-                        {
-                          icon: Wallet,
-                          q: 'What were completed sales yesterday?',
-                          label: 'Review completed sales',
-                        },
-                        {
-                          icon: Package,
-                          q: 'What stock do we have on hand?',
-                          label: 'Review saved stock',
-                        },
-                      ]
-                  ).map((p) => (
-                    <button
-                      key={p.q}
-                      onClick={() => void submit(undefined, p.q)}
-                    >
-                      <p.icon size={19} />
-                      <strong>{p.label}</strong>
-                      <span>{p.q}</span>
-                      <ArrowUpRight size={15} />
-                    </button>
-                  ))}
+                <div className="chat-introduction">
+                  <span className="welcome-spark" aria-hidden="true">
+                    <Sparkles size={30} />
+                  </span>
+                  <h2>What would you like to check?</h2>
+                  <p>
+                    Ask a specific question about sales or stock.
+                    <br />
+                    Include dates when you want a sales report.
+                  </p>
                 </div>
               </div>
             )}
@@ -435,71 +472,49 @@ export default function AssistantPage() {
               <span>↵ Send · Shift ↵ New line</span>
             </div>
           </form>
+          {!history.length && !busy && (
+            <div className="prompt-cards">
+              {(isDemo
+                ? [
+                    {
+                      icon: TrendingUp,
+                      q: 'Are we prepared for Saturday?',
+                      label: 'Plan the weekend',
+                    },
+                    {
+                      icon: Package,
+                      q: 'Which ingredients are running low?',
+                      label: 'Check your stock',
+                    },
+                    {
+                      icon: Wallet,
+                      q: 'How is profit looking this week?',
+                      label: 'Understand your finances',
+                    },
+                  ]
+                : [
+                    {
+                      icon: Wallet,
+                      q: 'What were completed sales yesterday?',
+                      label: 'Review completed sales',
+                    },
+                    {
+                      icon: Package,
+                      q: 'What stock do we have on hand?',
+                      label: 'Review saved stock',
+                    },
+                  ]
+              ).map((p) => (
+                <button key={p.q} onClick={() => void submit(undefined, p.q)}>
+                  <p.icon size={19} />
+                  <strong>{p.label}</strong>
+                  <span>{p.q}</span>
+                  <ArrowUpRight size={15} />
+                </button>
+              ))}
+            </div>
+          )}
         </section>
-        <aside className="assistant-sidebar">
-          <div className="assistant-context">
-            <span className="eyebrow">CONNECTED EXPERTISE</span>
-            <h3>
-              {isDemo
-                ? 'One conversation. Three perspectives.'
-                : 'Live sales and saved stock.'}
-            </h3>
-            {(isDemo
-              ? [
-                  {
-                    icon: Package,
-                    title: 'Inventory',
-                    desc: 'Stock, usage & shortages',
-                  },
-                  {
-                    icon: Wallet,
-                    title: 'Finance',
-                    desc: 'Revenue, costs & profit',
-                  },
-                  {
-                    icon: TrendingUp,
-                    title: 'Forecast',
-                    desc: 'Demand & ingredient needs',
-                  },
-                ]
-              : [
-                  {
-                    icon: Package,
-                    title: 'Inventory',
-                    desc: 'Saved quantities and missing balances',
-                  },
-                  {
-                    icon: Wallet,
-                    title: 'Sales',
-                    desc: 'Completed orders and recorded revenue',
-                  },
-                ]
-            ).map((x) => (
-              <div className="expert" key={x.title}>
-                <span>
-                  <x.icon size={18} />
-                </span>
-                <div>
-                  <strong>{x.title}</strong>
-                  <small>{x.desc}</small>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="assistant-note">
-            <MessageSquare size={20} />
-            <h3>You stay in control.</h3>
-            <p>
-              {isDemo
-                ? 'The assistant recommends. You review the evidence and decide what happens next.'
-                : 'The live Assistant reads records. It does not place orders or change inventory. Profit and forecasts are not available from these tools.'}
-            </p>
-            <Link to={isDemo ? '/forecast' : '/dashboard/live'}>
-              {isDemo ? 'Explore your forecast' : 'Review live sales'}{' '}
-              <ChevronRight size={14} />
-            </Link>
-          </div>
-        </aside>
       </div>
       {decisionTarget && (
         <Modal
@@ -574,6 +589,6 @@ export default function AssistantPage() {
           </form>
         </Modal>
       )}
-    </>
+    </div>
   );
 }
