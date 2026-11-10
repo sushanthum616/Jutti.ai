@@ -5,13 +5,16 @@ from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import delete, event, select, text, update
+from sqlalchemy import delete, event, insert, select, text, update
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.core.cognito_token_verifier import VerifiedCognitoIdentity
 from app.core.config import CorsSettings
 from app.main import create_app
-from app.models import Ingredient, Inventory, InventoryMovement, InventoryOperation
+from app.models import Ingredient, Inventory, InventoryMovement, InventoryOperation, UserIdentityLink
 from app.services import inventory_movement_history as service
+from test_current_user_api_postgres import SyntheticRuntime, signed_access, signing_keys
+from test_current_user_postgres import ISSUER
 from test_inventory_reconciliation_postgres import opening_db, open_balance, receipt, snapshot
 
 ORIGIN = "http://127.0.0.1:5173"
@@ -24,14 +27,25 @@ def sequences(engine):
         return {name: tuple(c.execute(text(f'SELECT last_value,is_called FROM public.{quote(name)}')).one()) for name in names}
 
 
+def history_auth(db, signing_key):
+    identity = VerifiedCognitoIdentity(ISSUER, "synthetic-history-manager")
+    with db["engine"].begin() as connection:
+        connection.execute(insert(UserIdentityLink).values(
+            user_id=db["actor"], issuer=identity.issuer, subject=identity.subject, state="active"))
+    return (SyntheticRuntime(ISSUER, signing_key, []),
+            {"Authorization": "Bearer " + signed_access(signing_key, identity)})
+
+
 @pytest.fixture
-def http(opening_db, monkeypatch):
+def http(opening_db, monkeypatch, signing_keys):
     from app.core import database
     db = opening_db
     factory = sessionmaker(bind=db["engine"])
     monkeypatch.setattr(database, "SessionLocal", factory)
-    app = create_app(CorsSettings(_env_file=None, cors_allowed_origins=[ORIGIN]))
-    with TestClient(app) as client:
+    runtime, headers = history_auth(db, signing_keys[0])
+    app = create_app(CorsSettings(_env_file=None, cors_allowed_origins=[ORIGIN]),
+                     auth_runtime=runtime, auth_session_factory=factory)
+    with TestClient(app, headers=headers) as client:
         yield SimpleNamespace(db=db, factory=factory, client=client)
 
 
@@ -137,18 +151,21 @@ def test_discrepancy_is_200_without_repair(http):
 def test_scoped_missing_is_generic_404(http, which):
     response = request(http, url=path(http, restaurant_id=2147483647 if which in {"restaurant", "both"} else None,
                                     ingredient_id=2147483647 if which in {"ingredient", "both"} else None))
-    assert response.status_code == 404 and response.json() == {"detail": "Ingredient not found."}
+    if which == "ingredient":
+        assert response.status_code == 404 and response.json() == {"detail": "Ingredient not found."}
+    else:
+        assert response.status_code == 403 and response.json() == {"detail": "Access denied."}
 
 
 @pytest.mark.parametrize("params", [{"limit":0}, {"before_movement_id":0}, {"start_date":"x"}, [("limit",1),("limit",1)]])
-def test_bad_query_performs_no_sql(http, params):
+def test_bad_query_performs_only_context_sql(http, params):
     calls = []
     def capture(*args):
         calls.append(args[2])
     event.listen(http.db["engine"], "before_cursor_execute", capture)
     try:
         response = http.client.get(path(http), params=params)
-        assert response.status_code == 422 and calls == []
+        assert response.status_code == 422 and len(calls) == 1 and "user_identity_links" in calls[0]
     finally:
         event.remove(http.db["engine"], "before_cursor_execute", capture)
 

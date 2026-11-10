@@ -11,7 +11,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 _LOW_STOCK_PREFIX = "/api/v1/restaurants/"
 _LOW_STOCK_SUFFIX = "/inventory/low-stock"
-_RESTAURANT_ID = TypeAdapter(Annotated[int, Field(gt=0, le=2147483647)])
+_PATH_ID = TypeAdapter(Annotated[int, Field(gt=0, le=2147483647)])
 
 
 def _is_low_stock_path(path: str) -> bool:
@@ -26,14 +26,29 @@ def _is_low_stock_path(path: str) -> bool:
     if "/" in identifier:
         return False
     try:
-        _RESTAURANT_ID.validate_python(identifier)
+        _PATH_ID.validate_python(identifier)
+    except ValidationError:
+        return False
+    return True
+
+
+def _is_movement_history_path(path: str) -> bool:
+    prefix = "/api/v1/restaurants/"
+    if not path.startswith(prefix):
+        return False
+    parts = path[len(prefix):].split("/")
+    if len(parts) != 5 or parts[1] != "ingredients" or parts[3:] != ["inventory", "history"]:
+        return False
+    try:
+        _PATH_ID.validate_python(parts[0])
+        _PATH_ID.validate_python(parts[2])
     except ValidationError:
         return False
     return True
 
 
 class ScopedCORSMiddleware:
-    """Independently opt in to Bearer preflight at two bounded read paths.
+    """Independently opt in to Bearer preflight at bounded read paths.
 
     Reuse routing's effective-path calculation, including root_path handling.
     Do not nest policies: a legacy layer must not approve a scoped denial.
@@ -42,27 +57,27 @@ class ScopedCORSMiddleware:
     """
 
     def __init__(self, app: ASGIApp, *, allow_origins: Sequence[str],
-                 auth_context_enabled: bool = False, low_stock_enabled: bool = False):
+                 auth_context_enabled: bool = False, low_stock_enabled: bool = False,
+                 movement_history_enabled: bool = False):
         self.legacy = CORSMiddleware(
             app, allow_origins=allow_origins,
             allow_methods=["GET", "POST", "PATCH", "DELETE"],
             allow_headers=["Content-Type"], allow_credentials=False,
         )
-        self.context = CORSMiddleware(
+        self.bearer = CORSMiddleware(
             app, allow_origins=allow_origins, allow_methods=["GET"],
             allow_headers=["Content-Type", "Authorization"], allow_credentials=False,
-        ) if auth_context_enabled else None
-        self.low_stock = CORSMiddleware(
-            app, allow_origins=allow_origins, allow_methods=["GET"],
-            allow_headers=["Content-Type", "Authorization"], allow_credentials=False,
-        ) if low_stock_enabled else None
+        )
+        self.auth_context_enabled = auth_context_enabled
+        self.low_stock_enabled = low_stock_enabled
+        self.movement_history_enabled = movement_history_enabled
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         policy = self.legacy
         if scope["type"] == "http":
             path = get_route_path(scope)
-            if self.context is not None and path == "/api/v1/auth/me":
-                policy = self.context
-            elif self.low_stock is not None and _is_low_stock_path(path):
-                policy = self.low_stock
+            if ((self.auth_context_enabled and path == "/api/v1/auth/me")
+                    or (self.low_stock_enabled and _is_low_stock_path(path))
+                    or (self.movement_history_enabled and _is_movement_history_path(path))):
+                policy = self.bearer
         await policy(scope, receive, send)
