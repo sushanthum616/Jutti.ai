@@ -1,5 +1,9 @@
 import './reports.css';
-import { getSession, subscribeSession } from '../auth/session';
+import {
+  accountAccessToken,
+  getSession,
+  subscribeSession,
+} from '../auth/session';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge, PageHeading, Panel, ResourceState } from '../../components/UI';
@@ -189,19 +193,26 @@ function WasteReport({
     </Panel>
   );
 }
+type HistoryLoader = (
+  ingredientId: number,
+  before: number | null,
+  signal: AbortSignal,
+) => ReturnType<typeof getHistory>;
+
 function History({
   restaurant,
   ingredientId,
+  loadPage,
 }: {
   restaurant: ReportRestaurant;
   ingredientId: number;
+  loadPage: HistoryLoader;
 }) {
   const [cursors, setCursors] = useState<(number | null)[]>([null]);
   const before = cursors.at(-1) ?? null;
   const loader = useCallback(
-    (signal: AbortSignal) =>
-      getHistory(restaurant.id, ingredientId, before, signal),
-    [restaurant.id, ingredientId, before],
+    (signal: AbortSignal) => loadPage(ingredientId, before, signal),
+    [loadPage, ingredientId, before],
   );
   const { data, loading, error, retry } = useResource(loader);
   return (
@@ -319,15 +330,16 @@ function History({
           does not repair discrepancies.
         </p>
       </Panel>
-      <WasteReport restaurant={restaurant} ingredientId={ingredientId} />
     </>
   );
 }
 function Assessment({
+  loadHistory,
   restaurant,
   loader,
 }: {
   restaurant: ReportRestaurant;
+  loadHistory?: HistoryLoader;
   loader: (signal: AbortSignal) => ReturnType<typeof getLowStock>;
 }) {
   const { data, loading, error, retry } = useResource(loader);
@@ -427,11 +439,24 @@ function Assessment({
         </p>
       </Panel>
       {selected && (
-        <History
-          key={selected.ingredient_id}
-          restaurant={restaurant}
-          ingredientId={selected.ingredient_id}
-        />
+        <div key={selected.ingredient_id}>
+          {loadHistory ? (
+            <History
+              restaurant={restaurant}
+              ingredientId={selected.ingredient_id}
+              loadPage={loadHistory}
+            />
+          ) : (
+            <p role="status">
+              Movement history requires a signed-in owner or manager of this
+              restaurant. <Link to="/login">Sign in</Link>
+            </p>
+          )}
+          <WasteReport
+            restaurant={restaurant}
+            ingredientId={selected.ingredient_id}
+          />
+        </div>
       )}
     </>
   );
@@ -441,7 +466,41 @@ function LegacyAssessment({ restaurant }: { restaurant: ReportRestaurant }) {
     (signal: AbortSignal) => getLowStock(restaurant.id, signal),
     [restaurant.id],
   );
-  return <Assessment restaurant={restaurant} loader={loader} />;
+  const { account } = useSyncExternalStore(subscribeSession, getSession);
+  const loadHistory = useCallback<HistoryLoader>(
+    async (ingredient, before, signal) => {
+      if (
+        !account ||
+        account !== getSession().account ||
+        account.restaurant.id !== restaurant.id
+      )
+        throw new AccountError(
+          'denied',
+          'Select your verified restaurant to inspect movement history.',
+        );
+      return getHistory(
+        account,
+        accountAccessToken(),
+        ingredient,
+        before,
+        signal,
+      );
+    },
+    [account, restaurant.id],
+  );
+  return (
+    <Assessment
+      restaurant={restaurant}
+      loader={loader}
+      loadHistory={
+        account &&
+        account.restaurant.id === restaurant.id &&
+        account.user.role !== 'staff'
+          ? loadHistory
+          : undefined
+      }
+    />
+  );
 }
 
 function ScopedAssessment({
@@ -463,7 +522,24 @@ function ScopedAssessment({
     },
     [account, accessToken, expiresAt],
   );
-  return <Assessment restaurant={account.restaurant} loader={loader} />;
+  const loadHistory = useCallback<HistoryLoader>(
+    async (ingredient, before, signal) => {
+      if (!Number.isFinite(expiresAt) || Date.now() >= expiresAt)
+        throw new AccountError(
+          'signed-out',
+          'Your sign-in has expired. Please sign in again.',
+        );
+      return getHistory(account, accessToken, ingredient, before, signal);
+    },
+    [account, accessToken, expiresAt],
+  );
+  return (
+    <Assessment
+      restaurant={account.restaurant}
+      loader={loader}
+      loadHistory={loadHistory}
+    />
+  );
 }
 
 function AccountAssessment({ session }: { session: AccountSession }) {

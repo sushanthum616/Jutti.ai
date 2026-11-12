@@ -60,9 +60,12 @@ export function getCurrentUser(accessToken: string, signal?: AbortSignal) {
   );
 }
 
-/** Shared transport for the two explicitly scoped authenticated reads. */
+/** Shared transport for the explicitly scoped authenticated reads. */
 export async function readAccountResource<T>(
-  path: '/auth/me' | `/restaurants/${number}/inventory/low-stock`,
+  path:
+    | '/auth/me'
+    | `/restaurants/${number}/inventory/low-stock`
+    | `/restaurants/${number}/ingredients/${number}/inventory/history?${string}`,
   schema: z.ZodType<T>,
   accessToken: string,
   signal?: AbortSignal,

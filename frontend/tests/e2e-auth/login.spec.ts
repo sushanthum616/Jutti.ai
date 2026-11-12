@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { assessment, history } from '../reportFixtures';
 import { generateKeyPair, exportJWK, SignJWT } from 'jose';
 const issuer = 'https://cognito-idp.us-west-1.amazonaws.com/us-west-1_TestPool';
 const domain = 'https://restropilot-test.auth.us-west-1.amazoncognito.com';
@@ -11,9 +12,9 @@ test.beforeEach(async ({ page }) => {
       : route.abort(),
   );
 });
-for (const outcome of ['success', 'denied', 'reload'] as const) {
+for (const outcome of ['success', 'denied', 'reload', 'history'] as const) {
   const denied = outcome === 'denied';
-  test(`simulated provider callback ${denied ? 'denies membership' : outcome === 'reload' ? 'requires sign-in after reload' : 'renders membership and signs out'}`, async ({
+  test(`simulated provider callback ${denied ? 'denies membership' : outcome === 'reload' ? 'requires sign-in after reload' : outcome === 'history' ? 'paginates authenticated history and clears it on sign-out' : 'renders membership and signs out'}`, async ({
     page,
   }) => {
     const key = await generateKeyPair('RS256');
@@ -120,8 +121,74 @@ for (const outcome of ['success', 'denied', 'reload'] as const) {
         expect(accountReads).toBe(1);
         return;
       }
+      const historyReads: string[] = [];
+      let readsBeforeLogout = 0;
+      if (outcome === 'history') {
+        page.on('request', (request) => {
+          if (
+            request.method() === 'GET' &&
+            request.url().includes('/inventory/history?')
+          ) {
+            expect(request.headers().authorization).toBe(
+              'Bearer fake.access.token',
+            );
+            historyReads.push(request.url());
+          }
+        });
+        await page.route('**/restaurants/7/inventory/low-stock', (r) =>
+          r.fulfill({ json: assessment }),
+        );
+        await page.route('**/ingredients/3/inventory/history?**', (r) =>
+          r.fulfill({
+            json: r.request().url().includes('before_movement_id')
+              ? history
+              : {
+                  ...history,
+                  reconciliation: {
+                    ...history.reconciliation,
+                    movement_count: 52,
+                  },
+                  movements: Array.from({ length: 50 }, (_, i) => ({
+                    ...history.movements[0],
+                    movement_id: 52 - i,
+                    operation_id: 52 - i,
+                  })),
+                  next_before_movement_id: 3,
+                },
+          }),
+        );
+        await page
+          .getByRole('link', { name: 'Open inventory reports' })
+          .click();
+        await page
+          .getByRole('button', { name: 'Inspect ingredient #3' })
+          .click();
+        await page.getByRole('button', { name: 'Older movements' }).click();
+        await expect(
+          page.getByText('Opening count', { exact: true }),
+        ).toBeVisible();
+        await expect(
+          page.getByRole('button', { name: 'Older movements' }),
+        ).toBeDisabled();
+        expect([...new Set(historyReads)]).toEqual([
+          'http://127.0.0.1:8000/api/v1/restaurants/7/ingredients/3/inventory/history?limit=50',
+          'http://127.0.0.1:8000/api/v1/restaurants/7/ingredients/3/inventory/history?limit=50&before_movement_id=3',
+        ]);
+        readsBeforeLogout = historyReads.length;
+        await page.goBack();
+      }
       await page.getByRole('button', { name: 'Sign out', exact: true }).click();
       await expect(page).toHaveURL(/\/logout\?/);
+      if (outcome === 'history') {
+        await page.goto('/inventory/reports');
+        await expect(
+          page.getByRole('link', { name: 'sign in', exact: true }),
+        ).toBeVisible();
+        await expect(
+          page.getByText('Opening count', { exact: true }),
+        ).toHaveCount(0);
+        expect(historyReads).toHaveLength(readsBeforeLogout);
+      }
       await page.goto('/account');
       await expect(
         page.getByText('Please sign in to verify your restaurant membership.', {

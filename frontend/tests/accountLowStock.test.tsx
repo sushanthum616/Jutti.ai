@@ -348,7 +348,10 @@ describe('Account-scoped low-stock consumer', () => {
     const historyCall = fetcher.mock.calls.find(([url]) =>
       url.includes('/history?'),
     );
-    expect(historyCall?.[1]?.headers).not.toHaveProperty('Authorization');
+    expect(historyCall?.[1]?.headers).toHaveProperty(
+      'Authorization',
+      'Bearer ' + token,
+    );
     mounted.rerender(view(null));
     expect(screen.queryByText('Damaged packaging')).not.toBeInTheDocument();
     expect(
@@ -449,6 +452,53 @@ describe('Account-scoped low-stock consumer', () => {
     expect(
       screen.queryByText('Low stock', { exact: true }),
     ).not.toBeInTheDocument();
+  });
+
+  it('reads each history page with the manager credential and drops pagination on sign-out', async () => {
+    const urls: string[] = [];
+    const fetcher = vi.fn(async (url: string, options?: RequestInit) => {
+      if (!url.includes('/history?')) return response(url);
+      urls.push(url);
+      expect(options?.headers).toHaveProperty(
+        'Authorization',
+        'Bearer ' + token,
+      );
+      if (urls.length === 1)
+        return json({
+          ...history,
+          reconciliation: { ...history.reconciliation, movement_count: 52 },
+          movements: Array.from({ length: 50 }, (_, i) => ({
+            ...history.movements[0],
+            movement_id: 52 - i,
+            operation_id: 52 - i,
+          })),
+          next_before_movement_id: 3,
+        });
+      return json(history);
+    });
+    vi.stubGlobal('fetch', fetcher);
+    const mounted = render(view(session()));
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole('button', { name: 'Inspect ingredient #3' }),
+    );
+    const older = await screen.findByRole('button', {
+      name: 'Older movements',
+    });
+    await waitFor(() => expect(older).toBeEnabled());
+    await user.click(older);
+    await screen.findByText('Damaged packaging');
+    expect(urls).toEqual([
+      base + '/restaurants/7/ingredients/3/inventory/history?limit=50',
+      base +
+        '/restaurants/7/ingredients/3/inventory/history?limit=50&before_movement_id=3',
+    ]);
+    mounted.rerender(view(null));
+    expect(screen.queryByText('Damaged packaging')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Older movements' }),
+    ).not.toBeInTheDocument();
+    expect(urls).toHaveLength(2);
   });
 
   it('aborts pending history when the account signs out', async () => {
