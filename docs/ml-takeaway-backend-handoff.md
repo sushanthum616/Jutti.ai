@@ -11,14 +11,21 @@ The model predicts **recorded order quantities on observed days**. It does not
 establish completed sales, full daily demand, current forecasts or ingredient
 requirements. This is an offline research handoff, not a production deployment.
 
-## October 10 coordination checkpoint
+## Coordination checkpoint (updated November 12, 2026)
 
 The existing delivery links and model hashes were supplied in
 [issue #78](https://github.com/sushanthum616/RestroPilot/issues/78#issuecomment-6099943128).
-Sushant's preceding comment requests a hold on new dataset inspection, mapping,
-import, replacement and retraining until explicit approval. The commands below
-are reproduction references, not an instruction to resume that work. The former
-synthetic bundle and numeric-ID endpoint proposal are superseded.
+Sushant's preceding comment requested a hold on new dataset inspection, mapping,
+import, replacement and retraining until explicit approval. Issue #78 is now
+closed; [successor issue #139](https://github.com/sushanthum616/RestroPilot/issues/139)
+is open without a backend response. The document-only approval and merge of
+[PR #122](https://github.com/sushanthum616/RestroPilot/pull/122) did not approve a
+final HTTP contract, backend implementation, data access or artifact transfer.
+The hold remains in effect. The commands below are reproduction references, not
+an instruction to resume that work. The former synthetic bundle and numeric-ID
+endpoint proposal are superseded. A prospective restaurant pilot has separate
+[Toast readiness gates](ml-toast-pilot-readiness.md), including unconfirmed owner
+permission and API access.
 
 Current ML-side completion: cleaning, historical experiment, offline inference,
 active-model registry, local frontend export and delivery documentation. Backend
@@ -26,6 +33,9 @@ integration and independent API verification are still pending. A fresh software
 check on October 10 passed all 69 ML tests, Ruff lint and formatting (26 files).
 These tests use small invented temporary fixtures; this was not a new run against
 the supplied dataset or a retraining of the project model.
+On November 12, the same focused software checks passed: 69 ML tests, Ruff lint,
+Ruff formatting for 26 files and `pip check`. No source dataset or model output
+was inspected, and forecasting accuracy was not re-evaluated.
 
 ## Scope and evidence
 

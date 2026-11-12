@@ -22,13 +22,21 @@ local ML workflow.
 
 ## Current coordination status
 
-The existing delivery is complete. As of October 10, new dataset inspection,
-mapping, import, replacement and retraining await the backend owner's explicit
-approval in [issue #78](https://github.com/sushanthum616/RestroPilot/issues/78).
+The existing offline ML delivery is complete. As of November 12, 2026,
+[issue #78](https://github.com/sushanthum616/RestroPilot/issues/78) is closed and
+[successor issue #139](https://github.com/sushanthum616/RestroPilot/issues/139)
+remains open without a backend response. The document-only approval and merge of
+[PR #122](https://github.com/sushanthum616/RestroPilot/pull/122) did not approve a
+final HTTP contract, API implementation, data access or artifact transfer. New
+dataset inspection, mapping, import, replacement and retraining remain on hold
+pending explicit scoped approval.
 The commands below document reproducibility; do not rerun the project data stages
 as part of routine status checks. Software tests use temporary invented fixtures.
 See the [backend handoff acceptance checklist](../docs/ml-takeaway-backend-handoff.md#integration-acceptance-checklist-pending-approval-and-implementation)
 for the inputs and verification required after approval.
+For a prospective restaurant pilot, see the
+[Toast readiness plan](../docs/ml-toast-pilot-readiness.md); restaurant owner
+permission, API access and location scope are unconfirmed.
 
 ## Prepare and train from the supplied files
 
@@ -99,6 +107,7 @@ project's research model, not a production deployment or an inventory instructio
 - [Cleaning and dataset specification](../docs/ml-takeaway-dataset.md)
 - [Experiment and results](../docs/ml-takeaway-experiment.md)
 - [Backend handoff](../docs/ml-takeaway-backend-handoff.md)
+- [Toast pilot readiness](../docs/ml-toast-pilot-readiness.md)
 - [Synthetic retirement and migration](../docs/ml-takeaway-migration.md)
 
 ## Checks

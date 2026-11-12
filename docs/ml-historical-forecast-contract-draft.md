@@ -338,7 +338,8 @@ planning. Broader frontend/agent adoption remains separately scoped.
   files**. These checks used temporary fixtures; they do not establish new
   forecasting accuracy or serving parity.
 - [Passing ML CI on the draft base](https://github.com/sushanthum616/RestroPilot/actions/runs/39055049533):
-  earlier runtime evidence, not CI for this uncommitted contract revision.
+  historical software evidence for the draft base. It does not establish HTTP
+  implementation or serving parity.
 - [Merged integration checklist, PR #107](https://github.com/sushanthum616/RestroPilot/pull/107).
 - [ML handoff at the referenced main revision](https://github.com/sushanthum616/RestroPilot/blob/ce96e4c6af1622753dc51acb35b2b5e7e3fb0e00/docs/ml-takeaway-backend-handoff.md).
 
