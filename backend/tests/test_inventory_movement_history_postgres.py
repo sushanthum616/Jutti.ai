@@ -43,7 +43,8 @@ def http(opening_db, monkeypatch, signing_keys):
     factory = sessionmaker(bind=db["engine"])
     monkeypatch.setattr(database, "SessionLocal", factory)
     runtime, headers = history_auth(db, signing_keys[0])
-    app = create_app(CorsSettings(_env_file=None, cors_allowed_origins=[ORIGIN]),
+    app = create_app(CorsSettings(_env_file=None, cors_allowed_origins=[ORIGIN],
+                                  cors_movement_history_enabled=True),
                      auth_runtime=runtime, auth_session_factory=factory)
     with TestClient(app, headers=headers) as client:
         yield SimpleNamespace(db=db, factory=factory, client=client)
@@ -136,6 +137,53 @@ def test_real_http_pages_and_full_summary_and_exhaustion(http):
     exhausted = request(http, params={"before_movement_id": opening.movement_id}).json()
     assert exhausted["movements"] == [] and exhausted["next_before_movement_id"] is None
     assert exhausted["reconciliation"] == first["reconciliation"]
+
+
+
+def test_browser_page_size_with_synthetic_rice_ledger(http):
+    opening = open_balance(http.db)
+    for _ in range(50):
+        receipt(http.db, Decimal("2.1250"))
+
+    preflight = http.client.options(path(http), headers={
+        "Origin": ORIGIN, "Access-Control-Request-Method": "GET",
+        "Access-Control-Request-Headers": "Authorization",
+    })
+    assert preflight.status_code == 200
+    assert preflight.headers["access-control-allow-origin"] == ORIGIN
+    assert "authorization" in preflight.headers["access-control-allow-headers"].lower()
+
+    first_response = request(http, params={"limit": 50})
+    assert first_response.status_code == 200
+    first = first_response.json()
+    assert first["name"] == "Rice" and first["unit"] == "grams"
+    assert first["limit"] == 50 and len(first["movements"]) == 50
+    ids = [row["movement_id"] for row in first["movements"]]
+    assert ids == sorted(set(ids), reverse=True)
+    assert all(row["kind"] == "receipt" and row["quantity_delta"] == "2.1250"
+               for row in first["movements"])
+    cursor = first["next_before_movement_id"]
+    assert cursor == ids[-1] and opening.movement_id < cursor
+    summary = first["reconciliation"]
+    assert summary["status"] == "reconciled" and summary["movement_count"] == 51
+    assert summary["quantity_on_hand"] == summary["ledger_quantity"] == "5106.2500"
+    assert summary["difference"] == "0.0000"
+
+    second_response = request(http, params={"limit": 50, "before_movement_id": cursor})
+    assert second_response.status_code == 200
+    second = second_response.json()
+    assert second["limit"] == 50 and second["reconciliation"] == summary
+    assert len(second["movements"]) == 1 and second["next_before_movement_id"] is None
+    row = second["movements"][0]
+    assert (row["movement_id"], row["kind"], row["quantity_delta"]) == (
+        opening.movement_id, "opening", "5000.0000",
+    )
+
+    signed_out = http.client.build_request("GET", path(http), params={"limit": 50},
+                                           headers={"Origin": ORIGIN})
+    del signed_out.headers["Authorization"]
+    denied = http.client.send(signed_out)
+    assert denied.status_code == 401 and denied.headers["www-authenticate"] == "Bearer"
 
 
 def test_discrepancy_is_200_without_repair(http):

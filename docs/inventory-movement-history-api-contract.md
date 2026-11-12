@@ -203,3 +203,23 @@ its bearer-token update with Samir before merging the route change. In account
 mode, use the restaurant from `/auth/me`, preserve the existing ingredient ID
 and cursor, and clear pending requests and displayed history when the session
 ends or changes. Use the same account access handling as the low-stock view.
+
+### Two-page acceptance fixture
+
+The PostgreSQL test `test_browser_page_size_with_synthetic_rice_ledger` uses
+the existing demo seed and a synthetic manager in a disposable database. Open
+Rice at `5000.0000` grams and add 50 receipts of `2.1250` grams each. This gives
+51 movements and a saved and ledger balance of `5106.2500` grams, with a
+reconciled difference of `0.0000`.
+
+| Request | Expected result |
+| --- | --- |
+| First page with `limit=50` | 50 receipts in descending movement ID order. The cursor is the last returned movement ID. |
+| Next page with `limit=50` and `before_movement_id` set to that cursor | The opening movement at `5000.0000` grams, the same full-ledger summary and a null next cursor. |
+| History request without an access token | `401` and a Bearer challenge. |
+
+Use the returned cursor instead of assuming fixture IDs. The automated check
+covers the real API and PostgreSQL with a signed synthetic test credential.
+For browser acceptance, run the integrated adapter against an isolated ledger
+with the same seed facts, open **Inspect ingredient**, and confirm both pages
+match the API. After sign-out, confirm history clears and cannot load again.
