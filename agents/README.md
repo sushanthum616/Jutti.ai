@@ -11,6 +11,7 @@ fetch facts from the backend API; the answer uses only what the tools return.
 | `get_sales_for_dates(first_day, last_day)` | Specific calendar dates (`YYYY-MM-DD`, both days included) | same |
 | `get_stock_levels(ingredient=None)` | Stock on hand, for one ingredient (forgiving match: "tomatoes" finds "Tomato") or all | `GET /api/v1/restaurants/{id}/ingredients` + `GET .../inventory` ([ingredients](../docs/ingredient-api-contract.md), [inventory](../docs/inventory-api-contract.md)) |
 | `get_ingredient_waste(ingredient, first_day, last_day)` | Recorded waste for one ingredient on specific dates (gross, before corrections) | `GET .../ingredients` to resolve the ID, then `GET /api/v1/restaurants/{id}/ingredients/{ingredient_id}/inventory/waste` ([contract](../docs/inventory-waste-report-api-contract.md), [handoff](../docs/inventory-audit-handoff.md)) |
+| `search_restaurant_docs(query)` | Restaurant rules and procedures: overtime, breaks, opening/closing, food safety, cash, stock receiving | None: local policy documents in `agents/knowledge/` (see [Policy search (RAG)](#policy-search-rag)) |
 
 The sales tools return completed-order count and sales revenue. The stock tool
 joins saved balances with ingredient names and units; ingredients with no saved
@@ -122,6 +123,45 @@ frontend's Assistant page expects (`frontend/src/types/contracts.ts`,
 - **Not deployment-ready yet:** no authentication (run it on `127.0.0.1`
   only), no per-client rate limiting, and FastAPI's `/docs` is enabled for
   local testing.
+
+## Policy search (RAG)
+
+`search_restaurant_docs` answers "how do we do things here" questions from the
+restaurant's own documents instead of the model's general knowledge.
+
+- **Documents**: `agents/knowledge/*.md`. These are **sample policies** written
+  for development, labeled as such; replace them with the restaurant's real
+  documents. Each `##` heading is one searchable section (`agents/rag/loader.py`);
+  a malformed document fails loudly at load time.
+- **Retrieval**: keyword search with BM25 ranking (`agents/rag/keyword_index.py`),
+  no downloads or external services. The score is the share of the question's
+  (IDF-weighted) words a section covers, from 0 to 1; sections below
+  `KEYWORD_MIN_SCORE` (0.3) are not quoted. The tool asks for the top 3.
+- **Not covered is an answer**: when no section passes the cutoff, the tool says
+  no policy covers the question, so the model has nothing to invent from.
+- **Citations are added in code**: after the model answers, `cite_policy_sources()`
+  in `manager_graph.py` appends `Sources: <document> › <section>` from the
+  passages the tool actually returned. The model can neither invent a citation
+  nor drop one.
+- **Swappable index**: the tool depends only on the `PolicyIndex` interface
+  (`agents/rag/index.py`), so a vector index (embeddings + a vector store) can
+  replace or join keyword search without changing the tool. Compare any
+  replacement with the retrieval evaluation below before switching.
+- Known limit of keyword search: synonyms ("cooler" vs "fridge temperature")
+  are missed. That is the main reason to try embeddings.
+
+### Retrieval evaluation
+
+```sh
+python -m agents.evals.retrieval_eval
+```
+
+Labeled questions with the section that should answer them, plus off-topic
+questions that should return nothing. Reports hit@1, hit@3, how many answerable
+questions keep their section at the cutoff, and how many off-topic questions
+come back empty. Needs neither Ollama nor the backend. Baseline:
+`agents/evals/results/2026-10-30-keyword-bm25-retrieval.json`
+(hit@1 14/18, hit@3 18/18, kept at cutoff 17/18, off-topic empty 5/6).
 
 ## Tests
 
