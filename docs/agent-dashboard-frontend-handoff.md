@@ -3,6 +3,14 @@
 Date: October 7, 2026. Branch: `feature/agent-dashboard-evidence`.
 Base: `main` at `3a6909a`, after pulling the merged dashboard theme work.
 
+## Current verification status, November 12
+
+Ronish completed the real dashboard and Assistant check for synthetic restaurant 1. For January 15, 2026, the dashboard and agent agreed on one completed order and USD 27.00. [Paired sales results](https://github.com/sushanthum616/RestroPilot/pull/88#issuecomment-6158120378)
+
+On October 31, the Rice evidence card opened `/inventory/live`, kept restaurant 1 selected, and displayed 5000.00 grams for the backend quantity of 5000.0000 grams. This supersedes the pending single-restaurant checks in the historical notes below. [Live stock navigation result](https://github.com/sushanthum616/RestroPilot/pull/112#issuecomment-6546986509)
+
+The agent still uses its server-configured restaurant. Verifying a signed-in manager’s authorized scope across restaurants requires the agent and backend access contract. [Coordination request](https://github.com/sushanthum616/RestroPilot/pull/88#issuecomment-6839509364)
+
 ## October 31 — stock evidence frontend dependency for PR #112
 
 Branch: `fix/frontend-stock-evidence-link`, based on main `3521507`.

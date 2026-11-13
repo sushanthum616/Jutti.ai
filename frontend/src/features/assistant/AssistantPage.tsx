@@ -13,6 +13,7 @@ import {
   Send,
   Sparkles,
   TrendingUp,
+  UtensilsCrossed,
   Wallet,
 } from 'lucide-react';
 import { askAssistant, decide } from './api';
@@ -273,8 +274,23 @@ export default function AssistantPage() {
             {!history.length && !busy && (
               <div className="assistant-welcome">
                 <div className="chat-introduction">
-                  <span className="welcome-spark" aria-hidden="true">
-                    <Sparkles size={30} />
+                  <div className="assistant-emblem" aria-hidden="true">
+                    <span className="emblem-orbit" />
+                    <span className="emblem-core">
+                      <UtensilsCrossed size={32} />
+                    </span>
+                    <span className="emblem-satellite emblem-sales">
+                      <TrendingUp size={16} /> Sales
+                    </span>
+                    <span className="emblem-satellite emblem-stock">
+                      <Package size={16} /> Stock
+                    </span>
+                    <span className="emblem-spark">
+                      <Sparkles size={16} />
+                    </span>
+                  </div>
+                  <span className="chat-welcome-eyebrow">
+                    YOUR RESTAURANT. IN FOCUS.
                   </span>
                   <h2>What would you like to check?</h2>
                   <p>
@@ -394,13 +410,22 @@ export default function AssistantPage() {
                     <details className="tool-activity">
                       <summary>
                         <Clock3 size={13} />
-                        View {isDemo ? 'sample ' : ''}tool activity
+                        View evidence sources
                       </summary>
-                      {entry.response.evidence.map((e) => (
-                        <div key={`${e.tool}-${e.label}`}>
+                      {!entry.response.evidence.length && (
+                        <p>
+                          No evidence sources were returned with this answer.
+                        </p>
+                      )}
+                      {Array.from(
+                        new Set(
+                          entry.response.evidence.map((item) => item.tool),
+                        ),
+                      ).map((tool) => (
+                        <div key={tool}>
                           <CheckCircle2 size={13} />
-                          <code>{e.tool}</code>
-                          <span>{isDemo ? 'Fixture' : 'Completed'}</span>
+                          <code>{tool}</code>
+                          <span>{isDemo ? 'Fixture' : 'Cited source'}</span>
                         </div>
                       ))}
                       <p>
