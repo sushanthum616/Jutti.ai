@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
@@ -14,6 +14,10 @@ import {
 } from '../src/features/inventory/reportApi';
 import { restaurants, json } from './liveFixtures';
 import { assessment, history, waste } from './reportFixtures';
+const manager = {
+  user: { id: 4, role: 'manager' as const, name: 'Test manager' },
+  restaurant: { id: 7, name: 'Kitchen', currency: 'USD', timezone: 'UTC' },
+};
 const period = { start_date: '2026-01-14', end_date: '2026-01-15' };
 function reply(url: string) {
   if (url.endsWith('/restaurants')) return json(restaurants);
@@ -38,7 +42,9 @@ describe('Inventory reporting contracts', () => {
     const fetcher = vi.fn((url: string) => Promise.resolve(reply(url)));
     vi.stubGlobal('fetch', fetcher);
     expect(await getLowStock(7)).toEqual(assessment);
-    expect(await getHistory(7, 3, null)).toEqual(history);
+    expect(
+      await getHistory(manager, 'synthetic.access.token', 3, null),
+    ).toEqual(history);
     expect(await getWaste(7, 3, period)).toEqual(waste);
     expect(fetcher.mock.calls.map((call) => call[0])).toEqual(
       expect.arrayContaining([
@@ -76,7 +82,9 @@ describe('Inventory reporting contracts', () => {
       'fetch',
       vi.fn(() => Promise.resolve(json({ ...history, ingredient_id: 8 }))),
     );
-    await expect(getHistory(7, 3, null)).rejects.toThrow('data format');
+    await expect(
+      getHistory(manager, 'synthetic.access.token', 3, null),
+    ).rejects.toThrow('verify the stock report');
     vi.stubGlobal(
       'fetch',
       vi.fn(() =>
@@ -91,17 +99,23 @@ describe('Inventory reporting contracts', () => {
         ),
       ),
     );
-    await expect(getHistory(7, 3, null)).rejects.toThrow('data format');
+    await expect(
+      getHistory(manager, 'synthetic.access.token', 3, null),
+    ).rejects.toThrow('verify the stock report');
     vi.stubGlobal(
       'fetch',
       vi.fn(() => Promise.resolve(json(history))),
     );
-    await expect(getHistory(7, 3, 2)).rejects.toThrow('data format');
+    await expect(
+      getHistory(manager, 'synthetic.access.token', 3, 2),
+    ).rejects.toThrow('verify the stock report');
   });
   it('validates query input before network calls', async () => {
     const fetcher = vi.fn();
     vi.stubGlobal('fetch', fetcher);
-    expect(() => getHistory(7, 0, null)).toThrow();
+    expect(() =>
+      getHistory(manager, 'synthetic.access.token', 0, null),
+    ).toThrow();
     expect(() =>
       getWaste(7, 3, { ...period, end_date: '2025-01-01' }),
     ).toThrow();
@@ -125,8 +139,10 @@ describe('Inventory reports screen', () => {
     await user.click(
       screen.getByRole('button', { name: 'Inspect ingredient #3' }),
     );
-    await screen.findByText('Damaged packaging');
-    expect(screen.getByText('-0.50 grams')).toBeInTheDocument();
+    await screen.findByText(/Movement history requires a signed-in owner/);
+    expect(fetcher.mock.calls.some(([url]) => url.includes('/history?'))).toBe(
+      false,
+    );
     await user.type(
       screen.getByLabelText('Waste start date'),
       period.start_date,
@@ -161,33 +177,6 @@ describe('Inventory reports screen', () => {
     fail = false;
     await user.click(within(alert).getByRole('button', { name: 'Try again' }));
     await screen.findByText('Low stock');
-  });
-  it('aborts history and ignores late details when restaurant changes', async () => {
-    let resolve!: (response: Response) => void;
-    let signal: AbortSignal | null | undefined;
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((url: string, options: RequestInit) => {
-        if (url.includes('history?')) {
-          signal = options.signal;
-          return new Promise<Response>((r) => {
-            resolve = r;
-          });
-        }
-        return Promise.resolve(reply(url));
-      }),
-    );
-    mount();
-    const user = userEvent.setup();
-    await user.selectOptions(await screen.findByRole('combobox'), '7');
-    await user.click(
-      await screen.findByRole('button', { name: 'Inspect ingredient #3' }),
-    );
-    await user.selectOptions(screen.getByRole('combobox'), '12');
-    await screen.findByText('No ingredients recorded');
-    expect(signal?.aborted).toBe(true);
-    await act(async () => resolve(json(history)));
-    expect(screen.queryByText('Damaged packaging')).not.toBeInTheDocument();
   });
 });
 
@@ -226,8 +215,13 @@ describe('Report semantic consistency', () => {
       .mockResolvedValueOnce(json(page))
       .mockResolvedValueOnce(json(history));
     vi.stubGlobal('fetch', fetcher);
-    expect((await getHistory(7, 3, null)).next_before_movement_id).toBe(3);
-    expect((await getHistory(7, 3, 3)).movements).toHaveLength(2);
+    expect(
+      (await getHistory(manager, 'synthetic.access.token', 3, null))
+        .next_before_movement_id,
+    ).toBe(3);
+    expect(
+      (await getHistory(manager, 'synthetic.access.token', 3, 3)).movements,
+    ).toHaveLength(2);
     expect(fetcher.mock.calls[1][0]).toContain('before_movement_id=3');
   });
   it('accepts historical reversal order references without exposing a write capability', () => {

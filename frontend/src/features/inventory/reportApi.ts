@@ -244,17 +244,23 @@ export async function getAccountLowStock(
   );
 }
 export function getHistory(
-  restaurantId: number,
+  account: CurrentUser,
+  accessToken: string,
   ingredientId: number,
   before: number | null,
   signal?: AbortSignal,
 ) {
-  const scope = id.parse(restaurantId),
+  if (account.user.role === 'staff')
+    throw new AccountError(
+      'denied',
+      'Movement history requires owner or manager access.',
+    );
+  const scope = id.parse(account.restaurant.id),
     ingredient = id.parse(ingredientId);
   const query = new URLSearchParams({ limit: '50' });
   if (before !== null)
     query.set('before_movement_id', String(id.parse(before)));
-  return request(
+  return readAccountResource(
     `/restaurants/${scope}/ingredients/${ingredient}/inventory/history?${query}`,
     historySchema.refine(
       (row) =>
@@ -264,7 +270,8 @@ export function getHistory(
         (before === null ||
           row.movements.every((item) => item.movement_id < before)),
     ),
-    { signal },
+    accessToken,
+    signal,
   );
 }
 export function getWaste(

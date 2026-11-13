@@ -21,6 +21,12 @@ export default function AccountPage() {
             Membership verified by the backend. Other operational pages still
             have separate authorization boundaries.
           </p>
+          {import.meta.env.VITE_AUTHENTICATED_LOW_STOCK === 'true' &&
+            account.user.role !== 'staff' && (
+              <p>
+                <Link to="/inventory/reports">Open inventory reports</Link>
+              </p>
+            )}
           <button className="button" onClick={signOut}>
             Sign out
           </button>
