@@ -7,7 +7,7 @@ from app.api.ingredient_consumption import router as ingredient_consumption_rout
 from app.api.ingredients import router as ingredients_router
 from app.api.inventory import router as inventory_router
 from app.api.inventory_low_stock import create_inventory_low_stock_router
-from app.api.inventory_movement_history import router as inventory_movement_history_router
+from app.api.inventory_movement_history import create_inventory_movement_history_router
 from app.api.inventory_shortage import router as inventory_shortage_router
 from app.api.inventory_waste_report import router as inventory_waste_report_router
 from app.api.menu_items import router as menu_items_router
@@ -30,6 +30,7 @@ def create_app(cors_settings: CorsSettings | None = None, *,
         allow_origins=[str(origin).rstrip("/") for origin in settings.cors_allowed_origins],
         auth_context_enabled=settings.cors_auth_context_enabled,
         low_stock_enabled=settings.cors_low_stock_enabled,
+        movement_history_enabled=settings.cors_movement_history_enabled,
     )
     application.include_router(restaurants_router)
     application.include_router(create_auth_router(
@@ -37,7 +38,8 @@ def create_app(cors_settings: CorsSettings | None = None, *,
     application.include_router(inventory_router)
     application.include_router(create_inventory_low_stock_router(
         auth_runtime=auth_runtime, auth_session_factory=auth_session_factory))
-    application.include_router(inventory_movement_history_router)
+    application.include_router(create_inventory_movement_history_router(
+        auth_runtime=auth_runtime, auth_session_factory=auth_session_factory))
     application.include_router(inventory_shortage_router)
     application.include_router(inventory_waste_report_router)
     application.include_router(ingredients_router)

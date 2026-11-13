@@ -5,13 +5,16 @@ from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import delete, event, select, text, update
+from sqlalchemy import delete, event, insert, select, text, update
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.core.cognito_token_verifier import VerifiedCognitoIdentity
 from app.core.config import CorsSettings
 from app.main import create_app
-from app.models import Ingredient, Inventory, InventoryMovement, InventoryOperation
+from app.models import Ingredient, Inventory, InventoryMovement, InventoryOperation, UserIdentityLink
 from app.services import inventory_movement_history as service
+from test_current_user_api_postgres import SyntheticRuntime, signed_access, signing_keys
+from test_current_user_postgres import ISSUER
 from test_inventory_reconciliation_postgres import opening_db, open_balance, receipt, snapshot
 
 ORIGIN = "http://127.0.0.1:5173"
@@ -24,14 +27,26 @@ def sequences(engine):
         return {name: tuple(c.execute(text(f'SELECT last_value,is_called FROM public.{quote(name)}')).one()) for name in names}
 
 
+def history_auth(db, signing_key):
+    identity = VerifiedCognitoIdentity(ISSUER, "synthetic-history-manager")
+    with db["engine"].begin() as connection:
+        connection.execute(insert(UserIdentityLink).values(
+            user_id=db["actor"], issuer=identity.issuer, subject=identity.subject, state="active"))
+    return (SyntheticRuntime(ISSUER, signing_key, []),
+            {"Authorization": "Bearer " + signed_access(signing_key, identity)})
+
+
 @pytest.fixture
-def http(opening_db, monkeypatch):
+def http(opening_db, monkeypatch, signing_keys):
     from app.core import database
     db = opening_db
     factory = sessionmaker(bind=db["engine"])
     monkeypatch.setattr(database, "SessionLocal", factory)
-    app = create_app(CorsSettings(_env_file=None, cors_allowed_origins=[ORIGIN]))
-    with TestClient(app) as client:
+    runtime, headers = history_auth(db, signing_keys[0])
+    app = create_app(CorsSettings(_env_file=None, cors_allowed_origins=[ORIGIN],
+                                  cors_movement_history_enabled=True),
+                     auth_runtime=runtime, auth_session_factory=factory)
+    with TestClient(app, headers=headers) as client:
         yield SimpleNamespace(db=db, factory=factory, client=client)
 
 
@@ -124,6 +139,53 @@ def test_real_http_pages_and_full_summary_and_exhaustion(http):
     assert exhausted["reconciliation"] == first["reconciliation"]
 
 
+
+def test_browser_page_size_with_synthetic_rice_ledger(http):
+    opening = open_balance(http.db)
+    for _ in range(50):
+        receipt(http.db, Decimal("2.1250"))
+
+    preflight = http.client.options(path(http), headers={
+        "Origin": ORIGIN, "Access-Control-Request-Method": "GET",
+        "Access-Control-Request-Headers": "Authorization",
+    })
+    assert preflight.status_code == 200
+    assert preflight.headers["access-control-allow-origin"] == ORIGIN
+    assert "authorization" in preflight.headers["access-control-allow-headers"].lower()
+
+    first_response = request(http, params={"limit": 50})
+    assert first_response.status_code == 200
+    first = first_response.json()
+    assert first["name"] == "Rice" and first["unit"] == "grams"
+    assert first["limit"] == 50 and len(first["movements"]) == 50
+    ids = [row["movement_id"] for row in first["movements"]]
+    assert ids == sorted(set(ids), reverse=True)
+    assert all(row["kind"] == "receipt" and row["quantity_delta"] == "2.1250"
+               for row in first["movements"])
+    cursor = first["next_before_movement_id"]
+    assert cursor == ids[-1] and opening.movement_id < cursor
+    summary = first["reconciliation"]
+    assert summary["status"] == "reconciled" and summary["movement_count"] == 51
+    assert summary["quantity_on_hand"] == summary["ledger_quantity"] == "5106.2500"
+    assert summary["difference"] == "0.0000"
+
+    second_response = request(http, params={"limit": 50, "before_movement_id": cursor})
+    assert second_response.status_code == 200
+    second = second_response.json()
+    assert second["limit"] == 50 and second["reconciliation"] == summary
+    assert len(second["movements"]) == 1 and second["next_before_movement_id"] is None
+    row = second["movements"][0]
+    assert (row["movement_id"], row["kind"], row["quantity_delta"]) == (
+        opening.movement_id, "opening", "5000.0000",
+    )
+
+    signed_out = http.client.build_request("GET", path(http), params={"limit": 50},
+                                           headers={"Origin": ORIGIN})
+    del signed_out.headers["Authorization"]
+    denied = http.client.send(signed_out)
+    assert denied.status_code == 401 and denied.headers["www-authenticate"] == "Bearer"
+
+
 def test_discrepancy_is_200_without_repair(http):
     open_balance(http.db)
     with http.db["engine"].begin() as c:
@@ -137,18 +199,21 @@ def test_discrepancy_is_200_without_repair(http):
 def test_scoped_missing_is_generic_404(http, which):
     response = request(http, url=path(http, restaurant_id=2147483647 if which in {"restaurant", "both"} else None,
                                     ingredient_id=2147483647 if which in {"ingredient", "both"} else None))
-    assert response.status_code == 404 and response.json() == {"detail": "Ingredient not found."}
+    if which == "ingredient":
+        assert response.status_code == 404 and response.json() == {"detail": "Ingredient not found."}
+    else:
+        assert response.status_code == 403 and response.json() == {"detail": "Access denied."}
 
 
 @pytest.mark.parametrize("params", [{"limit":0}, {"before_movement_id":0}, {"start_date":"x"}, [("limit",1),("limit",1)]])
-def test_bad_query_performs_no_sql(http, params):
+def test_bad_query_performs_only_context_sql(http, params):
     calls = []
     def capture(*args):
         calls.append(args[2])
     event.listen(http.db["engine"], "before_cursor_execute", capture)
     try:
         response = http.client.get(path(http), params=params)
-        assert response.status_code == 422 and calls == []
+        assert response.status_code == 422 and len(calls) == 1 and "user_identity_links" in calls[0]
     finally:
         event.remove(http.db["engine"], "before_cursor_execute", capture)
 

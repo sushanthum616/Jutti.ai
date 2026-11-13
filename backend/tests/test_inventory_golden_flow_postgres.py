@@ -23,6 +23,7 @@ from app.schemas.inventory_waste import InventoryWasteRequest
 from app.services.inventory_reversal import record_inventory_reversal
 from app.services.inventory_waste import record_inventory_waste
 from test_inventory_low_stock_postgres import guarded_url, verify_peer
+from test_inventory_movement_history_postgres import history_auth, signing_keys
 from test_order_completion_postgres import (
     db, initialize, complete, request as completion_request, snapshot, stocks,
 )
@@ -64,12 +65,14 @@ def golden_db(scratch_guard, request):
 
 
 @pytest.fixture
-def http(golden_db, monkeypatch):
+def http(golden_db, monkeypatch, signing_keys):
     from app.core import database
     factory = sessionmaker(bind=golden_db["engine"], autoflush=False)
     monkeypatch.setattr(database, "SessionLocal", factory)
-    app = create_app(CorsSettings(_env_file=None, cors_allowed_origins=[ORIGIN]))
-    with TestClient(app) as client:
+    runtime, headers = history_auth(golden_db, signing_keys[0])
+    app = create_app(CorsSettings(_env_file=None, cors_allowed_origins=[ORIGIN]),
+                     auth_runtime=runtime, auth_session_factory=factory)
+    with TestClient(app, headers=headers) as client:
         yield SimpleNamespace(db=golden_db, factory=factory, client=client)
 
 
