@@ -14,6 +14,7 @@ from agents.evals.routing_eval import (
     STOCK,
     STOCK_OR_NO_TOOL,
     STOCK_TOOL,
+    DOCS,
     WASTE,
     WASTE_TOOL,
     Case,
@@ -52,7 +53,7 @@ def calls(*tool_calls: dict, text: str = "") -> Reply:
 
 
 def test_eval_knows_the_agents_real_tools():
-    assert SALES | STOCK | WASTE == {tool.name for tool in TOOLS}
+    assert SALES | STOCK | WASTE | DOCS == {tool.name for tool in TOOLS}
 
 
 # --- routing and dates -------------------------------------------------------

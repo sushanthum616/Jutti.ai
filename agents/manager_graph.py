@@ -5,15 +5,19 @@ from datetime import datetime
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
 from langgraph.graph import END, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
+from pydantic import ValidationError
 
 from .llm.provider import get_chat_model
+from .schemas.docs import PolicySearch
 from .state import ManagerState
+from .tools.docs_tools import search_restaurant_docs
 from .tools.inventory_tools import get_stock_levels
 from .tools.periods import restaurant_today
 from .tools.sales_tools import get_sales_for_dates, get_sales_for_period
 from .tools.waste_tools import get_ingredient_waste
 
-TOOLS = [get_sales_for_period, get_sales_for_dates, get_stock_levels, get_ingredient_waste]
+TOOLS = [get_sales_for_period, get_sales_for_dates, get_stock_levels, get_ingredient_waste, search_restaurant_docs]
+DOCS_TOOL = search_restaurant_docs.name
 
 # Small local models occasionally return an empty message (no text, no tool
 # call), especially deep into a multi-turn conversation. Never show that as
@@ -154,6 +158,39 @@ def refuse_code_reply(response: AIMessage) -> str | None:
     return OUT_OF_SCOPE_CODE_REPLY if CODE_FENCE.search(response.content) else None
 
 
+def _this_turn(history: list[BaseMessage]) -> list[BaseMessage]:
+    """Messages after the user's latest question."""
+    for position in range(len(history) - 1, -1, -1):
+        if isinstance(history[position], HumanMessage):
+            return history[position + 1:]
+    return history
+
+
+def _policy_citations(message: ToolMessage) -> list[str]:
+    try:
+        result = PolicySearch.model_validate_json(message.content)
+    except (ValidationError, ValueError, TypeError):
+        return []
+    return [passage.citation for passage in result.passages]
+
+
+def cite_policy_sources(response: AIMessage, history: list[BaseMessage]) -> str | None:
+    """The answer with a "Sources:" line when this turn retrieved policy passages, else None.
+
+    Appended in code from the tool's results, like evidence cards: the model
+    can neither invent a citation nor leave one out.
+    """
+    if response.tool_calls or not isinstance(response.content, str):
+        return None
+    citations: list[str] = []
+    for message in _this_turn(history):
+        if isinstance(message, ToolMessage) and message.name == DOCS_TOOL:
+            citations += [c for c in _policy_citations(message) if c not in citations]
+    if not citations:
+        return None
+    return f"{response.content.rstrip()}\n\nSources: {'; '.join(citations)}"
+
+
 def build_manager_graph():
     llm = get_chat_model().bind_tools(TOOLS)
 
@@ -172,6 +209,9 @@ def build_manager_graph():
         )
         if replacement:
             response.content = replacement
+        cited = cite_policy_sources(response, state["messages"])
+        if cited:
+            response.content = cited
         return {"messages": [response]}
 
     graph = StateGraph(ManagerState)

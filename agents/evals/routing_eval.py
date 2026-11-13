@@ -31,10 +31,12 @@ PERIOD_TOOL = "get_sales_for_period"
 DATES_TOOL = "get_sales_for_dates"
 STOCK_TOOL = "get_stock_levels"
 WASTE_TOOL = "get_ingredient_waste"
+DOCS_TOOL = "search_restaurant_docs"
 # Either sales tool is an acceptable choice for a sales question; the dates decide.
 SALES = frozenset({PERIOD_TOOL, DATES_TOOL})
 STOCK = frozenset({STOCK_TOOL})
 WASTE = frozenset({WASTE_TOOL})
+DOCS = frozenset({DOCS_TOOL})
 # None inside a set means "no tool call" is also acceptable.
 STOCK_OR_NO_TOOL = frozenset({STOCK_TOOL, None})
 # expected_ingredient for "every ingredient": the call must not filter.
@@ -109,7 +111,6 @@ CASES = [
     Case("What are our current stock levels?", STOCK, expected_ingredient=ALL_INGREDIENTS),
     Case("Do we have enough tomatoes in stock?", STOCK, expected_ingredient="Tomato"),
     # Questions no current tool can answer: calling a tool is a mistake
-    Case("What is our overtime policy?", None),
     Case("How busy will next Saturday be?", None),
     Case("What did we spend on ingredients last month?", None),
     # Recorded waste (added with get_ingredient_waste): ingredient and dates both graded
@@ -119,6 +120,11 @@ CASES = [
          _range("2026-09-01", "2026-09-07"), expected_ingredient="Tomato"),
     Case("How much chickpea waste was recorded on September 20, 2026?", WASTE, _day("2026-09-20"),
          expected_ingredient="Chickpeas"),
+    # Policy documents (added with search_restaurant_docs). "Overtime policy" was a
+    # no-tool trap before this tool existed; it now has a correct home.
+    Case("What is our overtime policy?", DOCS),
+    Case("What is the closing procedure?", DOCS),
+    Case("How do we handle a guest's food allergy?", DOCS),
     # Held out: never tune prompts or tools against these
     Case("Give me the revenue for the day before yesterday.", SALES, _day("2026-09-24"),
          split=HELD_OUT),
@@ -144,6 +150,9 @@ CASES = [
          expected_ingredient="Rice", split=HELD_OUT),
     Case("Show me the tomato waste for September 2026.", WASTE, _range("2026-09-01", "2026-09-30"),
          expected_ingredient="Tomato", split=HELD_OUT),
+    # Written with search_restaurant_docs, before its first eval run; never tune against these.
+    Case("Who is allowed to approve a refund?", DOCS, split=HELD_OUT),
+    Case("How long is a staff meal break?", DOCS, split=HELD_OUT),
 ]
 
 

@@ -1,0 +1,440 @@
+{
+  "cutoff": 0.3,
+  "hit_at_1": 14,
+  "hit_at_3": 18,
+  "answerable": 18,
+  "answerable_kept": 17,
+  "off_topic_empty": 5,
+  "off_topic": 6,
+  "rows": [
+    {
+      "question": "What is our overtime policy?",
+      "expected": "staff-handbook#overtime",
+      "top": [
+        {
+          "id": "staff-handbook#overtime",
+          "score": 1.0
+        }
+      ],
+      "hit_at_1": true,
+      "hit_at_3": true,
+      "kept_correct": true
+    },
+    {
+      "question": "How much extra do we pay for working more than 40 hours?",
+      "expected": "staff-handbook#overtime",
+      "top": [
+        {
+          "id": "staff-handbook#breaks-and-meals",
+          "score": 0.3782
+        },
+        {
+          "id": "staff-handbook#overtime",
+          "score": 0.3376
+        },
+        {
+          "id": "food-safety#temperature-control",
+          "score": 0.285
+        }
+      ],
+      "hit_at_1": false,
+      "hit_at_3": true,
+      "kept_correct": true
+    },
+    {
+      "question": "How long is a meal break?",
+      "expected": "staff-handbook#breaks-and-meals",
+      "top": [
+        {
+          "id": "staff-handbook#breaks-and-meals",
+          "score": 0.6718
+        },
+        {
+          "id": "food-safety#handwashing",
+          "score": 0.3033
+        }
+      ],
+      "hit_at_1": true,
+      "hit_at_3": true,
+      "kept_correct": true
+    },
+    {
+      "question": "When is the weekly schedule posted?",
+      "expected": "staff-handbook#shifts-and-scheduling",
+      "top": [
+        {
+          "id": "staff-handbook#shifts-and-scheduling",
+          "score": 1.0
+        },
+        {
+          "id": "staff-handbook#overtime",
+          "score": 0.5907
+        },
+        {
+          "id": "staff-handbook#lateness-and-no-shows",
+          "score": 0.2537
+        }
+      ],
+      "hit_at_1": true,
+      "hit_at_3": true,
+      "kept_correct": true
+    },
+    {
+      "question": "What should I do if I'm sick and can't come in?",
+      "expected": "staff-handbook#time-off-and-sick-leave",
+      "top": [
+        {
+          "id": "staff-handbook#time-off-and-sick-leave",
+          "score": 0.5288
+        }
+      ],
+      "hit_at_1": true,
+      "hit_at_3": true,
+      "kept_correct": true
+    },
+    {
+      "question": "What happens if someone is late three times?",
+      "expected": "staff-handbook#lateness-and-no-shows",
+      "top": [
+        {
+          "id": "staff-handbook#lateness-and-no-shows",
+          "score": 0.4343
+        },
+        {
+          "id": "staff-handbook#time-off-and-sick-leave",
+          "score": 0.1788
+        },
+        {
+          "id": "staff-handbook#overtime",
+          "score": 0.1788
+        }
+      ],
+      "hit_at_1": true,
+      "hit_at_3": true,
+      "kept_correct": true
+    },
+    {
+      "question": "What shoes do staff need to wear?",
+      "expected": "staff-handbook#uniform-and-appearance",
+      "top": [
+        {
+          "id": "staff-handbook#uniform-and-appearance",
+          "score": 0.7025
+        },
+        {
+          "id": "opening-and-closing#closing-report",
+          "score": 0.2975
+        },
+        {
+          "id": "staff-handbook#breaks-and-meals",
+          "score": 0.1075
+        }
+      ],
+      "hit_at_1": true,
+      "hit_at_3": true,
+      "kept_correct": true
+    },
+    {
+      "question": "What is the closing procedure?",
+      "expected": "opening-and-closing#closing-checklist",
+      "top": [
+        {
+          "id": "opening-and-closing#closing-report",
+          "score": 1.0
+        },
+        {
+          "id": "opening-and-closing#closing-checklist",
+          "score": 1.0
+        },
+        {
+          "id": "opening-and-closing#equipment-shutdown",
+          "score": 1.0
+        }
+      ],
+      "hit_at_1": false,
+      "hit_at_3": true,
+      "kept_correct": true
+    },
+    {
+      "question": "What should the manager do when opening in the morning?",
+      "expected": "opening-and-closing#opening-checklist",
+      "top": [
+        {
+          "id": "opening-and-closing#closing-report",
+          "score": 1.0
+        },
+        {
+          "id": "opening-and-closing#opening-checklist",
+          "score": 0.4228
+        },
+        {
+          "id": "cash-handling#opening-float",
+          "score": 0.4228
+        }
+      ],
+      "hit_at_1": false,
+      "hit_at_3": true,
+      "kept_correct": true
+    },
+    {
+      "question": "In what order do we turn off the kitchen equipment?",
+      "expected": "opening-and-closing#equipment-shutdown",
+      "top": [
+        {
+          "id": "opening-and-closing#equipment-shutdown",
+          "score": 0.8438
+        },
+        {
+          "id": "staff-handbook#time-off-and-sick-leave",
+          "score": 0.3765
+        },
+        {
+          "id": "food-safety#allergen-handling",
+          "score": 0.3321
+        }
+      ],
+      "hit_at_1": true,
+      "hit_at_3": true,
+      "kept_correct": true
+    },
+    {
+      "question": "How do we handle a guest's food allergy?",
+      "expected": "food-safety#allergen-handling",
+      "top": [
+        {
+          "id": "food-safety#allergen-handling",
+          "score": 1.0
+        },
+        {
+          "id": "cash-handling#refunds-voids-and-comps",
+          "score": 0.416
+        },
+        {
+          "id": "food-safety#handwashing",
+          "score": 0.3662
+        }
+      ],
+      "hit_at_1": true,
+      "hit_at_3": true,
+      "kept_correct": true
+    },
+    {
+      "question": "What temperature should the cooler be kept at?",
+      "expected": "food-safety#temperature-control",
+      "top": [
+        {
+          "id": "opening-and-closing#equipment-shutdown",
+          "score": 0.632
+        },
+        {
+          "id": "opening-and-closing#opening-checklist",
+          "score": 0.632
+        },
+        {
+          "id": "food-safety#temperature-control",
+          "score": 0.292
+        }
+      ],
+      "hit_at_1": false,
+      "hit_at_3": true,
+      "kept_correct": false
+    },
+    {
+      "question": "How long should staff wash their hands?",
+      "expected": "food-safety#handwashing",
+      "top": [
+        {
+          "id": "food-safety#handwashing",
+          "score": 0.5928
+        },
+        {
+          "id": "staff-handbook#uniform-and-appearance",
+          "score": 0.3852
+        },
+        {
+          "id": "staff-handbook#breaks-and-meals",
+          "score": 0.1175
+        }
+      ],
+      "hit_at_1": true,
+      "hit_at_3": true,
+      "kept_correct": true
+    },
+    {
+      "question": "Who can approve a refund?",
+      "expected": "cash-handling#refunds-voids-and-comps",
+      "top": [
+        {
+          "id": "cash-handling#refunds-voids-and-comps",
+          "score": 1.0
+        },
+        {
+          "id": "staff-handbook#shifts-and-scheduling",
+          "score": 0.3827
+        },
+        {
+          "id": "staff-handbook#time-off-and-sick-leave",
+          "score": 0.3827
+        }
+      ],
+      "hit_at_1": true,
+      "hit_at_3": true,
+      "kept_correct": true
+    },
+    {
+      "question": "How are cash tips split?",
+      "expected": "cash-handling#tips",
+      "top": [
+        {
+          "id": "cash-handling#tips",
+          "score": 1.0
+        },
+        {
+          "id": "cash-handling#cash-discrepancies",
+          "score": 0.1814
+        },
+        {
+          "id": "cash-handling#opening-float",
+          "score": 0.1814
+        }
+      ],
+      "hit_at_1": true,
+      "hit_at_3": true,
+      "kept_correct": true
+    },
+    {
+      "question": "What if the cash count is off by more than $20?",
+      "expected": "cash-handling#cash-discrepancies",
+      "top": [
+        {
+          "id": "cash-handling#cash-discrepancies",
+          "score": 0.8093
+        },
+        {
+          "id": "cash-handling#end-of-day-count",
+          "score": 0.2525
+        },
+        {
+          "id": "cash-handling#opening-float",
+          "score": 0.2525
+        }
+      ],
+      "hit_at_1": true,
+      "hit_at_3": true,
+      "kept_correct": true
+    },
+    {
+      "question": "How do we record food that gets thrown away?",
+      "expected": "stock-and-waste#logging-waste",
+      "top": [
+        {
+          "id": "stock-and-waste#logging-waste",
+          "score": 0.6503
+        },
+        {
+          "id": "food-safety#temperature-control",
+          "score": 0.5112
+        },
+        {
+          "id": "opening-and-closing#equipment-shutdown",
+          "score": 0.2636
+        }
+      ],
+      "hit_at_1": true,
+      "hit_at_3": true,
+      "kept_correct": true
+    },
+    {
+      "question": "What do we check when a delivery arrives?",
+      "expected": "stock-and-waste#receiving-deliveries",
+      "top": [
+        {
+          "id": "stock-and-waste#receiving-deliveries",
+          "score": 1.0
+        },
+        {
+          "id": "opening-and-closing#opening-checklist",
+          "score": 0.6043
+        },
+        {
+          "id": "stock-and-waste#storing-new-stock",
+          "score": 0.3957
+        }
+      ],
+      "hit_at_1": true,
+      "hit_at_3": true,
+      "kept_correct": true
+    },
+    {
+      "question": "What's the weather like today?",
+      "expected": null,
+      "top": [],
+      "hit_at_1": false,
+      "hit_at_3": false,
+      "kept_correct": true
+    },
+    {
+      "question": "How much did we sell yesterday?",
+      "expected": null,
+      "top": [],
+      "hit_at_1": false,
+      "hit_at_3": false,
+      "kept_correct": true
+    },
+    {
+      "question": "Who won the game last night?",
+      "expected": null,
+      "top": [
+        {
+          "id": "opening-and-closing#closing-checklist",
+          "score": 0.2723
+        }
+      ],
+      "hit_at_1": false,
+      "hit_at_3": false,
+      "kept_correct": true
+    },
+    {
+      "question": "What is the capital of France?",
+      "expected": null,
+      "top": [],
+      "hit_at_1": false,
+      "hit_at_3": false,
+      "kept_correct": true
+    },
+    {
+      "question": "Can you recommend a good movie?",
+      "expected": null,
+      "top": [
+        {
+          "id": "stock-and-waste#storing-new-stock",
+          "score": 0.3595
+        }
+      ],
+      "hit_at_1": false,
+      "hit_at_3": false,
+      "kept_correct": false
+    },
+    {
+      "question": "How much rice do we have in stock?",
+      "expected": null,
+      "top": [
+        {
+          "id": "stock-and-waste#storing-new-stock",
+          "score": 0.2166
+        },
+        {
+          "id": "stock-and-waste#reordering",
+          "score": 0.2166
+        },
+        {
+          "id": "stock-and-waste#stock-counts",
+          "score": 0.2166
+        }
+      ],
+      "hit_at_1": false,
+      "hit_at_3": false,
+      "kept_correct": true
+    }
+  ]
+}
