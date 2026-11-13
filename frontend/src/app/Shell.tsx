@@ -23,6 +23,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { Badge, Modal, SearchInput } from '../components/UI';
+import type { CurrentUser } from '../features/auth/currentUserApi';
 import ThemeSelect from './ThemeSelect';
 import '../features/dashboard/service-desk.css';
 import { isDemo, isAgentDemo } from '../services/apiClient';
@@ -43,8 +44,10 @@ const navigation = [
   { to: '/menu', label: 'Menu performance', icon: UtensilsCrossed },
 ];
 export default function Shell({
+  account,
   reportsAccountMode = false,
 }: {
+  account?: CurrentUser | null;
   reportsAccountMode?: boolean;
 }) {
   const [mobile, setMobile] = useState(false);
@@ -132,7 +135,7 @@ export default function Shell({
         <div>
           <strong>
             {accountReports
-              ? 'Account workspace'
+              ? (account?.restaurant.name ?? 'Account workspace')
               : liveAssistant
                 ? 'Agent workspace'
                 : takeawayView
@@ -356,7 +359,17 @@ export default function Shell({
               <Bell size={18} />
               {isDemo && <i />}
             </button>
-            <span className="avatar small">RP</span>
+            {account ? (
+              <NavLink
+                to="/account"
+                className="button small"
+                aria-label={`My account, ${account.user.name}`}
+              >
+                My account
+              </NavLink>
+            ) : (
+              <span className="avatar small">RP</span>
+            )}
           </div>
         </header>
         <main id="main-content" tabIndex={-1}>

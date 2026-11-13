@@ -92,6 +92,7 @@ export default function App({
                 element={
                   <Shell
                     key={session.revision}
+                    account={session.account}
                     reportsAccountMode={
                       access === undefined || access.mode === 'account'
                     }

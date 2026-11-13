@@ -175,7 +175,9 @@ for (const outcome of ['success', 'denied', 'reload', 'history'] as const) {
           'http://127.0.0.1:8000/api/v1/restaurants/7/ingredients/3/inventory/history?limit=50&before_movement_id=3',
         ]);
         readsBeforeLogout = historyReads.length;
-        await page.goBack();
+        await page
+          .getByRole('link', { name: 'My account, Samir test' })
+          .click();
       }
       await page.getByRole('button', { name: 'Sign out', exact: true }).click();
       await expect(page).toHaveURL(/\/logout\?/);
