@@ -1,8 +1,8 @@
 """Explicit loopback development startup with configured /me account context.
 
-This serves the existing full API. It does not protect other resource routes,
-change CORS, approve public rollout, or select/install a real provider profile.
-Run as a new process with two explicit private files; no credential URL arguments.
+By default this serves the existing full API with its existing route policies.
+With an explicit private Square Sandbox file, serve only the protected demo API.
+Run as a new process with explicit local files; pass file paths, not credentials.
 """
 import argparse
 from datetime import datetime, timezone
@@ -43,6 +43,8 @@ def parse_arguments(argv=None):
     parser = _Parser(description=__doc__)
     parser.add_argument("--auth-config", required=True, type=Path)
     parser.add_argument("--database-env", required=True, type=Path)
+    parser.add_argument("--square-sandbox-config", type=Path,
+                        help="Serve only the local Square demo API using this private JSON file")
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args(argv)
     if not 1 <= args.port <= 65535:
@@ -116,17 +118,23 @@ def run(args):
     # Other dotenv values never become process environment or authentication input.
     os.environ["DATABASE_URL"] = url.render_as_string(hide_password=False)
     os.environ.pop("SSLKEYLOGFILE", None)
+    square_path = getattr(args, "square_sandbox_config", None)
+    if square_path is not None:
+        square_path = _absolute_path(square_path)
     owned_engine = None
     failure = None
     try:
         from app.core.database import SessionLocal, engine
         owned_engine = engine
-        from app.main import create_app_from_auth_config
         import uvicorn
-        application = create_app_from_auth_config(
-            config_path=auth_path, auth_session_factory=SessionLocal,
-            monotonic_clock=time.monotonic, wall_clock=_wall_clock,
-        )
+        options = dict(config_path=auth_path, auth_session_factory=SessionLocal,
+                       monotonic_clock=time.monotonic, wall_clock=_wall_clock)
+        if square_path is None:
+            from app.main import create_app_from_auth_config
+            application = create_app_from_auth_config(**options)
+        else:
+            from app.square_demo import create_square_demo_app
+            application = create_square_demo_app(**options, square_config_path=square_path)
         uvicorn.run(application, host="127.0.0.1", port=args.port, workers=1,
                     reload=False, access_log=False, proxy_headers=False)
     except BaseException as error:

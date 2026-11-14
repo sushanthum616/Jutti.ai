@@ -29,7 +29,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 import uvicorn
 
-scenario, auth_path, database_path = sys.argv[1:]
+scenario, auth_path, database_path, *square_paths = sys.argv[1:]
 served = []
 disposed = []
 factory_calls = []
@@ -107,6 +107,12 @@ def serve(application, **kwargs):
         assert client.get("/health").status_code == 200
         assert client.get("/api/v1/auth/me").status_code == 401
         assert client.get("/api/v1/auth/me", headers={"Authorization": "Bearer abc"}).status_code == 401
+        endpoint = "/api/v1/pos/square-sandbox/preview?date=2026-11-14"
+        if scenario == "square":
+            assert client.get(endpoint).status_code == 401
+            assert client.get("/api/v1/restaurants").status_code == 404
+        else:
+            assert client.get(endpoint).status_code == 404
 def checked_serve(*args, **kwargs):
     try:
         return serve(*args, **kwargs)
@@ -127,6 +133,8 @@ if scenario.startswith("initialized:"):
     sys.modules[module_name] = sentinel
 
 arguments = ["--auth-config", auth_path, "--database-env", database_path, "--port", "8123"]
+if square_paths:
+    arguments += ["--square-sandbox-config", square_paths[0]]
 if scenario == "invalid_arguments":
     arguments += ["--unknown-private-launcher-secret"]
 if scenario == "invalid_port":
@@ -186,6 +194,8 @@ def invoke(inputs, scenario="success", **environment):
     assert SECRET not in result.stdout + result.stderr
     assert str(inputs[0]) not in result.stdout + result.stderr
     assert str(inputs[1]) not in result.stdout + result.stderr
+    if len(inputs) > 2:
+        assert str(inputs[2]) not in result.stdout + result.stderr
     if scenario in ("cleanup_success", "cleanup_server_error"):
         expected_code = ("engine_cleanup_failed" if scenario == "cleanup_success"
                          else "configured_startup_failed")
@@ -282,3 +292,20 @@ def test_paths_are_required_absolute_existing_files(inputs, which, kind):
 def test_invalid_auth_json_never_serves_and_disposes_owned_engine(inputs):
     inputs[0].write_text('{"private-launcher-secret": invalid}', encoding="utf-8")
     assert invoke(inputs) == dict(status=1, served=0, disposed=1, factories=1)
+
+
+def test_square_file_selects_restricted_demo_without_contacting_services(inputs, tmp_path):
+    square = tmp_path / "square.json"
+    square.write_text(json.dumps([{
+        "restaurant_id": 2, "location_id": "SyntheticLocation",
+        "access_token": SECRET, "timezone": "UTC", "currency": "USD",
+    }]), encoding="utf-8")
+    square.chmod(0o600)
+    opts = dict(CORS_ALLOWED_ORIGINS='["http://127.0.0.1:5173"]')
+    assert invoke((*inputs, square), "square", **opts) == dict(
+        status=0, served=1, disposed=1, factories=0,
+    )
+    square.chmod(0o644)
+    assert invoke((*inputs, square), "square", **opts) == dict(
+        status=1, served=0, disposed=1, factories=0,
+    )

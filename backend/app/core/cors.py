@@ -58,7 +58,7 @@ class ScopedCORSMiddleware:
 
     def __init__(self, app: ASGIApp, *, allow_origins: Sequence[str],
                  auth_context_enabled: bool = False, low_stock_enabled: bool = False,
-                 movement_history_enabled: bool = False):
+                 movement_history_enabled: bool = False, square_preview_path: str | None = None):
         self.legacy = CORSMiddleware(
             app, allow_origins=allow_origins,
             allow_methods=["GET", "POST", "PATCH", "DELETE"],
@@ -71,6 +71,7 @@ class ScopedCORSMiddleware:
         self.auth_context_enabled = auth_context_enabled
         self.low_stock_enabled = low_stock_enabled
         self.movement_history_enabled = movement_history_enabled
+        self.square_preview_path = square_preview_path
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         policy = self.legacy
@@ -78,6 +79,7 @@ class ScopedCORSMiddleware:
             path = get_route_path(scope)
             if ((self.auth_context_enabled and path == "/api/v1/auth/me")
                     or (self.low_stock_enabled and _is_low_stock_path(path))
-                    or (self.movement_history_enabled and _is_movement_history_path(path))):
+                    or (self.movement_history_enabled and _is_movement_history_path(path))
+                    or path == self.square_preview_path):
                 policy = self.bearer
         await policy(scope, receive, send)
