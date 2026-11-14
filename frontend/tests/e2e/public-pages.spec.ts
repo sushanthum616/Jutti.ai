@@ -52,6 +52,21 @@ test('visitors can learn about RestroPilot, inspect sign-in availability and ent
   await expect(page).toHaveURL(/\/$/);
 });
 
+test('new users can find invitation setup and continue to real sign-in', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page
+    .getByRole('navigation', { name: 'About RestroPilot' })
+    .getByRole('link', { name: 'Create account' })
+    .click();
+  await expect(
+    page.getByRole('heading', { name: 'Get an invitation' }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: 'Continue to sign in' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+});
+
 for (const theme of ['light', 'dark'] as const) {
   test(`public pages support ${theme} theme and narrow phone/tablet layouts`, async ({
     page,

@@ -212,16 +212,15 @@ export default function LandingPage() {
             </h2>
           </div>
           <div>
-            <Link to="/dashboard/demo" className="button primary">
-              Explore the demo <ArrowRight size={18} aria-hidden="true" />
+            <Link to="/login" className="button primary">
+              Sign in to your restaurant{' '}
+              <ArrowRight size={18} aria-hidden="true" />
             </Link>
             <p>
-              Personal sign-in is being prepared.
-              <br />
-              Private restaurant access is not enabled yet.
+              New to RestroPilot? Your restaurant administrator can invite you.
             </p>
-            <Link to="/login" className="text-link">
-              Sign-in options <ArrowUpRight size={16} aria-hidden="true" />
+            <Link to="/register" className="text-link">
+              Create account <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
           </div>
         </section>

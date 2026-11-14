@@ -12,9 +12,16 @@ test.beforeEach(async ({ page }) => {
       : route.abort(),
   );
 });
-for (const outcome of ['success', 'denied', 'reload', 'history'] as const) {
+for (const outcome of [
+  'success',
+  'denied',
+  'reload',
+  'history',
+  'differentRestaurant',
+] as const) {
   const denied = outcome === 'denied';
-  test(`simulated provider callback ${denied ? 'denies membership' : outcome === 'reload' ? 'requires sign-in after reload' : outcome === 'history' ? 'paginates authenticated history and clears it on sign-out' : 'renders membership and signs out'}`, async ({
+  const restaurantId = outcome === 'differentRestaurant' ? 42 : 7;
+  test(`simulated provider callback ${denied ? 'denies membership' : outcome === 'reload' ? 'requires sign-in after reload' : outcome === 'history' ? 'paginates authenticated history and clears it on sign-out' : outcome === 'differentRestaurant' ? 'rejects mismatched report and retries for the signed-in restaurant' : 'renders membership and signs out'}`, async ({
     page,
   }) => {
     const key = await generateKeyPair('RS256');
@@ -72,13 +79,22 @@ for (const outcome of ['success', 'denied', 'reload', 'history'] as const) {
           : {
               user: { id: 1, name: 'Samir test', role: 'manager' },
               restaurant: {
-                id: 7,
+                id: restaurantId,
                 name: 'Verified test restaurant',
                 currency: 'USD',
                 timezone: 'UTC',
               },
             },
       });
+    });
+    const stockReads: string[] = [];
+    let reportId = 7;
+    await page.route('**/restaurants/*/inventory/low-stock', async (route) => {
+      stockReads.push(new URL(route.request().url()).pathname);
+      expect(route.request().headers().authorization).toBe(
+        'Bearer fake.access.token',
+      );
+      await route.fulfill({ json: { ...assessment, restaurant_id: reportId } });
     });
     await page.goto('/login');
     await page.getByRole('button', { name: 'Continue to sign in' }).click();
@@ -98,12 +114,25 @@ for (const outcome of ['success', 'denied', 'reload', 'history'] as const) {
       await expect(page.getByRole('alert')).not.toContainText('private');
       expect(new URL(page.url()).search).toBe('');
       expect(new URL(page.url()).hash).toBe('');
+      expect(stockReads).toEqual([]);
       expect(exchanges).toBe(1);
       expect(accountReads).toBe(1);
     } else {
       await expect(
         page.getByRole('heading', { name: 'Verified test restaurant' }),
       ).toBeVisible();
+      if (outcome === 'differentRestaurant') {
+        await expect(page.getByRole('alert')).toContainText(
+          'agreed data format',
+        );
+        await expect(page.getByText('At or below threshold')).toHaveCount(0);
+        reportId = restaurantId;
+        await page.getByRole('button', { name: 'Try again' }).click();
+      }
+      await expect(page.getByText('At or below threshold')).toBeVisible();
+      expect([...new Set(stockReads)]).toEqual([
+        `/api/v1/restaurants/${restaurantId}/inventory/low-stock`,
+      ]);
       expect(exchangeBody).toContain('code_verifier=');
       await expect(page).toHaveURL(/\/account$/);
       expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
@@ -135,9 +164,6 @@ for (const outcome of ['success', 'denied', 'reload', 'history'] as const) {
             historyReads.push(request.url());
           }
         });
-        await page.route('**/restaurants/7/inventory/low-stock', (r) =>
-          r.fulfill({ json: assessment }),
-        );
         await page.route('**/ingredients/3/inventory/history?**', (r) =>
           r.fulfill({
             json: r.request().url().includes('before_movement_id')

@@ -33,6 +33,7 @@ const LiveOrders = lazy(() => import('../features/orders/LiveOrdersPage'));
 const Orders = lazy(() => import('../features/orders/OrdersPage'));
 const Assistant = lazy(() => import('../features/assistant/AssistantPage'));
 const Connection = lazy(() => import('../features/connection/ConnectionPage'));
+const CreateAccount = lazy(() => import('../features/auth/CreateAccountPage'));
 const AccountDemo = lazy(() => import('../features/auth/AccountDemoPage'));
 const LiveReports = lazy(() => import('../features/inventory/LiveReportsPage'));
 const Login = lazy(() => import('../features/auth/LoginPage'));
@@ -85,8 +86,10 @@ export default function App({
             <Routes>
               <Route index element={<Landing />} />
               <Route path="login" element={<Login />} />
+              <Route path="register" element={<CreateAccount />} />
               <Route path="auth/callback" element={<AuthCallback />} />
               <Route path="account" element={<Account />} />
+              <Route path="dashboard" element={<Account />} />
               <Route path="account-demo" element={<AccountDemo />} />
               <Route
                 element={

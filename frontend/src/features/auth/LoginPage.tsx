@@ -1,11 +1,17 @@
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { ArrowRight, ArrowLeft, LockKeyhole } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { authSettings, startSignIn } from './session';
+import { Link, Navigate } from 'react-router-dom';
+import {
+  authSettings,
+  startSignIn,
+  getSession,
+  subscribeSession,
+} from './session';
 import PublicHeader from '../public/PublicHeader';
 import './login.css';
 
 export default function LoginPage() {
+  const { account } = useSyncExternalStore(subscribeSession, getSession);
   const enabled = !!authSettings();
   const [mode, setMode] = useState<'account' | 'demo'>('account');
   const [showSetup, setShowSetup] = useState(false);
@@ -27,6 +33,7 @@ export default function LoginPage() {
       );
     }
   }
+  if (account) return <Navigate to="/account" replace />;
   return (
     <div className="login-page">
       <a className="skip-link" href="#sign-in">
@@ -56,9 +63,6 @@ export default function LoginPage() {
               <strong>03</strong> Ask. Follow the evidence.
             </li>
           </ol>
-          <Link to="/dashboard/live">
-            Explore live reporting <ArrowRight size={18} />
-          </Link>
         </aside>
         <section className="login-card" aria-labelledby="login-title">
           <span className="login-lock">
@@ -123,8 +127,9 @@ export default function LoginPage() {
               )}
               {error && <p role="alert">{error}</p>}
               <p className="login-account-help">
-                Need a real account? Ask your restaurant administrator for
-                access. Public signup is not enabled.
+                New to RestroPilot?{' '}
+                <Link to="/register">Create an account with an invitation</Link>
+                .
               </p>
             </>
           ) : (
