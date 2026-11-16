@@ -1,11 +1,12 @@
 """Development-only, local create-disabled or explicit first-activation command.
 
 Authority is the real/effective Linux execution principal plus a private local
-policy file approved for this one Cognito identity -> User 1 mapping. That file
-is trusted policy, not tamperproof against the same authorized OS user. Email is
-never an association key. This is neither a production administrator appointment
-nor a public endpoint. Activation requires its own private policy pinned to link 1
-and version 1. It cannot disable, offboard, or change User data.
+policy file that pins one Cognito subject and active manager. The original
+development profile is restricted to User 1 and Restaurant 1. The Square demo
+profile is restricted to an isolated local demo database and a separate manager.
+The file is trusted policy and can be changed by the authorized OS user.
+Email is never an association key. Activation requires a separate policy with
+the exact link ID and expected version 1. This command does not change User data.
 Run with explicit --enrollment, --database-env, audit references and --apply.
 """
 
@@ -14,6 +15,7 @@ import json
 import os
 from pathlib import Path
 import pwd
+import re
 import stat
 import subprocess
 import sys
@@ -30,6 +32,8 @@ from app.schemas.user_identity import UserIdentityActivateRequest, UserIdentityC
 ISSUER = "https://cognito-idp.us-west-1.amazonaws.com/us-west-1_MIhFfzc4c"
 OPERATOR = "local-development:uid:1000:user:sushant10"
 MAX_ENROLLMENT_BYTES = 8192
+SQUARE_DEMO_DATABASE = re.compile(r"restropilot_square_demo_[0-9a-f]{12}")
+SQUARE_DEMO_POLICY_PREFIX = "restropilot-square-demo-identity-"
 
 
 class EnrollmentError(ValueError):
@@ -95,21 +99,34 @@ def _validate_policy(policy: Enrollment, *, action="create") -> None:
     if action not in ("create", "activate"):
         _reject()
     if action == "activate":
-        if (not isinstance(policy, ActivationEnrollment)
-                or policy.link_id != 1 or policy.expected_version != 1):
+        if not isinstance(policy, ActivationEnrollment) or policy.expected_version != 1:
             _reject()
     elif isinstance(policy, ActivationEnrollment):
         _reject()
     expected = {
-        "version": 1, "kind": "restropilot-development-identity-" + action,
-        "linux_user": "sushant10", "uid": 1000, "user_id": 1,
-        "restaurant_id": 1, "role": "manager", "is_active": True,
+        "version": 1, "linux_user": "sushant10", "uid": 1000,
+        "role": "manager", "is_active": True,
         "region": "us-west-1", "pool_id": "us-west-1_MIhFfzc4c",
         "client_id": "4ikd9p4s8fg01ubuhn56dk8870", "issuer": ISSUER,
         "database_host": "127.0.0.1", "database_port": 5432,
     }
     if any(getattr(policy, key) != value for key, value in expected.items()):
         _reject()
+    if policy.kind == "restropilot-development-identity-" + action:
+        if policy.user_id != 1 or policy.restaurant_id != 1:
+            _reject()
+        if isinstance(policy, ActivationEnrollment) and policy.link_id != 1:
+            _reject()
+    elif policy.kind == SQUARE_DEMO_POLICY_PREFIX + action:
+        if (not SQUARE_DEMO_DATABASE.fullmatch(policy.database_name)
+                or not 1 < policy.user_id <= 2**31 - 1
+                or not 1 < policy.restaurant_id <= 2**31 - 1):
+            _reject()
+        if isinstance(policy, ActivationEnrollment) and policy.link_id <= 1:
+            _reject()
+    else:
+        _reject()
+
     for value, limit in ((policy.subject, 128), (policy.provider_username, 320),
                          (policy.database_name, 63)):
         if not value.strip() or len(value) > limit or "\x00" in value:
@@ -241,6 +258,9 @@ def execute(args):
     @event.listens_for(engine, "connect")
     def require_local_peer(connection, connection_record):
         if connection.info.hostaddr != "127.0.0.1":
+            _reject()
+        if (policy.kind == SQUARE_DEMO_POLICY_PREFIX + action
+                and connection.info.dbname != policy.database_name):
             _reject()
 
     try:
