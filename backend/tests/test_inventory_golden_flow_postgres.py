@@ -16,7 +16,7 @@ from sqlalchemy import create_engine, event, select, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import CorsSettings
-from app.main import create_app
+from app.main import create_legacy_development_app
 from app.models import Restaurant
 from app.schemas.inventory_reversal import InventoryReversalRequest
 from app.schemas.inventory_waste import InventoryWasteRequest
@@ -70,7 +70,7 @@ def http(golden_db, monkeypatch, signing_keys):
     factory = sessionmaker(bind=golden_db["engine"], autoflush=False)
     monkeypatch.setattr(database, "SessionLocal", factory)
     runtime, headers = history_auth(golden_db, signing_keys[0])
-    app = create_app(CorsSettings(_env_file=None, cors_allowed_origins=[ORIGIN]),
+    app = create_legacy_development_app(CorsSettings(_env_file=None, cors_allowed_origins=[ORIGIN]),
                      auth_runtime=runtime, auth_session_factory=factory)
     with TestClient(app, headers=headers) as client:
         yield SimpleNamespace(db=golden_db, factory=factory, client=client)

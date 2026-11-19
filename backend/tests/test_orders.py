@@ -11,8 +11,12 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.main import app
+from app.main import create_legacy_development_app
 from app.models import Base, Ingredient, Inventory, MenuItem, Order, OrderItem, Restaurant, User
+
+
+# These tests deliberately retain the legacy development API contract.
+app = create_legacy_development_app()
 
 
 @pytest.fixture
@@ -245,9 +249,9 @@ def test_openapi_exposes_order_read_contract_without_database():
 def order_client_without_database():
     from app.api.dependencies import get_db
     from app.core.config import CorsSettings
-    from app.main import create_app
+    from app.main import create_legacy_development_app
 
-    application = create_app(CorsSettings(_env_file=None, cors_allowed_origins=[]))
+    application = create_legacy_development_app(CorsSettings(_env_file=None, cors_allowed_origins=[]))
     application.dependency_overrides[get_db] = lambda: object()
     with TestClient(application) as client:
         yield client

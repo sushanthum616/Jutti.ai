@@ -1,8 +1,7 @@
-"""Explicit loopback development startup with configured /me account context.
+"""Explicit loopback startup for the authenticated operational read pilot.
 
-This serves the existing full API. It does not protect other resource routes,
-change CORS, approve public rollout, or select/install a real provider profile.
-Run as a new process with two explicit private files; no credential URL arguments.
+Serves health, account context, configured low stock and ingredient history.
+Use a fresh process and two explicitly selected private configuration files.
 """
 import argparse
 from datetime import datetime, timezone

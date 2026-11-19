@@ -30,6 +30,14 @@ order count and exact recorded sales revenue for explicit local dates.
 **Live inventory** (`/inventory/live`) reads restaurants, ingredients and saved
 balances from the API. The Backend connection screen provides a separate explicit
 **Test connection** check. These live screens require the separately configured API/database and CORS.
+The normal backend startup now serves only health and the authenticated account,
+low-stock and ingredient-history pilot. Older anonymous live dashboard/inventory
+screens and agent tools that call legacy routes are incompatible with that bounded
+startup. They require the explicit legacy development factory for regression work;
+that factory retains authorization gaps and must not be treated as a secure service.
+Use the signed-in account/report flow for pilot acceptance. See
+[authenticated read pilot](docs/authenticated-read-pilot.md) and
+[configured startup](docs/authenticated-development-startup.md).
 Keep `VITE_DATA_MODE=demo` until the analytics contracts are implemented. Never put
 database credentials or AI keys in frontend environment variables.
 
