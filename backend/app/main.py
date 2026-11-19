@@ -23,8 +23,18 @@ from app.core.cognito_token_verifier import TokenPolicyInvalid
 
 def create_app(cors_settings: CorsSettings | None = None, *,
                auth_runtime=None, auth_session_factory=None) -> FastAPI:
+    """Default read pilot: health plus three explicitly authenticated reads."""
+    return _create_read_app(cors_settings, auth_runtime=auth_runtime,
+                            auth_session_factory=auth_session_factory, docs_enabled=False)
+
+
+def _create_read_app(cors_settings, *, auth_runtime, auth_session_factory,
+                     docs_enabled: bool) -> FastAPI:
     settings = cors_settings if cors_settings is not None else get_cors_settings()
-    application = FastAPI(title="RestroPilot API", version="0.1.0")
+    application = FastAPI(title="RestroPilot API", version="0.1.0",
+                          docs_url="/docs" if docs_enabled else None,
+                          redoc_url="/redoc" if docs_enabled else None,
+                          openapi_url="/openapi.json" if docs_enabled else None)
     application.add_middleware(
         ScopedCORSMiddleware,
         allow_origins=[str(origin).rstrip("/") for origin in settings.cors_allowed_origins],
@@ -32,14 +42,34 @@ def create_app(cors_settings: CorsSettings | None = None, *,
         low_stock_enabled=settings.cors_low_stock_enabled,
         movement_history_enabled=settings.cors_movement_history_enabled,
     )
-    application.include_router(restaurants_router)
     application.include_router(create_auth_router(
         auth_runtime=auth_runtime, auth_session_factory=auth_session_factory))
-    application.include_router(inventory_router)
     application.include_router(create_inventory_low_stock_router(
         auth_runtime=auth_runtime, auth_session_factory=auth_session_factory))
     application.include_router(create_inventory_movement_history_router(
         auth_runtime=auth_runtime, auth_session_factory=auth_session_factory))
+
+    @application.get("/health")
+    def health():
+        return {"status": "ok"}
+
+    return application
+
+
+def create_legacy_development_app(
+        cors_settings: CorsSettings | None = None, *,
+        auth_runtime=None, auth_session_factory=None) -> FastAPI:
+    """Explicit compatibility factory with legacy unauthenticated resource routes.
+
+    Intended for controlled local development and legacy regression tests.
+    Factory construction does not enforce listener binding or network isolation.
+    The normal exported app and configured launcher never select this factory.
+    """
+    application = _create_read_app(
+        cors_settings, auth_runtime=auth_runtime,
+        auth_session_factory=auth_session_factory, docs_enabled=True)
+    application.include_router(restaurants_router)
+    application.include_router(inventory_router)
     application.include_router(inventory_shortage_router)
     application.include_router(inventory_waste_report_router)
     application.include_router(ingredients_router)
@@ -50,11 +80,6 @@ def create_app(cors_settings: CorsSettings | None = None, *,
     application.include_router(order_items_router)
     application.include_router(dashboard_summary_router)
     application.include_router(ingredient_consumption_router)
-
-    @application.get("/health")
-    def health():
-        return {"status": "ok"}
-
     return application
 
 
@@ -66,7 +91,8 @@ def create_app_from_auth_config(*, config_path, auth_session_factory,
     The trusted caller selects the local file and owns the Engine/factory. A
     callable factory must return a new dedicated Session for each verified request;
     construction does not invoke it. Assembly alone establishes no live readiness
-    or resource authorization. The legacy default app remains unconfigured.
+    or resource authorization. The default app exposes the same read surface
+    with authentication unconfigured.
     """
     try:
         if not callable(auth_session_factory):

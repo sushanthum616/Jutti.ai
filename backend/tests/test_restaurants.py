@@ -11,8 +11,12 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.main import app
+from app.main import create_legacy_development_app
 from app.models import Base, Expense, Ingredient, MenuItem, Order, Restaurant, User
+
+
+# These tests deliberately retain the legacy development API contract.
+app = create_legacy_development_app()
 
 
 @pytest.fixture

@@ -2,24 +2,26 @@
 
 ## Status and scope
 
-The source adapter `python -m app.dev_auth` joins the existing private-file
-Cognito runtime configuration to the normal RestroPilot API in a fresh process.
-This slice adds the adapter and offline tests; it does not install a real profile,
-start a standing development server, query Cognito/PostgreSQL, change AWS settings,
-seed/migrate data, or alter CORS/resource permissions.
+The source adapter `python -m app.dev_auth` joins the private-file Cognito runtime
+configuration to the authenticated operational read pilot in a fresh process.
+The normal exported app, `create_app()` and configured startup now share the
+bounded surface documented in [the read pilot](authenticated-read-pilot.md):
 
-Configured verification supplies `/api/v1/auth/me` and, on the approved private-read
-implementation branch, the [low-stock read boundary](inventory-low-stock-authorization-design.md).
-That replacement must not merge/deploy before consumer/runtime coordination.
-The full existing API is served, and other operational routes retain their
-existing authorization gaps. Loopback binding is not an authorization policy.
-Public-write rollout remains blocked; do not expose this development entry point
-through a public listener/proxy as if the rest of the API were protected.
+- Public liveness: `GET /health`.
+- Signed-in account: `GET /api/v1/auth/me`.
+- Same-restaurant owner/manager low-stock and ingredient-history reads.
 
-This preserves Cognito identity authentication, PostgreSQL role/membership
-ownership, the existing milestone plan and the current application architecture.
-It does not grant identity-administration authority or replace the separate audited
-onboarding/activation commands.
+Legacy operational reads and writes are absent from these entry points, including
+HTTP documentation/schema routes. Calling `app.openapi()` still supports offline
+contract inspection. Browser CORS flags remain separately selected. The explicit
+`create_legacy_development_app()` factory retains old unauthenticated routes for
+controlled development and regression tests; it does not enforce loopback or
+network isolation. It must not be used as a protected service.
+
+This boundary change does not install a real profile, start a standing server,
+query Cognito/PostgreSQL, change AWS settings, migrate/seed data, activate identities
+or authorize public writes. It preserves the existing identity verification and
+PostgreSQL membership checks. Live two-account acceptance remains pending.
 
 ## Explicit invocation
 
@@ -48,7 +50,7 @@ Authentication JSON keeps the existing exact `profile`, `token_policy` and `limi
 contract; provider scopes/audience/limits must be deliberately selected. Diagnostic
 values from an earlier live check do not become deployment defaults.
 
-## One selected database for the existing API
+## One selected database for the authenticated reads
 
 The explicit UTF-8 database dotenv file is bounded to 64 KiB and contributes only
 its exact `DATABASE_URL` key. Interpolation is disabled, inherited `DATABASE_URL`
@@ -80,8 +82,8 @@ never clears caches, replaces an existing Engine or mutates a running app to hid
 that conflict. TLS key-log inheritance is disabled in the new process.
 
 The existing `core.database.SessionLocal` is passed directly to
-`create_app_from_auth_config`. Authenticated context requests and legacy business
-`get_db` dependencies therefore use the same existing Engine/database selection.
+`create_app_from_auth_config`. Authenticated account and report requests therefore
+use the same existing Engine/database selection.
 The private low-stock factory receives the same runtime/factory and checks bindings
 for its context/report tables; default unconfigured startup cannot fall back to
 an unauthenticated low-stock report after the approved cutover.
@@ -101,13 +103,16 @@ invalid selected database settings, ambiguous environment, initialized process o
 ordinary assembly failure terminate startup with a fixed error code. The launcher
 never catches failure and serves the unconfigured global app instead.
 
-The legacy `app = create_app()` and usual `app.main:app` startup remain unchanged.
-That legacy app still has no injected auth runtime/factory. `/health` still means
+The normal `app = create_app()` and usual `app.main:app` startup expose the same
+bounded read routes with no injected auth runtime/factory. Protected routes return
+401 without a credential and 503 for a syntactically valid credential when the
+runtime/store is unconfigured; no legacy route is a fallback. `/health` still means
 liveness only; a 200 is not proof of provider/store readiness or User eligibility.
 
 Existing CORS configuration sources and allowed headers are unchanged. In
 particular, this adapter does not add `Authorization` to allowed browser headers.
-Configured `/me` does not authorize restaurant/order/inventory/agent actions.
+Configured `/me` does not authorize other actions; each selected report resolves
+membership and enforces its own restaurant/role boundary.
 Sanitization applies to launcher startup diagnostics; existing endpoint/runtime
 error logging is not redesigned or represented as universally secret-free here.
 
@@ -125,15 +130,17 @@ separate real-credential loopback diagnostic through the existing app factory.
 It must not be relabeled as execution of this later launcher. A subsequent
 [controlled exact-launcher acceptance](live-configured-startup-verification.md)
 now records liveness, missing/malformed-credential and real-token `/me` checks,
-confirmed shutdown and unchanged compared database evidence. The full API was
-briefly reachable on loopback; launcher Sessions were not enforced read-only.
+confirmed shutdown and unchanged compared database evidence. At that earlier
+revision the full API was briefly reachable on loopback;
+launcher Sessions were not enforced read-only. The current read-pilot surface
+supersedes that historical route exposure, not the recorded historical evidence.
 This does not install a standing service or accept browser/resource authorization.
 Preserve the same source/target and data boundaries; do not seed, activate or
 migrate merely to make startup succeed.
 
-Browser callback/sign-out/PKCE/session and CORS coordination with Samir, per-action
-resource authorization, agent identity propagation and public deployment remain
-independent work. The operational dataset stays unchanged.
+Browser consumer acceptance with Samir, authorization for additional operations,
+agent identity propagation and public deployment remain independent work.
+The operational dataset stays unchanged.
 
 ## Offline verification checkpoint — November 1, 2026
 

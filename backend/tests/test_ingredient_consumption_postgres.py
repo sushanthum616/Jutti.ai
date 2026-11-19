@@ -15,7 +15,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import CorsSettings
-from app.main import create_app
+from app.main import create_legacy_development_app
 from app.models import Base, Ingredient, Inventory, MenuItem, Order, OrderItem, RecipeItem, Restaurant
 from app.seed import seed_demo
 
@@ -78,7 +78,7 @@ def consumption_db(monkeypatch):
             with factory.begin() as session:
                 assert seed_demo(session)
                 restaurant_id = session.scalar(select(Restaurant.id))
-            application = create_app(CorsSettings(_env_file=None))
+            application = create_legacy_development_app(CorsSettings(_env_file=None))
             with TestClient(application) as client:
                 yield SimpleNamespace(
                     client=client, engine=engine, factory=factory,

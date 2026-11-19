@@ -10,10 +10,14 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.main import app
+from app.main import create_legacy_development_app
 from app.api.dependencies import get_db
 from app.services import recipe_items as recipe_service
 from app.models import Base, Ingredient, MenuItem, RecipeItem, Restaurant
+
+
+# These tests deliberately retain the legacy development API contract.
+app = create_legacy_development_app()
 
 
 @pytest.fixture
@@ -240,14 +244,14 @@ def test_ownership_guard_without_database(monkeypatch, row_restaurant, ingredien
 
 def test_consistency_error_is_sanitized_without_database(monkeypatch, caplog):
     from app.api import recipe_items as recipe_api_module
-    from app.main import create_app
+    from app.main import create_legacy_development_app
     from app.core.config import CorsSettings
 
     def fail(*args):
         raise recipe_service.RecipeConsistencyError("private-inconsistent-link-marker")
 
     monkeypatch.setattr(recipe_api_module, "list_menu_item_recipe", fail)
-    application = create_app(CorsSettings(_env_file=None, cors_allowed_origins=[]))
+    application = create_legacy_development_app(CorsSettings(_env_file=None, cors_allowed_origins=[]))
     application.dependency_overrides[get_db] = lambda: object()
     with TestClient(application) as client:
         response = client.get(path())

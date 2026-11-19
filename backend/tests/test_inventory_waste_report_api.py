@@ -12,7 +12,7 @@ from app.api import inventory as inventory_api
 from app.api import inventory_waste_report as api
 from app.api.dependencies import get_db
 from app.core.config import CorsSettings
-from app.main import create_app
+from app.main import create_legacy_development_app
 from app.schemas.inventory_waste_report import InventoryWasteReportRead
 from app.services.inventory_waste_report import InventoryWasteReportError
 from app.services.inventory_movement_history import InventoryMovementHistoryError
@@ -41,7 +41,7 @@ def report(restaurant_id=1, ingredient_id=2, period=None):
 @pytest.fixture
 def http(monkeypatch):
     state = SimpleNamespace(calls=[], events=[], failure=None, session=object())
-    app = create_app(CorsSettings(_env_file=None, cors_allowed_origins=[ORIGIN]))
+    app = create_legacy_development_app(CorsSettings(_env_file=None, cors_allowed_origins=[ORIGIN]))
     def database():
         state.events.append("open")
         try: yield state.session

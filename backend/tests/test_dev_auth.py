@@ -91,6 +91,15 @@ def serve(application, **kwargs):
     from fastapi.testclient import TestClient
     from sqlalchemy.engine import make_url
     assert application is not app.main.app
+    from fastapi.routing import iter_route_contexts
+    expected_routes = {
+        ("/health", "GET"),
+        ("/api/v1/auth/me", "GET"),
+        ("/api/v1/restaurants/{restaurant_id}/inventory/low-stock", "GET"),
+        ("/api/v1/restaurants/{restaurant_id}/ingredients/{ingredient_id}/inventory/history", "GET"),
+    }
+    assert {(route.path, method) for route in iter_route_contexts(application.routes)
+            for method in route.methods} == expected_routes
     assert kwargs == dict(host="127.0.0.1", port=8123, workers=1, reload=False,
                           access_log=False, proxy_headers=False)
     expected = make_url(Path(database_path).read_text().splitlines()[0].split("=", 1)[1])

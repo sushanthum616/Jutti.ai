@@ -11,7 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.api import restaurants
 from app.api.dependencies import get_db
 from app.core.config import CorsSettings, get_cors_settings
-from app.main import create_app
+from app.main import create_legacy_development_app
 from app.services.restaurants import RestaurantInUseError
 
 ALLOWED_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
@@ -26,13 +26,13 @@ def isolate_cors_environment(monkeypatch):
 
 
 def make_app(origins=ALLOWED_ORIGINS):
-    return create_app(CorsSettings(_env_file=None, cors_allowed_origins=origins))
+    return create_legacy_development_app(CorsSettings(_env_file=None, cors_allowed_origins=origins))
 
 
 def test_cors_defaults_to_no_allowed_origins_without_database_settings():
     settings = CorsSettings(_env_file=None)
     assert settings.cors_allowed_origins == []
-    with TestClient(create_app(settings)) as client:
+    with TestClient(create_legacy_development_app(settings)) as client:
         response = client.options("/api/v1/restaurants", headers={
             "Origin": ALLOWED_ORIGINS[0],
             "Access-Control-Request-Method": "POST",
@@ -156,7 +156,7 @@ def test_settings_read_json_array_and_process_environment_takes_precedence(tmp_p
 
 def test_create_app_uses_configured_origins_and_normalizes_trailing_slash(monkeypatch):
     monkeypatch.setenv("CORS_ALLOWED_ORIGINS", '["http://localhost:5173/"]')
-    with TestClient(create_app()) as client:
+    with TestClient(create_legacy_development_app()) as client:
         response = client.get("/health", headers={"Origin": ALLOWED_ORIGINS[0]})
     assert response.headers["access-control-allow-origin"] == ALLOWED_ORIGINS[0]
 

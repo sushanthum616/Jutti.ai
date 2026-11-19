@@ -11,7 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.dependencies import get_db
 from app.core.config import CorsSettings
-from app.main import create_app
+from app.main import create_legacy_development_app
 from app.models import Ingredient, Order, OrderItem, RecipeItem, Restaurant
 
 
@@ -91,7 +91,7 @@ def http():
         finally:
             state.events.append("close")
 
-    application = create_app(CorsSettings(_env_file=None, cors_allowed_origins=[ORIGIN]))
+    application = create_legacy_development_app(CorsSettings(_env_file=None, cors_allowed_origins=[ORIGIN]))
     application.dependency_overrides[get_db] = database_override
     with TestClient(application) as client:
         yield client, state

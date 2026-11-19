@@ -10,10 +10,14 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.main import app
+from app.main import create_legacy_development_app
 from app.api.dependencies import get_db
 from app.services import order_items as order_item_service
 from app.models import Base, MenuItem, Order, OrderItem, Restaurant
+
+
+# These tests deliberately retain the legacy development API contract.
+app = create_legacy_development_app()
 
 
 @pytest.fixture
@@ -242,14 +246,14 @@ def test_ownership_guard_without_database(monkeypatch, row_restaurant, menu_rest
 
 def test_consistency_error_is_sanitized_without_database(monkeypatch, caplog):
     from app.api import order_items as order_items_api_module
-    from app.main import create_app
+    from app.main import create_legacy_development_app
     from app.core.config import CorsSettings
 
     def fail(*args):
         raise order_item_service.OrderItemConsistencyError("private-inconsistent-link-marker")
 
     monkeypatch.setattr(order_items_api_module, "list_order_items", fail)
-    application = create_app(CorsSettings(_env_file=None, cors_allowed_origins=[]))
+    application = create_legacy_development_app(CorsSettings(_env_file=None, cors_allowed_origins=[]))
     application.dependency_overrides[get_db] = lambda: object()
     with TestClient(application) as client:
         response = client.get(path())
@@ -280,7 +284,7 @@ def test_openapi_exposes_order_items_read_contract_without_database():
     ("restaurant", "Restaurant not found."), ("order", "Order not found."),
 ])
 def test_parent_failures_stop_before_item_query_without_database(monkeypatch, missing, detail):
-    from app.main import create_app
+    from app.main import create_legacy_development_app
     from app.core.config import CorsSettings
 
     def unexpected_query(*args):
@@ -289,7 +293,7 @@ def test_parent_failures_stop_before_item_query_without_database(monkeypatch, mi
     monkeypatch.setattr(order_item_service, "get_restaurant_by_id", lambda *args: None if missing == "restaurant" else object())
     monkeypatch.setattr(order_item_service, "get_order_for_restaurant", unexpected_query if missing == "restaurant" else lambda *args: None)
     monkeypatch.setattr(order_item_service, "get_order_items_with_menu_restaurants", unexpected_query)
-    application = create_app(CorsSettings(_env_file=None, cors_allowed_origins=[]))
+    application = create_legacy_development_app(CorsSettings(_env_file=None, cors_allowed_origins=[]))
     application.dependency_overrides[get_db] = lambda: object()
     with TestClient(application) as client:
         response = client.get(path())
@@ -299,7 +303,7 @@ def test_parent_failures_stop_before_item_query_without_database(monkeypatch, mi
 
 @pytest.mark.parametrize("empty", [False, True])
 def test_http_service_serialization_without_database(monkeypatch, empty):
-    from app.main import create_app
+    from app.main import create_legacy_development_app
     from app.core.config import CorsSettings
 
     row = OrderItem(id=1, restaurant_id=1, order_id=11, menu_item_id=101, quantity=2, sale_price=Decimal("11.50"))
@@ -313,7 +317,7 @@ def test_http_service_serialization_without_database(monkeypatch, empty):
     monkeypatch.setattr(order_item_service, "get_restaurant_by_id", lambda *args: object())
     monkeypatch.setattr(order_item_service, "get_order_for_restaurant", get_parent)
     monkeypatch.setattr(order_item_service, "get_order_items_with_menu_restaurants", lambda *args: [] if empty else [(row, 1)])
-    application = create_app(CorsSettings(_env_file=None, cors_allowed_origins=[]))
+    application = create_legacy_development_app(CorsSettings(_env_file=None, cors_allowed_origins=[]))
     application.dependency_overrides[get_db] = lambda: object()
     with TestClient(application) as client:
         response = client.get(path())

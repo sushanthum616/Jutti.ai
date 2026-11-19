@@ -14,7 +14,7 @@ from sqlalchemy import event, insert, select, update
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import CorsSettings
-from app.main import create_app
+from app.main import create_app, create_legacy_development_app
 from app.models import Ingredient, Inventory, User, UserIdentityLink
 from test_inventory_low_stock_postgres import SAVED_AT, db, snapshot
 from test_current_user_api_postgres import SyntheticRuntime, signed_access, signing_keys
@@ -269,7 +269,16 @@ def test_actual_database_error_cleans_session_and_next_request_recovers(http, ca
 
 
 def test_existing_saved_inventory_route_keeps_its_original_shape(http):
-    response = request(http, url=f"/api/v1/restaurants/{http.db.restaurant_id}/inventory", expected_queries=2)
+    # This one compatibility case deliberately selects the legacy surface.
+    # All protected report cases above/below retain the default safe app.
+    legacy = create_legacy_development_app(
+        CorsSettings(_env_file=None, cors_allowed_origins=[ORIGIN]))
+    with TestClient(legacy) as client:
+        legacy_http = SimpleNamespace(**vars(http))
+        legacy_http.client = client
+        response = request(
+            legacy_http, url=f"/api/v1/restaurants/{http.db.restaurant_id}/inventory",
+            expected_queries=2)
     assert response.status_code == 200 and len(response.json()) == len(http.db.balances)
     for row in response.json():
         assert set(row) == {"id", "restaurant_id", "ingredient_id", "quantity_on_hand", "updated_at"}

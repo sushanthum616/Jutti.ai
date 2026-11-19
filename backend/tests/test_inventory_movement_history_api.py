@@ -12,7 +12,7 @@ from app.api import inventory_movement_history as api
 from app.api.dependencies import get_db
 from app.core.cognito_token_verifier import InvalidCredential, VerificationUnavailable
 from app.core.config import CorsSettings
-from app.main import create_app
+from app.main import create_app, create_legacy_development_app
 from app.schemas.inventory_movement_history import InventoryMovementHistoryRead
 from app.services.inventory_movement_history import InventoryMovementHistoryError
 from app.services.inventory_reconciliation import InventoryReconciliationError
@@ -170,11 +170,11 @@ def test_write_methods_are_not_exposed(http, method):
     assert not state.calls and not state.events
 
 
-def test_cors_and_openapi_and_original_inventory_read(http, monkeypatch):
+def test_cors_and_openapi_and_excluded_legacy_inventory(http):
     client, state = http
     preflight = client.options(PATH, headers={"Origin": ORIGIN, "Access-Control-Request-Method": "GET"})
     assert preflight.status_code == 200 and not state.calls and not state.events
-    document = client.get("/openapi.json").json()
+    document = client.app.openapi()
     operation = document["paths"]["/api/v1/restaurants/{restaurant_id}/ingredients/{ingredient_id}/inventory/history"]
     assert set(operation) == {"get"}
     assert "requestBody" not in operation["get"]
@@ -183,8 +183,17 @@ def test_cors_and_openapi_and_original_inventory_read(http, monkeypatch):
         ("path", "restaurant_id"), ("path", "ingredient_id"),
         ("query", "limit"), ("query", "before_movement_id"),
     }
+    assert client.get("/api/v1/restaurants/1/inventory").status_code == 404
+    assert not state.calls and not state.events
+
+
+def test_original_inventory_read_requires_explicit_legacy_factory(http, monkeypatch):
+    client, state = http
+    legacy = create_legacy_development_app(CorsSettings(_env_file=None))
+    legacy.dependency_overrides[get_db] = client.app.dependency_overrides[get_db]
     monkeypatch.setattr(inventory_api, "list_restaurant_inventory", lambda session, restaurant_id: [])
-    assert client.get("/api/v1/restaurants/1/inventory").json() == []
+    with TestClient(legacy) as legacy_client:
+        assert legacy_client.get("/api/v1/restaurants/1/inventory").json() == []
     assert not state.calls
 
 

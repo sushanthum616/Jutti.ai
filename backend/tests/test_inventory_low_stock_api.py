@@ -15,7 +15,7 @@ from sqlalchemy.exc import OperationalError
 from app.api.dependencies import get_db
 from app.api import inventory as inventory_api
 from app.core.config import CorsSettings
-from app.main import create_app
+from app.main import create_app, create_legacy_development_app
 import app.services.current_user as current_user_service
 from test_current_user_api import IDENTITY, HEADERS, no_network_or_database
 from test_current_user_service import fact as context_fact
@@ -247,9 +247,9 @@ def test_cors_preflight_and_read(http):
     assert "access-control-allow-credentials" not in response.headers
 
 
-def test_openapi_read_contract_and_original_inventory_registration(http, monkeypatch):
+def test_openapi_read_contract_excludes_legacy_inventory(http):
     client, state = http
-    document = client.get("/openapi.json").json()
+    document = client.app.openapi()
     path = document["paths"]["/api/v1/restaurants/{restaurant_id}/inventory/low-stock"]
     assert set(path) == {"get"}
     operation = path["get"]
@@ -277,8 +277,15 @@ def test_openapi_read_contract_and_original_inventory_registration(http, monkeyp
     for field in ["quantity_on_hand", "stock_updated_at", "threshold_quantity", "threshold_unit"]:
         assert {part["type"] for part in row["properties"][field]["anyOf"]} == {"string", "null"}
     original_path = "/api/v1/restaurants/{restaurant_id}/inventory"
-    assert set(document["paths"][original_path]) == {"get"}
+    assert original_path not in document["paths"]
     assert not state.events and not state.queries
+
+
+def test_original_inventory_remains_in_explicit_legacy_development_app(http, monkeypatch):
+    client, state = http
+    legacy = create_legacy_development_app(CorsSettings(_env_file=None))
+    legacy.dependency_overrides[get_db] = client.app.dependency_overrides[get_db]
+    assert set(legacy.openapi()["paths"]["/api/v1/restaurants/{restaurant_id}/inventory"]) == {"get"}
     calls = []
 
     def original_inventory_read(session, restaurant_id):
@@ -286,6 +293,7 @@ def test_openapi_read_contract_and_original_inventory_registration(http, monkeyp
         return []
 
     monkeypatch.setattr(inventory_api, "list_restaurant_inventory", original_inventory_read)
-    original = client.get("/api/v1/restaurants/1/inventory")
+    with TestClient(legacy) as legacy_client:
+        original = legacy_client.get("/api/v1/restaurants/1/inventory")
     assert original.status_code == 200 and original.json() == []
     assert calls == [1] and state.events == ["legacy-open", "legacy-close"] and not state.queries
