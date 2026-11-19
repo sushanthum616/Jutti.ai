@@ -1,7 +1,7 @@
 from decimal import Decimal
 from typing import Annotated
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, PlainSerializer
 
 # Backend contracts: docs/ingredient-api-contract.md and docs/inventory-api-contract.md.
 # Mirrored strictly (extra="forbid") so a changed backend response fails loudly
@@ -9,6 +9,16 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 PositiveId = Annotated[int, Field(gt=0, le=2147483647)]
 Quantity = Annotated[Decimal, Field(ge=0, max_digits=12, decimal_places=4)]
+
+
+def plain_decimal(value: Decimal) -> str:
+    """5000.0000 -> '5000', 2.5000 -> '2.5': drops padding zeros, never real digits."""
+    return format(value.normalize(), "f")
+
+
+# What the model sees. It copies raw fields into answers, so the backend's fixed
+# four decimal places ("5000.0000") would otherwise reach the manager.
+ModelQuantity = Annotated[Quantity, PlainSerializer(plain_decimal, return_type=str, when_used="json")]
 
 
 class Ingredient(BaseModel):
@@ -39,7 +49,7 @@ class StockItem(BaseModel):
 
     ingredient: str
     unit: str
-    quantity_on_hand: Quantity
+    quantity_on_hand: ModelQuantity
     updated_at: AwareDatetime
     active: bool
 

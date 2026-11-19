@@ -1,6 +1,9 @@
+from decimal import Decimal
+
 import httpx
 import pytest
 
+from agents.schemas.inventory import StockLevels
 from agents.tools.inventory_tools import (
     MAX_INGREDIENT_QUERY_CHARS,
     MIN_INGREDIENT_QUERY_CHARS,
@@ -46,11 +49,32 @@ def test_all_stock_lists_names_units_and_quantities():
     assert result["restaurant_id"] == 1
     assert result["ingredient_filter"] is None
     assert [(i["ingredient"], i["quantity_on_hand"], i["unit"]) for i in result["items"]] == [
-        ("Rice", "5000.0000", "grams"),
-        ("Chickpeas", "0.0000", "grams"),
-        ("Tomato", "2000.0000", "grams"),
+        ("Rice", "5000", "grams"),
+        ("Chickpeas", "0", "grams"),
+        ("Tomato", "2000", "grams"),
     ]
     assert result["items"][2]["active"] is False
+
+
+def test_quantities_drop_padding_zeros_but_keep_real_decimals():
+    # The model copies raw fields, so "5000.0000" became "5,000.0000 grams" in answers.
+    balances = [
+        {**BALANCES[0], "quantity_on_hand": "2.5000"},
+        {**BALANCES[1], "quantity_on_hand": "0.0040"},
+        {**BALANCES[2], "quantity_on_hand": "1234567.8901"},
+    ]
+
+    result = stock_levels_for(client=backend(balances=balances))
+
+    assert [i["quantity_on_hand"] for i in result["items"]] == ["2.5", "0.004", "1234567.8901"]
+
+
+def test_cleaned_quantities_still_validate_as_stock_levels():
+    result = stock_levels_for(client=backend())
+
+    levels = StockLevels.model_validate(result)
+
+    assert [item.quantity_on_hand for item in levels.items] == [Decimal("5000"), Decimal("0"), Decimal("2000")]
 
 
 def test_ingredients_without_a_saved_balance_are_listed_separately_not_as_zero():

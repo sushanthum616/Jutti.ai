@@ -194,3 +194,14 @@ python -m agents.evals.routing_eval --repeats 3 --output agents/evals/results/<n
   text), and model errors all count as misses and are reported separately.
 
 Saved runs in `agents/evals/results/` are baselines for before/after comparisons.
+
+Model comparison on the same 34 questions × 3 (5 tools, including policy search):
+
+| Model | Routing | Args | Empty | Dev pass^3 | Held-out pass^3 | Median / decision | Result file |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `qwen2.5:3b` (M1, 8 GB) | 93/102 (91%) | 57/69 | 3 | 17/21 | 10/13 | 1.1 s | `2026-10-30-qwen2.5-3b-docs-tool.json` |
+| `qwen3.5:9b` (M5, 24 GB, over LAN) | 100/102 (98%) | 69/69 | 0 | 19/21 | 13/13 | 3.5 s | `2026-11-19-qwen3.5-9b-docs-tool.json` |
+
+The 9B's two misses ("How busy will next Saturday be?", "What did we spend on
+ingredients last month?") ask for forecast and cost data the agent has no tool
+for yet. Run any model with `OLLAMA_BASE_URL` / `OLLAMA_MODEL`; nothing else changes.
