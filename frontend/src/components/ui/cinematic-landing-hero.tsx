@@ -198,7 +198,7 @@ export function CinematicHero({
   metricValue = 5000,
   metricLabel = 'Grams of rice · sample',
   ctaHeading = 'Ready for the next service?',
-  ctaDescription = 'Explore the sample workspace or sign in to your restaurant account when your team has enabled access.',
+  ctaDescription = 'Sign in to your restaurant account or explore the sample workspace.',
   className,
   ...props
 }: CinematicHeroProps) {

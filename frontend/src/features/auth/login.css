@@ -274,3 +274,49 @@
         padding: 22px;
     }
 }
+
+.account-dashboard {
+    width: min(64rem, calc(100% - 2rem));
+    margin: clamp(2rem, 6vw, 5rem) auto;
+    display: grid;
+    gap: 1.5rem;
+}
+.account-dashboard-header,
+.account-panel {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--surface);
+}
+.account-dashboard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    border-top: 4px solid var(--accent);
+}
+.account-dashboard h1,
+.account-metrics dd {
+    overflow-wrap: anywhere;
+}
+.account-panel {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+}
+.account-metrics {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: 1rem;
+}
+.account-metrics dt {
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+.account-metrics dd {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 650;
+}

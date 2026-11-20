@@ -649,9 +649,15 @@ export default function LiveReportsPage({
         <AccountReports session={resolvedAccess.session} />
       )}
       <p className="connection-note">
-        <Link className="text-link" to="/inventory/live">
-          View saved inventory
-        </Link>
+        {sessionMode || resolvedAccess.mode === 'account' ? (
+          <Link className="text-link" to="/account">
+            Back to restaurant dashboard
+          </Link>
+        ) : (
+          <Link className="text-link" to="/inventory/live">
+            View saved inventory
+          </Link>
+        )}
       </p>
     </div>
   );

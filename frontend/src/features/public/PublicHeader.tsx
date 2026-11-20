@@ -19,6 +19,7 @@ export default function PublicHeader() {
         <a href="/#what-we-do">What we do</a>
         <a href="/#how-it-helps">How it helps</a>
         <Link to="/login">Sign in</Link>
+        <Link to="/register">Create account</Link>
       </nav>
       <ThemeSelect />
     </header>
