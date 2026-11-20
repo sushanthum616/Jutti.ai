@@ -1,0 +1,28 @@
+ingredient_key,name,unit,category
+chicken_breast,Chicken breast (raw),g,protein
+lamb_mince,Lamb mince (raw),g,protein
+basmati_rice,Basmati rice (dry),g,dry_goods
+plain_flour,Plain flour,g,dry_goods
+wholemeal_flour,Wholemeal chapati flour (atta),g,dry_goods
+gram_flour,Gram flour (besan),g,dry_goods
+sugar,Sugar,g,dry_goods
+curry_spice_mix,Curry spice mix (ground spices),g,dry_goods
+desiccated_coconut,Desiccated coconut,g,dry_goods
+ground_almonds,Ground almonds,g,dry_goods
+sultanas,Sultanas,g,dry_goods
+onion,Onion,g,produce
+potato,Potato,g,produce
+spinach,Spinach,g,produce
+mushroom,Mushrooms,g,produce
+garlic,Garlic,g,produce
+ginger,Ginger,g,produce
+fresh_mint,Fresh mint,g,produce
+tomato_tinned,Chopped tomatoes (tinned),g,canned
+yoghurt,Plain yoghurt,g,dairy
+double_cream,Double cream,g,dairy
+butter,Butter,g,dairy
+ghee,Ghee,g,dairy
+vegetable_oil,Vegetable oil,g,oil
+samosa_pastry,Samosa pastry sheets,g,bought_in
+papadum_uncooked,Papadum (uncooked),g,bought_in
+mango_chutney_jar,Mango chutney (jarred),g,bought_in

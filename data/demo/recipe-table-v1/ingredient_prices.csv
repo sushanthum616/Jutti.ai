@@ -1,0 +1,14 @@
+ingredient_key,price_gbp_per_kg,basis,ons_item_id,ons_item_desc,ons_pack_size,ons_avg_price_gbp_2019,note
+chicken_breast,6.743,direct,210910,Fresh boneless chicken breast,per kg,6.743,
+lamb_mince,7.031,proxy,210403,Beef mince,per kg,7.031,ONS has no lamb mince; beef mince used as a proxy.
+basmati_rice,2.223,direct,210212,Basmati rice,500g-1kg,1.668,Pack size 500g-1kg; midpoint 0.75 kg assumed.
+plain_flour,0.452,proxy,210201,Self-raising flour,1.5kg,0.678,Self-raising flour used for plain flour.
+wholemeal_flour,0.452,proxy,210201,Self-raising flour,1.5kg,0.678,Self-raising flour used for chapati flour.
+sugar,0.708,direct,212101,Granulated white sugar,per kg,0.708,
+sultanas,11.652,proxy,212808,Dried fruit pack,100-250g,2.039,Dried fruit pack 100-250g; midpoint 175 g assumed.
+onion,0.857,direct,212519,Onions,per kg,0.857,
+potato,0.783,direct,212310,White potatoes,per kg,0.783,White potatoes.
+mushroom,3.009,direct,212520,Mushrooms,per kg,3.009,
+tomato_tinned,1.219,direct,212601,Canned tomatoes,390-400g,0.482,Can 390-400g; midpoint 395 g assumed.
+double_cream,4.036,direct,211815,Fresh double cream,250-300ml,1.11,Pot 250-300ml; midpoint 275 ml taken as 275 g.
+butter,6.94,direct,211306,Butter,250g,1.735,250 g pack.
