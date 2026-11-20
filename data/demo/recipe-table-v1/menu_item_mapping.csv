@@ -1,0 +1,40 @@
+restaurant_key,menu_item_key,item_name,dish_key
+takeaway_r1,takeaway_r1:item:9aa3b43f8302110b,Bombay Aloo,bombay_aloo
+takeaway_r1,takeaway_r1:item:b92d346bd7608d82,Butter Chicken,butter_chicken
+takeaway_r1,takeaway_r1:item:9ae2d254f906cbef,Chapati,chapati
+takeaway_r1,takeaway_r1:item:12107dd5f5f6e1ea,Chicken Tikka Masala,chicken_tikka_masala
+takeaway_r1,takeaway_r1:item:278921920570f849,Garlic Naan,garlic_naan
+takeaway_r1,takeaway_r1:item:c938aa71f34ab7f1,Keema Naan,keema_naan
+takeaway_r1,takeaway_r1:item:36b9fe48ab5adf8c,Korma - Chicken,chicken_korma
+takeaway_r1,takeaway_r1:item:7c8b1544f4418636,Mango Chutney,mango_chutney
+takeaway_r1,takeaway_r1:item:a69dee342fcdd446,Meat Samosa,meat_samosa
+takeaway_r1,takeaway_r1:item:c985d460cff30311,Mint Sauce,mint_sauce
+takeaway_r1,takeaway_r1:item:cf4b12d86075087a,Mushroom Rice,mushroom_rice
+takeaway_r1,takeaway_r1:item:7d276827a7579851,Onion Bhajee,onion_bhaji
+takeaway_r1,takeaway_r1:item:b10b2665fbbcea7b,Onion Chutney,onion_chutney
+takeaway_r1,takeaway_r1:item:4a7d4062515cbcb7,Peshwari Naan,peshwari_naan
+takeaway_r1,takeaway_r1:item:1bc816b892e21700,Pilau Rice,pilau_rice
+takeaway_r1,takeaway_r1:item:d7363ceb214b79ad,Plain Naan,plain_naan
+takeaway_r1,takeaway_r1:item:bc946896778f01f9,Plain Papadum,plain_papadum
+takeaway_r1,takeaway_r1:item:30b240a0c872d17b,Plain Rice,plain_rice
+takeaway_r1,takeaway_r1:item:fed466bacea96aff,Saag Aloo,saag_aloo
+takeaway_r2,takeaway_r2:item:9aa3b43f8302110b,Bombay Aloo,bombay_aloo
+takeaway_r2,takeaway_r2:item:b92d346bd7608d82,Butter Chicken,butter_chicken
+takeaway_r2,takeaway_r2:item:9ae2d254f906cbef,Chapati,chapati
+takeaway_r2,takeaway_r2:item:1e075ac520e45931,Chicken Tikka (Main),chicken_tikka_main
+takeaway_r2,takeaway_r2:item:12107dd5f5f6e1ea,Chicken Tikka Masala,chicken_tikka_masala
+takeaway_r2,takeaway_r2:item:278921920570f849,Garlic Naan,garlic_naan
+takeaway_r2,takeaway_r2:item:c938aa71f34ab7f1,Keema Naan,keema_naan
+takeaway_r2,takeaway_r2:item:36b9fe48ab5adf8c,Korma - Chicken,chicken_korma
+takeaway_r2,takeaway_r2:item:7c8b1544f4418636,Mango Chutney,mango_chutney
+takeaway_r2,takeaway_r2:item:6da8b6d7ba4b258f,Mini Bhaji,mini_bhaji
+takeaway_r2,takeaway_r2:item:c985d460cff30311,Mint Sauce,mint_sauce
+takeaway_r2,takeaway_r2:item:cf4b12d86075087a,Mushroom Rice,mushroom_rice
+takeaway_r2,takeaway_r2:item:f697045c1c2d88a7,Naan,plain_naan
+takeaway_r2,takeaway_r2:item:a788d38e0607305f,Onion Bhaji,onion_bhaji
+takeaway_r2,takeaway_r2:item:b10b2665fbbcea7b,Onion Chutney,onion_chutney
+takeaway_r2,takeaway_r2:item:4a7d4062515cbcb7,Peshwari Naan,peshwari_naan
+takeaway_r2,takeaway_r2:item:1bc816b892e21700,Pilau Rice,pilau_rice
+takeaway_r2,takeaway_r2:item:bc946896778f01f9,Plain Papadum,plain_papadum
+takeaway_r2,takeaway_r2:item:30b240a0c872d17b,Plain Rice,plain_rice
+takeaway_r2,takeaway_r2:item:fed466bacea96aff,Saag Aloo,saag_aloo

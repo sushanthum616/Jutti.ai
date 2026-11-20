@@ -1,0 +1,22 @@
+dish_key,dish_name,portion,reference_srno,reference_note
+chicken_tikka_masala,Chicken Tikka Masala,1 main portion,6278,Ingredient list follows the reference; portion scaled up to a takeaway main.
+butter_chicken,Butter Chicken,1 main portion,6991,Ingredient list follows the reference; portion scaled up to a takeaway main.
+chicken_korma,Chicken Korma,1 main portion,9659,Reference uses a Mughlai korma; coconut and almonds added for the British curry-house style.
+chicken_tikka_main,Chicken Tikka (Main),1 main portion,2447,Reference is a green (hariyali) tikka; this uses a standard yoghurt marinade served with onions.
+bombay_aloo,Bombay Aloo,1 side portion,3425,No Bombay Aloo in the dataset; closest is a dry cumin potato dish. Quantities set by us.
+saag_aloo,Saag Aloo,1 side portion,1329,Ingredient list follows the reference (potato and spinach).
+onion_bhaji,Onion Bhaji,1 starter portion (about 3 pieces),1159,Ingredient list follows the reference (onion and gram flour).
+mini_bhaji,Mini Bhaji,1 starter portion (small pieces),1159,Same batter as Onion Bhaji at about half the portion.
+meat_samosa,Meat Samosa,1 starter portion (2 pieces),4314,Reference uses chicken mince; this uses lamb mince as is common in UK takeaways.
+pilau_rice,Pilau Rice,1 rice portion,1474,Reference is cumin and ghee rice; pilau adds onion and spices.
+plain_rice,Plain Rice,1 rice portion,,Plain boiled basmati; no reference needed.
+mushroom_rice,Mushroom Rice,1 rice portion,1594,Reference is a mushroom biryani; this is a simpler fried rice. Quantities set by us.
+plain_naan,Plain Naan,1 naan,1076,Reference naan without the garlic.
+garlic_naan,Garlic Naan,1 naan,1068,Ingredient list follows the reference.
+keema_naan,Keema Naan,1 naan,864,Reference is a keema paratha; same mince filling in a naan.
+peshwari_naan,Peshwari Naan,1 naan,,No reference in the dataset. Sweet coconut almond and sultana filling; quantities set by us.
+chapati,Chapati,1 chapati,,No suitable plain chapati in the dataset; quantities set by us.
+plain_papadum,Plain Papadum,1 papadum,,Bought in uncooked and fried to order.
+mango_chutney,Mango Chutney,1 pot,,Bought in jarred.
+mint_sauce,Mint Sauce,1 pot,1869,Reference is a coriander mint chutney; the UK takeaway version is yoghurt based. Quantities set by us.
+onion_chutney,Onion Chutney,1 pot,,No reference in the dataset; British curry-house style. Quantities set by us.
