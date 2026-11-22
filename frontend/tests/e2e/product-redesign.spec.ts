@@ -1,16 +1,14 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 for (const theme of ['light', 'dark'] as const) {
-  test(`product redesign ${theme}: public, overview and Assistant`, async ({
-    page,
-  }) => {
-    await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-    for (const [name, path] of [
-      ['landing', '/'],
-      ['overview', '/dashboard/demo'],
-      ['assistant', '/assistant'],
-      ['login', '/login'],
-    ]) {
+  for (const [name, path] of [
+    ['landing', '/'],
+    ['overview', '/dashboard/demo'],
+    ['assistant', '/assistant'],
+    ['login', '/login'],
+  ] as const) {
+    test(`product redesign ${theme}: ${name}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       if (name === 'overview') {
@@ -18,8 +16,14 @@ for (const theme of ['light', 'dark'] as const) {
         await page.getByRole('button', { name: 'Open navigation' }).click();
         const navigation = page.getByRole('dialog', { name: 'Navigation' });
         await expect(navigation).toBeVisible();
+        await navigation
+          .getByText('Integration previews', { exact: true })
+          .click();
         await expect(
-          navigation.getByRole('link', { name: 'Live orders', exact: true }),
+          navigation.getByRole('link', {
+            name: 'Saved orders preview',
+            exact: true,
+          }),
         ).toBeVisible();
         await page.keyboard.press('Escape');
         await expect(navigation).toHaveCount(0);
@@ -55,6 +59,6 @@ for (const theme of ['light', 'dark'] as const) {
         path: test.info().outputPath(`${name}-${theme}.png`),
         fullPage: true,
       });
-    }
-  });
+    });
+  }
 }

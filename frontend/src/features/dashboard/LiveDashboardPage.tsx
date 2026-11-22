@@ -12,6 +12,11 @@ import {
 } from 'lucide-react';
 import './dashboard.css';
 import { WorkspaceBanner } from '../../components/WorkspaceBanner';
+import {
+  resolveWorkspaceLinks,
+  integrationDestinations,
+} from '../../app/destinations';
+import { isDemo, isAgentDemo } from '../../services/apiClient';
 import { Panel, ResourceState } from '../../components/UI';
 import { useRestaurant } from '../../app/restaurantContext';
 import { useResource } from '../../hooks/useResource';
@@ -21,6 +26,8 @@ import {
   summaryPeriodSchema,
   type SummaryPeriod,
 } from './summaryApi';
+
+const previews = integrationDestinations();
 
 function SummaryResult({ id, period }: { id: number; period: SummaryPeriod }) {
   const { start_date, end_date } = period;
@@ -74,8 +81,13 @@ function SummaryResult({ id, period }: { id: number; period: SummaryPeriod }) {
               <p>Orders completed during this period.</p>
             </article>
           </div>
-          <Link className="dashboard-orders-link" to="/orders/live">
-            Explore live orders <ArrowRight size={18} aria-hidden="true" />
+          <Link
+            className="dashboard-orders-link"
+            to={previews.ordersPreview.to}
+            title={previews.ordersPreview.description}
+          >
+            {previews.ordersPreview.label}{' '}
+            <ArrowRight size={18} aria-hidden="true" />
           </Link>
         </>
       )}
@@ -182,12 +194,15 @@ function ReportingForm({ restaurant }: { restaurant: Restaurant }) {
 }
 
 export default function LiveDashboardPage() {
+  const links = resolveWorkspaceLinks({ isDemo, isAgentDemo }, 'integration');
+  const workspace = resolveWorkspaceLinks({ isDemo, isAgentDemo }, 'workspace');
   const { restaurant, selectRestaurant } = useRestaurant();
   const { data, loading, error, retry } = useResource(getRestaurants);
   const selected = data?.find((r) => r.id === restaurant?.id) ?? null;
   return (
     <div className="operations-dashboard">
       <WorkspaceBanner
+        links={links}
         title="Service overview"
         eyebrow="OPERATIONS / SALES"
         description="Completed orders and recorded revenue, for the period you choose."
@@ -286,25 +301,33 @@ export default function LiveDashboardPage() {
         <div className="dashboard-tool-grid">
           {[
             {
-              to: '/inventory/live',
-              title: 'Saved inventory',
+              to: previews.inventoryPreview.to,
+              title: previews.inventoryPreview.label,
+              description: previews.inventoryPreview.description,
               text: 'See recorded balances, units and stock timestamps.',
               Icon: Package,
             },
             {
-              to: '/inventory/consumption',
-              title: 'Estimated usage',
+              to: previews.usagePreview.to,
+              title: previews.usagePreview.label,
+              description: previews.usagePreview.description,
               text: 'Trace completed orders to ingredient needs using current recipes.',
               Icon: ClipboardList,
             },
             {
-              to: '/inventory/shortages',
-              title: 'Shortage preview',
+              to: previews.shortagePreview.to,
+              title: previews.shortagePreview.label,
+              description: previews.shortagePreview.description,
               text: 'Compare a manual order plan with saved stock.',
               Icon: Scale,
             },
-          ].map(({ to, title, text, Icon }, index) => (
-            <Link className="dashboard-tool" to={to} key={to}>
+          ].map(({ to, title, description, text, Icon }, index) => (
+            <Link
+              className="dashboard-tool"
+              to={to}
+              title={description}
+              key={to}
+            >
               <div className="dashboard-tool-top">
                 <span className="dashboard-tool-number">0{index + 1}</span>
                 <Icon size={32} aria-hidden="true" />
@@ -321,12 +344,22 @@ export default function LiveDashboardPage() {
       <p className="connection-note">
         This summary does not include profit, costs, refunds, taxes, trends or
         payment reconciliation.{' '}
-        <Link className="text-link" to="/dashboard/demo">
-          Open the demo overview
+        <Link
+          className="text-link"
+          to={workspace.overview.to}
+          title={workspace.overview.description}
+        >
+          {workspace.overview.label}
         </Link>{' '}
-        for illustrative analytics, or{' '}
-        <Link className="text-link" to="/inventory/live">
-          view saved inventory
+        {isDemo
+          ? 'for illustrative analytics, or '
+          : 'for compatible-backend analytics, or '}
+        <Link
+          className="text-link"
+          to={previews.inventoryPreview.to}
+          title={previews.inventoryPreview.description}
+        >
+          {previews.inventoryPreview.label}
         </Link>
         .
       </p>

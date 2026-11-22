@@ -10,10 +10,16 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import PublicHeader from './PublicHeader';
+import {
+  resolveWorkspaceLinks,
+  integrationNotice,
+} from '../../app/destinations';
+import { isDemo, isAgentDemo } from '../../services/apiClient';
 import './landing-editorial.css';
 import './landing-features.css';
 
 export default function LandingPage() {
+  const links = resolveWorkspaceLinks({ isDemo, isAgentDemo }, 'workspace');
   return (
     <div className="landing-page editorial-landing cinematic-landing">
       <a className="skip-link" href="#landing-content">
@@ -38,23 +44,27 @@ export default function LandingPage() {
               {
                 number: '01',
                 title: 'Follow the service.',
-                text: 'Review completed sales for the dates you choose. Open individual orders to see saved items and captured prices.',
-                to: '/dashboard/live',
-                link: 'Sales & orders',
+                text: isDemo
+                  ? 'Explore illustrative orders and captured item-price examples, separate from your restaurant account.'
+                  : integrationNotice,
+                to: links.orders.to,
+                link: links.orders.label,
               },
               {
                 number: '02',
                 title: 'Understand the stock.',
-                text: 'Read saved balances, inspect recorded movements and waste, and compare a menu plan with the ingredients on hand.',
-                to: '/inventory/live',
-                link: 'Inventory workspace',
+                text: isDemo
+                  ? 'Explore sample balances and ingredient details. Sign in separately to read your restaurant account records.'
+                  : integrationNotice,
+                to: links.inventory.to,
+                link: links.inventory.label,
               },
               {
                 number: '03',
                 title: 'Ask. Then check.',
-                text: 'Ask about sales or saved stock and follow the evidence back to the records. Service availability determines what the Assistant can answer.',
-                to: '/assistant',
-                link: 'Meet the Assistant',
+                text: links.assistant.description,
+                to: links.assistant.to,
+                link: links.assistant.label,
               },
             ].map((item) => (
               <article key={item.number}>
@@ -108,8 +118,12 @@ export default function LandingPage() {
                           The saved balance is <strong>5,000.00 grams.</strong>
                         </span>
                       </div>
-                      <Link to="/inventory/live">
-                        <Package size={16} /> Rice · saved inventory{' '}
+                      <Link
+                        to={links.inventory.to}
+                        title={links.inventory.description}
+                      >
+                        <Package size={16} /> Explore{' '}
+                        {links.inventory.label.toLowerCase()}{' '}
                         <ArrowUpRight size={15} />
                       </Link>
                     </div>

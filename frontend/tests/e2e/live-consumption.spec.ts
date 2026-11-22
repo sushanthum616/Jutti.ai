@@ -38,7 +38,9 @@ test('live usage supports keyboard submission, exact quantities, context changes
   });
   await page.goto('/inventory/consumption');
   await expect(
-    page.getByText('Live API · Read-only', { exact: true }),
+    page.getByText('Integration preview · Compatible backend required', {
+      exact: true,
+    }),
   ).toBeVisible();
   const selector = page.getByRole('combobox', { name: 'Restaurant' });
   await selector.selectOption('7');

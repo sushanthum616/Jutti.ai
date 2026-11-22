@@ -77,7 +77,9 @@ describe('Live dashboard reporting', () => {
       screen.queryByRole('article', { name: /profit/i }),
     ).not.toBeInTheDocument();
     await user.click(
-      screen.getByRole('link', { name: 'view saved inventory' }),
+      screen.getByRole('link', {
+        name: 'Saved inventory preview',
+      }),
     );
     expect(await screen.findByRole('combobox')).toHaveValue('7');
   });

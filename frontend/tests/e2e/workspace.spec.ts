@@ -55,15 +55,11 @@ test('keyboard workspace search and accessible menu', async ({
   await expect(page.getByText('$29,750', { exact: true })).toBeVisible();
   if (isMobile) {
     await page.getByRole('button', { name: 'Open navigation' }).click();
-    await page
-      .getByRole('link', { name: 'Menu performance', exact: true })
-      .click();
+    await page.getByRole('link', { name: 'Menu demo', exact: true }).click();
   } else {
     await page.getByRole('button', { name: /Search workspace/ }).click();
     await page.getByRole('textbox', { name: 'Search pages' }).fill('menu');
-    await page
-      .getByRole('button', { name: 'Menu performance', exact: true })
-      .click();
+    await page.getByRole('button', { name: 'Menu demo', exact: true }).click();
   }
   await expect(
     page.getByRole('heading', { name: 'Find the stars on your menu.' }),

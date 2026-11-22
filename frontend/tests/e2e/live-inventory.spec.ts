@@ -18,7 +18,9 @@ test('live inventory uses scoped records, preserves missing data and works by ke
   });
   await page.goto('/inventory/live');
   await expect(
-    page.getByText('Live API · Read-only', { exact: true }),
+    page.getByText('Integration preview · Compatible backend required', {
+      exact: true,
+    }),
   ).toBeVisible();
   const picker = page.getByRole('combobox', { name: 'Restaurant' });
   await picker.selectOption('7');

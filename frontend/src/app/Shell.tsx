@@ -29,20 +29,29 @@ import '../features/dashboard/service-desk.css';
 import { isDemo, isAgentDemo } from '../services/apiClient';
 import { usePeriod } from './period';
 import { useRestaurant } from './restaurantContext';
-const navigation = [
-  { to: '/dashboard/live', label: 'Live dashboard', icon: LayoutDashboard },
-  { to: '/dashboard/demo', label: 'Overview demo', icon: LayoutDashboard },
-  { to: '/orders/live', label: 'Live orders', icon: ShoppingBag },
-  { to: '/orders', label: 'Orders demo', icon: ShoppingBag },
-  { to: '/inventory/live', label: 'Live inventory', icon: Package },
-  { to: '/inventory/reports', label: 'Inventory reports', icon: Package },
-  { to: '/inventory/shortages', label: 'Shortage preview', icon: BarChart3 },
-  { to: '/inventory/consumption', label: 'Estimated usage', icon: BarChart3 },
-  { to: '/inventory', label: 'Inventory demo', icon: Package },
-  { to: '/finance', label: 'Finance', icon: Wallet },
-  { to: '/forecast', label: 'Takeaway model', icon: BarChart3 },
-  { to: '/menu', label: 'Menu performance', icon: UtensilsCrossed },
-];
+import {
+  resolveDestinations,
+  integrationNotice,
+  type DestinationKey,
+} from './destinations';
+
+const destinationIcons: Record<DestinationKey, typeof LayoutDashboard> = {
+  account: LogIn,
+  reports: Package,
+  overview: LayoutDashboard,
+  orders: ShoppingBag,
+  inventory: Package,
+  finance: Wallet,
+  menu: UtensilsCrossed,
+  forecast: BarChart3,
+  assistant: Sparkles,
+  salesPreview: LayoutDashboard,
+  ordersPreview: ShoppingBag,
+  inventoryPreview: Package,
+  usagePreview: BarChart3,
+  shortagePreview: BarChart3,
+  connection: Database,
+};
 export default function Shell({
   account,
   reportsAccountMode = false,
@@ -50,6 +59,15 @@ export default function Shell({
   account?: CurrentUser | null;
   reportsAccountMode?: boolean;
 }) {
+  const destinations = resolveDestinations({
+    isDemo,
+    isAgentDemo,
+    reportsAccountMode,
+  });
+  const navigation = Object.values(destinations).map((destination) => ({
+    ...destination,
+    icon: destinationIcons[destination.key],
+  }));
   const [mobile, setMobile] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [compact, setCompact] = useState(
@@ -77,6 +95,7 @@ export default function Shell({
   const accountReports =
     reportsAccountMode && location.pathname === '/inventory/reports';
   const liveAssistant = location.pathname === '/assistant' && !isAgentDemo;
+  const demoAssistant = location.pathname === '/assistant' && isAgentDemo;
   const liveView = [
     '/orders/live',
     '/dashboard/live',
@@ -99,24 +118,32 @@ export default function Shell({
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
   }, []);
-  const active =
-    navigation.find((n) => n.to === location.pathname)?.label ||
-    (location.pathname === '/assistant'
-      ? 'Ask RestroPilot'
-      : location.pathname === '/connection'
-        ? 'Backend connection'
-        : 'Page not found');
-  const searchItems = [
-    ...navigation,
-    { to: '/assistant', label: 'Ask RestroPilot', icon: Sparkles },
-    { to: '/connection', label: 'Backend connection', icon: Database },
-  ].filter((n) => n.label.toLowerCase().includes(query.toLowerCase()));
+  const activeDestination = navigation.find((n) => n.to === location.pathname);
+  const active = activeDestination?.label ?? 'Page not found';
+  const searchItems = navigation.filter((n) =>
+    n.label.toLowerCase().includes(query.toLowerCase()),
+  );
   const go = (to: string) => {
     navigate(to);
     setMobile(false);
     setSearch(false);
     setNotifications(false);
   };
+  const destinationLink = (n: (typeof navigation)[number]) => (
+    <NavLink
+      end
+      to={n.to}
+      key={n.key}
+      title={n.description}
+      onClick={() => setMobile(false)}
+      className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+    >
+      <n.icon size={18} />
+      <span>{n.label}</span>
+      {n.key === 'inventory' && isDemo && <span className="nav-count">3</span>}
+      {n.key === 'assistant' && <span className="ai-tag">AI</span>}
+    </NavLink>
+  );
   const sidebarContent = (
     <>
       <NavLink to="/" className="brand" onClick={() => setMobile(false)}>
@@ -136,26 +163,32 @@ export default function Shell({
           <strong>
             {accountReports
               ? (account?.restaurant.name ?? 'Account workspace')
-              : liveAssistant
-                ? 'Agent workspace'
-                : takeawayView
-                  ? 'Takeaway datasets'
-                  : liveView
-                    ? (restaurant?.name ?? 'Choose a restaurant')
-                    : isDemo
-                      ? 'The Olive Table'
-                      : 'Restaurant workspace'}
+              : demoAssistant
+                ? 'Assistant examples'
+                : liveAssistant
+                  ? 'Agent workspace'
+                  : takeawayView
+                    ? 'Takeaway datasets'
+                    : liveView
+                      ? (restaurant?.name ?? 'Choose a restaurant')
+                      : isDemo
+                        ? 'The Olive Table'
+                        : 'Restaurant workspace'}
           </strong>
           <small>
-            {liveAssistant
-              ? 'Server-configured restaurant'
-              : takeawayView
-                ? 'Historical order analysis'
-                : liveView
-                  ? 'Read-only backend data'
-                  : isDemo
-                    ? 'Demo restaurant'
-                    : 'Backend integration'}
+            {demoAssistant
+              ? 'Scripted demo'
+              : liveAssistant
+                ? 'Server-configured restaurant'
+                : takeawayView
+                  ? 'Historical order analysis'
+                  : accountReports
+                    ? 'Account reports · Sign-in required'
+                    : liveView
+                      ? 'Compatible backend required'
+                      : isDemo
+                        ? 'Demo restaurant'
+                        : 'Backend integration'}
           </small>
         </div>
         <span className="workspace-dot" />
@@ -173,66 +206,40 @@ export default function Shell({
       </button>
       <nav aria-label="Main navigation">
         {[
-          {
-            label: 'LIVE OPERATIONS',
-            items: navigation.filter((n) =>
-              [
-                '/dashboard/live',
-                '/orders/live',
-                '/inventory/live',
-                '/inventory/reports',
-                '/inventory/shortages',
-                '/inventory/consumption',
-              ].includes(n.to),
-            ),
-          },
-          {
-            label: 'EXPLORATION & DEMOS',
-            items: navigation.filter(
-              (n) =>
-                ![
-                  '/dashboard/live',
-                  '/orders/live',
-                  '/inventory/live',
-                  '/inventory/reports',
-                  '/inventory/shortages',
-                  '/inventory/consumption',
-                ].includes(n.to),
-            ),
-          },
-        ].map(({ label, items }) => (
-          <div className="workspace-nav-group" key={label}>
-            <p className="nav-label">{label}</p>
-            {items.map((n) => (
-              <NavLink
-                end
-                to={n.to}
-                key={n.to}
-                onClick={() => setMobile(false)}
-                className={({ isActive }) =>
-                  `nav-link ${isActive ? 'active' : ''}`
-                }
-              >
-                <n.icon size={18} />
-                <span>{n.label}</span>
-                {n.to === '/inventory' && isDemo && (
-                  <span className="nav-count">3</span>
+          { group: 'account', label: 'YOUR RESTAURANT' },
+          { group: 'examples', label: 'EXAMPLES · SAMPLE DATA' },
+          { group: 'history', label: 'HISTORICAL RESEARCH' },
+        ].map(({ group, label }) => {
+          const items = navigation.filter((n) => n.group === group);
+          return (
+            items.length > 0 && (
+              <div className="workspace-nav-group" key={group}>
+                <p className="nav-label">{label}</p>
+                {group === 'account' && (
+                  <small>
+                    {destinations.reports.group === 'account'
+                      ? destinations.reports.description
+                      : destinations.account.description}
+                  </small>
                 )}
-              </NavLink>
-            ))}
-          </div>
-        ))}
+                {group === 'history' && (
+                  <small>
+                    Approved local export required. Not a current forecast.
+                  </small>
+                )}
+                {items.map(destinationLink)}
+              </div>
+            )
+          );
+        })}
+        <details className="workspace-nav-group">
+          <summary className="nav-label">Integration previews</summary>
+          <p className="muted">{integrationNotice}</p>
+          {navigation
+            .filter((n) => n.group === 'previews')
+            .map(destinationLink)}
+        </details>
       </nav>
-      <p className="nav-label intelligence-label">INTELLIGENCE</p>
-      <NavLink
-        to="/assistant"
-        onClick={() => setMobile(false)}
-        className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-      >
-        <Sparkles size={18} />
-        <span>Ask RestroPilot</span>
-        <span className="ai-tag">AI</span>
-      </NavLink>
       <div className="sidebar-bottom">
         <div className="sidebar-note">
           <span className="tiny-spark">
@@ -255,14 +262,6 @@ export default function Shell({
           Getting started
         </button>
         <NavLink
-          to="/connection"
-          onClick={() => setMobile(false)}
-          className="nav-link"
-        >
-          <Database size={18} />
-          Backend connection
-        </NavLink>
-        <NavLink
           to="/login"
           onClick={() => setMobile(false)}
           className="nav-link"
@@ -275,11 +274,15 @@ export default function Shell({
           <div>
             <strong>Restaurant manager</strong>
             <small>
-              {liveView
-                ? 'Local workspace'
-                : isDemo
-                  ? 'Demo workspace'
-                  : 'Local workspace'}
+              {demoAssistant
+                ? 'Demo workspace'
+                : liveAssistant
+                  ? 'Agent workspace'
+                  : liveView
+                    ? 'Local workspace'
+                    : isDemo
+                      ? 'Demo workspace'
+                      : 'Local workspace'}
             </small>
           </div>
         </div>
@@ -376,15 +379,19 @@ export default function Shell({
           <div className="context-row">
             <span className="context-label">
               <span className="live-dot" />
-              {liveAssistant
-                ? 'Live Assistant · Read-only'
-                : takeawayView
-                  ? 'Supplied datasets · Historical evaluation'
-                  : liveView
-                    ? 'Live API · Read-only'
-                    : isDemo
-                      ? 'Demo workspace · Sample data'
-                      : 'API workspace · Integration preview'}
+              {demoAssistant
+                ? 'Assistant demo · Scripted examples'
+                : liveAssistant
+                  ? 'Assistant integration preview · Server-configured restaurant'
+                  : takeawayView
+                    ? 'Supplied datasets · Historical evaluation'
+                    : accountReports
+                      ? 'Live API · Read-only'
+                      : liveView
+                        ? 'Integration preview · Compatible backend required'
+                        : isDemo
+                          ? 'Demo workspace · Sample data'
+                          : 'API workspace · Integration preview'}
             </span>
             {['/dashboard/demo', '/finance'].includes(location.pathname) && (
               <label className="period-select">
@@ -402,6 +409,9 @@ export default function Shell({
               </label>
             )}
           </div>
+          {activeDestination?.group === 'previews' && (
+            <p className="connection-note">{activeDestination.description}</p>
+          )}
           <Outlet />
         </main>
         <footer className="app-footer">
@@ -410,20 +420,27 @@ export default function Shell({
             service.
           </span>
           <span>
-            {liveAssistant
-              ? 'Agent service · No demo fallback'
-              : takeawayView
-                ? 'Takeaway model · Current forecast unavailable'
-                : liveView
-                  ? 'Saved backend records · No demo fallback'
-                  : isDemo
-                    ? 'Illustrative data · September 2026'
-                    : 'Connected services · No demo fallback'}
+            {demoAssistant
+              ? 'Scripted examples · No live actions'
+              : liveAssistant
+                ? 'Agent service · No demo fallback'
+                : takeawayView
+                  ? 'Takeaway model · Current forecast unavailable'
+                  : liveView
+                    ? 'Saved backend records · No demo fallback'
+                    : isDemo
+                      ? 'Illustrative data · September 2026'
+                      : 'Connected services · No demo fallback'}
           </span>
         </footer>
       </div>
       {search && (
         <Modal title="Find your way" onClose={() => setSearch(false)}>
+          <p className="modal-copy">
+            Account access requires sign-in. Examples use sample data.
+            Historical results require an approved export. Integration previews
+            need compatible services.
+          </p>
           <SearchInput
             value={query}
             onChange={setQuery}
@@ -432,7 +449,7 @@ export default function Shell({
           />
           <div className="search-results">
             {searchItems.map((n) => (
-              <button key={n.to} onClick={() => go(n.to)}>
+              <button key={n.to} title={n.description} onClick={() => go(n.to)}>
                 <n.icon size={18} />
                 {n.label}
                 <ArrowUpRight size={16} />
@@ -485,23 +502,24 @@ export default function Shell({
             </p>
             <ol>
               <li>
-                <strong>Get the big picture.</strong> Explore sales, orders, and
-                operating performance.
+                <strong>Your restaurant.</strong> Sign in to verify membership.
+                {destinations.reports.group === 'account'
+                  ? ' Owners and managers can open their inventory reports.'
+                  : ' Account inventory reports require the configured account-report mode; the report preview uses a compatible development backend.'}
               </li>
               <li>
-                <strong>Prepare for service.</strong> Check stock risk and the
-                historical model results. Current demand forecasts are
-                unavailable.
+                <strong>Keep sources separate.</strong>{' '}
+                {destinations.inventory.description} Historical model results
+                require an approved local export, not a current demand forecast.
               </li>
               <li>
-                <strong>Ask a better question.</strong> Review the assistant’s
-                evidence and approve, modify, or dismiss its proposal.
+                <strong>{destinations.assistant.label}.</strong>{' '}
+                {destinations.assistant.description}
               </li>
             </ol>
             <div className="info-box">
-              Demo mode uses synthetic fixtures and scripted assistant
-              responses. Backend connection reads your existing restaurant and
-              inventory APIs.
+              {integrationNotice} Page visibility does not grant restaurant
+              access.
             </div>
             <button
               className="button primary"
@@ -510,7 +528,7 @@ export default function Shell({
                 go('/assistant');
               }}
             >
-              Explore the assistant <ArrowUpRight size={16} />
+              {destinations.assistant.label} <ArrowUpRight size={16} />
             </button>
           </div>
         </Modal>

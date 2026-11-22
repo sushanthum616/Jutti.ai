@@ -66,9 +66,7 @@ test('tablet navigation keeps the workspace inert, closes with Escape and surviv
   await expect(drawer).toHaveCount(0);
   await expect(opener).toBeFocused();
   await opener.click();
-  await drawer
-    .getByRole('link', { name: 'Menu performance', exact: true })
-    .click();
+  await drawer.getByRole('link', { name: 'Menu demo', exact: true }).click();
   await expect(page).toHaveURL(/\/menu$/);
   await expect(drawer).toHaveCount(0);
   await opener.click();

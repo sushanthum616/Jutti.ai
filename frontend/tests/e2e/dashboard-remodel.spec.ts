@@ -37,9 +37,10 @@ for (const theme of ['light', 'dark'] as const) {
     await page.getByLabel('End date').fill('2026-01-15');
     await page.getByRole('button', { name: 'Load summary' }).click();
     await expect(page.getByText('USD 27.00', { exact: true })).toBeVisible();
-    await expect(
-      page.getByRole('link', { name: 'Explore live orders' }),
-    ).toHaveAttribute('href', '/orders/live');
+    await expect(page.locator('.dashboard-orders-link')).toHaveAttribute(
+      'href',
+      '/orders/live',
+    );
     const tools = page.getByRole('region', {
       name: 'Continue with inventory.',
     });
@@ -64,7 +65,7 @@ for (const theme of ['light', 'dark'] as const) {
         fullPage: true,
       });
     }
-    await tools.getByRole('link', { name: /Saved inventory/ }).click();
+    await tools.getByRole('link', { name: /Saved inventory preview/ }).click();
     await expect(page).toHaveURL(/\/inventory\/live$/);
     await expect(
       page.getByRole('combobox', { name: 'Restaurant' }),

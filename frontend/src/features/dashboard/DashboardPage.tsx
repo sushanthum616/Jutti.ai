@@ -9,8 +9,11 @@ import { RevenueChart, TrendData, ChannelChart } from '../../components/Charts';
 import { currency, exportCsv } from '../../utils/format';
 import './service-desk.css';
 import { WorkspaceBanner } from '../../components/WorkspaceBanner';
+import { resolveWorkspaceLinks } from '../../app/destinations';
+import { isDemo, isAgentDemo } from '../../services/apiClient';
 
 export default function DashboardPage() {
+  const links = resolveWorkspaceLinks({ isDemo, isAgentDemo }, 'workspace');
   const [period] = usePeriod();
   const load = useCallback(
     (signal: AbortSignal) => getDashboard(period, signal),
@@ -21,22 +24,27 @@ export default function DashboardPage() {
   return (
     <div className="service-desk">
       <WorkspaceBanner
+        links={links}
         title="Overview"
-        eyebrow="THE OLIVE TABLE / SAMPLE WORKSPACE"
+        eyebrow={
+          isDemo
+            ? 'THE OLIVE TABLE / SAMPLE WORKSPACE'
+            : 'OVERVIEW / INTEGRATION PREVIEW'
+        }
         description="Your restaurant, at a glance. A place to plan the next service."
       />
       <nav className="desk-tabs" aria-label="Dashboard workspaces">
-        <Link to="/dashboard/demo" aria-current="page">
-          Weekly review
+        <Link to={links.overview.to} aria-current="page">
+          {links.overview.label}
         </Link>
-        <Link to="/dashboard/live">
-          Live records <ArrowUpRight size={14} />
+        <Link to={links.account.to} title={links.account.description}>
+          {links.account.label} <ArrowUpRight size={14} />
         </Link>
-        <Link to="/orders/live">
-          Order book <ArrowUpRight size={14} />
+        <Link to={links.orders.to} title={links.orders.description}>
+          {links.orders.label} <ArrowUpRight size={14} />
         </Link>
-        <Link to="/inventory/live">
-          Stockroom <ArrowUpRight size={14} />
+        <Link to={links.inventory.to} title={links.inventory.description}>
+          {links.inventory.label} <ArrowUpRight size={14} />
         </Link>
       </nav>
       <ResourceState {...{ loading, error, retry }} />
@@ -61,7 +69,8 @@ export default function DashboardPage() {
               <div className="desk-section-heading">
                 <h2 id="ledger-title">Sales performance</h2>
                 <span>
-                  <span>{data.period_label}</span> · Sample data
+                  <span>{data.period_label}</span> ·{' '}
+                  {isDemo ? 'Sample data' : 'Integration preview'}
                 </span>
               </div>
               <div className="desk-sales-total">
@@ -114,7 +123,9 @@ export default function DashboardPage() {
             <aside className="desk-notes" aria-labelledby="notes-title">
               <div className="desk-section-heading">
                 <h2 id="notes-title">Needs your attention</h2>
-                <span>Sample insights</span>
+                <span>
+                  {isDemo ? 'Sample insights' : 'Integration preview'}
+                </span>
               </div>
               {data.alerts.map((a, i) => (
                 <Link to={a.href} key={a.id} className="desk-note">
@@ -130,19 +141,16 @@ export default function DashboardPage() {
                   </div>
                 </Link>
               ))}
-              <Link to="/assistant" className="desk-assistant">
+              <Link to={links.assistant.to} className="desk-assistant">
                 <span>NEED THE CONTEXT?</span>
                 <h3>
                   Ask about
                   <br />
                   the numbers.
                 </h3>
-                <p>
-                  Open the Assistant and follow its evidence back to the
-                  records.
-                </p>
+                <p>{links.assistant.description}</p>
                 <strong>
-                  Ask RestroPilot <ArrowUpRight size={18} />
+                  {links.assistant.label} <ArrowUpRight size={18} />
                 </strong>
               </Link>
               <Link className="desk-model-link" to="/forecast">
@@ -158,7 +166,11 @@ export default function DashboardPage() {
             <div>
               <span className="desk-index">THE SHAPE OF YOUR SERVICE</span>
               <h2 id="channels-title">Where orders come from</h2>
-              <p>Channel mix for the selected sample period.</p>
+              <p>
+                {isDemo
+                  ? 'Channel mix for the selected sample period.'
+                  : 'Channel mix returned for the selected period.'}
+              </p>
             </div>
             <ChannelChart data={data.channels} total={data.metrics[1].value} />
           </section>
@@ -172,7 +184,9 @@ export default function DashboardPage() {
             <div className="table-scroll">
               <table>
                 <caption>
-                  Sample menu snapshot · captured demo performance
+                  {isDemo
+                    ? 'Sample menu snapshot · captured demo performance'
+                    : 'Menu snapshot · returned performance'}
                 </caption>
                 <thead>
                   <tr>

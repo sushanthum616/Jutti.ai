@@ -42,7 +42,9 @@ test('live orders preserve captured lines, support keyboard selection and fit bo
   });
   await page.goto('/orders/live');
   await expect(
-    page.getByText('Live API · Read-only', { exact: true }),
+    page.getByText('Integration preview · Compatible backend required', {
+      exact: true,
+    }),
   ).toBeVisible();
   await page.getByRole('combobox', { name: 'Restaurant' }).selectOption('7');
   const select = page.getByRole('button', { name: 'View order #41' });

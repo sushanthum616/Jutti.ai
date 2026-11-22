@@ -24,7 +24,9 @@ test('manual shortage plan preserves exact stock states and supports keyboard an
   });
   await page.goto('/inventory/shortages');
   await expect(
-    page.getByText('Live API · Read-only', { exact: true }),
+    page.getByText('Integration preview · Compatible backend required', {
+      exact: true,
+    }),
   ).toBeVisible();
   await page.getByRole('combobox', { name: 'Restaurant' }).selectOption('7');
   await page.getByRole('combobox', { name: 'Menu item' }).selectOption('2');

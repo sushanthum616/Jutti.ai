@@ -27,7 +27,9 @@ test('live dashboard requests explicit local dates and preserves a large exact s
   });
   await page.goto('/dashboard/live');
   await expect(
-    page.getByText('Live API · Read-only', { exact: true }),
+    page.getByText('Integration preview · Compatible backend required', {
+      exact: true,
+    }),
   ).toBeVisible();
   await page.getByRole('combobox', { name: 'Restaurant' }).selectOption('7');
   await page.getByLabel('Start date').fill('2026-03-08');
