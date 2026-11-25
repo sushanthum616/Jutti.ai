@@ -264,3 +264,15 @@ def test_step_label_shortens_long_model_supplied_text():
 )
 def test_step_status_reflects_the_tool_result(content, status):
     assert step_status(ToolMessage(content=content, tool_call_id="1")) == status
+
+
+@pytest.mark.parametrize(
+    ("args", "label"),
+    [
+        ({"period": "this_week"}, "Comparing sales: this week so far vs the same days last week"),
+        ({"period": "yesterday"}, "Comparing sales: yesterday vs the same day last week"),
+        ({"period": "nonsense"}, "Comparing sales"),
+    ],
+)
+def test_compare_sales_labels(args, label):
+    assert step_label("compare_sales", args) == label

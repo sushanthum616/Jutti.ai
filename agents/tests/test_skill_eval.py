@@ -92,3 +92,26 @@ def test_control_scenario_exists():
     control = [s for s in SCENARIOS if "did not load a skill" in s.checks]
 
     assert control and control[0].question == "What is our overtime policy?"
+
+
+def briefing_run(answer: str) -> Run:
+    comparison = {"current": {"sales_revenue": "540.00"}, "previous": {"sales_revenue": "480.00"},
+                  "revenue_change": "60.00"}
+    return Run(answer=answer, calls=[("compare_sales", {"period": "this_week"})],
+               tool_results={"compare_sales": [comparison]})
+
+
+def test_money_from_tools_accepts_the_tool_figures_in_any_format():
+    from agents.evals.skill_eval import money_from_tools_only
+
+    assert money_from_tools_only(briefing_run("This week $540.00 vs $480, up $60.00."))
+
+
+def test_money_from_tools_rejects_an_invented_figure():
+    from agents.evals.skill_eval import money_from_tools_only
+
+    assert not money_from_tools_only(briefing_run("This week $540.00, about $1,200 for the month."))
+
+
+def test_briefing_scenarios_exist():
+    assert any("loaded daily-briefing" in s.checks for s in SCENARIOS)

@@ -4,9 +4,9 @@ from langchain_core.messages import BaseMessage, ToolMessage
 from pydantic import ValidationError
 
 from .schemas.assistant import Evidence
-from .formatting import format_date_range, format_quantity
+from .formatting import format_date_range, format_money, format_quantity
 from .schemas.inventory import StockLevels
-from .schemas.sales import SalesSummary
+from .schemas.sales import SalesComparison, SalesSummary
 from .schemas.waste import IngredientWaste
 
 # Evidence opens the live pages, not the illustrative demo screens
@@ -22,10 +22,6 @@ LEDGER_STATUS_TEXT = {
     "uninitialized": "Not set up (saved balance only)",
     "reconciled": "Matches saved stock",
 }
-
-
-def format_money(amount: str, currency: str) -> str:
-    return f"${amount}" if currency == "USD" else f"{amount} {currency}"
 
 
 def _stock_evidence(tool: str, levels: StockLevels) -> list[Evidence]:
@@ -69,6 +65,26 @@ def _sales_evidence(tool: str, summary: SalesSummary) -> list[Evidence]:
     ]
 
 
+def _comparison_evidence(tool: str, comparison: SalesComparison) -> list[Evidence]:
+    """Both revenues and the change, all from the tool's own numbers."""
+
+    def revenue(side: SalesSummary) -> Evidence:
+        period = format_date_range(side.start_date, side.end_date)
+        value = format_money(f"{side.sales_revenue:,.2f}", side.currency)
+        return Evidence(tool=tool, label=f"Sales revenue · {period}", value=value, href=SALES_EVIDENCE_HREF)
+
+    change = comparison.revenue_change
+    sign = "+" if change > 0 else "-" if change < 0 else ""
+    amount = sign + format_money(f"{abs(change):,.2f}", comparison.current.currency)
+    percent = comparison.revenue_change_percent
+    value = amount if percent is None else f"{amount} ({percent:+}%)"
+    return [
+        revenue(comparison.current),
+        revenue(comparison.previous),
+        Evidence(tool=tool, label="Revenue change", value=value, href=SALES_EVIDENCE_HREF),
+    ]
+
+
 def _waste_evidence(tool: str, waste: IngredientWaste) -> list[Evidence]:
     """Gross waste for the dates, the entries behind it, and the current ledger state."""
     name = waste.name + ("" if waste.is_active else " (inactive)")
@@ -107,6 +123,10 @@ def _evidence_for(message: ToolMessage) -> list[Evidence]:
     # a valid tool result are not facts.
     try:
         return _sales_evidence(message.name, SalesSummary.model_validate(result))
+    except ValidationError:
+        pass
+    try:
+        return _comparison_evidence(message.name, SalesComparison.model_validate(result))
     except ValidationError:
         pass
     try:

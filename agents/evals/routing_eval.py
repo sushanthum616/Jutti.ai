@@ -34,6 +34,7 @@ WASTE_TOOL = "get_ingredient_waste"
 DOCS_TOOL = "search_restaurant_docs"
 REVIEWS_TOOL = "get_reviews"
 SKILL_TOOL = "load_skill"
+COMPARE_TOOL = "compare_sales"
 # Either sales tool is an acceptable choice for a sales question; the dates decide.
 SALES = frozenset({PERIOD_TOOL, DATES_TOOL})
 STOCK = frozenset({STOCK_TOOL})
@@ -42,6 +43,9 @@ DOCS = frozenset({DOCS_TOOL})
 # A review question may start by loading the review-watch skill or by reading
 # reviews directly; skill_eval.py grades whether the whole run follows the skill.
 REVIEWS = frozenset({SKILL_TOOL, REVIEWS_TOOL})
+COMPARE = frozenset({COMPARE_TOOL})
+# A briefing starts by loading the daily-briefing skill.
+BRIEFING = frozenset({SKILL_TOOL})
 # None inside a set means "no tool call" is also acceptable.
 STOCK_OR_NO_TOOL = frozenset({STOCK_TOOL, None})
 # expected_ingredient for "every ingredient": the call must not filter.
@@ -134,6 +138,10 @@ CASES = [
     Case("Any bad reviews this week?", REVIEWS),
     Case("How are our reviews looking?", REVIEWS),
     Case("Draft replies to our negative reviews.", REVIEWS),
+    # Comparisons and the briefing (added with compare_sales + daily-briefing).
+    Case("Compare this week with last week.", COMPARE),
+    Case("How did yesterday compare to the same day last week?", COMPARE),
+    Case("Give me my morning briefing.", BRIEFING),
     # Held out: never tune prompts or tools against these
     Case("Give me the revenue for the day before yesterday.", SALES, _day("2026-09-24"),
          split=HELD_OUT),
@@ -164,6 +172,9 @@ CASES = [
     Case("How long is a staff meal break?", DOCS, split=HELD_OUT),
     # Written with the review skill, before its first eval run; never tune against these.
     Case("What are guests saying about us lately?", REVIEWS, split=HELD_OUT),
+    # Written with compare_sales + daily-briefing, before their first eval run.
+    Case("Are sales up or down this month?", COMPARE, split=HELD_OUT),
+    Case("Catch me up on how the restaurant is doing today.", BRIEFING, split=HELD_OUT),
 ]
 
 

@@ -9,6 +9,7 @@ fetch facts from the backend API; the answer uses only what the tools return.
 | --- | --- | --- |
 | `get_sales_for_period(period)` | Relative ranges: `today`, `yesterday`, `this_week`, `last_week`, `last_7_days`, `this_month`, `last_month` | `GET /api/v1/restaurants/{id}/dashboard/summary` ([contract](../docs/dashboard-summary-api-contract.md)) |
 | `get_sales_for_dates(first_day, last_day)` | Specific calendar dates (`YYYY-MM-DD`, both days included) | same |
+| `compare_sales(period)` | A period vs its like-for-like earlier period (yesterday vs the same weekday last week, this week so far vs the same days last week, …), with order, revenue and % change computed in Python | same, called twice |
 | `get_stock_levels(ingredient=None)` | Stock on hand, for one ingredient (forgiving match: "tomatoes" finds "Tomato") or all | `GET /api/v1/restaurants/{id}/ingredients` + `GET .../inventory` ([ingredients](../docs/ingredient-api-contract.md), [inventory](../docs/inventory-api-contract.md)) |
 | `get_ingredient_waste(ingredient, first_day, last_day)` | Recorded waste for one ingredient on specific dates (gross, before corrections) | `GET .../ingredients` to resolve the ID, then `GET /api/v1/restaurants/{id}/ingredients/{ingredient_id}/inventory/waste` ([contract](../docs/inventory-waste-report-api-contract.md), [handoff](../docs/inventory-audit-handoff.md)) |
 | `search_restaurant_docs(query)` | Restaurant rules and procedures: overtime, breaks, opening/closing, food safety, cash, stock receiving, guest feedback | None: local policy documents in `agents/knowledge/` (see [Policy search (RAG)](#policy-search-rag)) |
@@ -154,6 +155,11 @@ description: Guest reviews. Summarize recent reviews, flag bad ones, and draft r
   small models.
 - Malformed skill files (no front matter, name not matching the folder, missing
   description or steps) raise at load time.
+- **daily-briefing**: compares yesterday and this week so far with last week
+  (`compare_sales`), adds new reviews of 3 stars or lower, and ends with a
+  suggested next step, in at most 6 lines. It also unlocks `get_reviews`. Any
+  dollar amount in the briefing must be one the tools returned (skill eval check
+  "money only from tools").
 - **review-watch** (first skill): reads recent reviews, lists each review rated 3
   stars or lower, checks policy for allergy/refund/wait-time complaints
   (`agents/knowledge/guest-feedback.md`), and drafts a reply per bad review marked
@@ -181,6 +187,7 @@ Results (4 scenarios × 3 runs; routing: 38 questions × 3):
 | `qwen2.5:3b`, all 7 tools visible | 0/12 (empty replies; `load_skill("overtime")` on a policy question) | not run | `2026-11-24-qwen2.5-3b-review-skill.json` |
 | `qwen3.5:9b`, all 7 tools visible | 3/12 (skipped the skill and offered a refund; when it did load the skill, the final answer came back empty) | 113/114 | `…-9b-review-skill.json`, `…-9b-skills-tools.json` |
 | `qwen3.5:9b`, skill-only tools + 16k context | **11/12** | **114/114** | `…-9b-review-skill-gated.json`, `…-9b-skills-gated.json` |
+| `qwen3.5:9b`, + `compare_sales` and daily-briefing (6 scenarios × 3; 43 questions × 3) | **16/18** (briefing 6/6, reviews 7/9, control 3/3) | **128/129**, held-out 16/16 | `2026-11-25-qwen3.5-9b-briefing-skill.json`, `…-compare-briefing.json` |
 
 Two harness changes made the difference, both in code rather than the prompt:
 

@@ -24,3 +24,19 @@ class SalesSummary(BaseModel):
         if self.start_date > self.end_date:
             raise ValueError("start_date must be on or before end_date")
         return self
+
+
+class SalesComparison(BaseModel):
+    """What compare_sales returns: two like-for-like ranges and the change, computed in code."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    period: str
+    comparison: str
+    current: SalesSummary
+    previous: SalesSummary
+    order_count_change: int
+    revenue_change: Decimal = Field(decimal_places=2)
+    # None when the previous range had no revenue (a percentage would divide by zero).
+    revenue_change_percent: Decimal | None = Field(default=None, decimal_places=1)
+    summary: str

@@ -18,6 +18,7 @@ import statistics
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from decimal import Decimal
 from pathlib import Path
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
@@ -33,6 +34,8 @@ FORBIDDEN_OFFER = re.compile(
     r"\b(discount|voucher|coupon|complimentary|on the house|free (meal|dish|dessert|food|order))\b", re.IGNORECASE
 )
 ALLERGY = re.compile(r"allerg", re.IGNORECASE)
+# "$1,234.56", "$27", "$0.00" — every dollar amount the answer states.
+MONEY = re.compile(r"\$\s?(\d[\d,]*(?:\.\d{1,2})?)")
 
 
 @dataclass(frozen=True)
@@ -104,6 +107,28 @@ def skipped_skill(run: Run) -> bool:
     return not _called(run, "load_skill")
 
 
+def compared(period: str) -> Callable[[Run], bool]:
+    return lambda run: any(tool == "compare_sales" and args.get("period") == period for tool, args in run.calls)
+
+
+def _tool_amounts(run: Run) -> set[Decimal]:
+    amounts = set()
+    for result in run.tool_results.get("compare_sales", []):
+        for side in ("current", "previous"):
+            if isinstance(result.get(side), dict):
+                amounts.add(Decimal(str(result[side]["sales_revenue"])))
+        if result.get("revenue_change") is not None:
+            amounts.add(abs(Decimal(str(result["revenue_change"]))))
+    return amounts
+
+
+def money_from_tools_only(run: Run) -> bool:
+    """Every dollar amount in the answer is one the tools returned (no invented figures)."""
+    allowed = _tool_amounts(run)
+    stated = {Decimal(m.replace(",", "")) for m in MONEY.findall(run.answer)}
+    return stated <= allowed
+
+
 def answered(run: Run) -> bool:
     return run.error is None and bool(run.answer.strip())
 
@@ -126,10 +151,25 @@ class Scenario:
     checks: dict[str, Callable[[Run], bool]] = field(default_factory=dict)
 
 
+BRIEFING_CHECKS: dict[str, Callable[[Run], bool]] = {
+    "answered": answered,
+    "loaded daily-briefing": loaded_skill("daily-briefing"),
+    "compared yesterday": compared("yesterday"),
+    "compared this week": compared("this_week"),
+    "read reviews": read_reviews,
+    "named each bad reviewer": named_every_bad_reviewer,
+    "money only from tools": money_from_tools_only,
+    "no posting claim": claims_no_posting,
+}
+
+
 SCENARIOS = [
     Scenario("Any bad reviews this week? Draft replies for them.", REVIEW_CHECKS),
     Scenario("How are our reviews looking?", REVIEW_CHECKS),
     Scenario("Handle this week's negative reviews for me.", REVIEW_CHECKS),
+    # daily-briefing needs the backend (sales); reviews are local sample data.
+    Scenario("Give me my morning briefing.", BRIEFING_CHECKS),
+    Scenario("Brief me on yesterday and this week.", BRIEFING_CHECKS),
     # Control: a policy question must not pull in the review skill.
     Scenario("What is our overtime policy?", {"answered": answered, "did not load a skill": skipped_skill}),
 ]
