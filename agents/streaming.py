@@ -1,0 +1,124 @@
+"""Live progress for one agent run, as events the Assistant can show while it works.
+
+Events, in order (each is one JSON object):
+    run_started    the run has begun
+    step_started   the model chose a tool; `label` says what is being checked
+    step_finished  that tool returned; `status` is done, unavailable or invalid_request
+    answer         the final answer and evidence, same shape as POST /query
+    error          the run failed; nothing after it
+
+Step labels are written here from the tool name and its arguments, never by the
+model. The answer is sent once, after the manager's guards have checked it
+(citations added, raw JSON or code replaced), so the page never shows text that
+is later taken back.
+"""
+
+import json
+from collections.abc import Iterator
+from datetime import date
+from typing import Protocol
+
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
+
+from .formatting import format_date_range
+
+MAX_LABEL_TEXT = 40
+GENERIC_LABEL = "Looking up restaurant data"
+PERIOD_TEXT = {
+    "today": "today",
+    "yesterday": "yesterday",
+    "this_week": "this week",
+    "last_week": "last week",
+    "last_7_days": "the last 7 days",
+    "this_month": "this month",
+    "last_month": "last month",
+}
+
+
+class StreamingGraph(Protocol):
+    def stream(self, state: dict, config: dict | None = None, stream_mode: str | None = None) -> Iterator[dict]: ...
+
+
+def _short(value: object) -> str:
+    """Model-supplied text, trimmed so a label stays one line."""
+    text = " ".join(str(value).split())
+    return text if len(text) <= MAX_LABEL_TEXT else text[: MAX_LABEL_TEXT - 1] + "…"
+
+
+def _dates(args: dict) -> str | None:
+    try:
+        first = date.fromisoformat(str(args.get("first_day")))
+        last = date.fromisoformat(str(args.get("last_day")))
+    except ValueError:
+        return None
+    return format_date_range(first, last) if first <= last else None
+
+
+def step_label(tool: str, args: dict) -> str:
+    """What the Assistant shows while a tool runs, e.g. "Checking sales for last month"."""
+    if tool == "get_sales_for_period":
+        period = PERIOD_TEXT.get(str(args.get("period")))
+        return f"Checking sales for {period}" if period else "Checking sales"
+    if tool == "get_sales_for_dates":
+        return f"Checking sales for {_dates(args) or 'the requested dates'}"
+    if tool == "get_stock_levels":
+        ingredient = (args.get("ingredient") or "").strip()
+        return f"Checking {_short(ingredient)} stock" if ingredient else "Checking all stock levels"
+    if tool == "get_ingredient_waste":
+        ingredient = _short(args.get("ingredient") or "ingredient")
+        dates = _dates(args)
+        return f"Checking {ingredient} waste" + (f" for {dates}" if dates else "")
+    if tool == "search_restaurant_docs":
+        return "Searching policy documents"
+    return GENERIC_LABEL
+
+
+def step_status(message: ToolMessage) -> str:
+    """done, or the tool's own error code (data_unavailable is shown as unavailable)."""
+    try:
+        result = json.loads(message.content)
+    except (TypeError, ValueError):
+        return "done"
+    error = result.get("error") if isinstance(result, dict) else None
+    if error == "data_unavailable":
+        return "unavailable"
+    return str(error) if error else "done"
+
+
+def message_events(run_id: str, message: BaseMessage) -> list[dict]:
+    """step_started for each tool the model chose, or step_finished for a tool result."""
+    if isinstance(message, AIMessage):
+        return [
+            {
+                "type": "step_started",
+                "run_id": run_id,
+                "step_id": call["id"],
+                "tool": call["name"],
+                "label": step_label(call["name"], call.get("args") or {}),
+            }
+            for call in message.tool_calls
+        ]
+    if isinstance(message, ToolMessage):
+        return [
+            {
+                "type": "step_finished",
+                "run_id": run_id,
+                "step_id": message.tool_call_id,
+                "tool": message.name,
+                "status": step_status(message),
+            }
+        ]
+    return []
+
+
+def run_steps(
+    graph: StreamingGraph, question: str, run_id: str, config: dict, transcript: list[BaseMessage]
+) -> Iterator[dict]:
+    """Step events as each graph node finishes; every message is also added to `transcript`."""
+    transcript.append(HumanMessage(content=question))
+    updates = graph.stream({"messages": list(transcript)}, config=config, stream_mode="updates")
+    for update in updates:
+        for node_output in update.values():
+            for message in (node_output or {}).get("messages", []):
+                transcript.append(message)
+                yield from message_events(run_id, message)

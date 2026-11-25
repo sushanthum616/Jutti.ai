@@ -1,0 +1,107 @@
+# Agent streaming API contract
+
+Status: implemented in `agents/api.py` and `agents/streaming.py`. Owner: Ronish (agent).
+Consumer: the Assistant chat (frontend). The existing `POST /api/v1/agent/query` is
+unchanged; this endpoint runs the same agent and returns the same final answer,
+plus live progress while it works.
+
+## Endpoint
+
+```
+POST {VITE_AGENT_BASE_URL}/agent/query/stream
+Content-Type: application/json
+
+{"question": "What were sales on January 15, 2026, and how much tomato do we have?"}
+```
+
+The request body is identical to `/agent/query` (1–2,000 characters after
+trimming; no other fields). Development target: `http://127.0.0.1:8001/api/v1`,
+with the page's exact origin listed in the agent's `CORS_ALLOWED_ORIGINS`.
+
+## Errors before the stream starts
+
+These are ordinary HTTP errors, exactly like `/agent/query`:
+
+| Status | When | Body |
+| --- | --- | --- |
+| 422 | Empty, too long, or extra fields | FastAPI validation error |
+| 429 | The agent is already answering its maximum number of questions | `{"detail": "The assistant is busy with other questions. Please try again in a moment."}` |
+
+## Response: a stream of events
+
+`200`, `Content-Type: application/x-ndjson`: one JSON object per line, sent as
+it happens. Every event has `type` and `run_id`.
+
+| `type` | Extra fields | Meaning |
+| --- | --- | --- |
+| `run_started` | none | The run has begun. Always first. |
+| `step_started` | `step_id`, `tool`, `label` | The model chose a tool. `label` is display text, e.g. `"Checking sales for Jan 15, 2026"`. |
+| `step_finished` | `step_id`, `tool`, `status` | That tool returned. `status`: `done`, `unavailable` (backend/data down) or `invalid_request`. |
+| `answer` | `response` | The final answer. `response` has exactly the `/agent/query` shape: `run_id`, `answer`, `generated_at`, `evidence[]`, `recommendation`. Always last on success. |
+| `error` | `detail` | The run failed (model down, timeout, tool-call limit). Always last on failure; no `answer` follows. `detail` is a safe, fixed message. |
+
+Example (real run, qwen2.5:3b on an M1):
+
+```json
+{"type": "run_started", "run_id": "8c1e…"}
+{"type": "step_started", "run_id": "8c1e…", "step_id": "ed86…", "tool": "get_sales_for_dates", "label": "Checking sales for Jan 15, 2026"}
+{"type": "step_started", "run_id": "8c1e…", "step_id": "5bd9…", "tool": "get_stock_levels", "label": "Checking tomato stock"}
+{"type": "step_finished", "run_id": "8c1e…", "step_id": "ed86…", "tool": "get_sales_for_dates", "status": "done"}
+{"type": "step_finished", "run_id": "8c1e…", "step_id": "5bd9…", "tool": "get_stock_levels", "status": "done"}
+{"type": "answer", "run_id": "8c1e…", "response": {"run_id": "8c1e…", "answer": "On January 15, 2026, …", "generated_at": "…", "evidence": [ … ], "recommendation": null}}
+```
+
+## Rules the UI can rely on
+
+- Order: `run_started`, then zero or more steps, then exactly one `answer` **or** one `error`.
+- One question can start several steps at once (two `step_started` before any
+  `step_finished`). Match `step_finished` to its step by `step_id`.
+- Labels are written by agent code from the tool and its arguments, never by the
+  model. They describe what is being checked, not results: never show a label as a fact.
+- There is no event while the model is thinking (before the first step, and
+  between the last `step_finished` and `answer`). Show a neutral "Thinking…" state
+  whenever no step is running.
+- The answer text arrives **whole**, after the agent's checks have run (sources
+  appended, raw data or code replaced). The page may animate it word by word,
+  but it is final text and never changes afterwards.
+- Evidence cards are the same objects as `/agent/query` and keep the same href rules.
+- A dropped connection (no `answer`/`error` line before the stream ends) should be
+  shown like a network failure, keeping the question so the manager can retry.
+
+## Reading the stream (TypeScript sketch)
+
+```ts
+const res = await fetch(`${agentBaseUrl}/agent/query/stream`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ question }),
+  signal, // AbortController: cancelling closes the stream
+});
+if (!res.ok || !res.body) throw await toApiError(res); // 422 / 429 as today
+
+const reader = res.body.getReader();
+const decoder = new TextDecoder();
+let buffer = "";
+for (;;) {
+  const { value, done } = await reader.read();
+  if (done) break;
+  buffer += decoder.decode(value, { stream: true });
+  let newline: number;
+  while ((newline = buffer.indexOf("\n")) >= 0) {
+    const event = JSON.parse(buffer.slice(0, newline)); // validate with a zod schema
+    buffer = buffer.slice(newline + 1);
+    onEvent(event);
+  }
+}
+```
+
+`EventSource` cannot send a POST body, so read the stream with `fetch` as above.
+
+## Server behaviour
+
+- Same agent, limits and timeouts as `/agent/query` (tool-call limit, per-model-call
+  timeout, concurrency slots).
+- Cancelling or closing the page frees the agent's slot once the current model or
+  tool call returns; the run is not continued in the background.
+- No authentication yet: the agent serves the one restaurant in its server
+  configuration (see #88). Do not present answers as scoped to a signed-in account.
