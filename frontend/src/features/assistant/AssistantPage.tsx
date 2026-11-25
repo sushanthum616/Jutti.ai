@@ -3,7 +3,7 @@
  * Behaviour is the previous Assistant page's: read-only answers with evidence,
  * confirmed decisions, in-memory history; plus live agent steps from the stream.
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { JuttiRoot } from '../../jutti';
 import { PhoneTabBar } from '../../jutti/app';
@@ -26,15 +26,25 @@ export default function AssistantPage() {
   const [params] = useSearchParams();
   const chat = useAssistantChat(params.get('question') ?? '');
   const decision = useDecision(chat.updateRecommendation);
-  const [selectedRun, setSelectedRun] = useState<string | null>(null);
+  // The newest answer is selected by default; a run the user picks stays selected
+  // until the next answer arrives (derived, so no effect has to sync state).
+  const [pick, setPick] = useState<{
+    run: string | null;
+    arrival: string | null;
+  }>({
+    run: null,
+    arrival: null,
+  });
+  const selectedRun =
+    pick.arrival === chat.arrivedRunId
+      ? pick.run
+      : (chat.arrivedRunId ?? pick.run);
+  const setSelectedRun = (run: string | null) =>
+    setPick({ run, arrival: chat.arrivedRunId });
   const [evidenceHidden, setEvidenceHidden] = useState(false);
   const [sheet, setSheet] = useState<Sheet>(null);
   const { entries, pending, busy } = chat;
   const inThread = entries.length > 0 || pending !== null;
-
-  useEffect(() => {
-    if (chat.arrivedRunId) setSelectedRun(chat.arrivedRunId);
-  }, [chat.arrivedRunId]);
 
   const withEvidence = entries.filter((e) => e.response.evidence.length);
   const evidenceEntry: Entry | null =

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useLayoutEffect } from 'react';
 import { isAgentDemo } from '../../services/apiClient';
 import type { DecisionState } from './useDecision';
 
@@ -13,7 +13,9 @@ export function DecisionDialog({ decision }: { decision: DecisionState }) {
   const { target, saving } = decision;
   const firstRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef(decision.close);
-  closeRef.current = decision.close;
+  useLayoutEffect(() => {
+    closeRef.current = decision.close;
+  });
 
   useEffect(() => {
     if (!target) return;
