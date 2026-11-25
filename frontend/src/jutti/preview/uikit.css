@@ -1,0 +1,131 @@
+/* Layout for the dev-only /ui-kit preview. Not part of the design system. */
+.jt-kit {
+    box-sizing: border-box;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+.jt-kit__title {
+    font-family: var(--jt-font-display);
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    margin: 0;
+}
+.jt-kit__grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: flex-start;
+}
+.jt-kit__section {
+    flex: 1 1 380px;
+    min-width: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.jt-kit__h2 {
+    margin: 0;
+    font-family: var(--jt-font-display);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+.jt-kit__label {
+    font-family: var(--jt-font-mono);
+    font-size: 11px;
+    color: var(--jt-ink-2);
+}
+.jt-kit__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+.jt-kit__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.jt-kit__swatch {
+    flex: 1 1 120px;
+    min-height: 96px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 600;
+}
+.jt-kit__backdrop {
+    position: relative;
+    padding: 22px;
+    border-radius: 34px;
+    background:
+        radial-gradient(
+            60% 80% at 15% 20%,
+            rgba(243, 201, 105, 0.55),
+            transparent 70%
+        ),
+        radial-gradient(
+            50% 70% at 85% 70%,
+            rgba(47, 93, 62, 0.35),
+            transparent 70%
+        ),
+        #eeeef1;
+}
+/* DaylightGlass briefing slab (`SLAB`) */
+.jt-kit__slab {
+    position: relative;
+    overflow: hidden;
+    border-radius: 34px;
+    padding: 24px 26px;
+    color: #ffffff;
+    background: linear-gradient(160deg, #2e2e33 0%, #18181b 60%, #111114 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        inset 0 -2px 10px rgba(0, 0, 0, 0.35),
+        0 26px 50px -26px rgba(17, 17, 20, 0.6);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+.jt-kit__rail {
+    flex: 0 1 236px;
+    box-sizing: border-box;
+    padding: 18px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+.jt-kit__org {
+    margin-top: 12px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.45);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.7),
+        0 0 0 0.5px rgba(17, 17, 20, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.jt-kit__cc {
+    flex: none; /* Auth uses flex: 1 1 380px in a row; here the parent is a column */
+    width: 100%;
+    max-width: 440px;
+    box-sizing: border-box;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}

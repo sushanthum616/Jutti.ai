@@ -38,6 +38,11 @@ const AccountDemo = lazy(() => import('../features/auth/AccountDemoPage'));
 const LiveReports = lazy(() => import('../features/inventory/LiveReportsPage'));
 const Login = lazy(() => import('../features/auth/LoginPage'));
 const Landing = lazy(() => import('../features/public/LandingPage'));
+// Dev-only JUTTI.AI component gallery; `import.meta.env.DEV` is false in production
+// builds, so the route and its chunk are dropped there.
+const UiKit = import.meta.env.DEV
+  ? lazy(() => import('../jutti/preview/UiKitPage'))
+  : null;
 class ErrorBoundary extends Component<
   { children: ReactNode },
   { error: boolean }
@@ -91,6 +96,7 @@ export default function App({
               <Route path="account" element={<Account />} />
               <Route path="dashboard" element={<Account />} />
               <Route path="account-demo" element={<AccountDemo />} />
+              {UiKit && <Route path="ui-kit" element={<UiKit />} />}
               <Route
                 element={
                   <Shell
