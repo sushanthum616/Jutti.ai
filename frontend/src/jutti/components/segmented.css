@@ -1,0 +1,118 @@
+/*
+ * Segmented control with a sliding white pill.
+ *   md (Auth "Log in | Sign up"): padding 4px, gap 4px, 44px segments, 14px.
+ *   sm (Dashboard "Today | This week", "Weekly | Monthly"): padding 3px, gap 2px, 34px, 13px.
+ * Indicator geometry and spring are Auth's `indicator(idx, n)`:
+ *   left: pad; width: calc((100% - (2*pad + (n-1)*gap)) / n);
+ *   transform: translateX(calc(idx * (100% + gap))); transition: transform .5s cubic-bezier(.34,1.45,.64,1)
+ */
+.jt-seg {
+    --jt-seg-pad: 4px;
+    --jt-seg-gap: 4px;
+    position: relative;
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: var(--jt-seg-gap);
+    padding: var(--jt-seg-pad);
+    border-radius: var(--jt-radius-pill);
+}
+.jt-seg--full {
+    display: grid;
+}
+.jt-seg--sm {
+    --jt-seg-pad: 3px;
+    --jt-seg-gap: 2px;
+}
+
+/* Tracks */
+.jt-seg--light {
+    background: rgba(17, 17, 20, 0.07);
+}
+.jt-seg--dark {
+    background: rgba(0, 0, 0, 0.28);
+}
+.jt-seg--cc {
+    background: var(--jt-cc-module-bg);
+    border: var(--jt-cc-module-border);
+    box-shadow: var(--jt-cc-module-shadow);
+}
+
+.jt-seg__indicator {
+    position: absolute;
+    z-index: 0;
+    top: var(--jt-seg-pad);
+    bottom: var(--jt-seg-pad);
+    left: var(--jt-seg-pad);
+    width: calc(
+        (
+                100% -
+                    (
+                        2 * var(--jt-seg-pad) + (var(--jt-seg-n) - 1) *
+                            var(--jt-seg-gap)
+                    )
+            ) /
+            var(--jt-seg-n)
+    );
+    transform: translateX(calc(var(--jt-seg-i) * (100% + var(--jt-seg-gap))));
+    border-radius: var(--jt-radius-pill);
+    pointer-events: none;
+    background: #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    transition: transform 0.5s var(--jt-ease-spring-soft);
+}
+.jt-seg--cc .jt-seg__indicator {
+    background: linear-gradient(180deg, #ffffff 0%, #f1f1f4 100%);
+    box-shadow:
+        inset 0 1px 0 #ffffff,
+        inset 0 -1px 0 rgba(17, 17, 20, 0.08),
+        0 0 0 0.5px rgba(0, 0, 0, 0.25),
+        0 6px 14px -4px rgba(0, 0, 0, 0.45);
+}
+
+.jt-seg__option {
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: var(--jt-radius-pill);
+    background: transparent;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+.jt-seg--sm .jt-seg__option {
+    min-height: 34px;
+    font-size: 13px;
+}
+/* 44px hit area for the compact size */
+.jt-seg--sm .jt-seg__option::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 44px;
+    transform: translateY(-50%);
+}
+.jt-seg--light .jt-seg__option {
+    color: var(--jt-ink-2);
+}
+.jt-seg--dark .jt-seg__option {
+    color: rgba(255, 255, 255, 0.82);
+}
+.jt-seg--cc .jt-seg__option {
+    color: var(--jt-cc-text-2);
+}
+.jt-seg .jt-seg__option[aria-checked='true'] {
+    color: var(--jt-ink);
+    font-weight: 700;
+}
+/* Ring on the dark tracks is white, like `.cc button:focus-visible` */
+.jt-root .jt-seg--dark .jt-seg__option:focus-visible {
+    outline-color: #ffffff;
+}

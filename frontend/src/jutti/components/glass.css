@@ -1,0 +1,96 @@
+/*
+ * Glass material ladder. Each variant is the exact recipe from the design files:
+ *   inner (.45, no blur)   DaylightGlass alert rows / Chat `inner`
+ *   frost (.55)            nav rail, header, assistant aside (`panel`)
+ *   tile  (.62)            KPI cards and sections (`CARD`)
+ *   menu  (.72)            notifications popover
+ *   thick (.82)            chat composer (`thickPanel`)
+ *   smoke (dark CC)        date picker / auth form (`ccShell`), with `ccModule` children
+ * `.mg` / `.mg-smoke` are kept so the verbatim fallbacks in tokens.css apply.
+ */
+.jt-glass {
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+.jt-glass--inner {
+    background: var(--jt-inner-bg);
+    border: var(--jt-inner-border);
+    box-shadow: var(--jt-inner-shadow);
+    border-radius: var(--jt-radius-md);
+}
+.jt-glass--frost {
+    background: var(--jt-frost-bg);
+    -webkit-backdrop-filter: var(--jt-frost-blur);
+    backdrop-filter: var(--jt-frost-blur);
+    border: var(--jt-frost-border);
+    box-shadow: var(--jt-frost-shadow);
+    border-radius: var(--jt-radius-xl);
+}
+.jt-glass--tile {
+    background: var(--jt-tile-bg);
+    -webkit-backdrop-filter: var(--jt-tile-blur);
+    backdrop-filter: var(--jt-tile-blur);
+    border: var(--jt-tile-border);
+    box-shadow: var(--jt-tile-shadow);
+    border-radius: var(--jt-radius-lg);
+    color: var(--jt-ink);
+}
+.jt-glass--menu {
+    background: var(--jt-menu-bg);
+    -webkit-backdrop-filter: var(--jt-menu-blur);
+    backdrop-filter: var(--jt-menu-blur);
+    border: var(--jt-menu-border);
+    box-shadow: var(--jt-menu-shadow);
+    border-radius: var(--jt-radius-md);
+}
+.jt-glass--thick {
+    background: var(--jt-thick-bg);
+    -webkit-backdrop-filter: var(--jt-thick-blur);
+    backdrop-filter: var(--jt-thick-blur);
+    border: var(--jt-thick-border);
+    box-shadow: var(--jt-thick-shadow);
+    border-radius: var(--jt-radius-md);
+}
+.jt-glass--smoke {
+    background: var(--jt-cc-bg);
+    -webkit-backdrop-filter: var(--jt-cc-blur);
+    backdrop-filter: var(--jt-cc-blur);
+    border: var(--jt-cc-border);
+    box-shadow: var(--jt-cc-shadow);
+    border-radius: var(--jt-radius-lg);
+    color: #ffffff;
+}
+
+/* Control Center module: the lighter tile inside smoked glass (`ccModule`). */
+.jt-cc-module {
+    box-sizing: border-box;
+    background: var(--jt-cc-module-bg);
+    border: var(--jt-cc-module-border);
+    box-shadow: var(--jt-cc-module-shadow);
+    border-radius: var(--jt-radius-md);
+}
+
+/* Radius overrides (design uses 34 / 28 / 20 / 16 depending on placement). */
+.jt-glass--r-xl {
+    border-radius: var(--jt-radius-xl);
+}
+.jt-glass--r-lg {
+    border-radius: var(--jt-radius-lg);
+}
+.jt-glass--r-md {
+    border-radius: var(--jt-radius-md);
+}
+.jt-glass--r-sm {
+    border-radius: 16px;
+}
+
+/* Entrances: animation: mg-frost-panel|mg-frost-card .8s cubic-bezier(.16,1,.3,1) <delay> both */
+.jt-glass--enter-panel {
+    animation: mg-frost-panel 0.8s var(--jt-ease-out)
+        var(--jt-enter-delay, 0.1s) both;
+}
+.jt-glass--enter-card {
+    animation: mg-frost-card 0.8s var(--jt-ease-out)
+        var(--jt-enter-delay, 0.25s) both;
+}

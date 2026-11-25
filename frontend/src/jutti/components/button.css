@@ -1,0 +1,171 @@
+/*
+ * Buttons. Recipes from DaylightGlass (`gloss`, `glassBtn`, `glassRound`, bell button,
+ * "Ask JUTTI.AI why") and the springy CTA hover + shine from Landing:
+ *   .jt-cta{transition:transform .28s cubic-bezier(.3,1.35,.5,1)}
+ *   .jt-cta:hover{transform:translateY(-2px) scale(1.04)} .jt-cta:active{transform:scale(.97)}
+ */
+.jt-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    border: 0;
+    border-radius: var(--jt-radius-pill);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 0.28s var(--jt-ease-nav);
+}
+.jt-btn:hover:not(:disabled, [aria-disabled='true']) {
+    transform: translateY(-2px) scale(1.04);
+}
+.jt-btn:active:not(:disabled, [aria-disabled='true']) {
+    transform: scale(0.97);
+}
+.jt-btn:disabled,
+.jt-btn[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Invisible 44x44 minimum target around compact (36/40px) controls; visuals unchanged. */
+.jt-btn::after,
+.jt-icon-btn::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    transform: translate(-50%, -50%);
+}
+
+/* Sizes */
+.jt-btn--sm {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 13px;
+    font-weight: 600;
+}
+.jt-btn--md {
+    min-height: 40px;
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 600;
+}
+.jt-btn--lg {
+    min-height: 46px;
+    padding: 0 18px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* Variants */
+.jt-btn--primary {
+    background: var(--jt-gloss-bg);
+    box-shadow: var(--jt-gloss-shadow);
+    color: #ffffff;
+}
+.jt-btn--glass {
+    background: var(--jt-control-bg);
+    -webkit-backdrop-filter: var(--jt-control-blur);
+    backdrop-filter: var(--jt-control-blur);
+    color: var(--jt-ink);
+    border: var(--jt-control-border);
+    box-shadow: var(--jt-control-shadow);
+}
+.jt-btn--glass.jt-btn--lg {
+    box-shadow:
+        0 6px 16px -6px rgba(17, 17, 20, 0.22),
+        inset 0 -1px 0 rgba(17, 17, 20, 0.05);
+}
+.jt-btn--white {
+    background: #ffffff;
+    color: var(--jt-ink);
+    box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.45);
+}
+
+/* Label sits above the sheen (design: <span style="position: relative">). */
+.jt-btn__label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.jt-btn__clip {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+}
+.jt-btn__sheen {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 34%;
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0),
+        rgba(255, 255, 255, 0.28),
+        rgba(255, 255, 255, 0)
+    );
+    animation: jt-shine 3.6s ease-in-out 1.8s infinite;
+}
+
+/* Round icon buttons: bell (44px) and glassRound (40px); send button (gloss, gold icon). */
+.jt-icon-btn {
+    position: relative;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    border-radius: var(--jt-radius-pill);
+    padding: 0;
+    cursor: pointer;
+}
+.jt-icon-btn:disabled,
+.jt-icon-btn[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.jt-icon-btn--md {
+    width: 44px;
+    height: 44px;
+}
+.jt-icon-btn--sm {
+    width: 40px;
+    height: 40px;
+}
+.jt-icon-btn--glass {
+    background: var(--jt-control-bg);
+    -webkit-backdrop-filter: var(--jt-control-blur);
+    backdrop-filter: var(--jt-control-blur);
+    color: var(--jt-ink);
+    border: var(--jt-control-border);
+    box-shadow:
+        0 4px 12px -4px rgba(17, 17, 20, 0.18),
+        inset 0 -1px 0 rgba(17, 17, 20, 0.05);
+}
+.jt-icon-btn--glass.jt-icon-btn--sm {
+    box-shadow: 0 4px 12px -4px rgba(17, 17, 20, 0.2);
+}
+.jt-icon-btn--primary {
+    border: 0;
+    background: var(--jt-gloss-bg);
+    box-shadow: var(--jt-gloss-shadow);
+    color: var(--jt-gold);
+}
+.jt-icon-btn__dot {
+    position: absolute;
+    top: 8px;
+    right: 9px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--jt-red);
+}

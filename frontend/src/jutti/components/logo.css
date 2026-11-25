@@ -1,0 +1,46 @@
+/* Logo tile. DaylightGlass nav (32px, solid #111114), Landing (24px, gloss), Auth hero (84px, gloss + pop/draw). */
+.jt-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+.jt-logo__tile {
+    flex: none;
+    display: grid;
+    place-items: center;
+}
+.jt-logo__tile--sm {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    background: var(--jt-gloss-bg);
+    box-shadow: var(--jt-gloss-shadow);
+}
+.jt-logo__tile--md {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: #111114;
+    box-shadow: 0 6px 16px -6px rgba(17, 17, 20, 0.6);
+}
+.jt-logo__tile--lg {
+    width: 84px;
+    height: 84px;
+    border-radius: 26px;
+    background: var(--jt-gloss-bg);
+    box-shadow: var(--jt-gloss-shadow);
+}
+.jt-logo__tile--animated {
+    animation: au-pop 0.8s var(--jt-ease-spring) both;
+}
+.jt-logo__path--animated {
+    stroke-dasharray: 1;
+    animation: au-draw 0.9s var(--jt-ease-draw) 0.35s both;
+}
+.jt-logo__word {
+    font-family: var(--jt-font-display);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--jt-ink);
+}
