@@ -1,18 +1,18 @@
-import { useCallback, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { SyncChip } from '../../jutti';
 import {
-  RefreshCw,
-  Package,
-  ClipboardList,
-  Scale,
-  CalendarDays,
-  ReceiptText,
-  UtensilsCrossed,
-  ArrowRight,
-} from 'lucide-react';
-import './dashboard.css';
-import { WorkspaceBanner } from '../../components/WorkspaceBanner';
-import { Panel, ResourceState } from '../../components/UI';
+  BriefingSlab,
+  DateRangePicker,
+  Pill,
+  PillRow,
+  SlabButton,
+  SlabHighlight,
+  defaultRange,
+  rangeText,
+  type DateRangeValue,
+} from '../../jutti/app';
+import { isoToKey } from '../../jutti/app/dateRange';
 import { useRestaurant } from '../../app/restaurantContext';
 import { useResource } from '../../hooks/useResource';
 import { getRestaurants, type Restaurant } from '../connection/api';
@@ -21,315 +21,414 @@ import {
   summaryPeriodSchema,
   type SummaryPeriod,
 } from './summaryApi';
+import { DashboardHeader } from './DashboardHeader';
+import { DashboardView } from './DashboardView';
+import { EmptyCard, ErrorCard, LoadingCard } from './StateCard';
+import { assistantHref, type KpiItem } from './model';
 
-function SummaryResult({ id, period }: { id: number; period: SummaryPeriod }) {
-  const { start_date, end_date } = period;
-  const loader = useCallback(
-    (signal: AbortSignal) =>
-      getSalesSummary(id, { start_date, end_date }, signal),
-    [id, start_date, end_date],
-  );
-  const { data, loading, error, retry } = useResource(loader);
+/*
+ * /dashboard/live: the JUTTI.AI dashboard fed only by what the backend returns:
+ * getRestaurants (scope) + getSalesSummary (completed orders, recorded revenue) for the
+ * picker's dates. Nothing loads until a restaurant is chosen; no sample numbers appear.
+ */
+
+type Summary = Awaited<ReturnType<typeof getSalesSummary>>;
+
+/** Tiles the design shows that this backend does not report yet (empty-state style). */
+const NOT_REPORTED: KpiItem[] = [
+  { label: 'Food cost', value: '', empty: 'Not in this summary' },
+  { label: 'Labor', value: '', empty: 'Not in this summary' },
+];
+
+const PENDING_KPIS: KpiItem[] = [
+  { label: 'Recorded sales revenue', value: '', empty: 'Choose a restaurant' },
+  { label: 'Completed orders', value: '', empty: 'Choose a restaurant' },
+  ...NOT_REPORTED,
+];
+
+function summaryKpis(data: Summary): KpiItem[] {
+  return [
+    {
+      label: 'Recorded sales revenue',
+      value: `${data.currency} ${data.sales_revenue}`,
+      source: 'Orders',
+    },
+    {
+      label: 'Completed orders',
+      value: String(data.completed_order_count),
+      source: 'Orders',
+    },
+    ...NOT_REPORTED,
+  ];
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+/** "2026-01-15 through 2026-01-15, inclusive · America/Los_Angeles · USD" */
+const rangeLine = (d: Summary) =>
+  `${d.start_date} through ${d.end_date}, inclusive · ${d.timezone} · ${d.currency}`;
+
+function rangeLabel(period: SummaryPeriod): string {
+  const s = isoToKey(period.start_date);
+  const e = isoToKey(period.end_date);
+  return s === null || e === null
+    ? `${period.start_date} – ${period.end_date}`
+    : rangeText(s, e, new Date());
+}
+
+function StartBriefing({ stale }: { stale: boolean }) {
   return (
-    <Panel
-      className="dashboard-results"
-      title="Completed sales"
-      action={
-        <button className="button small" onClick={retry} disabled={loading}>
-          <RefreshCw size={14} />
-          Refresh summary
-        </button>
-      }
-    >
-      <ResourceState {...{ loading, error, retry }} />
-      {data && (
+    <BriefingSlab
+      ariaLabel="Getting started"
+      eyebrow="Your report starts here"
+      title={
         <>
-          <p className="connection-note">
-            {data.start_date} through {data.end_date}, inclusive ·{' '}
-            {data.timezone} · {data.currency}
-          </p>
-          {data.completed_order_count === 0 &&
-            data.sales_revenue === '0.00' && (
-              <p className="info-box" role="status">
-                No completed sales recorded for this period.
-              </p>
-            )}
-          <div className="live-summary-metrics">
-            <article className="metric" aria-label="Recorded sales revenue">
-              <span className="dashboard-metric-kicker">SALES SNAPSHOT</span>
-              <h3 className="metric-label">Recorded sales revenue</h3>
-              <p className="live-summary-value">
-                {data.currency} {data.sales_revenue}
-              </p>
-              <p>Subtotal using the prices saved on each completed order.</p>
-            </article>
-            <article className="metric" aria-label="Completed orders">
-              <span className="dashboard-metric-icon">
-                <ReceiptText size={24} aria-hidden="true" />
-              </span>
-              <h3 className="metric-label">Completed orders</h3>
-              <p className="live-summary-value">
-                {String(data.completed_order_count)}
-              </p>
-              <p>Orders completed during this period.</p>
-            </article>
-          </div>
-          <Link className="dashboard-orders-link" to="/orders/live">
-            Explore live orders <ArrowRight size={18} aria-hidden="true" />
-          </Link>
+          One restaurant.{' '}
+          <SlabHighlight>A shared view of the facts.</SlabHighlight>
         </>
-      )}
-    </Panel>
+      }
+      body={
+        stale
+          ? 'The previous restaurant is no longer in the returned list. Choose another restaurant.'
+          : 'Select a restaurant to see its recorded sales. Nothing is loaded from a default or sample restaurant.'
+      }
+      actions={<Link to="/dashboard/demo">See the demo</Link>}
+    />
   );
 }
 
-function ReportingForm({ restaurant }: { restaurant: Restaurant }) {
-  const [start, setStart] = useState('');
-  const [end, setEnd] = useState('');
-  const [inputError, setInputError] = useState<string | null>(null);
-  const [period, setPeriod] = useState<SummaryPeriod | null>(null);
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    const result = summaryPeriodSchema.safeParse({
-      start_date: start,
-      end_date: end,
-    });
-    if (!result.success) {
-      setPeriod(null);
-      setInputError(
-        result.error.issues[0]?.message ?? 'Check the reporting dates.',
-      );
-      return;
-    }
-    setInputError(null);
-    setPeriod(result.data);
+function SummaryBriefing({
+  restaurant,
+  period,
+  data,
+}: {
+  restaurant: Restaurant;
+  period: SummaryPeriod;
+  data: Summary | null;
+}) {
+  const navigate = useNavigate();
+  const label = rangeLabel(period);
+  const none =
+    data !== null &&
+    data.completed_order_count === 0 &&
+    data.sales_revenue === '0.00';
+  const title =
+    data === null ? (
+      <>
+        Reading sales for <SlabHighlight>{label}.</SlabHighlight>
+      </>
+    ) : none ? (
+      <>
+        No completed sales <SlabHighlight>in this period.</SlabHighlight>
+      </>
+    ) : (
+      <>
+        {plural(data.completed_order_count, 'completed order')}{' '}
+        <SlabHighlight>in this period.</SlabHighlight>
+      </>
+    );
+  return (
+    <BriefingSlab
+      ariaLabel="Sales briefing"
+      eyebrow={`${restaurant.name} · ${label}`}
+      title={title}
+      body={
+        data
+          ? 'Recorded revenue is the subtotal of the prices saved on each completed order. Profit, costs, refunds, taxes and payments are not part of this summary.'
+          : undefined
+      }
+      actions={
+        <>
+          <Link
+            to={assistantHref(
+              `How did ${restaurant.name} sell from ${period.start_date} to ${period.end_date}?`,
+            )}
+          >
+            Ask JUTTI.AI why
+          </Link>
+          <SlabButton onClick={() => navigate('/orders/live')}>
+            Explore live orders
+          </SlabButton>
+        </>
+      }
+    />
+  );
+}
+
+const TOOLS = [
+  {
+    to: '/inventory/live',
+    title: 'Saved inventory',
+    text: 'Recorded balances, units and stock timestamps.',
+  },
+  {
+    to: '/inventory/consumption',
+    title: 'Estimated usage',
+    text: 'Completed orders traced to ingredient needs.',
+  },
+  {
+    to: '/inventory/shortages',
+    title: 'Shortage preview',
+    text: 'Compare a manual order plan with saved stock.',
+  },
+] as const;
+
+/** Stock alerts are not part of the sales summary: point to the stock tools instead. */
+const ALERTS_EMPTY = (
+  <>
+    <p className="jt-dash-alerts__empty">
+      Stock alerts aren’t part of this summary yet. Check stock in the inventory
+      tools.
+    </p>
+    <ul className="jt-dash-tools">
+      {TOOLS.map((t) => (
+        <li key={t.to}>
+          <Link to={t.to} className="jt-dash-tool">
+            <span className="jt-dash-tool__title">{t.title}</span>
+            <span className="jt-dash-tool__text">{t.text}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  </>
+);
+
+const FOOTNOTE = (
+  <>
+    This summary does not include profit, costs, refunds, taxes, trends or
+    payment reconciliation.{' '}
+    <Link to="/dashboard/demo">Open the demo overview</Link> for illustrative
+    analytics, or <Link to="/inventory/live">view saved inventory</Link>.
+  </>
+);
+
+function LiveSummary({
+  restaurant,
+  period,
+}: {
+  restaurant: Restaurant;
+  period: SummaryPeriod;
+}) {
+  const { start_date, end_date } = period;
+  const loader = useCallback(
+    (signal: AbortSignal) =>
+      getSalesSummary(restaurant.id, { start_date, end_date }, signal),
+    [restaurant.id, start_date, end_date],
+  );
+  const { data, loading, error, retry } = useResource(loader);
+  const none =
+    data !== null &&
+    data.completed_order_count === 0 &&
+    data.sales_revenue === '0.00';
+
+  const status = loading ? (
+    <LoadingCard />
+  ) : error ? (
+    <ErrorCard message={error} onRetry={retry} />
+  ) : undefined;
+
+  return (
+    <DashboardView
+      briefing={
+        <SummaryBriefing restaurant={restaurant} period={period} data={data} />
+      }
+      status={status}
+      kpis={data ? summaryKpis(data) : undefined}
+      kpiNote={
+        data ? (
+          <div className="jt-dash-kpi-note">
+            <span>{rangeLine(data)}</span>
+            {none ? (
+              <span className="jt-dash-kpi-note__status" role="status">
+                No completed sales recorded for this period.
+              </span>
+            ) : null}
+          </div>
+        ) : undefined
+      }
+      sales={{
+        title: 'Net sales',
+        askQuestion: `How did sales go from ${start_date} to ${end_date}?`,
+        empty: (
+          <>
+            <p className="jt-dash-sales__empty-title">
+              Daily sales aren’t available yet.
+            </p>
+            <p className="jt-dash-sales__empty-body">
+              This backend reports totals for the dates you choose. Totals for{' '}
+              {rangeLabel(period)} are above.
+            </p>
+            <div className="jt-dash-sales__empty-actions">
+              <button
+                type="button"
+                className="jt-dash-glass-btn"
+                onClick={retry}
+                disabled={loading}
+              >
+                Refresh summary
+              </button>
+              <Link to="/orders/live" className="jt-dash-pill-link">
+                Explore live orders
+              </Link>
+            </div>
+          </>
+        ),
+      }}
+      alerts={{ items: [], empty: ALERTS_EMPTY }}
+      footnote={FOOTNOTE}
+      sampleChat={false}
+    />
+  );
+}
+
+function RestaurantChooser({
+  restaurants,
+  selectedId,
+  onSelect,
+  phone,
+}: {
+  restaurants: ReadonlyArray<Restaurant>;
+  selectedId: number | null;
+  onSelect: (r: Restaurant) => void;
+  phone: boolean;
+}) {
+  if (phone) {
+    return (
+      <PillRow label="Restaurant">
+        {restaurants.map((r) => (
+          <Pill
+            key={r.id}
+            pressed={r.id === selectedId}
+            onClick={() => onSelect(r)}
+          >
+            {r.name}
+          </Pill>
+        ))}
+      </PillRow>
+    );
   }
   return (
-    <>
-      <Panel
-        className="dashboard-dates"
-        title="02 · Reporting dates"
-        subtitle={`Calendar dates in ${restaurant.timezone}. Both endpoints are included.`}
-      >
-        <form className="live-summary-form" onSubmit={submit}>
-          <label>
-            Start date
-            <input
-              type="date"
-              aria-label="Start date"
-              required
-              min="0001-01-01"
-              max="9999-12-31"
-              value={start}
-              onChange={(e) => {
-                setStart(e.target.value);
-                setPeriod(null);
-                setInputError(null);
-              }}
-            />
-          </label>
-          <label>
-            End date
-            <input
-              type="date"
-              aria-label="End date"
-              required
-              min="0001-01-01"
-              max="9999-12-31"
-              value={end}
-              onChange={(e) => {
-                setEnd(e.target.value);
-                setPeriod(null);
-                setInputError(null);
-              }}
-            />
-          </label>
-          <button type="submit" className="button primary">
-            Load summary
-          </button>
-        </form>
-        {inputError && (
-          <p className="info-box" role="alert">
-            {inputError}
-          </p>
-        )}
-        <p className="connection-note">
-          Choose dates that match your records, up to 366 days. Editing the
-          dates clears the previous result until you load the new period.
-        </p>
-      </Panel>
-      {period ? (
-        <SummaryResult id={restaurant.id} period={period} />
-      ) : (
-        <section className="dashboard-ready" aria-label="Report guidance">
-          <div className="dashboard-report-art" aria-hidden="true">
-            <CalendarDays size={42} />
-            <span />
-            <span />
-            <span />
-          </div>
-          <div>
-            <h2>Your records, in focus.</h2>
-            <p>
-              Choose a start and end date, then load your summary. Recorded
-              sales and completed orders will appear here.
-            </p>
-          </div>
-        </section>
-      )}
-    </>
+    <div role="group" aria-label="Restaurant" className="jt-dash-scope">
+      {restaurants.map((r) => (
+        <button
+          key={r.id}
+          type="button"
+          aria-pressed={r.id === selectedId}
+          className="jt-dash-scope__btn"
+          onClick={() => onSelect(r)}
+        >
+          {r.name}
+        </button>
+      ))}
+    </div>
   );
 }
 
 export default function LiveDashboardPage() {
   const { restaurant, selectRestaurant } = useRestaurant();
-  const { data, loading, error, retry } = useResource(getRestaurants);
-  const selected = data?.find((r) => r.id === restaurant?.id) ?? null;
-  return (
-    <div className="operations-dashboard">
-      <WorkspaceBanner
-        title="Service overview"
-        eyebrow="OPERATIONS / SALES"
-        description="Completed orders and recorded revenue, for the period you choose."
+  const restaurants = useResource(getRestaurants);
+  const list = restaurants.data;
+  const selected = list?.find((r) => r.id === restaurant?.id) ?? null;
+  const today = useMemo(() => new Date(), []);
+  const [range, setRange] = useState<DateRangeValue>(() => defaultRange(today));
+  const [rangeError, setRangeError] = useState<string | null>(null);
+  const [period, setPeriod] = useState<SummaryPeriod | null>(() => {
+    const first = defaultRange(today);
+    return { start_date: first.start, end_date: first.end };
+  });
+
+  function changeRange(next: DateRangeValue) {
+    setRange(next);
+    const result = summaryPeriodSchema.safeParse({
+      start_date: next.start,
+      end_date: next.end,
+    });
+    if (!result.success) {
+      setPeriod(null);
+      setRangeError(
+        result.error.issues[0]?.message ?? 'Check the reporting dates.',
+      );
+      return;
+    }
+    setRangeError(null);
+    setPeriod(result.data);
+  }
+
+  const chooser = (phone: boolean) =>
+    list && list.length > 0 ? (
+      <RestaurantChooser
+        restaurants={list}
+        selectedId={selected?.id ?? null}
+        onSelect={selectRestaurant}
+        phone={phone}
       />
-      <div className="dashboard-report-grid">
-        <div className="dashboard-report-label">
-          <span className="eyebrow">REPORT FILTERS</span>
-          <span>Restaurant-local dates · read-only</span>
-        </div>
-        <Panel
-          className="dashboard-restaurant"
-          title="01 · Restaurant"
-          action={
-            <button className="button small" onClick={retry} disabled={loading}>
-              <RefreshCw size={14} />
-              Refresh restaurants
-            </button>
+    ) : null;
+
+  const listStatus = restaurants.loading ? (
+    <LoadingCard />
+  ) : restaurants.error ? (
+    <ErrorCard message={restaurants.error} onRetry={restaurants.retry} />
+  ) : list && list.length === 0 ? (
+    <EmptyCard title="No restaurants yet">
+      Choose a configured backend with restaurant records to begin.
+    </EmptyCard>
+  ) : undefined;
+
+  return (
+    <>
+      <DashboardHeader
+        scope={chooser(false)}
+        phoneScope={chooser(true)}
+        picker={
+          <DateRangePicker value={range} onChange={changeRange} today={today} />
+        }
+        sync={
+          selected ? (
+            <SyncChip>
+              {selected.currency} · dates in {selected.timezone}
+            </SyncChip>
+          ) : null
+        }
+      />
+      {selected && period ? (
+        <LiveSummary restaurant={selected} period={period} />
+      ) : (
+        <DashboardView
+          briefing={
+            selected ? (
+              <BriefingSlab
+                ariaLabel="Sales briefing"
+                eyebrow={selected.name}
+                title={
+                  <>
+                    Choose your <SlabHighlight>reporting dates.</SlabHighlight>
+                  </>
+                }
+                body="Pick a range of up to 366 days in the date picker, then show sales."
+              />
+            ) : (
+              <StartBriefing stale={Boolean(list && restaurant && !selected)} />
+            )
           }
-        >
-          <ResourceState
-            {...{ loading, error, retry }}
-            empty={data?.length === 0}
-            emptyTitle="No restaurants yet"
-            emptyDescription="Choose a configured backend with restaurant records to begin."
-          />
-          {data && data.length > 0 && (
-            <div className="table-toolbar filter-controls">
-              <label className="live-restaurant-picker">
-                Restaurant
-                <select
-                  aria-label="Restaurant"
-                  value={selected?.id ?? ''}
-                  onChange={(e) =>
-                    selectRestaurant(
-                      data.find((r) => String(r.id) === e.target.value) ?? null,
-                    )
-                  }
-                >
-                  <option value="">Choose a restaurant</option>
-                  {data.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.name} (#{r.id})
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <span className="muted">
-                {selected && `${selected.currency} · ${selected.timezone}`}
-              </span>
-            </div>
-          )}
-          {data && restaurant && !selected && (
-            <p className="info-box">
-              The previous restaurant is no longer in the returned list. Choose
-              another restaurant.
-            </p>
-          )}
-        </Panel>
-        {selected ? (
-          <ReportingForm key={selected.id} restaurant={selected} />
-        ) : (
-          <section className="dashboard-welcome" aria-label="Getting started">
-            <div className="dashboard-report-art" aria-hidden="true">
-              <UtensilsCrossed size={42} />
-              <span />
-              <span />
-              <span />
-            </div>
-            <span className="eyebrow">YOUR REPORT STARTS HERE</span>
-            <h2>
-              One restaurant.
-              <br />A shared view of the facts.
-            </h2>
-            <p>
-              Select a restaurant to choose your reporting dates. Nothing is
-              loaded from a default or sample restaurant.
-            </p>
-            <span className="dashboard-step">
-              01 Select restaurant <span aria-hidden="true">→</span> 02 Choose
-              dates
-            </span>
-          </section>
-        )}
-      </div>
-      <section
-        className="dashboard-tools"
-        aria-labelledby="dashboard-tools-heading"
-      >
-        <div className="dashboard-section-heading">
-          <div>
-            <span className="eyebrow">WORKSPACE</span>
-            <h2 id="dashboard-tools-heading">Continue with inventory.</h2>
-          </div>
-          <p>Read-only tools for your next decision.</p>
-        </div>
-        <div className="dashboard-tool-grid">
-          {[
-            {
-              to: '/inventory/live',
-              title: 'Saved inventory',
-              text: 'See recorded balances, units and stock timestamps.',
-              Icon: Package,
-            },
-            {
-              to: '/inventory/consumption',
-              title: 'Estimated usage',
-              text: 'Trace completed orders to ingredient needs using current recipes.',
-              Icon: ClipboardList,
-            },
-            {
-              to: '/inventory/shortages',
-              title: 'Shortage preview',
-              text: 'Compare a manual order plan with saved stock.',
-              Icon: Scale,
-            },
-          ].map(({ to, title, text, Icon }, index) => (
-            <Link className="dashboard-tool" to={to} key={to}>
-              <div className="dashboard-tool-top">
-                <span className="dashboard-tool-number">0{index + 1}</span>
-                <Icon size={32} aria-hidden="true" />
+          status={
+            listStatus ??
+            (selected && rangeError ? (
+              <div className="jt-dash-state jt-dash-state--msg mg" role="alert">
+                <span className="jt-dash-state__text">
+                  <h2 className="jt-dash-state__title">
+                    Choose a shorter range
+                  </h2>
+                  <p className="jt-dash-state__body">{rangeError}</p>
+                </span>
               </div>
-              <h3>{title}</h3>
-              <p>{text}</p>
-              <span className="dashboard-tool-action">
-                Explore tool <ArrowRight size={18} aria-hidden="true" />
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-      <p className="connection-note">
-        This summary does not include profit, costs, refunds, taxes, trends or
-        payment reconciliation.{' '}
-        <Link className="text-link" to="/dashboard/demo">
-          Open the demo overview
-        </Link>{' '}
-        for illustrative analytics, or{' '}
-        <Link className="text-link" to="/inventory/live">
-          view saved inventory
-        </Link>
-        .
-      </p>
-    </div>
+            ) : undefined)
+          }
+          kpis={PENDING_KPIS}
+          alerts={{ items: [], empty: ALERTS_EMPTY }}
+          footnote={FOOTNOTE}
+          sampleChat={false}
+        />
+      )}
+    </>
   );
 }

@@ -1,0 +1,331 @@
+/*
+ * DaylightGlass "Ask JUTTI.AI" aside: frost panel (.55, shadow 0 30px 70px -30px),
+ * agent chips, sample exchange (demo), composer. Values copied from the design markup.
+ */
+.jt-ask {
+    position: relative;
+    overflow: hidden;
+    flex: 1 1 330px;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 18px;
+    border-radius: 34px;
+    background: var(--jt-frost-bg);
+    -webkit-backdrop-filter: var(--jt-frost-blur);
+    backdrop-filter: var(--jt-frost-blur);
+    border: var(--jt-frost-border);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.75),
+        0 0 0 0.5px rgba(17, 17, 20, 0.08),
+        0 30px 70px -30px rgba(20, 20, 30, 0.45);
+    color: var(--jt-ink);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: mg-frost-panel 0.8s var(--jt-ease-out) 0.3s both;
+}
+.jt-ask__head {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.jt-ask__title {
+    margin: 0;
+    font-family: var(--jt-font-display);
+    font-size: 17px;
+    font-weight: 600;
+}
+.jt-ask__head-actions {
+    display: flex;
+    gap: 6px;
+}
+.jt-ask__history,
+.jt-ask__new {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    text-decoration: none;
+}
+.jt-ask__history {
+    background: rgba(255, 255, 255, 0.22);
+    color: var(--jt-ink);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+}
+.jt-root .jt-ask__new {
+    background: var(--jt-gloss-bg);
+    box-shadow: var(--jt-gloss-shadow);
+    color: #ffffff;
+    border: 0;
+    font-weight: 600;
+}
+.jt-ask__agents {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.jt-ask__agent-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--jt-ink);
+    padding: 4px 9px 4px 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.7);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid #ffffff;
+    box-shadow: 0 2px 6px -2px rgba(17, 17, 20, 0.15);
+}
+.jt-ask__agent-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+}
+.jt-ask__intro {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--jt-ink-2);
+}
+
+/* Sample exchange (demo only) */
+.jt-ask__bubble {
+    position: relative;
+    align-self: flex-end;
+    max-width: 85%;
+    background: var(--jt-ink);
+    color: #ffffff;
+    border-radius: 18px 18px 4px 18px;
+    padding: 10px 14px;
+    font-size: 14px;
+    line-height: 1.45;
+    box-shadow: 0 10px 24px -12px rgba(17, 17, 20, 0.7);
+    animation: mg-in 0.4s var(--jt-ease-out) 0.45s both;
+}
+.jt-ask__steps {
+    position: relative;
+    margin: 0;
+    list-style: none;
+    padding: 12px 12px 12px 10px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.45);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.7),
+        0 0 0 0.5px rgba(17, 17, 20, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: mg-fade 0.3s ease 0.6s both;
+}
+.jt-ask__rail {
+    position: absolute;
+    left: 22px;
+    top: 24px;
+    bottom: 24px;
+    width: 2px;
+    background: rgba(17, 17, 20, 0.12);
+}
+.jt-ask__rail--fill {
+    background: var(--jt-ink);
+    transform-origin: top;
+    animation: mg-grow 2.6s cubic-bezier(0.4, 0, 0.2, 1) 0.7s both;
+}
+.jt-ask__step {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    animation: mg-in 0.5s var(--jt-ease-out) both;
+}
+.jt-ask__check {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--jt-ink);
+    background: var(--jt-ink);
+    box-sizing: border-box;
+    animation: mg-fill 0.35s ease both;
+}
+.jt-ask__step-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.jt-ask__agent {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--jt-ink);
+}
+.jt-ask__agent-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+.jt-ask__step-title {
+    font-size: 13px;
+    color: var(--jt-ink);
+    line-height: 1.4;
+}
+.jt-ask__tool {
+    font-size: 11px;
+    color: var(--jt-ink-2);
+    font-family: var(--jt-font-mono);
+}
+.jt-ask__answer {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.jt-ask__p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--jt-ink);
+    animation: mg-in 0.5s var(--jt-ease-out) 3.5s both;
+}
+.jt-ask__p strong,
+.jt-ask__list strong {
+    font-weight: 700;
+}
+.jt-ask__bad {
+    color: var(--jt-bad);
+    background: var(--jt-bad-bg);
+    border-radius: 5px;
+    padding: 0 4px;
+}
+.jt-ask__list {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--jt-ink);
+    animation: mg-in 0.5s var(--jt-ease-out) 3.7s both;
+}
+.jt-ask__rec {
+    animation: mg-in 0.5s var(--jt-ease-out) 4s both;
+}
+.jt-ask__bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.jt-ask__bar-name {
+    width: 92px;
+}
+.jt-ask__bar-track {
+    flex: 1;
+    height: 8px;
+    border-radius: 4px;
+    background: #ececef;
+    overflow: hidden;
+}
+.jt-ask__bar {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background: var(--jt-last-period);
+    transform-origin: left;
+    animation: mg-bar 0.7s var(--jt-ease-out) 4.4s both;
+}
+.jt-ask__bar--good {
+    background: var(--jt-good);
+    animation-delay: 4.3s;
+}
+.jt-ask__bar-price {
+    font-family: var(--jt-font-mono);
+    width: 56px;
+    text-align: right;
+}
+
+/* Composer */
+.jt-ask__composer {
+    position: relative;
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.85);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 10px 28px -16px rgba(20, 20, 30, 0.4);
+}
+.jt-ask__field {
+    display: flex;
+}
+.jt-ask__input {
+    flex: 1;
+    min-width: 0;
+    min-height: 40px;
+    padding: 0 6px;
+    background: transparent;
+    color: var(--jt-ink);
+    border: 0;
+    font: inherit;
+    font-size: 14px;
+}
+.jt-ask__tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.jt-ask__hint {
+    font-size: 12px;
+    color: var(--jt-ink-2);
+    margin-left: 4px;
+}
+.jt-ask__send {
+    margin-left: auto;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: var(--jt-gloss-bg);
+    box-shadow: var(--jt-gloss-shadow);
+    color: var(--jt-gold);
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .jt-ask {
+        border-radius: 28px;
+    }
+    .jt-ask__history,
+    .jt-ask__new {
+        min-height: 44px;
+    }
+    .jt-ask__send {
+        width: 44px;
+        height: 44px;
+    }
+}
