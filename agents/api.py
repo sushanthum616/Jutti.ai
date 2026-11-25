@@ -1,13 +1,19 @@
-"""HTTP entry point for the manager agent: POST /api/v1/agent/query.
+"""HTTP entry point for the manager agent.
+
+POST /api/v1/agent/query          one JSON answer when the run is finished
+POST /api/v1/agent/query/stream   the same run as live NDJSON events (agents/streaming.py)
 
 Run from the repository root:
     python -m uvicorn agents.api:build_app --factory --host 127.0.0.1 --port 8001
 """
 
+import itertools
+import json
 import logging
 import os
 import threading
 import time
+from collections.abc import Callable, Iterator
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Protocol
@@ -16,6 +22,7 @@ from uuid import uuid4
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from langgraph.errors import GraphRecursionError
 from pydantic import AnyHttpUrl, TypeAdapter, ValidationError
@@ -23,10 +30,15 @@ from pydantic import AnyHttpUrl, TypeAdapter, ValidationError
 from .evidence import build_evidence
 from .manager_graph import EMPTY_RESPONSE_FALLBACK, build_manager_graph
 from .schemas.assistant import AssistantResponse, QueryRequest
+from .streaming import StreamingGraph, run_steps
 
 logger = logging.getLogger(__name__)
 
 QUERY_PATH = "/api/v1/agent/query"
+STREAM_PATH = "/api/v1/agent/query/stream"
+STREAM_MEDIA_TYPE = "application/x-ndjson"
+# Stops proxies and browsers from holding events back until the run ends.
+STREAM_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
 # Each manager -> tools -> manager round trip uses 2 steps, so this allows a few
 # tool calls per question and stops a model that keeps calling tools forever.
 RECURSION_LIMIT = 8
@@ -39,7 +51,7 @@ BUSY_DETAIL = "The assistant is busy with other questions. Please try again in a
 CORS_ERROR = "CORS_ALLOWED_ORIGINS must be a JSON array of explicit http(s) origins"
 
 
-class Graph(Protocol):
+class Graph(StreamingGraph, Protocol):
     def invoke(self, state: dict, config: dict | None = None) -> dict: ...
 
 
@@ -88,6 +100,15 @@ def answer_text(messages: list[BaseMessage]) -> str:
     return content.strip() if isinstance(content, str) and content.strip() else EMPTY_RESPONSE_FALLBACK
 
 
+def build_response(messages: list[BaseMessage], run_id: str) -> AssistantResponse:
+    return AssistantResponse(
+        run_id=run_id,
+        answer=answer_text(messages),
+        generated_at=datetime.now(timezone.utc).isoformat(),
+        evidence=build_evidence(messages),
+    )
+
+
 def answer_question(graph: Graph, question: str, run_id: str) -> AssistantResponse:
     # Every request is a fresh one-question conversation: the frontend sends no
     # conversation id, so there is no history to continue.
@@ -95,13 +116,46 @@ def answer_question(graph: Graph, question: str, run_id: str) -> AssistantRespon
         {"messages": [HumanMessage(content=question)]},
         config={"recursion_limit": RECURSION_LIMIT},
     )
-    messages = result["messages"]
-    return AssistantResponse(
-        run_id=run_id,
-        answer=answer_text(messages),
-        generated_at=datetime.now(timezone.utc).isoformat(),
-        evidence=build_evidence(messages),
-    )
+    return build_response(result["messages"], run_id)
+
+
+def _line(event: dict) -> str:
+    return json.dumps(event, ensure_ascii=False) + "\n"
+
+
+def _log_failure(run_id: str, exc: Exception) -> None:
+    if isinstance(exc, GraphRecursionError):
+        logger.warning("Agent run %s hit the tool-call limit", run_id)
+        return
+    # Class name only at error level: tracebacks can echo the question.
+    logger.error("Agent run %s failed (%s)", run_id, type(exc).__name__)
+    logger.debug("Agent run %s failure details", run_id, exc_info=True)
+
+
+def stream_question(graph: Graph, question: str, run_id: str, release: Callable[[], None]) -> Iterator[str]:
+    """NDJSON lines for one run. Releases the query slot however the stream ends,
+    including when the client disconnects and the generator is closed."""
+    started = time.perf_counter()
+    try:
+        yield _line({"type": "run_started", "run_id": run_id})
+        transcript: list[BaseMessage] = []
+        try:
+            for event in run_steps(graph, question, run_id, {"recursion_limit": RECURSION_LIMIT}, transcript):
+                yield _line(event)
+            response = build_response(transcript, run_id)
+        except Exception as exc:  # model or graph failure; never leak internals
+            _log_failure(run_id, exc)
+            yield _line({"type": "error", "run_id": run_id, "detail": UNAVAILABLE_DETAIL})
+            return
+        logger.info(
+            "Agent run %s streamed in %.2fs with %d evidence items",
+            run_id,
+            time.perf_counter() - started,
+            len(response.evidence),
+        )
+        yield _line({"type": "answer", "run_id": run_id, "response": response.model_dump()})
+    finally:
+        release()
 
 
 def create_app(
@@ -139,13 +193,8 @@ def create_app(
         started = time.perf_counter()
         try:
             response = answer_question(agent, body.question, run_id)
-        except GraphRecursionError as exc:
-            logger.warning("Agent run %s hit the tool-call limit", run_id)
-            raise HTTPException(status_code=503, detail=UNAVAILABLE_DETAIL) from exc
         except Exception as exc:  # model or graph failure; never leak internals
-            # Class name only at error level: tracebacks can echo the question.
-            logger.error("Agent run %s failed (%s)", run_id, type(exc).__name__)
-            logger.debug("Agent run %s failure details", run_id, exc_info=True)
+            _log_failure(run_id, exc)
             raise HTTPException(status_code=503, detail=UNAVAILABLE_DETAIL) from exc
         finally:
             slots.release()
@@ -156,6 +205,24 @@ def create_app(
             len(response.evidence),
         )
         return response
+
+    @app.post(STREAM_PATH)
+    def query_stream(
+        body: QueryRequest,
+        agent: Graph = Depends(get_graph),
+        slots: threading.BoundedSemaphore = Depends(get_query_slots),
+    ) -> StreamingResponse:
+        # Busy is a real 429 before any event, so the page can treat it like /query.
+        if not slots.acquire(blocking=False):
+            logger.warning("Agent stream rejected: all %d slots busy", max_concurrent_queries)
+            raise HTTPException(status_code=429, detail=BUSY_DETAIL)
+        lines = stream_question(agent, body.question, str(uuid4()), slots.release)
+        # Start the generator now: once it is inside its try block, closing it
+        # (normal end, error or disconnect) always runs the finally that frees the slot.
+        first = next(lines)
+        return StreamingResponse(
+            itertools.chain([first], lines), media_type=STREAM_MEDIA_TYPE, headers=STREAM_HEADERS
+        )
 
     return app
 

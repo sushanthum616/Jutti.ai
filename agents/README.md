@@ -104,6 +104,14 @@ frontend's Assistant page expects (`frontend/src/types/contracts.ts`,
 - Every run is logged with its `run_id`, duration and evidence count.
 - If the model or the graph fails, the response is `503` with a generic
   message; the error class is logged, never returned.
+- **Live progress:** `POST /api/v1/agent/query/stream` runs the same agent and
+  sends NDJSON events as they happen: `run_started`, `step_started` (a code-written
+  label such as "Checking sales for Jan 15, 2026"), `step_finished` (`done` /
+  `unavailable` / `invalid_request`), then one `answer` (the `/query` shape above)
+  or one `error`. The answer is sent whole, after the guards run, so the page never
+  shows text that is later replaced. Busy (`429`) and invalid input (`422`) fail
+  before the stream starts; a disconnect frees the slot. Full contract:
+  [`docs/agent-stream-api-contract.md`](../docs/agent-stream-api-contract.md).
 - Browser access needs `CORS_ALLOWED_ORIGINS` in the root `.env` (same JSON
   array format and validation as the backend). Origins match exactly, so list
   the one in your browser's address bar, e.g.
