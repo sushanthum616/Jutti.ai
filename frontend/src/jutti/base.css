@@ -1,25 +1,18 @@
 /*
- * .jt-root: the isolation boundary for every JUTTI.AI screen.
- *
- * Why this exists: the legacy stylesheets (src/app/styles.css, product-ui.css, ...) are
- * imported globally in main.tsx and style bare elements (* box-sizing, h1/h2/h3, p, a,
- * button, input, placeholder, :root font-size 14px, [data-theme='dark'] colour-scheme).
- * A previous restyle let those rules leak into the new design.
+ * .jt-root: the root of every JUTTI.AI screen.
  *
  * The design files render on the browser's default (user-agent) styles plus a few helmet
- * rules. So instead of guessing which legacy properties to override, every element inside
- * .jt-root is rolled back to the user-agent value with `all: revert` (author-origin rules
- * such as the legacy CSS are skipped), then the design's helmet rules are re-applied.
+ * rules, so every element inside .jt-root is rolled back to the user-agent value with
+ * `all: revert`, then the design's helmet rules are re-applied. This also keeps any
+ * global CSS added later (a library, a stray rule) from changing the design.
+ *
+ * History: this boundary was first needed while the old UI's global stylesheets were still
+ * loaded during the migration; those files are now deleted.
  *
  * Specificity plan:
- *   - The reset is `.jt-root :where(...)` = (0,1,0). It beats every legacy bare-element
- *     rule (0,0,1)/(0,0,2) and loses to jt- component classes, which are (0,1,0)+ and are
- *     loaded after this file (every component module imports base.css first).
- *   - Legacy `button:disabled` is (0,1,1), so it gets its own (0,2,0) reset below.
- *   - Legacy element rules with ID specificity (`#root h1..h4`, `#root input/select/textarea`
- *     and their :focus-visible) would beat any class here, so they are fenced in
- *     src/app/product-ui.css with `:where(:not(.jt-root *))` (adds zero specificity, so the
- *     legacy app's cascade is unchanged). Remove the fence when the legacy CSS is deleted.
+ *   - The reset is `.jt-root :where(...)` = (0,1,0). It loses to jt- component classes,
+ *     which are (0,1,0)+ and are loaded after this file (every component module imports
+ *     base.css first).
  *   - SVG is excluded from the revert: `revert` would also discard SVG presentation
  *     attributes (fill="none", stroke=...), which count as author styles.
  */
