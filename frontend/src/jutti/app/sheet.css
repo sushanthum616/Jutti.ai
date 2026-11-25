@@ -1,0 +1,184 @@
+/*
+ * Sheet: Control Center dialog (Inventory.dc.html `.jt-overlay` + `.cc.jt-dialog`) that
+ * becomes a bottom sheet at <= 600px (helmet `.jt-overlay` / `.jt-dialog` phone rules,
+ * DaylightGlass phone sheets: radius 32 32 0 0, grabber, m-sheet entrance).
+ */
+.jt-sheet-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    box-sizing: border-box;
+    padding: 24px 16px;
+    overflow-y: auto;
+    display: grid;
+    place-items: center;
+    background: rgba(17, 17, 20, 0.28);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    animation: mg-fade 0.3s ease both;
+}
+.jt-sheet-overlay--phone {
+    display: none;
+}
+.jt-sheet {
+    width: 100%;
+    max-width: 480px;
+    box-sizing: border-box;
+    padding: 16px;
+    border-radius: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-family: var(--jt-font-body);
+    animation: mg-menu 0.3s var(--jt-ease-spring-menu) both;
+}
+.jt-sheet--dark {
+    color: #ffffff;
+    background: var(--jt-cc-bg);
+    -webkit-backdrop-filter: var(--jt-cc-blur);
+    backdrop-filter: var(--jt-cc-blur);
+    border: var(--jt-cc-border);
+    box-shadow: var(--jt-cc-shadow);
+}
+.jt-sheet--light {
+    color: var(--jt-ink);
+    background: var(--jt-menu-bg);
+    -webkit-backdrop-filter: var(--jt-menu-blur);
+    backdrop-filter: var(--jt-menu-blur);
+    border: var(--jt-menu-border);
+    box-shadow: var(--jt-menu-shadow);
+}
+.jt-sheet__grab {
+    display: none;
+    flex: none;
+    align-self: center;
+    width: 40px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.35);
+}
+.jt-sheet--light .jt-sheet__grab {
+    background: rgba(17, 17, 20, 0.18);
+}
+.jt-sheet__head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 4px 0 8px;
+}
+.jt-sheet__titles {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.jt-sheet__title {
+    margin: 0;
+    font-family: var(--jt-font-display);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+.jt-sheet__subtitle {
+    font-size: 12px;
+    color: var(--jt-cc-text);
+}
+.jt-sheet--light .jt-sheet__subtitle {
+    color: var(--jt-ink-2);
+}
+.jt-sheet__close {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border-radius: 50%;
+    color: #ffffff;
+    background: var(--jt-cc-module-bg);
+    border: var(--jt-cc-module-border);
+    box-shadow: var(--jt-cc-module-shadow);
+    cursor: pointer;
+}
+.jt-sheet--light .jt-sheet__close {
+    color: var(--jt-ink);
+    background: var(--jt-control-bg);
+    border: var(--jt-control-border);
+    box-shadow: var(--jt-control-shadow);
+}
+.jt-sheet__footer {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+/* ccModule: the lighter tile inside smoked glass */
+.jt-sheet-module {
+    box-sizing: border-box;
+    padding: 16px;
+    border-radius: 22px;
+    background: var(--jt-cc-module-bg);
+    border: var(--jt-cc-module-border);
+    box-shadow: var(--jt-cc-module-shadow);
+}
+.jt-sheet--light .jt-sheet-module {
+    background: var(--jt-inner-bg);
+    border: var(--jt-inner-border);
+    box-shadow: var(--jt-inner-shadow);
+}
+
+@media (max-width: 600px) {
+    .jt-sheet-overlay,
+    .jt-sheet-overlay--phone {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: stretch;
+        padding: 0;
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+        animation: mg-fade 0.25s ease both;
+    }
+    .jt-sheet {
+        width: 100%;
+        max-width: none !important; /* beats the inline desktop width */
+        max-height: 92dvh;
+        overflow-y: auto;
+        margin: 0;
+        padding: 10px 14px calc(20px + env(safe-area-inset-bottom));
+        border-radius: 32px 32px 0 0;
+        animation: m-sheet 0.45s var(--jt-ease-out) both;
+    }
+    .jt-sheet > * {
+        flex-shrink: 0;
+    }
+    .jt-sheet--dark {
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.16),
+            0 0 0 0.5px rgba(0, 0, 0, 0.3),
+            0 -20px 50px -20px rgba(17, 17, 20, 0.5);
+    }
+    .jt-sheet__grab {
+        display: block;
+    }
+    .jt-sheet__head {
+        padding: 0 0 0 6px;
+        gap: 10px;
+    }
+    .jt-sheet__title {
+        font-size: 20px;
+        letter-spacing: normal;
+    }
+    .jt-sheet__footer > * {
+        flex: 1 1 0;
+    }
+    .jt-sheet input,
+    .jt-sheet select,
+    .jt-sheet textarea {
+        font-size: 16px;
+    }
+}

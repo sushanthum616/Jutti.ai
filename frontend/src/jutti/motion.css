@@ -216,3 +216,13 @@
         display: none !important;
     }
 }
+
+/* Phone bottom sheet entrance (helmet: @keyframes m-sheet{from{transform:translateY(100%)}to{transform:none}}) */
+@keyframes m-sheet {
+    from {
+        transform: translateY(100%);
+    }
+    to {
+        transform: none;
+    }
+}

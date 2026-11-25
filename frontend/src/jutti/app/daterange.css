@@ -1,0 +1,328 @@
+/* DaylightGlass "Sales dates" picker: trigger pill, CC popover, phone sheet layout. */
+.jt-dr {
+    position: relative;
+    display: inline-flex;
+}
+.jt-dr__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 12px 0 14px;
+    background: rgba(255, 255, 255, 0.75);
+    color: var(--jt-ink);
+    border: 1px solid #ffffff;
+    box-shadow: inset 0 1px 2px rgba(17, 17, 20, 0.06);
+    border-radius: 999px;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+}
+.jt-dr__range {
+    font-weight: 600;
+}
+.jt-dr__cmp {
+    color: var(--jt-muted);
+}
+.jt-dr__chev {
+    transition: transform 0.3s var(--jt-ease-spring);
+}
+.jt-dr__chev--open {
+    transform: rotate(180deg);
+}
+
+.jt-dr__pop {
+    position: absolute;
+    z-index: 40;
+    top: calc(100% + 10px);
+    left: 0;
+    width: 660px;
+    max-width: calc(100vw - 48px);
+    box-sizing: border-box;
+    padding: 14px;
+    border-radius: 28px;
+    color: #ffffff;
+    background: var(--jt-cc-bg);
+    -webkit-backdrop-filter: var(--jt-cc-blur);
+    backdrop-filter: var(--jt-cc-blur);
+    border: var(--jt-cc-border);
+    box-shadow: var(--jt-cc-shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transform-origin: top left;
+    animation: mg-menu 0.3s var(--jt-ease-spring-menu) both;
+}
+.jt-dr__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.jt-dr__presets,
+.jt-dr__cal,
+.jt-dr__foot {
+    box-sizing: border-box;
+    border-radius: 20px;
+    background: var(--jt-cc-module-bg);
+    border: var(--jt-cc-module-border);
+    box-shadow: var(--jt-cc-module-shadow);
+}
+.jt-dr__presets {
+    flex: 1 1 160px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.jt-dr__preset {
+    min-height: 40px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 12px;
+    text-align: left;
+    font-size: 13px;
+    background: transparent;
+    color: #ffffff;
+    font-weight: 500;
+    cursor: pointer;
+}
+.jt-dr__preset--on {
+    background: #ffffff;
+    color: var(--jt-ink);
+    font-weight: 700;
+}
+.jt-dr__cal {
+    flex: 3 1 330px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.jt-dr__cal-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.jt-dr__month {
+    flex: 1;
+    padding-left: 6px;
+    font-size: 15px;
+    font-weight: 700;
+}
+.jt-dr__nav {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #ffffff;
+    cursor: pointer;
+}
+.jt-dr__nav[aria-disabled='true'] {
+    opacity: 0.35;
+    cursor: default;
+}
+.jt-dr__grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    row-gap: 4px;
+    text-align: center;
+}
+.jt-dr__head {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--jt-cc-text);
+    padding: 2px 0 4px;
+}
+.jt-dr__cell {
+    height: 44px;
+    display: grid;
+    place-items: center;
+}
+.jt-dr__cell--start {
+    background: linear-gradient(
+        90deg,
+        transparent 50%,
+        rgba(255, 255, 255, 0.16) 50%
+    );
+}
+.jt-dr__cell--end {
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.16) 50%,
+        transparent 50%
+    );
+}
+.jt-dr__cell--mid {
+    background: rgba(255, 255, 255, 0.16);
+}
+.jt-dr__day {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    font-size: 14px;
+    transition: background 0.2s ease;
+    background: transparent;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+}
+.jt-dr__day--today {
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.6);
+}
+.jt-dr__day--future {
+    color: var(--jt-cc-disabled);
+    font-weight: 400;
+    cursor: default;
+}
+.jt-dr__day--edge {
+    background: #ffffff;
+    color: var(--jt-ink);
+    font-weight: 700;
+    box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.5);
+}
+.jt-dr__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+}
+.jt-dr__compare {
+    display: flex;
+    padding: 3px;
+    gap: 2px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 999px;
+}
+.jt-dr__cmp-btn {
+    min-height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 12px;
+    background: transparent;
+    color: var(--jt-cc-text-2);
+    font-weight: 600;
+    cursor: pointer;
+}
+.jt-dr__cmp-btn--on {
+    background: #ffffff;
+    color: var(--jt-ink);
+    font-weight: 700;
+}
+.jt-dr__draft {
+    flex: 1 1 140px;
+    font-size: 13px;
+    color: var(--jt-cc-text);
+}
+.jt-dr__cancel {
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #ffffff;
+    background: var(--jt-cc-module-bg);
+    border: var(--jt-cc-module-border);
+    box-shadow: var(--jt-cc-module-shadow);
+    cursor: pointer;
+}
+.jt-dr__apply {
+    min-height: 40px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--jt-ink);
+    background: #ffffff;
+    box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+}
+
+/* ---- phone sheet layout ---- */
+.jt-dr__chips {
+    flex: none;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    margin: 0 -14px;
+    padding: 0 14px;
+    scroll-padding: 0 14px;
+    scrollbar-width: none;
+}
+.jt-dr__chips::-webkit-scrollbar {
+    display: none;
+}
+.jt-dr__chip {
+    flex: none;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    background: var(--jt-cc-module-bg);
+    color: #ffffff;
+    font-weight: 600;
+    border: var(--jt-cc-module-border);
+    cursor: pointer;
+}
+.jt-dr__chip--on {
+    background: #ffffff;
+    color: var(--jt-ink);
+    font-weight: 700;
+    border: 1px solid #ffffff;
+}
+.jt-sheet .jt-dr__cal {
+    flex: none;
+    padding: 10px;
+    gap: 6px;
+}
+.jt-sheet .jt-dr__cal-head {
+    gap: 0;
+}
+.jt-dr__compare--sheet {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.jt-dr__compare--sheet .jt-dr__cmp-btn {
+    min-height: 44px;
+    padding: 0 4px;
+    white-space: nowrap;
+}
+.jt-dr__draft--sheet {
+    flex: none;
+    padding-left: 6px;
+}
+.jt-dr__apply--sheet {
+    flex: none;
+    min-height: 50px;
+    font-size: 15px;
+}
+
+@media (max-width: 600px) {
+    .jt-dr {
+        display: flex;
+    }
+    .jt-dr__trigger {
+        flex: 1;
+        display: flex;
+        min-height: 44px;
+        padding: 0 14px;
+        box-shadow: 0 4px 12px -4px rgba(17, 17, 20, 0.18);
+    }
+    .jt-dr__range {
+        font-weight: 700;
+    }
+    .jt-dr__cmp {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}

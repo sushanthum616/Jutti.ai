@@ -1,0 +1,201 @@
+/*
+ * Phone shell (<= 600px): floating tab bar, "All pages" sheet rows, compact header and
+ * the horizontal pill row. Values from DaylightGlass `phoneTabs` / `moreSheet` and
+ * Inventory `phoneBits` (jtFrost, jtTabInd, chip).
+ */
+
+/* ---- Tab bar ---- */
+.jt-tabbar {
+    display: none;
+    position: fixed;
+    z-index: 40;
+    left: 16px;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 6px;
+    border-radius: 999px;
+    font-family: var(--jt-font-body);
+    background: rgba(255, 255, 255, 0.55);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    backdrop-filter: blur(40px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.75),
+        0 0 0 0.5px rgba(17, 17, 20, 0.08),
+        0 16px 40px -18px rgba(17, 17, 20, 0.35);
+}
+.jt-tabbar__ind {
+    position: absolute;
+    z-index: 0;
+    top: 6px;
+    bottom: 6px;
+    left: 6px;
+    width: calc((100% - 12px) / 4);
+    transform: translateX(calc(var(--jt-tab-i, 0) * 100%));
+    border-radius: 999px;
+    pointer-events: none;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #ffffff;
+    box-sizing: border-box;
+    box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 0 0 0.5px rgba(17, 17, 20, 0.1),
+        0 6px 16px -6px rgba(17, 17, 20, 0.3);
+}
+.jt-tabbar__tab {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 52px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    text-decoration: none;
+    color: var(--jt-ink-2);
+    font-weight: 600;
+    cursor: pointer;
+}
+.jt-tabbar__tab:hover {
+    color: var(--jt-ink-2);
+}
+.jt-tabbar__tab--on,
+.jt-tabbar__tab--on:hover {
+    color: var(--jt-ink);
+    font-weight: 700;
+}
+.jt-tabbar__icon {
+    position: relative;
+    display: grid;
+}
+.jt-tabbar__label {
+    font-size: 10px;
+}
+.jt-tabbar__badge {
+    position: absolute;
+    top: -4px;
+    right: -9px;
+    min-width: 16px;
+    height: 16px;
+    box-sizing: border-box;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--jt-red);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+}
+
+/* ---- "All pages" sheet ---- */
+.jt-more__list {
+    flex: none;
+    padding: 4px;
+    border-radius: 20px;
+    background: var(--jt-cc-module-bg);
+    border: var(--jt-cc-module-border);
+    box-shadow: var(--jt-cc-module-shadow);
+    display: flex;
+    flex-direction: column;
+}
+.jt-more__item {
+    display: flex;
+    flex-direction: column;
+}
+.jt-more__div {
+    height: 1px;
+    margin: 0 12px 0 44px;
+    background: rgba(255, 255, 255, 0.1);
+}
+.jt-more__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 12px;
+    border-radius: 14px;
+    text-decoration: none;
+    font-size: 15px;
+    color: #ffffff;
+    font-weight: 600;
+}
+.jt-root .jt-more__row:hover {
+    color: #ffffff;
+}
+.jt-root .jt-more__row--on,
+.jt-root .jt-more__row--on:hover {
+    background: #ffffff;
+    color: var(--jt-ink);
+    font-weight: 700;
+    box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.5);
+}
+.jt-more__label {
+    flex: 1;
+}
+.jt-more__badge {
+    min-width: 20px;
+    box-sizing: border-box;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    color: #ffffff;
+    background: var(--jt-red);
+    border-radius: 999px;
+    padding: 2px 7px;
+}
+.jt-more__org {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 60px;
+    padding: 10px 14px;
+    border-radius: 20px;
+    text-decoration: none;
+    box-sizing: border-box;
+    color: #ffffff;
+    background: var(--jt-cc-module-bg);
+    border: var(--jt-cc-module-border);
+    box-shadow: var(--jt-cc-module-shadow);
+}
+.jt-root .jt-more__org:hover {
+    color: #ffffff;
+}
+.jt-root .jt-more__org--on,
+.jt-root .jt-more__org--on:hover {
+    background: #ffffff;
+    color: var(--jt-ink);
+    border: 1px solid #ffffff;
+    box-shadow: none;
+}
+.jt-more__org-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.jt-more__org-name {
+    font-size: 14px;
+    font-weight: 700;
+}
+.jt-more__org-sub {
+    font-size: 12px;
+    color: var(--jt-cc-text);
+}
+.jt-more__org--on .jt-more__org-sub {
+    color: var(--jt-ink-2);
+}
+
+@media (max-width: 600px) {
+    .jt-tabbar {
+        display: grid;
+    }
+}

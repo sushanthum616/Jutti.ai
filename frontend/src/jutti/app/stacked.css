@@ -1,0 +1,45 @@
+/* Desktop table (DaylightGlass "Locations this week"). */
+.jt-table-wrap {
+    overflow-x: auto;
+}
+.jt-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+.jt-table thead tr {
+    text-align: left;
+    color: var(--jt-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+.jt-table th {
+    padding: 8px 10px;
+    font-weight: 700;
+}
+.jt-table tbody tr {
+    border-top: 1px solid var(--jt-hairline);
+}
+.jt-table td {
+    padding: 13px 10px;
+}
+.jt-table .jt-num {
+    text-align: right;
+    font-family: var(--jt-font-mono);
+}
+
+/* Phone stacked rows. */
+.jt-stack {
+    flex-direction: column;
+}
+.jt-stack__row {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    min-height: 64px;
+    box-sizing: border-box;
+    padding: 10px 4px;
+    border-top: 1px solid var(--jt-hairline);
+}

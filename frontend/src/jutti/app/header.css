@@ -1,0 +1,137 @@
+/* Desktop header (DaylightGlass <header class="mg jt-only-desk">). */
+.jt-page-header {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 20px;
+    background: var(--jt-frost-bg);
+    -webkit-backdrop-filter: var(--jt-frost-blur);
+    backdrop-filter: var(--jt-frost-blur);
+    border: var(--jt-frost-border);
+    box-shadow: var(--jt-frost-shadow);
+    animation: mg-frost-panel 0.8s var(--jt-ease-out) 0.15s both;
+}
+.jt-page-header__right {
+    flex: 1 1 200px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    align-items: center;
+}
+
+/* Phone header (DaylightGlass <header class="mg jt-only-phone">). */
+.jt-phone-header {
+    position: relative;
+    z-index: 20;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    box-sizing: border-box;
+    padding: 6px 6px 6px 10px;
+    border-radius: 28px;
+    background: var(--jt-frost-bg);
+    -webkit-backdrop-filter: var(--jt-frost-blur);
+    backdrop-filter: var(--jt-frost-blur);
+    border: var(--jt-frost-border);
+    box-shadow: var(--jt-frost-shadow);
+    animation: mg-frost-panel 0.8s var(--jt-ease-out) 0.15s both;
+}
+.jt-phone-header__logo {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--jt-ink);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 6px 16px -6px rgba(17, 17, 20, 0.6);
+}
+.jt-phone-header__title {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--jt-font-display);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* roundGlass: 44px round glass button (phone header actions). */
+.jt-round-glass {
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: var(--jt-control-bg);
+    color: var(--jt-ink);
+    border: 1px solid #ffffff;
+    border-radius: 50%;
+    box-shadow:
+        0 4px 12px -4px rgba(17, 17, 20, 0.18),
+        inset 0 -1px 0 rgba(17, 17, 20, 0.05);
+    text-decoration: none;
+    cursor: pointer;
+}
+.jt-round-glass__dot {
+    position: absolute;
+    top: 8px;
+    right: 9px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--jt-red);
+}
+
+/* Pill row (DaylightGlass `.m-row.m-scroll`, Inventory `.jt-row`). */
+.jt-pill-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    margin: 0 -12px;
+    padding: 2px 12px;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 12px;
+    scrollbar-width: none;
+}
+.jt-pill-row::-webkit-scrollbar {
+    display: none;
+}
+.jt-pill-row > * {
+    flex-shrink: 0;
+}
+.jt-pill {
+    flex: none;
+    scroll-snap-align: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--jt-ink);
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid #ffffff;
+    box-shadow: 0 4px 12px -4px rgba(17, 17, 20, 0.18);
+    text-decoration: none;
+    cursor: pointer;
+}
+.jt-pill--on {
+    color: #ffffff;
+    font-weight: 700;
+    border: 0;
+    background: var(--jt-gloss-bg);
+    box-shadow: var(--jt-gloss-shadow);
+}

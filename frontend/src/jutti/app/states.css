@@ -1,0 +1,171 @@
+/* States.dc.html: loading / crash / 404 */
+.jt-center {
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 48px 18px;
+    display: grid;
+    place-items: center;
+}
+.jt-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    text-align: center;
+}
+.jt-loading__tile {
+    width: 84px;
+    height: 84px;
+    border-radius: 26px;
+    display: grid;
+    place-items: center;
+    background: var(--jt-gloss-bg);
+    box-shadow: var(--jt-gloss-shadow);
+    animation: mg-in 0.6s var(--jt-ease-out) both;
+}
+.jt-loading__dots {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 22px;
+}
+.jt-loading__dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    animation: mg-relay 1.2s ease-in-out infinite;
+}
+.jt-loading__dot--gold {
+    background: var(--jt-gold);
+    box-shadow: 0 0 0 1px rgba(17, 17, 20, 0.3);
+}
+.jt-loading__dot--sage {
+    background: var(--jt-sage);
+    animation-delay: 0.15s;
+}
+.jt-loading__dot--amber {
+    background: var(--jt-amber);
+    animation-delay: 0.3s;
+}
+.jt-loading__text {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--jt-ink-2);
+    animation: mg-fade 0.5s ease 0.2s both;
+}
+.jt-crash,
+.jt-notfound {
+    box-sizing: border-box;
+    border-radius: 34px;
+    background: var(--jt-tile-bg);
+    -webkit-backdrop-filter: var(--jt-tile-blur);
+    backdrop-filter: var(--jt-tile-blur);
+    border: var(--jt-tile-border);
+    box-shadow: var(--jt-tile-shadow);
+    color: var(--jt-ink);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+}
+.jt-crash {
+    width: 100%;
+    max-width: 520px;
+    padding: 30px 28px;
+    animation: mg-frost-panel 0.8s var(--jt-ease-out) 0.1s both;
+}
+.jt-crash__icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--jt-bad-bg);
+}
+.jt-state-title {
+    margin: 0;
+    font-family: var(--jt-font-display);
+    font-size: 30px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+.jt-state-copy {
+    margin: 0;
+    max-width: 480px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--jt-ink-2);
+}
+.jt-state-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+}
+.jt-state-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+}
+.jt-state-btn--primary,
+.jt-root .jt-state-btn--primary:hover {
+    background: var(--jt-gloss-bg);
+    box-shadow: var(--jt-gloss-shadow);
+    color: #ffffff;
+    border: 0;
+    font-weight: 600;
+}
+.jt-state-btn--glass,
+.jt-root .jt-state-btn--glass:hover {
+    background: var(--jt-control-bg);
+    -webkit-backdrop-filter: var(--jt-control-blur);
+    backdrop-filter: var(--jt-control-blur);
+    color: var(--jt-ink);
+    border: 1px solid #ffffff;
+    font-weight: 700;
+    box-shadow:
+        0 6px 16px -6px rgba(17, 17, 20, 0.22),
+        inset 0 -1px 0 rgba(17, 17, 20, 0.05);
+}
+.jt-notfound {
+    position: relative;
+    overflow: hidden;
+    padding: 56px 32px;
+    animation: mg-frost-card 0.8s var(--jt-ease-out) 0.25s both;
+}
+.jt-notfound__big {
+    font-family: var(--jt-font-display);
+    font-size: clamp(72px, 12vw, 120px);
+    line-height: 0.9;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    color: var(--jt-ink);
+}
+.jt-notfound__zero {
+    color: var(--jt-gold);
+    -webkit-text-stroke: 2px #111114;
+}
+.jt-notfound__title {
+    font-size: 32px;
+    line-height: 1.12;
+}
+@media (max-width: 600px) {
+    .jt-notfound {
+        padding: 18px;
+        border-radius: 28px;
+    }
+    .jt-notfound__title {
+        font-size: 26px;
+    }
+    .jt-state-btn {
+        min-height: 44px;
+    }
+}

@@ -1,6 +1,7 @@
 import {
   useState,
   type CSSProperties,
+  type ElementType,
   type FocusEvent,
   type MouseEvent,
 } from 'react';
@@ -21,6 +22,11 @@ export interface NavRailItem {
 export interface NavRailProps {
   items: ReadonlyArray<NavRailItem>;
   className?: string;
+  /**
+   * Element used for each link. Defaults to a plain `<a href>`. Pass a router adapter
+   * (it receives `href`, e.g. `RouterAnchor` from jutti/app) for client-side navigation.
+   */
+  linkAs?: ElementType;
 }
 
 interface PillBox {
@@ -32,7 +38,11 @@ interface PillBox {
  * The list of links inside the rail. Put it in `<GlassPanel as="nav" aria-label="Main">`
  * (the landmark belongs to the whole rail: logo, links and the org card).
  */
-export function NavRail({ items, className }: NavRailProps) {
+export function NavRail({
+  items,
+  className,
+  linkAs: Link = 'a',
+}: NavRailProps) {
   const [box, setBox] = useState<PillBox>({ y: 0, h: 40 });
   const [on, setOn] = useState(false);
 
@@ -66,7 +76,7 @@ export function NavRail({ items, className }: NavRailProps) {
         style={pillStyle}
       />
       {items.map((item) => (
-        <a
+        <Link
           key={item.href}
           href={item.href}
           aria-current={item.active ? 'page' : undefined}
@@ -93,7 +103,7 @@ export function NavRail({ items, className }: NavRailProps) {
               <span className="jt-sr-only">, {item.badge} new</span>
             </>
           ) : null}
-        </a>
+        </Link>
       ))}
     </div>
   );

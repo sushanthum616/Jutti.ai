@@ -5,8 +5,9 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { BrowserRouter, Route, Routes, Link } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import Shell from './Shell';
+import { AppCrash, AppLoading, NotFoundView } from '../jutti/app';
 import { getSession, subscribeSession } from '../features/auth/session';
 const AuthCallback = lazy(() => import('../features/auth/AuthCallbackPage'));
 const Account = lazy(() => import('../features/auth/AccountPage'));
@@ -43,6 +44,9 @@ const Landing = lazy(() => import('../features/public/LandingPage'));
 const UiKit = import.meta.env.DEV
   ? lazy(() => import('../jutti/preview/UiKitPage'))
   : null;
+const AppKit = import.meta.env.DEV
+  ? lazy(() => import('../jutti/preview/AppKitPage'))
+  : null;
 class ErrorBoundary extends Component<
   { children: ReactNode },
   { error: boolean }
@@ -53,17 +57,15 @@ class ErrorBoundary extends Component<
   }
   render() {
     return this.state.error ? (
-      <div className="state-box" role="alert">
-        <h1>Something unexpected happened</h1>
-        <p>Reload the workspace to start again.</p>
-        <button className="button" onClick={() => window.location.reload()}>
-          Reload workspace
-        </button>
-      </div>
+      <AppCrash onReload={() => window.location.reload()} />
     ) : (
       this.props.children
     );
   }
+}
+function NotFound() {
+  const { pathname } = useLocation();
+  return <NotFoundView path={pathname} />;
 }
 export default function App({
   reportsAccess,
@@ -81,13 +83,7 @@ export default function App({
     <ErrorBoundary>
       <BrowserRouter>
         <RestaurantProvider>
-          <Suspense
-            fallback={
-              <div className="app-loading" role="status">
-                <span className="loading-logo">r.</span>Loading your workspace…
-              </div>
-            }
-          >
+          <Suspense fallback={<AppLoading />}>
             <Routes>
               <Route index element={<Landing />} />
               <Route path="login" element={<Login />} />
@@ -97,6 +93,7 @@ export default function App({
               <Route path="dashboard" element={<Account />} />
               <Route path="account-demo" element={<AccountDemo />} />
               {UiKit && <Route path="ui-kit" element={<UiKit />} />}
+              <Route path="assistant" element={<Assistant />} />
               <Route
                 element={
                   <Shell
@@ -126,20 +123,9 @@ export default function App({
                 <Route path="menu" element={<Menu />} />
                 <Route path="orders/live" element={<LiveOrders />} />
                 <Route path="orders" element={<Orders />} />
-                <Route path="assistant" element={<Assistant />} />
                 <Route path="connection" element={<Connection />} />
-                <Route
-                  path="*"
-                  element={
-                    <div className="state-box">
-                      <h1>This page isn’t on the menu.</h1>
-                      <p>Let’s get you back to your workspace.</p>
-                      <Link to="/dashboard/demo" className="button primary">
-                        Back to overview
-                      </Link>
-                    </div>
-                  }
-                />
+                {AppKit && <Route path="ui-kit/app" element={<AppKit />} />}
+                <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>
           </Suspense>
