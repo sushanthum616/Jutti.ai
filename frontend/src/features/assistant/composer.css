@@ -1,0 +1,226 @@
+/* Chat composer + "Who answers" switch. NewChat/Chat.dc.html forms; MNewChat/MChat on phone. */
+.jt-ask-composer {
+    position: relative;
+    width: 100%;
+    max-width: 760px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--jt-thick-bg);
+    -webkit-backdrop-filter: var(--jt-thick-blur);
+    backdrop-filter: var(--jt-thick-blur);
+    border: var(--jt-thick-border);
+    box-shadow: var(--jt-thick-shadow);
+}
+.jt-ask-composer--start {
+    padding: 14px;
+    border-radius: 32px;
+}
+.jt-ask-composer--thread {
+    position: sticky;
+    bottom: 16px;
+    z-index: 5;
+    margin-top: 22px;
+    padding: 12px;
+    border-radius: 30px;
+}
+.jt-ask-composer__input {
+    resize: none;
+    padding: 6px 8px;
+    background: transparent;
+    color: var(--jt-ink);
+    border: 0;
+    font-size: 16px;
+    line-height: 1.5;
+}
+.jt-ask-composer--start .jt-ask-composer__input {
+    min-height: 76px;
+}
+.jt-ask-composer--thread .jt-ask-composer__input {
+    min-height: 52px;
+    font-size: 15px;
+}
+.jt-ask-composer__input:focus {
+    outline: none;
+}
+.jt-ask-composer__input:focus-visible {
+    outline: var(--jt-focus);
+    outline-offset: var(--jt-focus-offset);
+    border-radius: 12px;
+}
+.jt-ask-composer__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.jt-ask-composer__extra[aria-disabled='true'] {
+    cursor: not-allowed;
+}
+
+/* Restaurant scope (design "All locations" pill / "Downtown" plain button) */
+.jt-ask-scope {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+}
+.jt-ask-scope--pill {
+    padding: 0 14px;
+    color: var(--jt-ink);
+    background: var(--jt-control-bg);
+    -webkit-backdrop-filter: var(--jt-control-blur);
+    backdrop-filter: var(--jt-control-blur);
+    border: var(--jt-control-border);
+    box-shadow: var(--jt-control-shadow);
+}
+.jt-ask-scope--plain {
+    margin-left: auto;
+    padding: 0 12px;
+    color: var(--jt-ink-2);
+}
+
+/* Send: glossy round with gold arrow */
+.jt-ask-send {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--jt-gold);
+}
+.jt-ask-composer--start .jt-ask-send {
+    margin-left: auto;
+    width: 46px;
+    height: 46px;
+}
+.jt-ask-send:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* Who answers */
+.jt-ask-switch {
+    position: relative;
+    display: flex;
+    padding: 3px;
+    gap: 2px;
+    background: rgba(17, 17, 20, 0.07);
+    border-radius: 999px;
+}
+.jt-ask-switch__ind {
+    display: none;
+}
+.jt-ask-switch__opt {
+    position: relative;
+    z-index: 1;
+    min-height: 34px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--jt-ink-2);
+    background: transparent;
+}
+.jt-ask-switch__opt[aria-pressed='true'] {
+    background: #ffffff;
+    color: var(--jt-ink);
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(17, 17, 20, 0.15);
+}
+.jt-ask-switch__opt[aria-disabled='true'] {
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .jt-ask-composer,
+    .jt-ask-composer--start,
+    .jt-ask-composer--thread {
+        position: fixed;
+        z-index: 10;
+        left: 12px;
+        right: 12px;
+        bottom: calc(96px + env(safe-area-inset-bottom));
+        width: auto;
+        max-width: none;
+        margin: 0;
+        padding: 10px;
+        border-radius: 28px;
+        gap: 8px;
+        box-shadow:
+            inset 0 1px 0 #ffffff,
+            0 0 0 0.5px rgba(17, 17, 20, 0.08),
+            0 18px 40px -20px rgba(20, 20, 30, 0.4);
+    }
+    .jt-ask-composer__input,
+    .jt-ask-composer--start .jt-ask-composer__input,
+    .jt-ask-composer--thread .jt-ask-composer__input {
+        box-sizing: border-box;
+        height: 40px;
+        min-height: 40px;
+        padding: 8px 8px 0;
+        font-size: 16px;
+        line-height: 1.4;
+    }
+    .jt-ask-composer--thread .jt-ask-composer__input {
+        height: 36px;
+        min-height: 36px;
+    }
+    .jt-ask-composer__row {
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+    .jt-ask-composer .jt-ask-round {
+        width: 44px;
+        height: 44px;
+    }
+    .jt-ask-scope--pill {
+        min-height: 44px;
+        padding: 0 12px;
+        box-shadow: 0 4px 12px -4px rgba(17, 17, 20, 0.18);
+    }
+    .jt-ask-composer--start .jt-ask-send {
+        width: 44px;
+        height: 44px;
+    }
+    .jt-ask-composer--thread .jt-ask-composer__extra,
+    .jt-ask-composer--thread .jt-ask-scope {
+        display: none;
+    }
+    .jt-ask-switch {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0;
+    }
+    .jt-ask-switch__ind {
+        display: block;
+        position: absolute;
+        z-index: 0;
+        top: 3px;
+        bottom: 3px;
+        left: 3px;
+        width: calc((100% - 6px) / 3);
+        border-radius: 999px;
+        pointer-events: none;
+        background: #ffffff;
+        box-shadow: 0 2px 8px rgba(17, 17, 20, 0.18);
+    }
+    .jt-ask-switch__opt {
+        min-height: 38px;
+        padding: 0;
+    }
+    .jt-ask-switch__opt[aria-pressed='true'] {
+        background: transparent;
+        box-shadow: none;
+    }
+}

@@ -1,0 +1,341 @@
+import { render, screen, within, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
+
+const answer = {
+  run_id: 'sales-run',
+  answer: 'On January 16, 2026, recorded sales were $27.00.',
+  generated_at: '2026-01-16T12:00:00Z',
+  recommendation: null,
+  evidence: [
+    {
+      tool: 'get_sales_for_dates',
+      label: 'Sales revenue · Jan 16, 2026',
+      value: '$27.00',
+      href: '/dashboard/live',
+    },
+  ],
+};
+const lines = (events: object[]) =>
+  events.map((event) => JSON.stringify(event)).join('\n') + '\n';
+const started = {
+  type: 'step_started',
+  run_id: 'sales-run',
+  step_id: 's1',
+  tool: 'get_sales_for_dates',
+  label: 'Checking sales for Jan 16, 2026',
+};
+const finished = {
+  type: 'step_finished',
+  run_id: 'sales-run',
+  step_id: 's1',
+  tool: 'get_sales_for_dates',
+  status: 'done',
+};
+
+/** A fetch Response whose body is pushed chunk by chunk by the test. */
+function controlledStream() {
+  let push!: (text: string) => void;
+  let end!: () => void;
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      const encoder = new TextEncoder();
+      push = (text) => controller.enqueue(encoder.encode(text));
+      end = () => controller.close();
+    },
+  });
+  return {
+    response: new Response(body, {
+      headers: { 'Content-Type': 'application/x-ndjson' },
+    }),
+    push: (text: string) => push(text),
+    end: () => end(),
+  };
+}
+
+beforeEach(() => {
+  vi.resetModules();
+  vi.stubEnv('VITE_DATA_MODE', 'demo');
+  vi.stubEnv('VITE_AGENT_MODE', 'api');
+  vi.stubEnv('VITE_AGENT_BASE_URL', 'http://127.0.0.1:8001/api/v1');
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+describe('agent stream client', () => {
+  it('posts the question to /agent/query/stream and reports steps before the answer', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(
+          lines([
+            { type: 'run_started', run_id: 'sales-run' },
+            started,
+            finished,
+            { type: 'answer', run_id: 'sales-run', response: answer },
+          ]),
+        ),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+    const { streamAssistant, applyStepEvent } =
+      await import('../src/features/assistant/stream');
+    const seen: string[] = [];
+    let steps: ReturnType<typeof applyStepEvent> = [];
+    const result = await streamAssistant('Sales on January 16?', {
+      onEvent: (event) => {
+        seen.push(event.type);
+        steps = applyStepEvent(steps, event);
+      },
+    });
+    expect(result).toEqual(answer);
+    expect(seen).toEqual([
+      'run_started',
+      'step_started',
+      'step_finished',
+      'answer',
+    ]);
+    expect(steps).toEqual([
+      {
+        id: 's1',
+        tool: 'get_sales_for_dates',
+        label: 'Checking sales for Jan 16, 2026',
+        status: 'done',
+      },
+    ]);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('http://127.0.0.1:8001/api/v1/agent/query/stream');
+    expect(init).toMatchObject({ method: 'POST', credentials: 'omit' });
+    expect(JSON.parse(init.body)).toEqual({ question: 'Sales on January 16?' });
+  });
+
+  it('throws the server detail on an error event', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(
+          lines([
+            { type: 'run_started', run_id: 'r' },
+            { type: 'error', run_id: 'r', detail: 'The model is unavailable.' },
+          ]),
+        ),
+      ),
+    );
+    const { streamAssistant } =
+      await import('../src/features/assistant/stream');
+    await expect(streamAssistant('Sales?')).rejects.toThrow(
+      'The model is unavailable.',
+    );
+  });
+
+  it('treats a stream that ends without an answer as a dropped connection', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response(lines([started]))),
+    );
+    const { streamAssistant } =
+      await import('../src/features/assistant/stream');
+    await expect(streamAssistant('Sales?')).rejects.toThrow(/dropped/);
+  });
+
+  it('maps 429 before the stream to the busy message', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(Response.json({ detail: 'busy' }, { status: 429 })),
+    );
+    const { streamAssistant } =
+      await import('../src/features/assistant/stream');
+    await expect(streamAssistant('Sales?')).rejects.toThrow(
+      'The assistant is busy (429). Please try again in a moment.',
+    );
+  });
+
+  it('rejects events that do not match the contract', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response('{"type":"surprise"}\n')),
+    );
+    const { streamAssistant } =
+      await import('../src/features/assistant/stream');
+    await expect(streamAssistant('Sales?')).rejects.toThrow(
+      /agreed data format/,
+    );
+  });
+});
+
+async function mountLivePage() {
+  const { default: AssistantPage } =
+    await import('../src/features/assistant/AssistantPage');
+  const { default: RestaurantProvider } =
+    await import('../src/app/RestaurantProvider');
+  return render(
+    <MemoryRouter initialEntries={['/assistant']}>
+      <RestaurantProvider>
+        <AssistantPage />
+      </RestaurantProvider>
+    </MemoryRouter>,
+  );
+}
+
+describe('Ask JUTTI.AI live page', () => {
+  it('shows live agent steps while streaming, then the answer with linked evidence', async () => {
+    const stream = controlledStream();
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockImplementation((url: string) =>
+          Promise.resolve(
+            url.includes('/agent/query/stream')
+              ? stream.response
+              : Response.json([]),
+          ),
+        ),
+    );
+    const user = userEvent.setup();
+    await mountLivePage();
+    expect(
+      screen.getByRole('note', { name: 'Assistant restaurant scope' }),
+    ).toBeInTheDocument();
+    await user.type(
+      screen.getByRole('textbox', { name: 'Message JUTTI.AI' }),
+      'What were total sales on January 16, 2026?',
+    );
+    await user.click(screen.getByRole('button', { name: 'Send question' }));
+    stream.push(lines([{ type: 'run_started', run_id: 'sales-run' }, started]));
+    const steps = await screen.findByRole('list', { name: 'Agent steps' });
+    expect(
+      within(steps).getByText('Checking sales for Jan 16, 2026'),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('status', { name: 'Agents at work…' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Cancel request' }),
+    ).toBeInTheDocument();
+    stream.push(
+      lines([
+        finished,
+        { type: 'answer', run_id: 'sales-run', response: answer },
+      ]),
+    );
+    stream.end();
+    await screen.findByText(answer.answer);
+    const evidence = screen.getByRole('complementary', { name: 'Evidence' });
+    expect(
+      within(evidence).getByRole('link', {
+        name: /Sales revenue · Jan 16, 2026/,
+      }),
+    ).toHaveAttribute('href', '/dashboard/live');
+    expect(
+      screen.getByRole('button', { name: /1 agent · 1 step/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Approve' }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(
+        screen.getByRole('complementary', { name: 'Chat history' }),
+      ).getByRole('button', {
+        name: 'What were total sales on January 16, 2026?',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the question and shows the error when the agent fails', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockImplementation((url: string) =>
+          Promise.resolve(
+            url.includes('/agent/query/stream')
+              ? Response.json({}, { status: 503 })
+              : Response.json([]),
+          ),
+        ),
+    );
+    const user = userEvent.setup();
+    await mountLivePage();
+    const box = screen.getByRole('textbox', { name: 'Message JUTTI.AI' });
+    await user.type(box, 'Sales yesterday?');
+    await user.click(screen.getByRole('button', { name: 'Send question' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The assistant is unavailable right now (503).',
+    );
+    expect(
+      screen.getByRole('textbox', { name: 'Message JUTTI.AI' }),
+    ).toHaveValue('Sales yesterday?');
+  });
+
+  it('cancels an in-flight question', async () => {
+    const stream = controlledStream();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((url: string, init: RequestInit) => {
+        if (!url.includes('/agent/query/stream'))
+          return Promise.resolve(Response.json([]));
+        init.signal?.addEventListener('abort', () =>
+          stream.push('not-json-after-abort\n'),
+        );
+        return Promise.resolve(stream.response);
+      }),
+    );
+    const user = userEvent.setup();
+    await mountLivePage();
+    await user.type(
+      screen.getByRole('textbox', { name: 'Message JUTTI.AI' }),
+      'Sales yesterday?',
+    );
+    await user.click(screen.getByRole('button', { name: 'Send question' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Cancel request' }),
+    );
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'The assistant request was cancelled.',
+      ),
+    );
+  });
+});
+
+describe('Ask JUTTI.AI demo history', () => {
+  it('keeps separate conversations in session history and New chat resets', async () => {
+    vi.stubEnv('VITE_AGENT_MODE', 'demo');
+    const user = userEvent.setup();
+    const { default: AssistantPage } =
+      await import('../src/features/assistant/AssistantPage');
+    const { default: RestaurantProvider } =
+      await import('../src/app/RestaurantProvider');
+    render(
+      <MemoryRouter>
+        <RestaurantProvider>
+          <AssistantPage />
+        </RestaurantProvider>
+      </MemoryRouter>,
+    );
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Which ingredients are running low?',
+      }),
+    );
+    expect(await screen.findByText('8 kg on hand')).toBeInTheDocument();
+    await user.click(screen.getAllByRole('button', { name: /New chat/ })[0]);
+    expect(screen.queryByText('8 kg on hand')).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: 'How is profit looking this week?' }),
+    );
+    await screen.findAllByText('$7,142');
+    const history = screen.getByRole('complementary', { name: 'Chat history' });
+    await user.click(
+      within(history).getByRole('button', {
+        name: 'Which ingredients are running low?',
+      }),
+    );
+    expect(await screen.findByText('8 kg on hand')).toBeInTheDocument();
+  });
+});
