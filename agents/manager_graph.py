@@ -9,14 +9,34 @@ from pydantic import ValidationError
 
 from .llm.provider import get_chat_model
 from .schemas.docs import PolicySearch
+from .skills import shipped_skills, skill_index
 from .state import ManagerState
 from .tools.docs_tools import search_restaurant_docs
 from .tools.inventory_tools import get_stock_levels
 from .tools.periods import restaurant_today
+from .tools.review_tools import get_reviews
 from .tools.sales_tools import get_sales_for_dates, get_sales_for_period
+from .tools.skill_tools import load_skill
 from .tools.waste_tools import get_ingredient_waste
 
-TOOLS = [get_sales_for_period, get_sales_for_dates, get_stock_levels, get_ingredient_waste, search_restaurant_docs]
+# Always visible to the model.
+BASE_TOOLS = [
+    get_sales_for_period,
+    get_sales_for_dates,
+    get_stock_levels,
+    get_ingredient_waste,
+    search_restaurant_docs,
+    load_skill,
+]
+# Visible only after a skill that lists them is loaded (SKILL.md "tools:" line).
+SKILL_ONLY_TOOLS = [get_reviews]
+# Everything the tool node can run.
+TOOLS = [*BASE_TOOLS, *SKILL_ONLY_TOOLS]
+SKILL_TOOL = load_skill.name
+_TOOLS_BY_NAME = {tool.name: tool for tool in TOOLS}
+_unknown = {name for skill in shipped_skills().values() for name in skill.tools} - set(_TOOLS_BY_NAME)
+if _unknown:
+    raise ValueError(f"Skills list tools that do not exist: {sorted(_unknown)}")
 DOCS_TOOL = search_restaurant_docs.name
 
 # Small local models occasionally return an empty message (no text, no tool
@@ -67,7 +87,10 @@ def build_system_prompt(now: datetime | None = None, timezone: str | None = None
         "returns data_unavailable, tell the user the data is unavailable and why; "
         "do not guess.\n"
         "Sales revenue means the recorded subtotal of completed orders. It is not "
-        "profit, and it excludes taxes, tips, and refunds."
+        "profit, and it excludes taxes, tips, and refunds.\n"
+        "Skills: when a request matches one of these, call load_skill with its name "
+        "first, then follow its steps.\n"
+        f"{skill_index(shipped_skills())}"
     )
 
 
@@ -182,6 +205,8 @@ def cite_policy_sources(response: AIMessage, history: list[BaseMessage]) -> str 
     """
     if response.tool_calls or not isinstance(response.content, str):
         return None
+    if response.content.strip() == EMPTY_RESPONSE_FALLBACK:
+        return None  # no answer was produced, so nothing was based on these sources
     citations: list[str] = []
     for message in _this_turn(history):
         if isinstance(message, ToolMessage) and message.name == DOCS_TOOL:
@@ -191,15 +216,37 @@ def cite_policy_sources(response: AIMessage, history: list[BaseMessage]) -> str 
     return f"{response.content.rstrip()}\n\nSources: {'; '.join(citations)}"
 
 
+def _loaded_skills(history: list[BaseMessage]) -> set[str]:
+    """Skills successfully loaded since the user's latest question."""
+    loaded = set()
+    for message in _this_turn(history):
+        if isinstance(message, ToolMessage) and message.name == SKILL_TOOL:
+            try:
+                result = json.loads(message.content)
+            except (TypeError, ValueError):
+                continue
+            if isinstance(result, dict) and "error" not in result and result.get("skill"):
+                loaded.add(result["skill"])
+    return loaded
+
+
+def active_tools(history: list[BaseMessage]) -> list:
+    """The tools the model may use next: the base tools, plus the tools of any
+    skill loaded for the current question. Unlocks last for one question only."""
+    skills = shipped_skills()
+    unlocked = {name for skill in _loaded_skills(history) if skill in skills for name in skills[skill].tools}
+    return [*BASE_TOOLS, *(tool for tool in SKILL_ONLY_TOOLS if tool.name in unlocked)]
+
+
 def build_manager_graph():
-    llm = get_chat_model().bind_tools(TOOLS)
+    model = get_chat_model()
 
     def manager_node(state: ManagerState) -> dict:
         question = _latest_question(state["messages"])
         if question and is_code_request(question):
             return {"messages": [AIMessage(content=OUT_OF_SCOPE_CODE_REPLY)]}
         messages = [SystemMessage(content=build_system_prompt()), *state["messages"]]
-        response = llm.invoke(messages)
+        response = model.bind_tools(active_tools(state["messages"])).invoke(messages)
         if is_blank(response):
             response.content = EMPTY_RESPONSE_FALLBACK
         replacement = (

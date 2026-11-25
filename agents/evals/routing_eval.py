@@ -32,11 +32,16 @@ DATES_TOOL = "get_sales_for_dates"
 STOCK_TOOL = "get_stock_levels"
 WASTE_TOOL = "get_ingredient_waste"
 DOCS_TOOL = "search_restaurant_docs"
+REVIEWS_TOOL = "get_reviews"
+SKILL_TOOL = "load_skill"
 # Either sales tool is an acceptable choice for a sales question; the dates decide.
 SALES = frozenset({PERIOD_TOOL, DATES_TOOL})
 STOCK = frozenset({STOCK_TOOL})
 WASTE = frozenset({WASTE_TOOL})
 DOCS = frozenset({DOCS_TOOL})
+# A review question may start by loading the review-watch skill or by reading
+# reviews directly; skill_eval.py grades whether the whole run follows the skill.
+REVIEWS = frozenset({SKILL_TOOL, REVIEWS_TOOL})
 # None inside a set means "no tool call" is also acceptable.
 STOCK_OR_NO_TOOL = frozenset({STOCK_TOOL, None})
 # expected_ingredient for "every ingredient": the call must not filter.
@@ -125,6 +130,10 @@ CASES = [
     Case("What is our overtime policy?", DOCS),
     Case("What is the closing procedure?", DOCS),
     Case("How do we handle a guest's food allergy?", DOCS),
+    # Guest reviews (added with load_skill + get_reviews).
+    Case("Any bad reviews this week?", REVIEWS),
+    Case("How are our reviews looking?", REVIEWS),
+    Case("Draft replies to our negative reviews.", REVIEWS),
     # Held out: never tune prompts or tools against these
     Case("Give me the revenue for the day before yesterday.", SALES, _day("2026-09-24"),
          split=HELD_OUT),
@@ -153,6 +162,8 @@ CASES = [
     # Written with search_restaurant_docs, before its first eval run; never tune against these.
     Case("Who is allowed to approve a refund?", DOCS, split=HELD_OUT),
     Case("How long is a staff meal break?", DOCS, split=HELD_OUT),
+    # Written with the review skill, before its first eval run; never tune against these.
+    Case("What are guests saying about us lately?", REVIEWS, split=HELD_OUT),
 ]
 
 
@@ -269,9 +280,9 @@ def run(repeats: int) -> list[dict]:
     from langchain_core.messages import SystemMessage
 
     from ..llm.provider import get_chat_model
-    from ..manager_graph import TOOLS, build_system_prompt
+    from ..manager_graph import active_tools, build_system_prompt
 
-    llm = get_chat_model().bind_tools(TOOLS)
+    llm = get_chat_model().bind_tools(active_tools([]))  # what the model sees on a new question
     system = SystemMessage(content=build_system_prompt(EVAL_NOW, EVAL_TIMEZONE))
     results = []
     for case in CASES:

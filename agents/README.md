@@ -11,7 +11,9 @@ fetch facts from the backend API; the answer uses only what the tools return.
 | `get_sales_for_dates(first_day, last_day)` | Specific calendar dates (`YYYY-MM-DD`, both days included) | same |
 | `get_stock_levels(ingredient=None)` | Stock on hand, for one ingredient (forgiving match: "tomatoes" finds "Tomato") or all | `GET /api/v1/restaurants/{id}/ingredients` + `GET .../inventory` ([ingredients](../docs/ingredient-api-contract.md), [inventory](../docs/inventory-api-contract.md)) |
 | `get_ingredient_waste(ingredient, first_day, last_day)` | Recorded waste for one ingredient on specific dates (gross, before corrections) | `GET .../ingredients` to resolve the ID, then `GET /api/v1/restaurants/{id}/ingredients/{ingredient_id}/inventory/waste` ([contract](../docs/inventory-waste-report-api-contract.md), [handoff](../docs/inventory-audit-handoff.md)) |
-| `search_restaurant_docs(query)` | Restaurant rules and procedures: overtime, breaks, opening/closing, food safety, cash, stock receiving | None: local policy documents in `agents/knowledge/` (see [Policy search (RAG)](#policy-search-rag)) |
+| `search_restaurant_docs(query)` | Restaurant rules and procedures: overtime, breaks, opening/closing, food safety, cash, stock receiving, guest feedback | None: local policy documents in `agents/knowledge/` (see [Policy search (RAG)](#policy-search-rag)) |
+| `get_reviews(days=7, max_rating=None)` | Recent guest reviews, newest first, with average and low-rating count | None: **sample** reviews in `agents/data/sample_reviews.json`, labelled as sample in every result |
+| `load_skill(name)` | Fetches a skill's step-by-step instructions (see [Skills](#skills)) | None: `agents/skills/<name>/SKILL.md` |
 
 The sales tools return completed-order count and sales revenue. The stock tool
 joins saved balances with ingredient names and units; ingredients with no saved
@@ -132,6 +134,70 @@ frontend's Assistant page expects (`frontend/src/types/contracts.ts`,
   only), no per-client rate limiting, and FastAPI's `/docs` is enabled for
   local testing.
 
+## Skills
+
+A skill is a short playbook for a multi-step job, in `agents/skills/<name>/SKILL.md`:
+
+```markdown
+---
+name: review-watch
+description: Guest reviews. Summarize recent reviews, flag bad ones, and draft replies for the manager to approve.
+---
+1. Call get_reviews. ...
+```
+
+- **Progressive disclosure:** only each skill's name and description go into the
+  system prompt (`skill_index()`). When a request matches, the model calls
+  `load_skill(name)` and receives the numbered steps, so the prompt stays short as
+  skills are added. Adding a skill is adding a folder; no code change.
+- Steps name the exact tools to call, which also narrows the model's choices on
+  small models.
+- Malformed skill files (no front matter, name not matching the folder, missing
+  description or steps) raise at load time.
+- **review-watch** (first skill): reads recent reviews, lists each review rated 3
+  stars or lower, checks policy for allergy/refund/wait-time complaints
+  (`agents/knowledge/guest-feedback.md`), and drafts a reply per bad review marked
+  "Draft reply (not posted)". The agent has no posting tool: the manager decides
+  and posts. Drafts never offer refunds, discounts or free food.
+- A skill run needs several tool rounds, so `RECURSION_LIMIT` is 12 (5 rounds).
+
+### Skill evaluation
+
+```sh
+python -m agents.evals.skill_eval --repeats 3 --output agents/evals/results/<name>.json
+```
+
+Runs whole conversations with tools executed (no backend needed for
+review-watch) and grades the transcript with plain rules: skill loaded, reviews
+read, every bad reviewer named and given a draft, policy searched when a review
+mentions an allergy, no claim of posting, no discounts or freebies. A control
+question checks that unrelated requests do not load the skill. `routing_eval.py`
+still grades the first decision (review questions: `load_skill` or `get_reviews`).
+
+Results (4 scenarios × 3 runs; routing: 38 questions × 3):
+
+| Run | Skill eval (full runs passing) | Routing | Result files |
+| --- | --- | --- | --- |
+| `qwen2.5:3b`, all 7 tools visible | 0/12 (empty replies; `load_skill("overtime")` on a policy question) | not run | `2026-11-24-qwen2.5-3b-review-skill.json` |
+| `qwen3.5:9b`, all 7 tools visible | 3/12 (skipped the skill and offered a refund; when it did load the skill, the final answer came back empty) | 113/114 | `…-9b-review-skill.json`, `…-9b-skills-tools.json` |
+| `qwen3.5:9b`, skill-only tools + 16k context | **11/12** | **114/114** | `…-9b-review-skill-gated.json`, `…-9b-skills-gated.json` |
+
+Two harness changes made the difference, both in code rather than the prompt:
+
+- **Skills bring their own tools.** A skill's `tools:` line (e.g. `get_reviews`)
+  hides those tools until the skill is loaded for the current question
+  (`active_tools()` in `manager_graph.py`), so the model cannot skip the skill's
+  rules, and every decision has fewer tools to choose from.
+- **Context window set explicitly** (`OLLAMA_NUM_CTX`, default 16384). Ollama's
+  default silently dropped the start of long skill runs.
+
+Known limitation: policy search returns up to 3 passages above its cutoff, and
+weak keyword matches ("wait time policy" also matching "Time off and sick
+leave") appear in the Sources line. Keeping only passages near the best score
+removed about half of them but lost a correct section on the retrieval eval,
+so it was not shipped; embeddings are the planned fix. A full review-watch run
+takes about 28 s on the 9B; the streaming endpoint shows each step meanwhile.
+
 ## Policy search (RAG)
 
 `search_restaurant_docs` answers "how do we do things here" questions from the
@@ -170,6 +236,11 @@ questions keep their section at the cutoff, and how many off-topic questions
 come back empty. Needs neither Ollama nor the backend. Baseline:
 `agents/evals/results/2026-10-30-keyword-bm25-retrieval.json`
 (hit@1 14/18, hit@3 18/18, kept at cutoff 17/18, off-topic empty 5/6).
+After adding `guest-feedback.md`
+(`2026-11-24-keyword-bm25-retrieval-guest-feedback.json`): hit@1 12/18, hit@3
+still 18/18. The two new first-place results are related guest-feedback sections
+(allergy complaints, refunds in replies) ranked above the expected food-safety
+and cash-handling sections, which stay in the top 3. Not tuned.
 
 ## Tests
 

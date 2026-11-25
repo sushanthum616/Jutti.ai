@@ -21,6 +21,7 @@ from typing import Protocol
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
 
 from .formatting import format_date_range
+from .tools.review_tools import DEFAULT_DAYS as DEFAULT_REVIEW_DAYS
 
 MAX_LABEL_TEXT = 40
 GENERIC_LABEL = "Looking up restaurant data"
@@ -70,7 +71,19 @@ def step_label(tool: str, args: dict) -> str:
         return f"Checking {ingredient} waste" + (f" for {dates}" if dates else "")
     if tool == "search_restaurant_docs":
         return "Searching policy documents"
+    if tool == "load_skill":
+        return f"Loading the {_short(args.get('name') or 'requested')} skill"
+    if tool == "get_reviews":
+        return _reviews_label(args)
     return GENERIC_LABEL
+
+
+def _reviews_label(args: dict) -> str:
+    days = args.get("days") or DEFAULT_REVIEW_DAYS
+    max_rating = args.get("max_rating")
+    which = f"{max_rating}-star-or-lower reviews" if max_rating else "reviews"
+    when = "today" if days == 1 else f"the last {days} days"
+    return f"Reading {which} from {when}"
 
 
 def step_status(message: ToolMessage) -> str:

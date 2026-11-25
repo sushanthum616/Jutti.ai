@@ -39,9 +39,10 @@ STREAM_PATH = "/api/v1/agent/query/stream"
 STREAM_MEDIA_TYPE = "application/x-ndjson"
 # Stops proxies and browsers from holding events back until the run ends.
 STREAM_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
-# Each manager -> tools -> manager round trip uses 2 steps, so this allows a few
-# tool calls per question and stops a model that keeps calling tools forever.
-RECURSION_LIMIT = 8
+# Each manager -> tools -> manager round trip uses 2 steps. 12 allows 5 rounds of
+# tool calls: enough for a skill (load_skill -> data -> policy -> answer), and it
+# still stops a model that keeps calling tools forever.
+RECURSION_LIMIT = 12
 # Each query holds a server thread while the model runs, and a local model
 # answers one question at a time anyway. Extra requests are turned away fast
 # instead of piling up behind it.
