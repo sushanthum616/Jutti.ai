@@ -47,6 +47,20 @@ def _is_movement_history_path(path: str) -> bool:
     return True
 
 
+def _is_saved_orders_path(path: str) -> bool:
+    prefix, suffix = "/api/v1/restaurants/", "/orders/saved"
+    if not (path.startswith(prefix) and path.endswith(suffix)):
+        return False
+    identifier = path[len(prefix):-len(suffix)]
+    if "/" in identifier:
+        return False
+    try:
+        _PATH_ID.validate_python(identifier)
+    except ValidationError:
+        return False
+    return True
+
+
 class ScopedCORSMiddleware:
     """Independently opt in to Bearer preflight at bounded read paths.
 
@@ -58,7 +72,7 @@ class ScopedCORSMiddleware:
 
     def __init__(self, app: ASGIApp, *, allow_origins: Sequence[str],
                  auth_context_enabled: bool = False, low_stock_enabled: bool = False,
-                 movement_history_enabled: bool = False):
+                 movement_history_enabled: bool = False, order_reads_enabled: bool = False):
         self.legacy = CORSMiddleware(
             app, allow_origins=allow_origins,
             allow_methods=["GET", "POST", "PATCH", "DELETE"],
@@ -71,6 +85,7 @@ class ScopedCORSMiddleware:
         self.auth_context_enabled = auth_context_enabled
         self.low_stock_enabled = low_stock_enabled
         self.movement_history_enabled = movement_history_enabled
+        self.order_reads_enabled = order_reads_enabled
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         policy = self.legacy
@@ -78,6 +93,7 @@ class ScopedCORSMiddleware:
             path = get_route_path(scope)
             if ((self.auth_context_enabled and path == "/api/v1/auth/me")
                     or (self.low_stock_enabled and _is_low_stock_path(path))
-                    or (self.movement_history_enabled and _is_movement_history_path(path))):
+                    or (self.movement_history_enabled and _is_movement_history_path(path))
+                    or (self.order_reads_enabled and _is_saved_orders_path(path))):
                 policy = self.bearer
         await policy(scope, receive, send)
