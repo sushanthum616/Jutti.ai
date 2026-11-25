@@ -1,0 +1,218 @@
+/*
+ * JUTTI.AI motion + accessibility fallbacks, verbatim from the design helmets
+ * (DaylightGlass mg-*, Auth au-pop/au-draw, Landing jt-shine). Formatting is Prettier's;
+ * every value matches the .dc.html source.
+ */
+/* ---- Keyframes (DaylightGlass.dc.html helmet, verbatim) ---- */
+@keyframes mg-frost-panel {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.98);
+        -webkit-backdrop-filter: blur(0) saturate(100%);
+        backdrop-filter: blur(0) saturate(100%);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+        -webkit-backdrop-filter: blur(40px) saturate(180%);
+        backdrop-filter: blur(40px) saturate(180%);
+    }
+}
+@keyframes mg-frost-card {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+        -webkit-backdrop-filter: blur(0) saturate(100%);
+        backdrop-filter: blur(0) saturate(100%);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+        -webkit-backdrop-filter: blur(40px) saturate(180%);
+        backdrop-filter: blur(40px) saturate(180%);
+    }
+}
+@keyframes mg-menu {
+    from {
+        opacity: 0;
+        transform: scale(0.94) translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes mg-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes mg-draw {
+    from {
+        stroke-dashoffset: 900;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+@keyframes mg-fade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+@keyframes mg-out {
+    to {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+@keyframes mg-grow {
+    from {
+        transform: scaleY(0);
+    }
+    to {
+        transform: scaleY(1);
+    }
+}
+@keyframes mg-fill {
+    from {
+        background: rgba(255, 255, 255, 0.7);
+        border-color: #b8b8bf;
+    }
+    to {
+        background: #111114;
+        border-color: #111114;
+    }
+}
+@keyframes mg-sheen {
+    from {
+        transform: translateX(-120%) skewX(-18deg);
+    }
+    to {
+        transform: translateX(260%) skewX(-18deg);
+    }
+}
+@keyframes mg-relay {
+    0%,
+    60%,
+    100% {
+        transform: translateY(0) scale(1);
+        opacity: 0.55;
+    }
+    30% {
+        transform: translateY(-6px) scale(1.15);
+        opacity: 1;
+    }
+}
+@keyframes mg-bar {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+@keyframes mg-ring {
+    0% {
+        box-shadow: 0 0 0 0 rgba(196, 47, 47, 0.4);
+    }
+    70% {
+        box-shadow: 0 0 0 9px rgba(196, 47, 47, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(196, 47, 47, 0);
+    }
+}
+
+/* ---- Keyframes (Auth.dc.html: logo pop + draw) ---- */
+@keyframes au-pop {
+    0% {
+        opacity: 0;
+        transform: scale(0.4) rotate(-8deg);
+    }
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes au-draw {
+    from {
+        stroke-dashoffset: 1;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+/* ---- Keyframes (Landing.dc.html: CTA shine) ---- */
+@keyframes jt-shine {
+    0%,
+    60% {
+        transform: translateX(-160%) skewX(-20deg);
+    }
+    100% {
+        transform: translateX(420%) skewX(-20deg);
+    }
+}
+
+/*
+ * Toast entrance. The design (Landing.dc.html) animates the toast with a transition:
+ * `opacity .4s ease, transform .6s cubic-bezier(.34,1.56,.64,1)` from
+ * `opacity: 0; transform: translateY(-16px) scale(.9)`. Expressed as two keyframes so a
+ * freshly mounted toast plays it without a state toggle.
+ */
+@keyframes jt-toast-fade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+@keyframes jt-toast-pop {
+    from {
+        transform: translateY(-16px) scale(0.9);
+    }
+    to {
+        transform: none;
+    }
+}
+
+/* ---- Fallbacks (DaylightGlass.dc.html helmet, verbatim) ---- */
+@supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+    .mg {
+        background: rgba(255, 255, 255, 0.95) !important;
+    }
+    .mg-smoke {
+        background: #2a2d34 !important;
+    }
+}
+@media (prefers-reduced-transparency: reduce) {
+    .mg {
+        background: #ffffff !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+    .mg-smoke {
+        background: #2a2d34 !important;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+    .mg-motion {
+        display: none !important;
+    }
+}

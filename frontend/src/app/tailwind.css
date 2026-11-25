@@ -6,3 +6,29 @@
     --color-foreground: var(--text);
     --color-muted-foreground: var(--muted);
 }
+/*
+ * JUTTI.AI tokens exposed to Tailwind (additive: new names only, no existing token
+ * changes). `inline` makes utilities like `text-jt-ink` read the --jt-* custom
+ * properties from src/jutti/tokens.css, so they only resolve inside JUTTI screens.
+ */
+@theme inline {
+    --color-jt-ink: var(--jt-ink);
+    --color-jt-ink-2: var(--jt-ink-2);
+    --color-jt-muted: var(--jt-muted);
+    --color-jt-bg: var(--jt-bg);
+    --color-jt-gold: var(--jt-gold);
+    --color-jt-sage: var(--jt-sage);
+    --color-jt-amber: var(--jt-amber);
+    --color-jt-red: var(--jt-red);
+    --color-jt-good: var(--jt-good);
+    --color-jt-warn: var(--jt-warn);
+    --font-jt-display: var(--jt-font-display);
+    --font-jt-body: var(--jt-font-body);
+    --font-jt-mono: var(--jt-font-mono);
+    --radius-jt-pill: var(--jt-radius-pill);
+    --radius-jt-xl: var(--jt-radius-xl);
+    --radius-jt-lg: var(--jt-radius-lg);
+    --radius-jt-md: var(--jt-radius-md);
+    --ease-jt-out: var(--jt-ease-out);
+    --ease-jt-spring: var(--jt-ease-spring);
+}

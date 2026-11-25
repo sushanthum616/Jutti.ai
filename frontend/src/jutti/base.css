@@ -1,0 +1,131 @@
+/*
+ * .jt-root: the isolation boundary for every JUTTI.AI screen.
+ *
+ * Why this exists: the legacy stylesheets (src/app/styles.css, product-ui.css, ...) are
+ * imported globally in main.tsx and style bare elements (* box-sizing, h1/h2/h3, p, a,
+ * button, input, placeholder, :root font-size 14px, [data-theme='dark'] colour-scheme).
+ * A previous restyle let those rules leak into the new design.
+ *
+ * The design files render on the browser's default (user-agent) styles plus a few helmet
+ * rules. So instead of guessing which legacy properties to override, every element inside
+ * .jt-root is rolled back to the user-agent value with `all: revert` (author-origin rules
+ * such as the legacy CSS are skipped), then the design's helmet rules are re-applied.
+ *
+ * Specificity plan:
+ *   - The reset is `.jt-root :where(...)` = (0,1,0). It beats every legacy bare-element
+ *     rule (0,0,1)/(0,0,2) and loses to jt- component classes, which are (0,1,0)+ and are
+ *     loaded after this file (every component module imports base.css first).
+ *   - Legacy `button:disabled` is (0,1,1), so it gets its own (0,2,0) reset below.
+ *   - Legacy element rules with ID specificity (`#root h1..h4`, `#root input/select/textarea`
+ *     and their :focus-visible) would beat any class here, so they are fenced in
+ *     src/app/product-ui.css with `:where(:not(.jt-root *))` (adds zero specificity, so the
+ *     legacy app's cascade is unchanged). Remove the fence when the legacy CSS is deleted.
+ *   - SVG is excluded from the revert: `revert` would also discard SVG presentation
+ *     attributes (fill="none", stroke=...), which count as author styles.
+ */
+.jt-root {
+    color: var(--jt-ink);
+    font-family: var(--jt-font-body);
+    font-size: 16px; /* the design is authored at the browser default; legacy sets :root 14px */
+    font-weight: 400;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+    text-align: left;
+    text-transform: none;
+    box-sizing: content-box;
+    /* legacy dark mode sets color-scheme: dark on <html>; the design is light-only */
+    color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Design helmet: body{margin:0}. Scoped with :has() so it only applies on JUTTI screens. */
+body:has(.jt-root) {
+    margin: 0;
+}
+
+/* Full-page canvas: DaylightGlass root div (min-height 100vh, #EEEEF1). */
+.jt-canvas {
+    position: relative;
+    min-height: 100vh;
+    background: var(--jt-bg);
+}
+
+.jt-root :where(*:not(svg, svg *)),
+.jt-root :where(*:not(svg, svg *))::before,
+.jt-root :where(*:not(svg, svg *))::after,
+.jt-root :where(input, textarea)::placeholder {
+    all: revert;
+}
+/* SVG keeps its presentation attributes; only undo the legacy `* { box-sizing: border-box }`. */
+.jt-root :where(svg, svg *) {
+    box-sizing: content-box;
+}
+.jt-root :where(button):disabled {
+    opacity: revert;
+    cursor: revert;
+}
+
+/* Design helmet: a{color:#111114;text-decoration-thickness:1px;text-underline-offset:3px}a:hover{color:#8A4A0B} */
+.jt-root :where(a) {
+    color: var(--jt-ink);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+.jt-root :where(a:hover) {
+    color: var(--jt-amber);
+}
+
+/* Design helmet: button{font:inherit;cursor:pointer} (Auth also sets input{font:inherit}) */
+.jt-root :where(button, input, textarea, select) {
+    font: inherit;
+}
+.jt-root :where(button) {
+    cursor: pointer;
+}
+
+/*
+ * Design helmet: button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #111114;outline-offset:2px}
+ * Inside dark Control Center glass the ring turns white (.cc button:focus-visible{outline-color:#FFFFFF}).
+ */
+.jt-root
+    :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: var(--jt-focus);
+    outline-offset: var(--jt-focus-offset);
+}
+.jt-root
+    .jt-cc
+    :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+.jt-root
+    .jt-cc:is(
+        a,
+        button,
+        input,
+        select,
+        textarea,
+        summary,
+        [tabindex]
+    ):focus-visible {
+    outline-color: #ffffff;
+}
+
+/* Auth helmet: .cc a{color:#FFFFFF} .cc a:hover{color:#E4E4E8} .cc input::placeholder{color:#C2C2C8} */
+.jt-root .jt-cc :where(a) {
+    color: #ffffff;
+}
+.jt-root .jt-cc :where(a:hover) {
+    color: var(--jt-cc-text-2);
+}
+.jt-root .jt-cc :where(input)::placeholder {
+    color: var(--jt-cc-placeholder);
+}
+
+/* Visually hidden, design recipe: position absolute; 1px; overflow hidden; clip rect(0 0 0 0) */
+.jt-root .jt-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
