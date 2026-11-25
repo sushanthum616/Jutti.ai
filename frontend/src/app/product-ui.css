@@ -41,10 +41,11 @@
     --chart-previous: #94a5c3;
     --chart-bar: #4a6fae;
 }
-#root h1,
-#root h2,
-#root h3,
-#root h4,
+/* :where(:not(.jt-root *)): keeps these ID-level element rules out of JUTTI.AI screens (zero added specificity). */
+#root h1:where(:not(.jt-root *)),
+#root h2:where(:not(.jt-root *)),
+#root h3:where(:not(.jt-root *)),
+#root h4:where(:not(.jt-root *)),
 #root .brand,
 #root .public-brand {
     font-family:
@@ -53,8 +54,8 @@
     font-weight: 600;
     letter-spacing: -0.025em;
 }
-#root h1 em,
-#root h2 em,
+#root h1 em:where(:not(.jt-root *)),
+#root h2 em:where(:not(.jt-root *)),
 #root .cinema-stage-aside em {
     font-family: inherit;
     font-style: normal;
@@ -90,14 +91,14 @@
 #root .button:active:not(:disabled) {
     filter: brightness(0.94);
 }
-#root input,
-#root select,
-#root textarea {
+#root input:where(:not(.jt-root *)),
+#root select:where(:not(.jt-root *)),
+#root textarea:where(:not(.jt-root *)) {
     font-family: inherit;
 }
-#root input:focus-visible,
-#root select:focus-visible,
-#root textarea:focus-visible {
+#root input:focus-visible:where(:not(.jt-root *)),
+#root select:focus-visible:where(:not(.jt-root *)),
+#root textarea:focus-visible:where(:not(.jt-root *)) {
     outline: 2px solid var(--focus);
     outline-offset: 3px;
 }
