@@ -36,9 +36,17 @@ function mount() {
     </MemoryRouter>,
   );
 }
+const pick = async (user: ReturnType<typeof userEvent.setup>, name: string) =>
+  user.click(
+    within(await screen.findByRole('group', { name: 'Restaurant' })).getByRole(
+      'button',
+      { name },
+    ),
+  );
+const table = () => screen.getByRole('table', { name: 'Saved orders' });
 async function select() {
   const user = userEvent.setup();
-  await user.selectOptions(await screen.findByRole('combobox'), '7');
+  await pick(user, 'River Kitchen');
   await screen.findByRole('button', { name: 'View order #1' });
   return user;
 }
@@ -47,20 +55,21 @@ describe('Live orders', () => {
     const fetcher = vi.fn((url: string) => Promise.resolve(response(url)));
     vi.stubGlobal('fetch', fetcher);
     mount();
-    await screen.findByRole('combobox');
+    await screen.findByRole('group', { name: 'Restaurant' });
+    expect(screen.getByText('Choose a restaurant')).toBeVisible();
     expect(fetcher).toHaveBeenCalledTimes(1);
     const user = await select();
     expect(fetcher).toHaveBeenCalledTimes(2);
-    expect(screen.getAllByText(/Jan 14, 2026/)).toHaveLength(2);
+    expect(within(table()).getAllByText(/Jan 14/)).toHaveLength(2);
     await user.click(screen.getByRole('button', { name: 'View order #1' }));
     expect(await screen.findAllByText('USD 99999999.99')).toHaveLength(2);
     expect(
-      within(screen.getByRole('region', { name: 'Order items' })).getAllByText(
-        '#3',
+      within(screen.getByRole('table', { name: 'Order items' })).getAllByText(
+        'Item #3',
       ),
     ).toHaveLength(2);
     await user.click(screen.getByRole('button', { name: 'Refresh orders' }));
-    expect(screen.queryByText('Order #1 items')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await screen.findByRole('button', { name: 'View order #1' });
     expect(fetcher).toHaveBeenCalledTimes(4);
   });
@@ -87,9 +96,9 @@ describe('Live orders', () => {
     expect(signal?.aborted).toBe(true);
     await act(async () => resolve(json(items)));
     expect(screen.queryByText('USD 99999999.99')).not.toBeInTheDocument();
-    await user.selectOptions(screen.getByRole('combobox'), '12');
-    await screen.findByText('No saved orders');
-    expect(screen.queryByText('Order #2 items')).not.toBeInTheDocument();
+    await pick(user, 'Harbor Cafe');
+    await screen.findByText('No saved orders yet');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
   it('shows item failures separately from empty success and retries', async () => {
     let fail = true;
@@ -153,17 +162,15 @@ describe('Live orders', () => {
       );
       mount();
       const user = userEvent.setup();
-      if (stage === 'orders')
-        await user.selectOptions(await screen.findByRole('combobox'), '7');
+      if (stage === 'orders') await pick(user, 'River Kitchen');
       const alert = await screen.findByRole('alert');
-      expect(screen.queryByText('No saved orders')).not.toBeInTheDocument();
+      expect(screen.queryByText('No saved orders yet')).not.toBeInTheDocument();
       expect(screen.queryByText('No restaurants yet')).not.toBeInTheDocument();
       fail = false;
       await user.click(
         within(alert).getByRole('button', { name: 'Try again' }),
       );
-      if (stage === 'restaurant')
-        await user.selectOptions(await screen.findByRole('combobox'), '7');
+      if (stage === 'restaurant') await pick(user, 'River Kitchen');
       expect(
         await screen.findByRole('button', { name: 'View order #1' }),
       ).toBeVisible();
@@ -190,17 +197,16 @@ describe('Live orders', () => {
       const user = await select();
       await user.click(screen.getByRole('button', { name: 'View order #1' }));
       expect(
-        screen.getByRole('status', { name: 'Loading data' }),
+        screen.getByRole('status', { name: 'Loading saved lines…' }),
       ).toBeVisible();
-      if (change === 'restaurant')
-        await user.selectOptions(screen.getByRole('combobox'), '12');
+      if (change === 'restaurant') await pick(user, 'Harbor Cafe');
       else
         await user.click(
           screen.getByRole('button', { name: 'Refresh orders' }),
         );
       expect(signal?.aborted).toBe(true);
       await act(async () => finish(json(items)));
-      expect(screen.queryByText('Order #1 items')).not.toBeInTheDocument();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
       expect(screen.queryByText('USD 99999999.99')).not.toBeInTheDocument();
     },
   );
@@ -221,11 +227,15 @@ describe('Live orders', () => {
     );
     mount();
     const user = userEvent.setup();
-    await user.selectOptions(await screen.findByRole('combobox'), '7');
-    expect(screen.getByRole('status', { name: 'Loading data' })).toBeVisible();
-    await user.selectOptions(screen.getByRole('combobox'), '12');
+    await pick(user, 'River Kitchen');
+    expect(
+      screen.getByRole('status', {
+        name: 'Reading saved orders from your POS…',
+      }),
+    ).toBeVisible();
+    await pick(user, 'Harbor Cafe');
     expect(signal?.aborted).toBe(true);
-    await screen.findByText('No saved orders');
+    await screen.findByText('No saved orders yet');
     await act(async () => finish(json(orders)));
     expect(
       screen.queryByRole('button', { name: 'View order #1' }),
@@ -253,11 +263,16 @@ describe('Live orders', () => {
     );
     mount();
     const user = await select();
-    expect(screen.getByText('cancelled')).toBeVisible();
-    expect(screen.getByText('User #9')).toBeVisible();
-    expect(screen.getAllByText(/Jan 14, 2026/)).toHaveLength(2);
+    expect(within(table()).getByText('Cancelled')).toBeVisible();
+    expect(within(table()).getByText('by User #9')).toBeVisible();
+    expect(within(table()).getByText(/Jan 14/)).toBeVisible();
+    expect(within(table()).getByText('Done 5:00 PM')).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'View order #1' }));
     expect(await screen.findByText('USD 0.00')).toBeVisible();
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent('Jan 14, 2026');
+    expect(dialog).toHaveTextContent('Jan 14, 2026, 5:00:00 PM');
+    expect(dialog).not.toHaveTextContent('Order total');
     expect(
       screen.queryByRole('columnheader', { name: 'Total' }),
     ).not.toBeInTheDocument();

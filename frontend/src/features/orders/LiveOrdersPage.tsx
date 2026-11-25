@@ -1,262 +1,259 @@
 import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Badge, PageHeading, Panel, ResourceState } from '../../components/UI';
 import { useResource } from '../../hooks/useResource';
 import { useRestaurant } from '../../app/restaurantContext';
+import { exportCsv } from '../../utils/format';
+import { Button } from '../../jutti';
+import { RelayDots, ToneChip } from './pageParts';
 import { getRestaurants, type Restaurant } from '../connection/api';
 import { getRestaurantOrders, getOrderItems } from './liveApi';
+import { OrdersView, type OrdersBody } from './OrdersView';
+import { ItemLines, OrderDetailSheet } from './OrderDetailSheet';
+import { fromSavedOrder, STATUS_META, type OrderRow } from './orderModel';
 
+/** Saved item lines of one order (GET /restaurants/{id}/orders/{orderId}/items). */
 function OrderItems({
   restaurant,
-  orderId,
+  order,
+  onClose,
 }: {
   restaurant: Restaurant;
-  orderId: number;
+  order: OrderRow;
+  onClose: () => void;
 }) {
+  const orderId = Number(order.key);
   const loader = useCallback(
     (signal: AbortSignal) => getOrderItems(restaurant.id, orderId, signal),
     [restaurant.id, orderId],
   );
   const { data, loading, error, retry } = useResource(loader);
   return (
-    <Panel
-      title={`Order #${orderId} items`}
-      subtitle={`Captured unit prices · ${restaurant.currency}`}
-      action={
-        <button className="button small" onClick={retry} disabled={loading}>
+    <OrderDetailSheet
+      order={order}
+      restaurantName={restaurant.name}
+      timezone={restaurant.timezone}
+      currency={restaurant.currency}
+      itemsTitle="Items · captured unit prices"
+      itemsAction={
+        <button
+          type="button"
+          className="jt-od__ccbtn"
+          onClick={retry}
+          disabled={loading}
+        >
           Refresh items
         </button>
       }
+      onClose={onClose}
     >
-      <ResourceState
-        {...{ loading, error, retry }}
-        empty={data?.length === 0}
-        emptyTitle="No saved items"
-        emptyDescription="This order has no saved item lines."
-      />
-      {data && data.length > 0 && (
+      {loading ? (
         <div
-          className="table-scroll"
-          role="region"
-          aria-label="Order items"
-          tabIndex={0}
+          role="status"
+          aria-label="Loading saved lines…"
+          className="jt-od__status-line"
         >
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Line</th>
-                <th scope="col">Menu item ID</th>
-                <th scope="col">Quantity</th>
-                <th scope="col">Captured unit price</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.map((item) => (
-                <tr key={item.id}>
-                  <th scope="row">#{item.id}</th>
-                  <td>#{item.menu_item_id}</td>
-                  <td>{item.quantity}</td>
-                  <td>
-                    {restaurant.currency} {item.sale_price}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <RelayDots />
+          Loading saved lines…
         </div>
-      )}
-      <p className="connection-note">
-        Each saved line is shown separately at its original unit price. Menu
-        names and order totals are not available in this view.
-      </p>
-    </Panel>
+      ) : null}
+      {error ? (
+        <div role="alert" className="jt-od__msg">
+          <strong>Couldn’t load the saved lines</strong>
+          <span>{error}</span>
+          <button type="button" className="jt-od__ccbtn" onClick={retry}>
+            Try again
+          </button>
+        </div>
+      ) : null}
+      {data && data.length === 0 ? (
+        <div className="jt-od__msg">
+          <strong>No saved items</strong>
+          <span>This order has no saved item lines.</span>
+        </div>
+      ) : null}
+      {data && data.length > 0 ? (
+        <ItemLines
+          lines={data.map((item) => ({
+            key: item.id,
+            name: `Item #${item.menu_item_id}`,
+            meta: `Line #${item.id}`,
+            quantity: item.quantity,
+            price: `${restaurant.currency} ${item.sale_price}`,
+          }))}
+        />
+      ) : null}
+    </OrderDetailSheet>
   );
 }
-function SavedOrders({ restaurant }: { restaurant: Restaurant }) {
+
+function exportSaved(restaurant: Restaurant, list: OrderRow[]) {
+  exportCsv(
+    `jutti-orders-${restaurant.id}.csv`,
+    ['Order ID', 'Status', 'Created UTC', 'Completed UTC', 'Recorded by user'],
+    list.map((o) => [
+      o.key,
+      STATUS_META[o.status].label,
+      o.placedAt,
+      o.completedAt ?? '',
+      typeof o.recordedBy === 'number' ? o.recordedBy : '',
+    ]),
+  );
+}
+
+/** Orders list for the selected restaurant (keyed by restaurant so switching resets it). */
+function SavedOrders({
+  restaurant,
+  picker,
+}: {
+  restaurant: Restaurant;
+  picker: Parameters<typeof OrdersView>[0]['picker'];
+}) {
   const loader = useCallback(
     (signal: AbortSignal) => getRestaurantOrders(restaurant.id, signal),
     [restaurant.id],
   );
   const { data, loading, error, retry } = useResource(loader);
-  const [orderId, setOrderId] = useState<number | null>(null);
-  const selected = data?.find((order) => order.id === orderId);
-  const dateFormat = new Intl.DateTimeFormat('en-US', {
-    timeZone: restaurant.timezone,
-    dateStyle: 'medium',
-    timeStyle: 'long',
-  });
-  const timestamp = (value: string | null) =>
-    value ? (
-      <time dateTime={value}>{dateFormat.format(new Date(value))}</time>
-    ) : (
-      'Not recorded'
-    );
-  return (
-    <>
-      <Panel
-        title="Saved orders"
-        subtitle={`${restaurant.name} · timestamps in ${restaurant.timezone}`}
-        action={
-          <button
-            className="button small"
-            disabled={loading}
-            onClick={() => {
-              setOrderId(null);
-              retry();
-            }}
-          >
-            Refresh orders
-          </button>
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const rows = data ? data.map(fromSavedOrder) : null;
+  const selected = rows?.find((r) => r.key === openKey) ?? null;
+  const body: OrdersBody = loading
+    ? { kind: 'loading', label: 'Reading saved orders from your POS…' }
+    : error
+      ? {
+          kind: 'message',
+          tone: 'error',
+          title: 'Couldn’t load orders',
+          body: <p>{error}</p>,
+          actions: <Button onClick={retry}>Try again</Button>,
         }
-      >
-        <ResourceState
-          {...{ loading, error, retry }}
-          empty={data?.length === 0}
-          emptyTitle="No saved orders"
-          emptyDescription="This restaurant has no saved orders."
-        />
-        {data && data.length > 0 && (
-          <div
-            className="table-scroll"
-            role="region"
-            aria-label="Saved orders"
-            tabIndex={0}
-          >
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Order</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Created</th>
-                  <th scope="col">Completed</th>
-                  <th scope="col">Recorded by</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.map((order) => (
-                  <tr key={order.id}>
-                    <th scope="row">
-                      <button
-                        className="button small"
-                        aria-pressed={selected?.id === order.id}
-                        onClick={() => setOrderId(order.id)}
-                      >
-                        View order #{order.id}
-                      </button>
-                    </th>
-                    <td>
-                      <Badge
-                        tone={
-                          order.status === 'completed' ? 'success' : 'neutral'
-                        }
-                      >
-                        {order.status}
-                      </Badge>
-                    </td>
-                    <td>{timestamp(order.created_at)}</td>
-                    <td>{timestamp(order.completed_at)}</td>
-                    <td>
-                      {order.recorded_by_user_id === null
-                        ? 'Not recorded'
-                        : `User #${order.recorded_by_user_id}`}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        {data && data.length > 0 && !selected && (
-          <p className="connection-note">
-            Select an order to view its saved items.
-          </p>
-        )}
-      </Panel>
-      {selected && (
-        <OrderItems
-          key={selected.id}
-          restaurant={restaurant}
-          orderId={selected.id}
-        />
-      )}
-    </>
+      : rows && rows.length === 0
+        ? {
+            kind: 'message',
+            tone: 'empty',
+            title: 'No saved orders yet',
+            body: (
+              <p>
+                This restaurant has no saved orders. Once your POS is connected,
+                new orders show up here within a few minutes.
+              </p>
+            ),
+            actions: (
+              <>
+                <Link className="jt-pbtn jt-pbtn--primary" to="/connection">
+                  Connect POS
+                </Link>
+                <Button variant="glass" onClick={retry}>
+                  Check again
+                </Button>
+              </>
+            ),
+          }
+        : { kind: 'ready', rows: rows ?? [] };
+  return (
+    <OrdersView
+      restaurantName={restaurant.name}
+      timezone={restaurant.timezone}
+      currency={restaurant.currency}
+      picker={picker}
+      chips={[
+        {
+          tone: 'muted',
+          label: `${restaurant.currency} · ${restaurant.timezone}`,
+        },
+      ]}
+      body={body}
+      onRefresh={() => {
+        setOpenKey(null);
+        retry();
+      }}
+      refreshing={loading}
+      onExport={
+        rows && rows.length
+          ? (list) => exportSaved(restaurant, list)
+          : undefined
+      }
+      onOpen={(row) => setOpenKey(row.key)}
+      detail={
+        selected ? (
+          <OrderItems
+            key={selected.key}
+            restaurant={restaurant}
+            order={selected}
+            onClose={() => setOpenKey(null)}
+          />
+        ) : null
+      }
+    />
   );
 }
+
+/** /orders/live: saved orders from the backend (read-only, no demo fallback). */
 export default function LiveOrdersPage() {
   const { restaurant, selectRestaurant } = useRestaurant();
   const { data, loading, error, retry } = useResource(getRestaurants);
   const selected = data?.find((item) => item.id === restaurant?.id);
-  return (
-    <>
-      <PageHeading
-        eyebrow="SAVED SALES"
-        title="Your live orders."
-        description="Inspect saved orders and their captured item prices from your backend."
-        action={<Badge tone="neutral">Read-only</Badge>}
-      />
-      <Panel
-        title="Restaurant"
-        action={
-          <button className="button small" disabled={loading} onClick={retry}>
-            Refresh restaurants
-          </button>
+  const picker = {
+    options: (data ?? []).map((r) => ({ id: r.id, label: r.name })),
+    value: selected?.id ?? null,
+    onPick: (id: number) =>
+      selectRestaurant(data?.find((r) => r.id === id) ?? null),
+    onRefresh: retry,
+    refreshing: loading,
+  };
+  if (selected)
+    return (
+      <SavedOrders key={selected.id} restaurant={selected} picker={picker} />
+    );
+
+  const missing = !!data && data.length > 0 && !!restaurant;
+  const body: OrdersBody = loading
+    ? { kind: 'loading', label: 'Reading your restaurants…' }
+    : error
+      ? {
+          kind: 'message',
+          tone: 'error',
+          title: 'Couldn’t load restaurants',
+          body: <p>{error}</p>,
+          actions: <Button onClick={retry}>Try again</Button>,
         }
-      >
-        <ResourceState
-          {...{ loading, error, retry }}
-          empty={data?.length === 0}
-          emptyTitle="No restaurants yet"
-          emptyDescription="Ask your backend teammate to prepare the intended demo restaurant."
-        />
-        {data && data.length > 0 && (
-          <div className="table-toolbar filter-controls">
-            <label className="live-restaurant-picker">
-              Restaurant
-              <select
-                aria-label="Restaurant"
-                value={selected?.id ?? ''}
-                onChange={(event) =>
-                  selectRestaurant(
-                    data.find(
-                      (item) => String(item.id) === event.target.value,
-                    ) ?? null,
-                  )
-                }
-              >
-                <option value="">Choose a restaurant</option>
-                {data.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name} (#{item.id})
-                  </option>
-                ))}
-              </select>
-            </label>
-            {selected && (
-              <span className="muted">
-                {selected.currency} · {selected.timezone}
-              </span>
-            )}
+      : data && data.length === 0
+        ? {
+            kind: 'message',
+            tone: 'empty',
+            title: 'No restaurants yet',
+            body: (
+              <p>
+                Ask your backend teammate to prepare the intended demo
+                restaurant.
+              </p>
+            ),
+          }
+        : {
+            kind: 'message',
+            tone: 'empty',
+            title: 'Choose a restaurant',
+            body: <p>Pick a restaurant above to see its saved orders.</p>,
+          };
+  return (
+    <OrdersView
+      restaurantName={null}
+      timezone="UTC"
+      currency=""
+      picker={picker}
+      chips={[]}
+      banner={
+        missing ? (
+          <div role="status" className="jt-or-banner">
+            <ToneChip tone="warn">Restaurant removed</ToneChip>
+            <span>
+              The restaurant you had open is no longer in the list. Choose
+              another one above.
+            </span>
           </div>
-        )}
-        {data && restaurant && !selected && (
-          <p className="info-box">
-            The previous restaurant is no longer in the returned list. Choose
-            another restaurant.
-          </p>
-        )}
-      </Panel>
-      {selected && <SavedOrders key={selected.id} restaurant={selected} />}
-      <p className="connection-note">
-        Order completion and cancellation are not available here.{' '}
-        <Link className="text-link" to="/dashboard/live">
-          View recorded sales totals
-        </Link>{' '}
-        or{' '}
-        <Link className="text-link" to="/orders">
-          explore the orders demo
-        </Link>
-        .
-      </p>
-    </>
+        ) : null
+      }
+      body={body}
+      onOpen={() => undefined}
+    />
   );
 }

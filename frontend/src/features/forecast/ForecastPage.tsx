@@ -1,320 +1,470 @@
 import { useState } from 'react';
-import { Download } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Button } from '../../jutti';
 import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+  Icon,
+  KpiTile,
+  NotificationBell,
+  PageHeader,
+  PhoneHeader,
+  PhoneHeaderButton,
+  PillRow,
+  SlabButton,
+  useIsPhone,
+} from '../../jutti/app';
 import { getForecast } from './api';
 import { useResource } from '../../hooks/useResource';
-import { Badge, PageHeading, Panel, ResourceState } from '../../components/UI';
-import { exportCsv, shortDate } from '../../utils/format';
+import { exportCsv } from '../../utils/format';
+import {
+  AskField,
+  DotChip,
+  LoadingCard,
+  MessageCard,
+  PAGE_ICONS,
+  ToneChip,
+} from '../orders/pageParts';
+import { ForecastChart } from './ForecastChart';
+import { ForecastCoverage } from './ForecastCoverage';
+import { ForecastAside } from './ForecastAside';
+import { ItemPicker } from './ItemPicker';
+import {
+  DESK_BOX,
+  n2,
+  niceDay,
+  PHONE_BOX,
+  shortDay,
+  verdict,
+  type SeriesRow,
+  type Takeaway,
+} from './forecastModel';
+import './forecast.css';
 
-const number = (value: number | null | undefined) =>
-  value == null ? 'Unavailable' : value.toFixed(2);
+function exportSeries(itemKey: string, rows: ReadonlyArray<SeriesRow>) {
+  exportCsv(
+    `takeaway-historical-predictions-${itemKey}.csv`,
+    ['Date', 'Recorded quantity', 'Weekly baseline', 'Model prediction'],
+    rows.map((r) => [
+      r.date,
+      r.quantity_observed ?? '',
+      r.baseline_prediction ?? '',
+      r.model_prediction ?? '',
+    ]),
+  );
+}
 
+function Kpis({ d }: { d: Takeaway }) {
+  const m = d.test.model;
+  const bl = d.test.baseline;
+  const calendar = d.coverage.reduce((s, c) => s + c.calendar_days, 0);
+  const better = m && bl ? m.mae_units < bl.mae_units : null;
+  const unit = (u: string) => <span className="jt-fc-unit">{u}</span>;
+  const tiles = [
+    {
+      label: 'Source order lines',
+      value: d.source_rows.toLocaleString('en-US'),
+      hint: `${d.source_restaurants} restaurants`,
+      source: 'CSV',
+    },
+    {
+      label: 'Test MAE',
+      value: (
+        <>
+          {n2(m?.mae_units)}
+          {m ? unit(' units') : null}
+        </>
+      ),
+      hint: `baseline ${n2(bl?.mae_units)}`,
+      delta: better === null ? null : better ? 'better' : 'worse',
+      tone: better ? ('good' as const) : ('bad' as const),
+      source: 'Test set',
+    },
+    {
+      label: 'Test WAPE',
+      value: (
+        <>
+          {m?.wape_percent == null ? 'Unavailable' : m.wape_percent.toFixed(1)}
+          {m?.wape_percent == null ? null : unit('%')}
+        </>
+      ),
+      hint: `baseline ${bl?.wape_percent == null ? 'unavailable' : `${bl.wape_percent.toFixed(1)}%`}`,
+      source: 'Test set',
+    },
+    {
+      label: 'Evaluated coverage',
+      value: (
+        <>
+          {d.test.rows}
+          {unit(` / ${calendar}`)}
+        </>
+      ),
+      hint: 'item-days scored',
+      source: 'Test set',
+    },
+    {
+      label: 'Training examples',
+      value: d.training_rows.toLocaleString('en-US'),
+      hint: `${shortDay(d.training_range[0])} – ${shortDay(d.training_range[1])}`,
+      source: 'Model',
+    },
+  ];
+  return (
+    <section aria-label="Evaluation numbers" className="jt-fc-kpis">
+      {tiles.map((k, i) => (
+        <KpiTile
+          key={k.label}
+          label={k.label}
+          value={k.value}
+          source={k.source}
+          delay={0.3 + i * 0.06}
+          note={
+            <span className="jt-fc-hint">
+              {'delta' in k && k.delta ? (
+                <ToneChip tone={k.tone ?? 'info'}>{k.delta}</ToneChip>
+              ) : null}
+              {k.hint}
+            </span>
+          }
+        />
+      ))}
+    </section>
+  );
+}
+
+function ChartPanel({
+  d,
+  itemKey,
+  onPick,
+}: {
+  d: Takeaway;
+  itemKey: string;
+  onPick: (k: string) => void;
+}) {
+  const [hover, setHover] = useState<number | null>(null);
+  const [tableOpen, setTableOpen] = useState(false);
+  const item = d.items.find((i) => i.menu_item_key === itemKey) ?? d.items[0];
+  const rows = d.series.filter((r) => r.menu_item_key === item.menu_item_key);
+  const score = d.test.by_item.find(
+    (x) => x.menu_item_key === item.menu_item_key,
+  );
+  const v = verdict(score);
+  const aria = `Line chart of ${item.name} daily units from ${d.test_range[0]} to ${d.test_range[1]}: recorded quantity, model prediction and weekly baseline. Open the daily table for exact values.`;
+  const pick = (k: string) => {
+    setHover(null);
+    onPick(k);
+  };
+  const cell = (val: number | null) =>
+    val == null ? 'jt-fc-muted' : undefined;
+  return (
+    <section
+      className="jt-fc-chartpanel mg"
+      aria-label="Historical predictions"
+    >
+      <div className="jt-fc-row">
+        <ItemPicker items={d.items} value={item.menu_item_key} onPick={pick} />
+        <div className="jt-fc-legend">
+          <span>
+            <span className="jt-fc-key jt-fc-key--obs" />
+            Recorded
+          </span>
+          <span>
+            <span className="jt-fc-key jt-fc-key--model" />
+            Model
+          </span>
+          <span>
+            <span className="jt-fc-key jt-fc-key--base" />
+            Weekly baseline
+          </span>
+        </div>
+      </div>
+      <div className="jt-fc-row jt-fc-row--base">
+        <h2 className="jt-fc-item">
+          {item.name}{' '}
+          <span className="jt-fc-item__loc">· {item.restaurant_key}</span>
+        </h2>
+        <span className="jt-fc-sub">
+          {shortDay(d.test_range[0])} – {niceDay(d.test_range[1])} · units sold
+          per day
+        </span>
+      </div>
+      {item.validation_days === 0 ? (
+        <div role="status" className="jt-fc-note">
+          <ToneChip tone="warn">Not scored</ToneChip>
+          <span>
+            This item has no eligible validation days, so the model can’t be
+            judged on it. New forecasts for it are blocked until more history is
+            recorded.
+          </span>
+        </div>
+      ) : null}
+      {rows.length ? (
+        <>
+          <div className="jt-only-phone jt-fc-phonechart">
+            <ForecastChart
+              rows={rows}
+              box={PHONE_BOX}
+              phone
+              hover={hover}
+              onHover={setHover}
+              ariaLabel={aria}
+            />
+            <span className="jt-fc-sub">Tap a day to see its numbers.</span>
+          </div>
+          <div className="jt-only-desk jt-fc-deskchart">
+            <ForecastChart
+              rows={rows}
+              box={DESK_BOX}
+              phone={false}
+              hover={hover}
+              onHover={setHover}
+              ariaLabel={aria}
+            />
+          </div>
+          <span className="jt-fc-sub">
+            Shaded gaps are days with no recorded quantity or not enough
+            history. They are not zero sales.
+          </span>
+        </>
+      ) : (
+        <span className="jt-fc-sub">
+          No historical days were exported for this item.
+        </span>
+      )}
+      <div className="jt-fc-rule" />
+      <div className="jt-fc-row">
+        <span className="jt-fc-scores">
+          <span>
+            Model MAE <strong>{n2(score?.model?.mae_units)}</strong>
+          </span>
+          <span>
+            Baseline MAE <strong>{n2(score?.baseline?.mae_units)}</strong>
+          </span>
+          <ToneChip tone={v.tone}>{v.label}</ToneChip>
+        </span>
+        <Button
+          variant="glass"
+          aria-expanded={tableOpen}
+          aria-controls="fc-days"
+          disabled={!rows.length}
+          onClick={() => setTableOpen((o) => !o)}
+        >
+          {tableOpen ? 'Hide daily table' : 'View daily quantities'}
+        </Button>
+      </div>
+      {tableOpen ? (
+        <div
+          id="fc-days"
+          role="region"
+          aria-label="Historical prediction details"
+          tabIndex={0}
+          className="jt-fc-days"
+        >
+          <div
+            role="table"
+            aria-label="Daily quantities"
+            className="jt-fc-days__tbl"
+          >
+            <div role="row" className="jt-fc-days__row jt-fc-days__row--head">
+              <span role="columnheader">Date</span>
+              <span role="columnheader" className="jt-fc-r">
+                Recorded
+              </span>
+              <span role="columnheader" className="jt-fc-r">
+                Baseline
+              </span>
+              <span role="columnheader" className="jt-fc-r">
+                Model
+              </span>
+            </div>
+            {rows.map((r) => (
+              <div role="row" key={r.date} className="jt-fc-days__row">
+                <span role="cell">{r.date}</span>
+                <span
+                  role="cell"
+                  className={`jt-fc-r ${cell(r.quantity_observed) ?? ''}`}
+                >
+                  {r.quantity_observed == null
+                    ? 'Unknown'
+                    : String(r.quantity_observed)}
+                </span>
+                <span
+                  role="cell"
+                  className={`jt-fc-r ${cell(r.baseline_prediction) ?? ''}`}
+                >
+                  {n2(r.baseline_prediction)}
+                </span>
+                <span
+                  role="cell"
+                  className={`jt-fc-r ${cell(r.model_prediction) ?? ''}`}
+                >
+                  {n2(r.model_prediction)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+function Ready({
+  d,
+  itemKey,
+  onPick,
+  onExport,
+}: {
+  d: Takeaway;
+  itemKey: string;
+  onPick: (k: string) => void;
+  onExport: () => void;
+}) {
+  const question = 'Why can’t the takeaway model forecast this week yet?';
+  return (
+    <>
+      <section
+        className="jt-slab mg-smoke jt-cc jt-fc-slab"
+        aria-labelledby="fc-title"
+      >
+        <span className="jt-slab__sheen mg-motion" aria-hidden="true" />
+        <div className="jt-slab__main">
+          <div className="jt-fc-slab__top">
+            <span className="jt-slab__eyebrow">
+              <Icon
+                d={
+                  'M14 4v10.5a4.5 4.5 0 0 1-9 0M19 17.6a.6.6 0 1 0 0 1.2a.6.6 0 1 0 0-1.2'
+                }
+                size={14}
+                strokeWidth={2.8}
+                color="#F3C969"
+              />
+              Takeaway data · historical analysis
+            </span>
+            <span className="jt-fc-slab__chip">Historical evaluation only</span>
+          </div>
+          <h1 id="fc-title" className="jt-slab__title">
+            No live forecast yet.{' '}
+            <span className="jt-slab__hl">
+              Here’s how the model did on past orders.
+            </span>
+          </h1>
+          <p className="jt-slab__body jt-fc-slab__body">
+            The source data ends on {niceDay(d.source_end)}. Missing days stay
+            unknown, so these results can’t tell you today’s demand or
+            ingredient shortages. Predictions are shown on their original dates.
+          </p>
+        </div>
+        <div className="jt-slab__actions jt-fc-slab__actions">
+          <Link to={`/assistant?question=${encodeURIComponent(question)}`}>
+            Ask JUTTI.AI why
+          </Link>
+          <SlabButton onClick={onExport}>
+            <Icon d={PAGE_ICONS.down} size={15} strokeWidth={2} />
+            Export results
+          </SlabButton>
+        </div>
+      </section>
+      <Kpis d={d} />
+      <div className="jt-fc-wrap">
+        <div className="jt-fc-col">
+          <ChartPanel d={d} itemKey={itemKey} onPick={onPick} />
+          <ForecastCoverage data={d} selected={itemKey} onPick={onPick} />
+        </div>
+        <ForecastAside data={d} />
+      </div>
+    </>
+  );
+}
+
+/** /forecast: measured takeaway-model results on past orders (historical evaluation only). */
 export default function ForecastPage() {
   const { data, loading, error, retry } = useResource(getForecast);
   const [selected, setSelected] = useState('');
-  const item =
-    data?.items.find((i) => i.menu_item_key === selected) ?? data?.items[0];
-  const series =
-    data?.series.filter((r) => r.menu_item_key === item?.menu_item_key) ?? [];
-  const calendar =
-    data?.coverage.reduce((sum, r) => sum + r.calendar_days, 0) ?? 0;
+  const phone = useIsPhone();
+  const itemKey =
+    data?.items.find((i) => i.menu_item_key === selected)?.menu_item_key ??
+    data?.items[0]?.menu_item_key ??
+    '';
+  const series = data?.series.filter((r) => r.menu_item_key === itemKey) ?? [];
+  const onExport = series.length
+    ? () => exportSeries(itemKey, series)
+    : undefined;
+  const chips = data
+    ? [
+        { tone: 'warn' as const, label: 'Historical evaluation · not live' },
+        {
+          tone: 'muted' as const,
+          label: `${data.source_restaurants} locations · takeaway only`,
+        },
+      ]
+    : [{ tone: 'warn' as const, label: 'Historical evaluation · not live' }];
   return (
-    <div className="takeaway-model">
-      <PageHeading
-        eyebrow="TAKEAWAY DATA · HISTORICAL ANALYSIS"
-        title="Forecasting from recorded orders."
-        description="Measured model results from the supplied restaurant datasets. Historical predictions are shown on their original dates."
-        action={
-          <button
-            className="button"
-            disabled={!series.length}
-            onClick={() =>
-              exportCsv(
-                'takeaway-historical-predictions.csv',
-                [
-                  'Date',
-                  'Recorded quantity',
-                  'Weekly baseline',
-                  'Model prediction',
-                ],
-                series.map((r) => [
-                  r.date,
-                  r.quantity_observed ?? '',
-                  r.baseline_prediction ?? '',
-                  r.model_prediction ?? '',
-                ]),
-              )
-            }
-          >
-            <Download size={15} /> Export historical results
-          </button>
+    <>
+      <PageHeader
+        left={chips.map((c) => (
+          <DotChip key={c.label} tone={c.tone}>
+            {c.label}
+          </DotChip>
+        ))}
+        right={
+          <>
+            <AskField />
+            <NotificationBell />
+            <Button
+              className="jt-fc-primary"
+              icon={<Icon d={PAGE_ICONS.down} size={15} strokeWidth={2} />}
+              disabled={!onExport}
+              onClick={onExport}
+            >
+              Export CSV
+            </Button>
+          </>
         }
       />
-      <ResourceState {...{ loading, error, retry }} />
-      {data && (
-        <>
-          <div className="info-box">
-            <strong>Current forecast unavailable.</strong> The source ends on{' '}
-            {data.source_end}. Missing days remain unknown. These historical
-            results cannot establish today's demand or ingredient shortages.
-          </div>
-          <div className="mini-metrics">
-            <div>
-              <div>
-                <small>
-                  Source order lines · {data.source_restaurants} restaurants
-                </small>
-                <strong>{data.source_rows.toLocaleString()}</strong>
-              </div>
-            </div>
-            <div>
-              <div>
-                <small>
-                  Test MAE · baseline {number(data.test.baseline?.mae_units)}
-                </small>
-                <strong>
-                  {number(data.test.model?.mae_units)} <em>units</em>
-                </strong>
-              </div>
-            </div>
-            <div>
-              <div>
-                <small>Evaluated calendar coverage</small>
-                <strong>
-                  {data.test.rows} / {calendar} <em>item-days</em>
-                </strong>
-              </div>
-            </div>
-          </div>
-          <div className="dashboard-grid">
-            <Panel
-              title="Historical predictions"
-              subtitle={`${data.test_range[0]} to ${data.test_range[1]} · recorded item quantities`}
-              action={
-                <label>
-                  Menu item{' '}
-                  <select
-                    aria-label="Forecast menu item"
-                    value={item?.menu_item_key ?? ''}
-                    onChange={(e) => setSelected(e.target.value)}
-                  >
-                    {data.items.map((i) => (
-                      <option key={i.menu_item_key} value={i.menu_item_key}>
-                        {i.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              }
+      <PhoneHeader
+        title="Forecasts"
+        actions={
+          <>
+            <PhoneHeaderButton
+              label="Export results as CSV"
+              disabled={!onExport}
+              onClick={onExport}
             >
-              <p className="muted">
-                {item?.restaurant_key} · {item?.name}. Gaps indicate unavailable
-                quantities or insufficient history.
-              </p>
-              {item?.validation_days === 0 && (
-                <p className="info-box">
-                  This item has no eligible validation examples. New inference
-                  requests are blocked.
-                </p>
-              )}
-              <div className="chart-meta">
-                <span>
-                  <i className="legend-dot gray" />
-                  Recorded
-                </span>
-                <span>
-                  <i className="legend-dot coral" />
-                  Model
-                </span>
-                <span>Dashed: weekly baseline</span>
-              </div>
-              <div
-                className="chart"
-                role="img"
-                aria-label="Historical recorded quantities and model comparison. Exact values are in the table below."
-              >
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart
-                    data={series}
-                    margin={{ top: 15, right: 12, left: -12, bottom: 0 }}
-                  >
-                    <CartesianGrid
-                      vertical={false}
-                      stroke="var(--chart-grid)"
-                    />
-                    <XAxis
-                      dataKey="date"
-                      tickFormatter={shortDate}
-                      minTickGap={35}
-                      tick={{ fontSize: 11, fill: 'var(--muted)' }}
-                    />
-                    <YAxis tick={{ fontSize: 11, fill: 'var(--muted)' }} />
-                    <Tooltip
-                      labelFormatter={(v) => String(v)}
-                      contentStyle={{
-                        background: 'var(--surface)',
-                        color: 'var(--text)',
-                      }}
-                    />
-                    <Line
-                      dataKey="quantity_observed"
-                      name="Recorded units"
-                      stroke="var(--muted)"
-                      dot={false}
-                      connectNulls={false}
-                    />
-                    <Line
-                      dataKey="baseline_prediction"
-                      name="Weekly baseline"
-                      stroke="#4e9c9b"
-                      strokeDasharray="4 4"
-                      dot={false}
-                      connectNulls={false}
-                    />
-                    <Line
-                      dataKey="model_prediction"
-                      name="Model units"
-                      stroke="#ec8065"
-                      strokeWidth={2}
-                      dot={false}
-                      connectNulls={false}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-              <details className="chart-details">
-                <summary>View historical quantities</summary>
-                <div
-                  className="table-scroll"
-                  tabIndex={0}
-                  role="region"
-                  aria-label="Historical prediction details"
-                >
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Date</th>
-                        <th>Recorded</th>
-                        <th>Baseline</th>
-                        <th>Model</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {series.map((r) => (
-                        <tr key={r.date}>
-                          <td>{r.date}</td>
-                          <td>{number(r.quantity_observed)}</td>
-                          <td>{number(r.baseline_prediction)}</td>
-                          <td>{number(r.model_prediction)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </details>
-            </Panel>
-            <Panel
-              title="Active model"
-              subtitle={data.model_version}
-              action={<Badge tone="warning">Historical evaluation</Badge>}
-            >
-              <dl className="detail-list">
-                <div>
-                  <dt>Training window</dt>
-                  <dd>{data.training_range.join(' to ')}</dd>
-                </div>
-                <div>
-                  <dt>Training examples</dt>
-                  <dd>{data.training_rows}</dd>
-                </div>
-                <div>
-                  <dt>Test model WAPE</dt>
-                  <dd>{number(data.test.model?.wape_percent)}%</dd>
-                </div>
-                <div>
-                  <dt>Test baseline WAPE</dt>
-                  <dd>{number(data.test.baseline?.wape_percent)}%</dd>
-                </div>
-                <div>
-                  <dt>Source menu entries</dt>
-                  <dd>{data.source_items}</dd>
-                </div>
-                <div>
-                  <dt>Source dates</dt>
-                  <dd>
-                    {data.source_start} to {data.source_end}
-                  </dd>
-                </div>
-              </dl>
-              <p className="muted">
-                MAE is average error in item units. WAPE is an error percentage,
-                not accuracy. Both methods use the same eligible days.
-              </p>
-              <p className="muted">
-                Order completion, timezone and daily completeness are
-                unverified. Database menu IDs and recipes have not been mapped
-                to these source items.
-              </p>
-            </Panel>
-          </div>
-          <Panel
-            title="Coverage and per-item results"
-            subtitle="No missing day was converted into zero sales."
-          >
-            <div
-              className="table-scroll"
-              tabIndex={0}
-              role="region"
-              aria-label="Item evaluation coverage"
-            >
-              <table>
-                <thead>
-                  <tr>
-                    <th>Item</th>
-                    <th>Scored days</th>
-                    <th>Unknown labels</th>
-                    <th>Insufficient history</th>
-                    <th>Baseline MAE</th>
-                    <th>Model MAE</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.items.map((i) => {
-                    const coverage = data.coverage.find(
-                      (c) => c.menu_item_key === i.menu_item_key,
-                    );
-                    const scores = data.test.by_item.find(
-                      (c) => c.menu_item_key === i.menu_item_key,
-                    );
-                    return (
-                      <tr key={i.menu_item_key}>
-                        <td>{i.name}</td>
-                        <td>
-                          {coverage?.scored_days} / {coverage?.calendar_days}
-                        </td>
-                        <td>{coverage?.unknown_label_days}</td>
-                        <td>
-                          {coverage?.observed_label_insufficient_history_days}
-                        </td>
-                        <td>{number(scores?.baseline?.mae_units)}</td>
-                        <td>{number(scores?.model?.mae_units)}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </Panel>
-        </>
-      )}
-    </div>
+              <Icon d={PAGE_ICONS.down} size={18} strokeWidth={1.9} />
+            </PhoneHeaderButton>
+            <NotificationBell variant="phone" />
+          </>
+        }
+      />
+      {phone ? (
+        <PillRow label="Data source">
+          {chips.map((c) => (
+            <DotChip key={c.label} tone={c.tone} phone>
+              {c.label}
+            </DotChip>
+          ))}
+        </PillRow>
+      ) : null}
+      {loading ? (
+        <LoadingCard label="Analyst is loading the takeaway model results…" />
+      ) : null}
+      {error ? (
+        <MessageCard
+          kind="error"
+          headingLevel={1}
+          title="Couldn’t read the model results"
+          actions={<Button onClick={retry}>Try again</Button>}
+        >
+          <p>{error}</p>
+        </MessageCard>
+      ) : null}
+      {data ? (
+        <Ready
+          d={data}
+          itemKey={itemKey}
+          onPick={setSelected}
+          onExport={() => onExport?.()}
+        />
+      ) : null}
+    </>
   );
 }

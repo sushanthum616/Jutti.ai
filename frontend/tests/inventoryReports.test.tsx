@@ -21,6 +21,16 @@ const manager = {
 const period = { start_date: '2026-01-14', end_date: '2026-01-15' };
 function reply(url: string) {
   if (url.endsWith('/restaurants')) return json(restaurants);
+  if (url.includes('/waste?')) {
+    // Echo the requested dates so the strict contract check still applies.
+    const query = new URL(url, 'http://test').searchParams;
+    if (url.includes('/7/'))
+      return json({
+        ...waste,
+        start_date: query.get('start_date'),
+        end_date: query.get('end_date'),
+      });
+  }
   if (url.includes('/12/'))
     return json({ ...assessment, restaurant_id: 12, ingredients: [] });
   if (url.includes('/low-stock')) return json(assessment);
@@ -28,6 +38,13 @@ function reply(url: string) {
   if (url.includes('/waste?')) return json(waste);
   throw Error('Unexpected request');
 }
+const pick = async (user: ReturnType<typeof userEvent.setup>, name: string) =>
+  user.click(
+    within(await screen.findByRole('group', { name: 'Restaurant' })).getByRole(
+      'button',
+      { name },
+    ),
+  );
 function mount() {
   render(
     <MemoryRouter>
@@ -128,8 +145,9 @@ describe('Inventory reports screen', () => {
     vi.stubGlobal('fetch', fetcher);
     mount();
     const user = userEvent.setup();
-    await user.selectOptions(await screen.findByRole('combobox'), '7');
-    await screen.findByText('Low stock');
+    expect(await screen.findByText('Choose a restaurant')).toBeInTheDocument();
+    await pick(user, 'River Kitchen');
+    await screen.findByRole('cell', { name: 'Low stock' });
     expect(fetcher).toHaveBeenCalledTimes(2);
     expect(
       within(
@@ -137,22 +155,36 @@ describe('Inventory reports screen', () => {
       ).getAllByText('Not recorded'),
     ).toHaveLength(2);
     await user.click(
-      screen.getByRole('button', { name: 'Inspect ingredient #3' }),
+      screen.getByRole('button', { name: /^Inspect ingredient #3\b/ }),
     );
-    await screen.findByText(/Movement history requires a signed-in owner/);
+    await screen.findByText(/Movement history needs a signed-in owner/);
     expect(fetcher.mock.calls.some(([url]) => url.includes('/history?'))).toBe(
       false,
     );
-    await user.type(
-      screen.getByLabelText('Waste start date'),
-      period.start_date,
+    await user.click(screen.getByRole('tab', { name: 'Recorded waste' }));
+    expect(
+      screen.getByText('Choose dates, then load the report.'),
+    ).toBeInTheDocument();
+    expect(fetcher.mock.calls.some(([url]) => url.includes('/waste?'))).toBe(
+      false,
     );
-    await user.type(screen.getByLabelText('Waste end date'), period.end_date);
     await user.click(screen.getByRole('button', { name: 'Load waste report' }));
     await screen.findByText('0.50 grams');
-    await user.clear(screen.getByLabelText('Waste end date'));
+    const wasteCall = fetcher.mock.calls.find(([url]) =>
+      url.includes('/waste?'),
+    );
+    expect(wasteCall?.[0]).toMatch(
+      /\/7\/ingredients\/3\/inventory\/waste\?start_date=\d{4}-\d{2}-\d{2}&end_date=\d{4}-\d{2}-\d{2}$/,
+    );
+    // Changing the dates drops the old result until the report is loaded again.
+    const dates = within(screen.getByRole('tabpanel'))
+      .getAllByRole('button')
+      .find((b) => b.getAttribute('aria-haspopup') === 'dialog');
+    await user.click(dates!);
+    await user.click(screen.getByRole('button', { name: 'Yesterday' }));
+    await user.click(screen.getByRole('button', { name: 'Use these dates' }));
     expect(screen.queryByText('0.50 grams')).not.toBeInTheDocument();
-    await user.selectOptions(screen.getByRole('combobox'), '12');
+    await pick(user, 'Harbor Cafe');
     await screen.findByText('No ingredients recorded');
     expect(screen.queryByText('Damaged packaging')).not.toBeInTheDocument();
   });
@@ -168,7 +200,7 @@ describe('Inventory reports screen', () => {
     );
     mount();
     const user = userEvent.setup();
-    await user.selectOptions(await screen.findByRole('combobox'), '7');
+    await pick(user, 'River Kitchen');
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('500');
     expect(
@@ -176,7 +208,7 @@ describe('Inventory reports screen', () => {
     ).not.toBeInTheDocument();
     fail = false;
     await user.click(within(alert).getByRole('button', { name: 'Try again' }));
-    await screen.findByText('Low stock');
+    await screen.findByRole('cell', { name: 'Low stock' });
   });
 });
 

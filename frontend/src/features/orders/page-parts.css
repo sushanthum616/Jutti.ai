@@ -1,0 +1,459 @@
+/* Page-local recipes shared by Orders / Forecast / Reports (values from the .dc.html files). */
+.jt-vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* ---- header search (DaylightGlass #mg-search) ---- */
+.jt-ask {
+    display: flex;
+    flex: 1 1 180px;
+    min-width: 0;
+    max-width: 280px;
+    margin: 0;
+}
+.jt-ask__input {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    box-sizing: border-box;
+    padding: 0 14px;
+    background: rgba(255, 255, 255, 0.7);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    color: var(--jt-ink);
+    border: 1px solid #ffffff;
+    box-shadow:
+        0 4px 12px -4px rgba(17, 17, 20, 0.18),
+        inset 0 -1px 0 rgba(17, 17, 20, 0.05);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13px;
+}
+.jt-ask__input::placeholder {
+    color: var(--jt-muted);
+}
+
+/* ---- location track (locSeg) ---- */
+.jt-locseg {
+    display: flex;
+    padding: 3px;
+    background: rgba(17, 17, 20, 0.06);
+    border-radius: 999px;
+    gap: 2px;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    box-sizing: border-box;
+}
+.jt-locseg__btn {
+    min-height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13px;
+    white-space: nowrap;
+    background: transparent;
+    color: var(--jt-ink-2);
+    cursor: pointer;
+}
+.jt-locseg__btn.is-on {
+    background: var(--jt-gloss-bg);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 8px 18px -8px rgba(17, 17, 20, 0.55);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* ---- header chips ---- */
+.jt-dotchip {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--jt-ink-2);
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid #ffffff;
+    border-radius: 999px;
+    padding: 5px 10px;
+    white-space: nowrap;
+}
+.jt-dotchip--phone {
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    scroll-snap-align: start;
+}
+.jt-dotchip__dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+.jt-dot--good {
+    background: #2f5d3e;
+}
+.jt-dot--muted {
+    background: #55565c;
+}
+.jt-dot--warn {
+    background: #8a4a0b;
+}
+.jt-dot--bad {
+    background: #c42f2f;
+}
+.jt-dot--ink,
+.jt-dot--info {
+    background: #3a3b40;
+}
+
+/* ---- filter segments (seg) ---- */
+.jt-fseg {
+    display: flex;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 3px;
+    background: rgba(17, 17, 20, 0.07);
+    border-radius: 999px;
+    gap: 2px;
+    box-sizing: border-box;
+}
+.jt-fseg::-webkit-scrollbar,
+.jt-locseg::-webkit-scrollbar {
+    display: none;
+}
+.jt-fseg__btn {
+    flex: none;
+    min-height: 34px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13px;
+    white-space: nowrap;
+    background: transparent;
+    color: var(--jt-ink-2);
+    font-weight: 600;
+    cursor: pointer;
+}
+.jt-fseg__btn.is-on {
+    background: #ffffff;
+    color: var(--jt-ink);
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+/* ---- tone chip (chip(color)) ---- */
+.jt-tchip {
+    display: inline-flex;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 2px 8px;
+    white-space: nowrap;
+}
+.jt-tchip--ink {
+    color: #111114;
+    background: #ededf0;
+}
+.jt-tchip--info,
+.jt-tchip--muted {
+    color: #3a3b40;
+    background: #ededf0;
+}
+.jt-tchip--good {
+    color: #2f5d3e;
+    background: #e6f0e9;
+}
+.jt-tchip--bad {
+    color: #c42f2f;
+    background: #fdecec;
+}
+.jt-tchip--warn {
+    color: #8a4a0b;
+    background: #fdf3e2;
+}
+
+/* ---- relay dots ---- */
+.jt-relay {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 20px;
+}
+.jt-relay__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    animation: mg-relay 1.2s ease-in-out infinite;
+}
+.jt-relay__dot--gold {
+    background: #f3c969;
+    box-shadow: 0 0 0 1px rgba(17, 17, 20, 0.3);
+}
+.jt-relay__dot--sage {
+    background: #2f5d3e;
+    animation-delay: 0.15s;
+}
+.jt-relay__dot--amber {
+    background: #8a4a0b;
+    animation-delay: 0.3s;
+}
+
+/* ---- state cards (loading / empty / error) ---- */
+.jt-state {
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    border-radius: 34px;
+    padding: 20px;
+    background: var(--jt-tile-bg);
+    -webkit-backdrop-filter: var(--jt-tile-blur);
+    backdrop-filter: var(--jt-tile-blur);
+    border: var(--jt-tile-border);
+    box-shadow: var(--jt-tile-shadow);
+    color: var(--jt-ink);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    animation: mg-frost-card 0.8s var(--jt-ease-out) 0.2s both;
+}
+.jt-state--msg {
+    padding: 36px 28px;
+    align-items: flex-start;
+}
+.jt-state__status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--jt-ink-2);
+}
+.jt-state__icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #ededf0;
+}
+.jt-state__icon.is-bad {
+    background: #fdecec;
+}
+.jt-state__icon.is-warn {
+    background: #fdf3e2;
+}
+.jt-state__title {
+    margin: 0;
+    font-family: var(--jt-font-display);
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+.jt-state__copy {
+    margin: 0;
+    max-width: 560px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--jt-ink-2);
+}
+.jt-state__copy p {
+    margin: 0;
+}
+.jt-state__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+}
+.jt-skel {
+    display: flex;
+    flex-direction: column;
+    animation: mg-fade 0.4s ease 0.2s both;
+}
+.jt-skel__bar {
+    display: block;
+    height: 12px;
+    border-radius: 6px;
+    background: rgba(17, 17, 20, 0.07);
+}
+.jt-skel__title {
+    width: 38%;
+    height: 22px;
+}
+.jt-skel__gap {
+    height: 12px;
+}
+.jt-skel__row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 10px;
+    border-top: 1px solid rgba(17, 17, 20, 0.06);
+}
+
+/* ---- glassRound ---- */
+.jt-round {
+    position: relative;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    box-sizing: border-box;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.7);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    color: var(--jt-ink);
+    border: 1px solid #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 4px 12px -4px rgba(17, 17, 20, 0.2);
+    cursor: pointer;
+}
+.jt-round:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+/* ---- insight card (agent recommendation glass) + design buttons ---- */
+.jt-insight {
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.85);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow:
+        inset 1px 1px 0 #ffffff,
+        0 16px 36px -20px rgba(20, 20, 30, 0.45);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: mg-in 0.5s var(--jt-ease-out) 0.7s both;
+}
+.jt-insight__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+.jt-insight__eyebrow {
+    font-size: 11px;
+    color: var(--jt-amber);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+}
+.jt-insight__title {
+    font-family: var(--jt-font-display);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+.jt-insight__body {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--jt-ink-2);
+}
+.jt-insight__tags,
+.jt-insight__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.jt-insight__actions {
+    gap: 8px;
+}
+.jt-insight__saved {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #2f5d3e;
+}
+.jt-insight__undo {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--jt-ink);
+    font: inherit;
+    font-size: 13px;
+    text-decoration: underline;
+    cursor: pointer;
+}
+/* primaryBtn / smallBtn / ghostBtn as plain buttons + links */
+.jt-pbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    box-sizing: border-box;
+    padding: 0 14px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.jt-pbtn--primary {
+    padding: 0 16px;
+    border: 0;
+    background: var(--jt-gloss-bg);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 8px 18px -8px rgba(17, 17, 20, 0.55);
+    color: #ffffff;
+}
+.jt-root a.jt-pbtn--primary:hover {
+    color: #ffffff;
+}
+.jt-pbtn--glass {
+    background: rgba(255, 255, 255, 0.7);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    color: var(--jt-ink);
+    border: 1px solid #ffffff;
+    box-shadow: 0 4px 12px -4px rgba(17, 17, 20, 0.18);
+}
+.jt-root a.jt-pbtn--glass:hover {
+    color: var(--jt-ink);
+}
+.jt-pbtn--ghost {
+    background: transparent;
+    color: var(--jt-ink-2);
+    border: 0;
+}
+
+@media (max-width: 600px) {
+    .jt-round {
+        width: 44px;
+        height: 44px;
+    }
+    .jt-locseg__btn,
+    .jt-fseg__btn {
+        min-height: 44px;
+    }
+    .jt-pbtn {
+        min-height: 44px;
+    }
+    .jt-ask {
+        flex: 1 1 100%;
+        max-width: none;
+    }
+}

@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import ForecastPage from '../src/features/forecast/ForecastPage';
 import { getForecast } from '../src/features/forecast/api';
 
@@ -77,16 +78,27 @@ describe('Takeaway model replaces synthetic forecasts', () => {
       .fn()
       .mockResolvedValue(new Response(JSON.stringify(snapshot)));
     vi.stubGlobal('fetch', fetchMock);
-    render(<ForecastPage />);
-    await screen.findByText('Current forecast unavailable.');
+    render(
+      <MemoryRouter>
+        <ForecastPage />
+      </MemoryRouter>,
+    );
+    await screen.findByText('No live forecast yet.', { exact: false });
     expect(fetchMock.mock.calls[0][0]).toBe('/takeaway/summary.json');
+    expect(screen.getByText('Not production ready')).toBeInTheDocument();
     expect(screen.queryByText('The week ahead')).not.toBeInTheDocument();
-    await userEvent
-      .setup()
-      .selectOptions(screen.getByLabelText('Forecast menu item'), 'b');
     expect(
-      screen.getByText(/no eligible validation examples/),
-    ).toBeInTheDocument();
+      screen.queryByText(/no eligible validation days/),
+    ).not.toBeInTheDocument();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /Menu item/ }));
+    await user.click(
+      within(
+        screen.getByRole('listbox', { name: 'Forecast menu item' }),
+      ).getByRole('option', { name: /Unvalidated item/ }),
+    );
+    expect(screen.getByText(/no eligible validation days/)).toBeInTheDocument();
+    expect(screen.getAllByText('Not scored').length).toBeGreaterThan(0);
   });
 
   it('does not replace missing data with invented predictions', async () => {
@@ -94,7 +106,11 @@ describe('Takeaway model replaces synthetic forecasts', () => {
       'fetch',
       vi.fn().mockResolvedValue(new Response('', { status: 404 })),
     );
-    render(<ForecastPage />);
+    render(
+      <MemoryRouter>
+        <ForecastPage />
+      </MemoryRouter>,
+    );
     await screen.findByRole('alert');
     expect(
       screen.getByText(/results are not available locally/),

@@ -4,18 +4,18 @@ import {
   getSession,
   subscribeSession,
 } from '../auth/session';
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { Link } from 'react-router-dom';
-import { Badge, PageHeading, Panel, ResourceState } from '../../components/UI';
-import RestaurantScope from '../../components/RestaurantScope';
-import { useResource } from '../../hooks/useResource';
-import { type Restaurant } from '../connection/api';
 import {
-  getAccountLowStock,
-  getLowStock,
-  getHistory,
-  getWaste,
-} from './reportApi';
+  useCallback,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
+import { Button } from '../../jutti';
+import { useResource } from '../../hooks/useResource';
+import { useRestaurant } from '../../app/restaurantContext';
+import { getRestaurants } from '../connection/api';
+import { getAccountLowStock, getLowStock, getHistory } from './reportApi';
 import {
   AccountError,
   getCurrentUser,
@@ -23,445 +23,40 @@ import {
   type CurrentUser,
   type ReportsAccess,
 } from '../auth/currentUserApi';
+import { LoadingCard, MessageCard, ToneChip } from '../orders/pageParts';
+import { ReportAssessment, ReportIntro } from './reports/ReportAssessment';
+import type { HistoryLoader } from './reports/ReportInspector';
 import {
-  summaryPeriodSchema,
-  type SummaryPeriod,
-} from '../dashboard/summaryApi';
-import { inventoryQuantity } from '../../utils/format';
+  ReportFooter,
+  ReportFrame,
+  ReportGate,
+  type ReportChip,
+} from './reports/ReportFrame';
+import type { ReportRestaurant } from './reports/reportModel';
 
-type ReportRestaurant = Pick<
-  Restaurant,
-  'id' | 'name' | 'currency' | 'timezone'
->;
+type Exporter = (() => void) | null;
+type SetExporter = (exporter: Exporter) => void;
 
-const labels = {
-  inactive: 'Inactive',
-  unknown_stock: 'Stock not recorded',
-  unconfigured: 'Threshold not configured',
-  low_stock: 'Low stock',
-  above_threshold: 'Above threshold',
-};
-function savedQuantity(value: string | null, unit: string) {
-  return value === null
-    ? 'Not recorded'
-    : `${inventoryQuantity(value)} ${unit}`;
-}
-function localTime(value: string | null, restaurant: ReportRestaurant) {
-  return value === null ? (
-    'Not recorded'
-  ) : (
-    <time dateTime={value}>
-      {new Intl.DateTimeFormat('en-US', {
-        timeZone: restaurant.timezone,
-        dateStyle: 'medium',
-        timeStyle: 'long',
-      }).format(new Date(value))}
-    </time>
-  );
-}
-function WasteResult({
-  restaurant,
-  ingredientId,
-  period,
-}: {
-  restaurant: ReportRestaurant;
-  ingredientId: number;
-  period: SummaryPeriod;
-}) {
-  const loader = useCallback(
-    (signal: AbortSignal) =>
-      getWaste(restaurant.id, ingredientId, period, signal),
-    [restaurant.id, ingredientId, period],
-  );
-  const { data, loading, error, retry } = useResource(loader);
-  return (
-    <>
-      <ResourceState {...{ loading, error, retry }} />
-      {data && (
-        <div aria-live="polite">
-          <p>
-            <strong>Gross recorded waste: </strong>
-            {data.gross_recorded_waste_quantity === null
-              ? 'Unavailable — ledger not initialized'
-              : savedQuantity(data.gross_recorded_waste_quantity, data.unit)}
-          </p>
-          <p>
-            {data.start_date} through {data.end_date} · {data.timezone}
-          </p>
-          <p>
-            Qualifying waste operations: {data.qualifying_waste_operation_count}
-            . Currently reversed: {data.reversed_qualifying_waste_count}.
-          </p>
-          <p>
-            Ledger opening recorded:{' '}
-            {localTime(data.opening_recorded_at, {
-              ...restaurant,
-              timezone: data.timezone,
-            })}
-          </p>
-          <p>
-            Reconciliation: {data.reconciliation.status.replaceAll('_', ' ')}
-          </p>
-          <button className="button small" onClick={retry}>
-            Refresh waste report
-          </button>
-        </div>
-      )}
-    </>
-  );
-}
-function WasteReport({
-  restaurant,
-  ingredientId,
-}: {
-  restaurant: ReportRestaurant;
-  ingredientId: number;
-}) {
-  const [start, setStart] = useState(''),
-    [end, setEnd] = useState('');
-  const [period, setPeriod] = useState<SummaryPeriod | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  return (
-    <Panel
-      title="Recorded waste"
-      subtitle="Gross recorded waste before corrections"
-    >
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          const parsed = summaryPeriodSchema.safeParse({
-            start_date: start,
-            end_date: end,
-          });
-          if (!parsed.success) {
-            setError(parsed.error.issues[0].message);
-            setPeriod(null);
-          } else {
-            setError(null);
-            setPeriod(parsed.data);
-          }
-        }}
-      >
-        <div className="table-toolbar filter-controls">
-          <label>
-            Start date
-            <input
-              aria-label="Waste start date"
-              type="date"
-              required
-              value={start}
-              onChange={(event) => {
-                setStart(event.target.value);
-                setPeriod(null);
-                setError(null);
-              }}
-            />
-          </label>
-          <label>
-            End date
-            <input
-              aria-label="Waste end date"
-              type="date"
-              required
-              value={end}
-              onChange={(event) => {
-                setEnd(event.target.value);
-                setPeriod(null);
-                setError(null);
-              }}
-            />
-          </label>
-          <button className="button primary" type="submit">
-            Load waste report
-          </button>
-        </div>
-      </form>
-      {error && <p role="alert">{error}</p>}
-      {period && (
-        <WasteResult
-          restaurant={restaurant}
-          ingredientId={ingredientId}
-          period={period}
-        />
-      )}
-      <p className="connection-note">
-        Choose inclusive restaurant-local dates, up to 366 days. This report
-        counts recorded waste before corrections, not physical loss or net stock
-        deduction. Reversal counts describe the current snapshot. Missing ledger
-        coverage is not zero waste.
-      </p>
-    </Panel>
-  );
-}
-type HistoryLoader = (
-  ingredientId: number,
-  before: number | null,
-  signal: AbortSignal,
-) => ReturnType<typeof getHistory>;
+const READ_ONLY: ReportChip = { tone: 'muted', label: 'Read-only' };
+const roleName = (role: string) => role.charAt(0).toUpperCase() + role.slice(1);
+const accountChips = (account: CurrentUser): ReportChip[] => [
+  { tone: 'good', label: `Verified account · ${roleName(account.user.role)}` },
+  {
+    tone: 'ink',
+    label: `${account.restaurant.name} · ${account.restaurant.timezone}`,
+  },
+  READ_ONLY,
+];
 
-function History({
+function LegacyAssessment({
   restaurant,
-  ingredientId,
-  loadPage,
+  setExporter,
+  footer,
 }: {
   restaurant: ReportRestaurant;
-  ingredientId: number;
-  loadPage: HistoryLoader;
+  setExporter: SetExporter;
+  footer: ReactNode;
 }) {
-  const [cursors, setCursors] = useState<(number | null)[]>([null]);
-  const before = cursors.at(-1) ?? null;
-  const loader = useCallback(
-    (signal: AbortSignal) => loadPage(ingredientId, before, signal),
-    [loadPage, ingredientId, before],
-  );
-  const { data, loading, error, retry } = useResource(loader);
-  return (
-    <>
-      <Panel
-        title={`Ingredient #${ingredientId} movement history`}
-        subtitle={`Recorded timestamps · ${restaurant.timezone}`}
-        action={
-          <button
-            className="button small"
-            disabled={loading}
-            onClick={() => {
-              setCursors([null]);
-              retry();
-            }}
-          >
-            Refresh history
-          </button>
-        }
-      >
-        <ResourceState {...{ loading, error, retry }} />
-        {data && (
-          <>
-            <p>
-              <strong>{data.name.trim() || 'Name not recorded'}</strong> ·{' '}
-              {data.is_active ? 'Active' : 'Inactive'}
-            </p>
-            <p>
-              Reconciliation:{' '}
-              <strong>{data.reconciliation.status.replaceAll('_', ' ')}</strong>
-            </p>
-            <p>
-              Saved balance:{' '}
-              {savedQuantity(data.reconciliation.quantity_on_hand, data.unit)} ·
-              Ledger balance:{' '}
-              {savedQuantity(data.reconciliation.ledger_quantity, data.unit)} ·
-              Difference:{' '}
-              {savedQuantity(data.reconciliation.difference, data.unit)}
-            </p>
-            <p>
-              Stock updated:{' '}
-              {localTime(data.reconciliation.stock_updated_at, restaurant)} ·
-              Total movements: {data.reconciliation.movement_count}
-            </p>
-            {data.movements.length === 0 ? (
-              <p>No movement entries on this page.</p>
-            ) : (
-              <div
-                className="table-scroll"
-                tabIndex={0}
-                role="region"
-                aria-label="Inventory movements"
-              >
-                <table>
-                  <thead>
-                    <tr>
-                      <th scope="col">Movement</th>
-                      <th scope="col">Kind</th>
-                      <th scope="col">Quantity change</th>
-                      <th scope="col">Recorded</th>
-                      <th scope="col">Reason</th>
-                      <th scope="col">References</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.movements.map((row) => (
-                      <tr key={row.movement_id}>
-                        <th scope="row">#{row.movement_id}</th>
-                        <td>{row.kind.replaceAll('_', ' ')}</td>
-                        <td>{savedQuantity(row.quantity_delta, row.unit)}</td>
-                        <td>
-                          {localTime(row.operation_recorded_at, restaurant)}
-                        </td>
-                        <td>{row.reason}</td>
-                        <td>
-                          Operation #{row.operation_id}
-                          {row.order_id !== null && ` · Order #${row.order_id}`}
-                          {row.reverses_operation_id !== null &&
-                            ` · Reverses #${row.reverses_operation_id}`}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </>
-        )}
-        <div className="table-toolbar">
-          <button
-            className="button small"
-            disabled={loading || cursors.length === 1}
-            onClick={() => setCursors((current) => current.slice(0, -1))}
-          >
-            Newer movements
-          </button>
-          <span>Page {cursors.length}</span>
-          <button
-            className="button small"
-            disabled={loading || !data?.next_before_movement_id}
-            onClick={() => {
-              if (data?.next_before_movement_id)
-                setCursors((current) => [
-                  ...current,
-                  data.next_before_movement_id,
-                ]);
-            }}
-          >
-            Older movements
-          </button>
-        </div>
-        <p className="connection-note">
-          Each page is a fresh snapshot, not a frozen export. Recorded
-          timestamps do not establish when physical stock changed. This view
-          does not repair discrepancies.
-        </p>
-      </Panel>
-    </>
-  );
-}
-function Assessment({
-  loadHistory,
-  restaurant,
-  loader,
-}: {
-  restaurant: ReportRestaurant;
-  loadHistory?: HistoryLoader;
-  loader: (signal: AbortSignal) => ReturnType<typeof getLowStock>;
-}) {
-  const { data, loading, error, retry } = useResource(loader);
-  const [ingredientId, setIngredientId] = useState<number | null>(null);
-  const selected = data?.ingredients.find(
-    (row) => row.ingredient_id === ingredientId,
-  );
-  return (
-    <>
-      <Panel
-        title="Saved stock assessment"
-        subtitle={`${restaurant.name} · ${restaurant.timezone}`}
-        action={
-          <button
-            className="button small"
-            disabled={loading}
-            onClick={() => {
-              setIngredientId(null);
-              retry();
-            }}
-          >
-            Refresh assessment
-          </button>
-        }
-      >
-        <ResourceState
-          {...{ loading, error, retry }}
-          empty={data?.ingredients.length === 0}
-          emptyTitle="No ingredients recorded"
-          emptyDescription="This restaurant has no ingredients to assess."
-        />
-        {data && data.ingredients.length > 0 && (
-          <div
-            className="table-scroll"
-            tabIndex={0}
-            role="region"
-            aria-label="Stock assessment"
-          >
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Ingredient</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Saved stock</th>
-                  <th scope="col">Threshold</th>
-                  <th scope="col">Stock updated</th>
-                  <th scope="col">Details</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.ingredients.map((row) => (
-                  <tr key={row.ingredient_id}>
-                    <th scope="row">
-                      {row.name.trim() || 'Name not recorded'}{' '}
-                      <small>#{row.ingredient_id}</small>
-                    </th>
-                    <td>
-                      <Badge
-                        tone={
-                          row.status === 'low_stock' ? 'warning' : 'neutral'
-                        }
-                      >
-                        {labels[row.status]}
-                      </Badge>
-                    </td>
-                    <td>{savedQuantity(row.quantity_on_hand, row.unit)}</td>
-                    <td>
-                      {row.threshold_quantity === null
-                        ? 'Not configured'
-                        : savedQuantity(
-                            row.threshold_quantity,
-                            row.threshold_unit!,
-                          )}
-                    </td>
-                    <td>{localTime(row.stock_updated_at, restaurant)}</td>
-                    <td>
-                      <button
-                        className="button small"
-                        aria-pressed={
-                          selected?.ingredient_id === row.ingredient_id
-                        }
-                        onClick={() => setIngredientId(row.ingredient_id)}
-                      >
-                        Inspect ingredient #{row.ingredient_id}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        <p className="connection-note">
-          Statuses compare saved stock with configured thresholds. They do not
-          certify freshness, ledger reconciliation, or coverage of future
-          demand. A missing balance or threshold is never treated as zero.
-        </p>
-      </Panel>
-      {selected && (
-        <div key={selected.ingredient_id}>
-          {loadHistory ? (
-            <History
-              restaurant={restaurant}
-              ingredientId={selected.ingredient_id}
-              loadPage={loadHistory}
-            />
-          ) : (
-            <p role="status">
-              Movement history requires a signed-in owner or manager of this
-              restaurant. <Link to="/login">Sign in</Link>
-            </p>
-          )}
-          <WasteReport
-            restaurant={restaurant}
-            ingredientId={selected.ingredient_id}
-          />
-        </div>
-      )}
-    </>
-  );
-}
-function LegacyAssessment({ restaurant }: { restaurant: ReportRestaurant }) {
   const loader = useCallback(
     (signal: AbortSignal) => getLowStock(restaurant.id, signal),
     [restaurant.id],
@@ -489,7 +84,7 @@ function LegacyAssessment({ restaurant }: { restaurant: ReportRestaurant }) {
     [account, restaurant.id],
   );
   return (
-    <Assessment
+    <ReportAssessment
       restaurant={restaurant}
       loader={loader}
       loadHistory={
@@ -499,16 +94,99 @@ function LegacyAssessment({ restaurant }: { restaurant: ReportRestaurant }) {
           ? loadHistory
           : undefined
       }
+      footer={footer}
+      onExportChange={setExporter}
     />
+  );
+}
+
+/** Checkpoint mode: the restaurant comes from the shared picker (old RestaurantScope). */
+function CheckpointReports({
+  exporter,
+  setExporter,
+}: {
+  exporter: Exporter;
+  setExporter: SetExporter;
+}) {
+  const { restaurant, selectRestaurant } = useRestaurant();
+  const { data, loading, error, retry } = useResource(getRestaurants);
+  const selected = data?.find((item) => item.id === restaurant?.id);
+  const picker = {
+    options: (data ?? []).map((r) => ({ id: r.id, label: r.name })),
+    value: selected?.id ?? null,
+    onPick: (id: number) =>
+      selectRestaurant(data?.find((r) => r.id === id) ?? null),
+    onRefresh: retry,
+    refreshing: loading,
+  };
+  const chips: ReportChip[] = [
+    { tone: 'warn', label: 'Checkpoint mode · not signed in' },
+    READ_ONLY,
+  ];
+  const footer = <ReportFooter account={false} />;
+  const missing = !!data && data.length > 0 && !!restaurant && !selected;
+  return (
+    <ReportFrame
+      chips={chips}
+      picker={picker}
+      onExport={selected ? exporter : null}
+    >
+      {missing ? (
+        <div role="status" className="jt-rp-banner">
+          <ToneChip tone="warn">Restaurant removed</ToneChip>
+          <span>
+            The previous restaurant is no longer available. Choose another
+            restaurant above.
+          </span>
+        </div>
+      ) : null}
+      {selected ? (
+        <LegacyAssessment
+          key={selected.id}
+          restaurant={selected}
+          setExporter={setExporter}
+          footer={footer}
+        />
+      ) : (
+        <div className="jt-rp-main">
+          <ReportIntro restaurantName={null} />
+          {loading ? <LoadingCard label="Reading your restaurants…" /> : null}
+          {error ? (
+            <MessageCard
+              kind="error"
+              title="Couldn’t load restaurants"
+              actions={<Button onClick={retry}>Try again</Button>}
+            >
+              <p>{error}</p>
+            </MessageCard>
+          ) : null}
+          {data && data.length === 0 ? (
+            <MessageCard kind="empty" title="No restaurants yet">
+              <p>No restaurants were returned by the backend.</p>
+            </MessageCard>
+          ) : null}
+          {data && data.length > 0 ? (
+            <MessageCard kind="empty" title="Choose a restaurant">
+              <p>Pick a restaurant above to see its saved stock assessment.</p>
+            </MessageCard>
+          ) : null}
+          {footer}
+        </div>
+      )}
+    </ReportFrame>
   );
 }
 
 function ScopedAssessment({
   account,
   session,
+  onRefreshAccount,
+  setExporter,
 }: {
   account: CurrentUser;
   session: AccountSession;
+  onRefreshAccount: () => void;
+  setExporter: SetExporter;
 }) {
   const { accessToken, expiresAt } = session;
   const loader = useCallback(
@@ -534,15 +212,30 @@ function ScopedAssessment({
     [account, accessToken, expiresAt],
   );
   return (
-    <Assessment
+    <ReportAssessment
       restaurant={account.restaurant}
       loader={loader}
       loadHistory={loadHistory}
+      introActions={
+        <Button variant="glass" onClick={onRefreshAccount}>
+          Refresh account
+        </Button>
+      }
+      footer={<ReportFooter account />}
+      onExportChange={setExporter}
     />
   );
 }
 
-function AccountAssessment({ session }: { session: AccountSession }) {
+function AccountAssessment({
+  session,
+  exporter,
+  setExporter,
+}: {
+  session: AccountSession;
+  exporter: Exporter;
+  setExporter: SetExporter;
+}) {
   const { accessToken, expiresAt } = session;
   const loadAccount = useCallback(
     async (signal: AbortSignal) => {
@@ -556,22 +249,59 @@ function AccountAssessment({ session }: { session: AccountSession }) {
     [accessToken, expiresAt],
   );
   const { data, loading, error, retry } = useResource(loadAccount);
-  if (!data) return <ResourceState {...{ loading, error, retry }} />;
+  if (!data)
+    return (
+      <ReportFrame chips={[READ_ONLY]} onExport={null}>
+        <div className="jt-rp-main">
+          <ReportIntro restaurantName={null} />
+          {loading ? <LoadingCard label="Checking your account…" /> : null}
+          {error ? (
+            <MessageCard
+              kind="error"
+              title="Couldn’t verify your account"
+              actions={<Button onClick={retry}>Try again</Button>}
+            >
+              <p>{error}</p>
+            </MessageCard>
+          ) : null}
+          <ReportFooter account />
+        </div>
+      </ReportFrame>
+    );
   if (data.user.role === 'staff')
     return (
-      <p role="alert">Stock assessment requires owner or manager access.</p>
+      <ReportFrame
+        chips={[{ tone: 'muted', label: 'Signed in · Staff' }]}
+        onExport={null}
+      >
+        <ReportGate
+          alert
+          title="Owner or manager access needed"
+          body="Stock assessment requires owner or manager access. Stock reports show costs and ledger corrections, so they’re limited to owners and managers. Ask your owner for access."
+        />
+      </ReportFrame>
     );
   return (
-    <>
-      <button className="button small" onClick={retry}>
-        Refresh account
-      </button>
-      <ScopedAssessment account={data} session={session} />
-    </>
+    <ReportFrame chips={accountChips(data)} onExport={exporter}>
+      <ScopedAssessment
+        account={data}
+        session={session}
+        onRefreshAccount={retry}
+        setExporter={setExporter}
+      />
+    </ReportFrame>
   );
 }
 
-function AccountReports({ session }: { session: AccountSession | null }) {
+function AccountReports({
+  session,
+  exporter,
+  setExporter,
+}: {
+  session: AccountSession | null;
+  exporter: Exporter;
+  setExporter: SetExporter;
+}) {
   const expiresAt = session?.expiresAt;
   const [expiredAt, setExpiredAt] = useState<number | undefined>();
   useEffect(() => {
@@ -592,73 +322,109 @@ function AccountReports({ session }: { session: AccountSession | null }) {
     );
     return () => window.clearTimeout(timer);
   }, [expiresAt]);
-  if (!session || expiredAt === expiresAt)
+  if (!session || expiredAt === expiresAt) {
+    const expired = !!session;
     return (
-      <p role="status">
-        Sign in to view your restaurant’s stock assessment.{' '}
-        <Link to="/login">Go to sign in</Link>
-      </p>
+      <ReportFrame
+        chips={[{ tone: 'warn', label: 'Not signed in' }]}
+        onExport={null}
+      >
+        <ReportGate
+          title={
+            expired
+              ? 'Your sign-in has expired'
+              : 'Sign in to see stock reports'
+          }
+          body={
+            expired
+              ? 'For safety, reports close when a session ends. Sign in again to pick up where you left off.'
+              : 'Sign in to view your restaurant’s stock assessment. Movement history and waste reports are only shown to a signed-in owner or manager.'
+          }
+          cta="Go to sign in"
+        />
+      </ReportFrame>
     );
-  return <AccountAssessment session={session} />;
+  }
+  return (
+    <AccountAssessment
+      session={session}
+      exporter={exporter}
+      setExporter={setExporter}
+    />
+  );
 }
 
+/** Legacy session mode (VITE_AUTHENTICATED_LOW_STOCK): the signed-in account's restaurant. */
+function SessionReports({
+  exporter,
+  setExporter,
+}: {
+  exporter: Exporter;
+  setExporter: SetExporter;
+}) {
+  const { account } = useSyncExternalStore(subscribeSession, getSession);
+  if (!account)
+    return (
+      <ReportFrame
+        chips={[{ tone: 'warn', label: 'Not signed in' }]}
+        onExport={null}
+      >
+        <ReportGate
+          title="Sign in to see stock reports"
+          body="Please sign in to view your restaurant report."
+          cta="Go to sign in"
+        />
+      </ReportFrame>
+    );
+  if (account.user.role === 'staff')
+    return (
+      <ReportFrame
+        chips={[{ tone: 'muted', label: 'Signed in · Staff' }]}
+        onExport={null}
+      >
+        <ReportGate
+          alert
+          title="Owner or manager access needed"
+          body="This report requires owner or manager access."
+        />
+      </ReportFrame>
+    );
+  return (
+    <ReportFrame chips={accountChips(account)} onExport={exporter}>
+      <LegacyAssessment
+        key={account.restaurant.id}
+        restaurant={account.restaurant}
+        setExporter={setExporter}
+        footer={<ReportFooter account />}
+      />
+    </ReportFrame>
+  );
+}
+
+/** /inventory/reports: stock assessment → movement history → recorded waste (read-only). */
 export default function LiveReportsPage({
   access,
 }: {
   access?: ReportsAccess;
 }) {
-  const { account } = useSyncExternalStore(subscribeSession, getSession);
+  const [exporter, setExporterState] = useState<Exporter>(null);
+  const setExporter = useCallback<SetExporter>(
+    (fn) => setExporterState(() => fn),
+    [],
+  );
   const sessionMode =
     access === undefined &&
     import.meta.env.VITE_AUTHENTICATED_LOW_STOCK === 'true';
   const resolvedAccess = access ?? { mode: 'account', session: null };
+  if (sessionMode)
+    return <SessionReports exporter={exporter} setExporter={setExporter} />;
+  if (resolvedAccess.mode === 'checkpoint')
+    return <CheckpointReports exporter={exporter} setExporter={setExporter} />;
   return (
-    <div className="inventory-reports">
-      <PageHeading
-        eyebrow="INVENTORY RECORDS"
-        title="Stock, movements & waste."
-        description="Review saved stock thresholds and inspect ingredient records."
-        action={<Badge tone="neutral">Read-only</Badge>}
-      />
-      {sessionMode ? (
-        account ? (
-          account.user.role === 'staff' ? (
-            <p role="alert">This report requires owner or manager access.</p>
-          ) : (
-            <>
-              <p>{account.restaurant.name} · Verified account membership</p>
-              <LegacyAssessment
-                key={account.restaurant.id}
-                restaurant={account.restaurant}
-              />
-            </>
-          )
-        ) : (
-          <p>
-            Please <Link to="/login">sign in</Link> to view your restaurant
-            report.
-          </p>
-        )
-      ) : resolvedAccess.mode === 'checkpoint' ? (
-        <RestaurantScope>
-          {(restaurant) => (
-            <LegacyAssessment key={restaurant.id} restaurant={restaurant} />
-          )}
-        </RestaurantScope>
-      ) : (
-        <AccountReports session={resolvedAccess.session} />
-      )}
-      <p className="connection-note">
-        {sessionMode || resolvedAccess.mode === 'account' ? (
-          <Link className="text-link" to="/account">
-            Back to restaurant dashboard
-          </Link>
-        ) : (
-          <Link className="text-link" to="/inventory/live">
-            View saved inventory
-          </Link>
-        )}
-      </p>
-    </div>
+    <AccountReports
+      session={resolvedAccess.session}
+      exporter={exporter}
+      setExporter={setExporter}
+    />
   );
 }
