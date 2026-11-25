@@ -89,8 +89,6 @@ export default function App({
               <Route path="login" element={<Login />} />
               <Route path="register" element={<CreateAccount />} />
               <Route path="auth/callback" element={<AuthCallback />} />
-              <Route path="account" element={<Account />} />
-              <Route path="dashboard" element={<Account />} />
               <Route path="account-demo" element={<AccountDemo />} />
               {UiKit && <Route path="ui-kit" element={<UiKit />} />}
               <Route path="assistant" element={<Assistant />} />
@@ -105,6 +103,8 @@ export default function App({
                   />
                 }
               >
+                <Route path="account" element={<Account />} />
+                <Route path="dashboard" element={<Account />} />
                 <Route path="dashboard/demo" element={<Dashboard />} />
                 <Route path="dashboard/live" element={<LiveDashboard />} />
                 <Route path="inventory" element={<Inventory />} />

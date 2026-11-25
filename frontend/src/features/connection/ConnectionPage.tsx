@@ -1,189 +1,159 @@
-import { useCallback, useState } from 'react';
-import { Database, Plug, RefreshCw } from 'lucide-react';
-import { getRestaurants, getBalances } from './api';
-import { useResource } from '../../hooks/useResource';
-import { Badge, PageHeading, Panel, ResourceState } from '../../components/UI';
-import { inventoryQuantity, shortDate } from '../../utils/format';
-import { Link } from 'react-router-dom';
-import { useRestaurant } from '../../app/restaurantContext';
-function Balances({ id }: { id: number }) {
-  const loader = useCallback(
-    (signal: AbortSignal) => getBalances(id, signal),
-    [id],
-  );
-  const { data, loading, error, retry } = useResource(loader);
+import { SyncChip } from '../../jutti';
+import {
+  BriefingSlab,
+  Icon,
+  NotificationBell,
+  PageHeader,
+  PhoneHeader,
+  PhoneHeaderButton,
+  SlabHighlight,
+} from '../../jutti/app';
+import { BackendCheck } from './BackendCheck';
+import '../finance/page-kit.css';
+import './connection.css';
+
+const REFRESH = 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7';
+const ARROW = 'M7 17L17 7M9 7h8v8';
+
+/**
+ * Data sources from the design. The current backend has no OAuth (Square, QuickBooks)
+ * or credential (Toast) endpoints, so every source stays visibly "Not connected" and its
+ * connect action is disabled with the reason. Nothing here pretends to sync.
+ */
+const SOURCES = [
+  {
+    num: '01',
+    mono: 'Sq',
+    name: 'Square',
+    role: 'POS · sales, menu items and hourly sales',
+    how: 'You’ll sign in on Square and approve read-only access',
+  },
+  {
+    num: '02',
+    mono: 'QB',
+    name: 'QuickBooks',
+    role: 'Accounting · invoices, payroll, food and operating costs',
+    how: 'You’ll sign in on QuickBooks and approve read-only access',
+  },
+  {
+    num: '03',
+    mono: 'T',
+    name: 'Toast',
+    role: 'POS · sales and menu items',
+    how: 'You’ll add the client ID and secret from Toast Web › Integrations › API access',
+  },
+] as const;
+const CONNECTED = 0;
+
+function DataSources() {
   return (
-    <Panel
-      title="Saved inventory balances"
-      subtitle={`Restaurant #${id} · exact quantities returned by the current API`}
-      action={
-        <button className="button small" onClick={retry}>
-          <RefreshCw size={14} />
-          Refresh
-        </button>
-      }
+    <section
+      className="jt-panel mg jt-pk-dense jt-cn-sources"
+      aria-label="Data sources"
     >
-      <ResourceState
-        {...{ loading, error, retry }}
-        empty={data?.length === 0}
-        emptyTitle="No saved inventory balances"
-        emptyDescription="This restaurant exists but has no inventory records."
-      />
-      {data && data.length > 0 && (
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Inventory ID</th>
-                <th>Ingredient ID</th>
-                <th>Quantity on hand</th>
-                <th>Updated</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.map((b) => (
-                <tr key={b.id}>
-                  <td>#{b.id}</td>
-                  <td>#{b.ingredient_id}</td>
-                  <td className="text-strong">
-                    {inventoryQuantity(b.quantity_on_hand)}
-                  </td>
-                  <td>{shortDate(b.updated_at)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      <p className="connection-note">
-        This connection check shows exact balances by ingredient ID.{' '}
-        <Link className="text-link" to="/inventory/live">
-          Open live inventory
-        </Link>{' '}
-        for names, units and active status. Stock risk and value are not
-        available here.
-      </p>
-    </Panel>
-  );
-}
-function ConnectedRestaurants() {
-  const { data, loading, error, retry } = useResource(getRestaurants);
-  const { restaurant, selectRestaurant } = useRestaurant();
-  const selected = data?.find((r) => r.id === restaurant?.id) ?? null;
-  return (
-    <>
-      <Panel
-        title="Restaurants from your backend"
-        subtitle="Read-only integration with the existing FastAPI contract"
-        action={
-          <button
-            className="button small"
-            onClick={() => {
-              selectRestaurant(null);
-              retry();
-            }}
-          >
-            <RefreshCw size={14} />
-            Refresh
-          </button>
-        }
-      >
-        <ResourceState
-          {...{ loading, error, retry }}
-          empty={data?.length === 0}
-          emptyTitle="No restaurants yet"
-          emptyDescription="The API is connected. Ask your backend teammate to seed the intended local database."
-        />
-        {data && data.length > 0 && (
-          <div className="restaurant-list">
-            {data.map((r) => (
-              <button
-                key={r.id}
-                className={selected?.id === r.id ? 'selected' : ''}
-                onClick={() => selectRestaurant(r)}
-              >
-                <span className="restaurant-icon">
-                  <Database size={20} />
-                </span>
-                <div>
-                  <strong>{r.name}</strong>
-                  <small>
-                    #{r.id} · {r.currency} · {r.timezone}
-                  </small>
-                </div>
-                <span>View balances →</span>
-              </button>
-            ))}
-          </div>
-        )}
-      </Panel>
-      {selected && <Balances key={selected.id} id={selected.id} />}
-    </>
-  );
-}
-export default function ConnectionPage() {
-  const [connect, setConnect] = useState(false);
-  return (
-    <>
-      <PageHeading
-        eyebrow="BUILT TO WORK TOGETHER"
-        title="Connect the work behind the scenes."
-        description="Verify your team’s existing restaurant and inventory APIs, without changing data."
-        action={<Badge tone="neutral">Read-only connection</Badge>}
-      />
-      <div className="connection-intro">
-        <span className="connection-symbol">
-          <Plug size={30} />
+      <div className="jt-cn-head">
+        <h2 className="jt-cn-h2">Data sources</h2>
+        <span className="jt-cn-sub">
+          Read-only access · disconnect any time
         </span>
-        <div>
-          <h2>Your frontend, meet your backend.</h2>
-          <p>
-            This screen always uses the actual API, even when the rest of the
-            workspace is in demo mode.
-          </p>
-          <code>
-            {import.meta.env.VITE_API_BASE_URL ||
-              'http://localhost:8000/api/v1'}
-          </code>
-        </div>
-        {!connect && (
-          <button className="button primary" onClick={() => setConnect(true)}>
-            Test connection
-          </button>
-        )}
       </div>
-      {connect ? (
-        <ConnectedRestaurants />
-      ) : (
-        <div className="info-box">
-          Start FastAPI and PostgreSQL using your team’s setup instructions,
-          allow this frontend’s origin in CORS, then select Test connection.
-        </div>
-      )}
-      <Panel
-        title="Integration readiness"
-        subtitle="Based on the repository you shared"
-      >
-        <div className="integration-grid">
-          <div>
-            <Badge tone="success">Implemented in backend</Badge>
-            <h3>Restaurant & inventory reads</h3>
-            <p>
-              Restaurant list and per-restaurant inventory balances use the
-              exact existing response contracts.
-            </p>
+      {SOURCES.map((p, k) => (
+        <div
+          key={p.name}
+          className="jt-cn-source"
+          style={{ animationDelay: `${0.5 + k * 0.08}s` }}
+        >
+          <div className="jt-cn-source__row">
+            <span className="jt-only-desk jt-cn-source__num">{p.num}</span>
+            <span className="jt-cn-source__mono" aria-hidden="true">
+              {p.mono}
+            </span>
+            <div className="jt-cn-source__text">
+              <span className="jt-cn-source__title">
+                <span className="jt-cn-source__name">{p.name}</span>
+                <span className="jt-pk-pill jt-pk-pill--warn">
+                  Not connected
+                </span>
+              </span>
+              <span className="jt-cn-source__role">{p.role}</span>
+            </div>
+            <div className="jt-cn-source__acts">
+              <button
+                type="button"
+                className="jt-pk-btn jt-pk-btn--small-black"
+                disabled
+                aria-describedby={`cn-why-${k}`}
+              >
+                Connect {p.name}
+                <Icon d={ARROW} size={14} strokeWidth={2} />
+              </button>
+            </div>
           </div>
-          <div>
-            <Badge tone="warning">Backend handoff needed</Badge>
-            <h3>Analytics, forecasting & agents</h3>
-            <p>
-              The dashboard, order list, menu analytics, forecast, and assistant
-              use typed demo fixtures. Proposed contracts are documented for
-              your teammates.
-            </p>
-          </div>
+          <span id={`cn-why-${k}`} className="jt-cn-source__note">
+            {p.how}. Not available yet: this backend has no connection endpoint
+            for {p.name}.
+          </span>
         </div>
-      </Panel>
+      ))}
+    </section>
+  );
+}
+
+export default function ConnectionPage() {
+  return (
+    <>
+      <PageHeader
+        left={<SyncChip className="jt-cn-sync">No sources connected</SyncChip>}
+        right={<NotificationBell />}
+      />
+      <PhoneHeader
+        title="Connections"
+        actions={
+          <>
+            <PhoneHeaderButton
+              label="Sync all sources now"
+              aria-disabled="true"
+              className="jt-cn-dim"
+            >
+              <Icon d={REFRESH} size={18} strokeWidth={1.9} />
+            </PhoneHeaderButton>
+            <NotificationBell variant="phone" />
+          </>
+        }
+      />
+      <span className="jt-only-phone jt-cn-phone-sync">
+        <span className="jt-cn-phone-sync__dot" aria-hidden="true" />
+        No sources connected
+      </span>
+      <BriefingSlab
+        ariaLabel="Connection status"
+        className="jt-cn-slab"
+        eyebrow="Connections"
+        title={
+          <>
+            Nothing is connected yet.{' '}
+            <SlabHighlight>Start with your POS.</SlabHighlight>
+          </>
+        }
+        body="JUTTI.AI reads sales from your POS and costs from QuickBooks. It never writes back to them."
+        actions={
+          <>
+            <button
+              type="button"
+              className="jt-pk-btn jt-pk-btn--white jt-cn-syncall"
+              disabled
+            >
+              Sync all now
+            </button>
+            <span className="jt-cn-count">
+              {CONNECTED} of 3 sources connected
+            </span>
+          </>
+        }
+      />
+      <DataSources />
+      <h2 className="jt-cn-dev">Developer</h2>
+      <BackendCheck />
     </>
   );
 }

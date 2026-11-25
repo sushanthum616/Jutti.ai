@@ -1,0 +1,467 @@
+/*
+ * Shared W4 page pieces (PageKit.tsx). Values copied from the shell helpers in
+ * Menu/Finance/Connections/Account.dc.html: seg(), tab(), CARD, DENSE, smallGlass,
+ * smallBlack, glassBtn, chip, darkChip, ccShell, and the loading / error / empty cards.
+ */
+
+/* ---- Glass recipes ---- */
+.jt-pk-card {
+    background: var(--jt-tile-bg);
+    -webkit-backdrop-filter: var(--jt-tile-blur);
+    backdrop-filter: var(--jt-tile-blur);
+    border: var(--jt-tile-border);
+    box-shadow: var(--jt-tile-shadow);
+    color: var(--jt-ink);
+}
+/* DENSE: the denser white glass for table panels. */
+.jt-root .jt-pk-dense {
+    background: rgba(255, 255, 255, 0.82);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    backdrop-filter: blur(40px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 0 0 0.5px rgba(17, 17, 20, 0.08),
+        0 18px 40px -24px rgba(20, 20, 30, 0.35);
+}
+
+/* ---- seg() / tab() button groups ---- */
+.jt-pk-seg {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 3px;
+    border-radius: 22px;
+    gap: 2px;
+}
+.jt-pk-seg--round {
+    flex-wrap: nowrap;
+    border-radius: 999px;
+}
+.jt-pk-seg--soft {
+    background: rgba(17, 17, 20, 0.06);
+}
+.jt-pk-seg--mid {
+    background: rgba(17, 17, 20, 0.07);
+}
+.jt-pk-seg__btn {
+    min-height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 13px;
+    white-space: nowrap;
+    cursor: pointer;
+    background: transparent;
+    color: var(--jt-ink-2);
+}
+.jt-pk-seg--tab .jt-pk-seg__btn {
+    padding: 0 14px;
+    font-weight: 600;
+}
+.jt-pk-seg--seg
+    .jt-pk-seg__btn:is([aria-pressed='true'], [aria-selected='true']) {
+    background: var(--jt-gloss-bg);
+    box-shadow: var(--jt-gloss-shadow);
+    color: #ffffff;
+    font-weight: 600;
+}
+.jt-pk-seg--tab
+    .jt-pk-seg__btn:is([aria-pressed='true'], [aria-selected='true']) {
+    background: #ffffff;
+    color: var(--jt-ink);
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+/* ---- Buttons ---- */
+.jt-pk-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.jt-pk-btn:disabled,
+.jt-pk-btn[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: default;
+}
+.jt-root a.jt-pk-btn:hover {
+    color: inherit;
+}
+/* gloss: primary black */
+.jt-pk-btn--gloss,
+.jt-root a.jt-pk-btn--gloss:hover {
+    background: var(--jt-gloss-bg);
+    box-shadow: var(--jt-gloss-shadow);
+    color: #ffffff;
+}
+/* glassBtn */
+.jt-pk-btn--glass {
+    min-height: 46px;
+    background: var(--jt-control-bg);
+    -webkit-backdrop-filter: var(--jt-control-blur);
+    backdrop-filter: var(--jt-control-blur);
+    color: var(--jt-ink);
+    border: 1px solid #ffffff;
+    font-weight: 700;
+    box-shadow:
+        0 6px 16px -6px rgba(17, 17, 20, 0.22),
+        inset 0 -1px 0 rgba(17, 17, 20, 0.05);
+}
+/* smallGlass / smallBlack */
+.jt-pk-btn--sm {
+    min-height: 40px;
+    padding: 0 14px;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 600;
+}
+.jt-pk-btn--small-glass {
+    min-height: 40px;
+    padding: 0 14px;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--jt-control-bg);
+    -webkit-backdrop-filter: var(--jt-control-blur);
+    backdrop-filter: var(--jt-control-blur);
+    color: var(--jt-ink);
+    border: 1px solid #ffffff;
+    box-shadow: 0 4px 12px -4px rgba(17, 17, 20, 0.18);
+}
+.jt-pk-btn--small-black {
+    min-height: 40px;
+    padding: 0 16px;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--jt-gloss-bg);
+    box-shadow: var(--jt-gloss-shadow);
+    color: #ffffff;
+}
+/* header primary (`primaryClick`): 44px gloss pill, 13px */
+.jt-pk-btn--header {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 13px;
+}
+/* plain text button (Disconnect, Revoke) */
+.jt-pk-btn--text {
+    min-height: 40px;
+    padding: 0 12px;
+    background: transparent;
+    color: var(--jt-ink-2);
+    font-size: 13px;
+    font-weight: 600;
+}
+/* white on dark glass (Approve) */
+.jt-pk-btn--white {
+    background: #ffffff;
+    color: var(--jt-ink);
+    font-weight: 700;
+    box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.45);
+}
+.jt-root a.jt-pk-btn--white:hover {
+    color: var(--jt-ink);
+}
+
+/* ---- Tags ---- */
+/* chip: light evidence tag */
+.jt-pk-chip {
+    align-self: flex-start;
+    font-size: 11px;
+    color: var(--jt-ink-2);
+    font-family: var(--jt-font-mono);
+    background: #f3f3f5;
+    border: 1px solid #e2e2e6;
+    border-radius: 6px;
+    padding: 2px 7px;
+    overflow-wrap: anywhere;
+}
+/* darkChip: evidence tag on dark glass */
+.jt-pk-chip--dark {
+    color: var(--jt-cc-text);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+/* status pill (Star / Connected / Owner ...) */
+.jt-pk-pill {
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 2px 8px;
+    white-space: nowrap;
+}
+.jt-pk-pill--good {
+    color: var(--jt-good);
+    background: var(--jt-good-bg);
+}
+.jt-pk-pill--bad {
+    color: var(--jt-bad);
+    background: var(--jt-bad-bg);
+}
+.jt-pk-pill--warn {
+    color: var(--jt-warn);
+    background: var(--jt-warn-bg);
+}
+.jt-pk-pill--info {
+    color: var(--jt-info);
+    background: var(--jt-info-bg);
+}
+
+/* ---- Dark module inside a slab (recommendation box) ---- */
+.jt-pk-slab-module {
+    position: relative;
+    flex: 1 1 260px;
+    box-sizing: border-box;
+    padding: 14px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.jt-pk-slab-module__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+.jt-pk-slab-module__eyebrow {
+    font-size: 11px;
+    color: var(--jt-gold);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+}
+.jt-pk-slab-module__title {
+    font-family: var(--jt-font-display);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+.jt-pk-slab-module__body {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--jt-cc-text);
+}
+.jt-pk-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.jt-pk-row--8 {
+    gap: 8px;
+}
+
+/* ---- Page states ---- */
+.jt-pk-loading {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+.jt-pk-state {
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    border-radius: 34px;
+    padding: 24px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: mg-frost-card 0.8s var(--jt-ease-out) 0.2s both;
+}
+.jt-pk-state--row {
+    padding: 28px 26px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: flex-start;
+}
+.jt-pk-state__title {
+    margin: 0;
+    font-family: var(--jt-font-display);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+.jt-pk-state__body {
+    flex: 1 1 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.jt-pk-state__copy {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--jt-ink-2);
+    max-width: 560px;
+}
+.jt-pk-state__flag {
+    align-self: flex-start;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--jt-bad);
+    background: var(--jt-bad-bg);
+    border-radius: 999px;
+    padding: 2px 8px;
+}
+.jt-pk-state__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+}
+.jt-pk-state__badge-icon,
+.jt-pk-state__tile {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+}
+.jt-pk-state__badge-icon {
+    border-radius: 50%;
+    background: var(--jt-bad-bg);
+}
+.jt-pk-state__tile {
+    border-radius: 16px;
+    background: var(--jt-ink);
+    box-shadow: 0 8px 18px -8px rgba(17, 17, 20, 0.55);
+}
+.jt-pk-skel {
+    height: 12px;
+    border-radius: 6px;
+    background: rgba(17, 17, 20, 0.07);
+}
+.jt-pk-skel--big {
+    height: 26px;
+    width: 70%;
+    border-radius: 8px;
+    background: rgba(17, 17, 20, 0.09);
+}
+.jt-pk-skel--head {
+    height: 16px;
+    width: 30%;
+    background: rgba(17, 17, 20, 0.09);
+}
+.jt-pk-skel-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+}
+.jt-pk-skel-tile {
+    border-radius: 28px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    animation: mg-frost-card 0.8s var(--jt-ease-out) both;
+}
+.jt-pk-skel-rows {
+    border-radius: 34px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: mg-frost-card 0.8s var(--jt-ease-out) 0.45s both;
+}
+.jt-pk-skel-row {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 6px 0;
+    border-top: 1px solid rgba(17, 17, 20, 0.06);
+}
+.jt-pk-skel-row__dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(17, 17, 20, 0.07);
+}
+.jt-pk-skel-row__bar {
+    flex: 1;
+}
+.jt-pk-skel-row__end {
+    width: 70px;
+    margin-left: auto;
+}
+
+/* ---- Toast (ccShell) ---- */
+.jt-pk-toast {
+    position: fixed;
+    z-index: 60;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 32px);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    border-radius: 999px;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--jt-cc-bg);
+    -webkit-backdrop-filter: var(--jt-cc-blur);
+    backdrop-filter: var(--jt-cc-blur);
+    border: var(--jt-cc-border);
+    box-shadow: var(--jt-cc-shadow);
+    animation: mg-in 0.3s var(--jt-ease-out) both;
+}
+
+@media (max-width: 600px) {
+    .jt-pk-seg--scroll {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        max-width: 100%;
+        box-sizing: border-box;
+        scrollbar-width: none;
+    }
+    .jt-pk-seg--scroll::-webkit-scrollbar {
+        display: none;
+    }
+    .jt-pk-seg--scroll > * {
+        flex-shrink: 0;
+    }
+    .jt-pk-seg__btn,
+    .jt-pk-btn {
+        min-height: 44px;
+    }
+    .jt-pk-toast {
+        bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+}
+
+/* Slab eyebrow sits on the left when there are no slab controls (design). */
+.jt-mn-slab .jt-slab__top,
+.jt-fn-slab .jt-slab__top,
+.jt-cn-slab .jt-slab__top {
+    justify-content: flex-start;
+}
+.jt-mn-slab .jt-slab__top > span:empty,
+.jt-fn-slab .jt-slab__top > span:empty,
+.jt-cn-slab .jt-slab__top > span:empty {
+    display: none;
+}
+/* Inside the slab's column of actions the module sizes to its content. */
+.jt-slab__actions > .jt-pk-slab-module {
+    flex: none;
+}

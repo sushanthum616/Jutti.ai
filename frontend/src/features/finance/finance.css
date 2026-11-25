@@ -1,0 +1,463 @@
+/* Profit & loss (Finance.dc.html). */
+
+.jt-fn-slab .jt-slab__actions {
+    flex: 1 1 260px;
+}
+
+/* phone sync line inside the pill row */
+.jt-fn-phone-sync {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    box-sizing: border-box;
+    font-size: 12px;
+    color: var(--jt-ink-2);
+    padding: 0 12px;
+    scroll-snap-align: start;
+}
+.jt-fn-phone-sync__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--jt-good);
+}
+
+/* KPI: "vs prior 7 days" beside the delta */
+.jt-fn-vs {
+    font-size: 11px;
+    color: var(--jt-muted);
+    text-align: right;
+}
+.jt-kpi__delta {
+    white-space: nowrap;
+}
+
+/* ---- trend + statement row ---- */
+.jt-fn-pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: stretch;
+}
+.jt-root .jt-fn-trend {
+    flex: 2 1 420px;
+    min-width: 0;
+    padding: 20px 20px 16px;
+}
+.jt-fn-trend__controls,
+.jt-fn-trend__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+}
+.jt-fn-trend__head {
+    align-items: baseline;
+}
+.jt-fn-trend__title {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.jt-fn-trend__title h2 {
+    margin: 0;
+    font-family: var(--jt-font-display);
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}
+.jt-fn-trend__title span,
+.jt-fn-sub {
+    font-size: 12px;
+    color: var(--jt-ink-2);
+}
+.jt-fn-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--jt-ink-2);
+}
+.jt-fn-legend > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.jt-fn-legend__bar {
+    width: 12px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--jt-ink);
+}
+.jt-fn-legend__line {
+    width: 16px;
+    border-top: 2px dashed #76716a;
+}
+.jt-fn-chart {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+.jt-fn-bar {
+    animation: mg-grow 0.7s var(--jt-ease-out) both;
+}
+.jt-fn-prev {
+    animation: mg-fade 0.6s ease 1.4s both;
+}
+.jt-fn-trend-scroll {
+    overflow-x: auto;
+    max-height: 300px;
+    overflow-y: auto;
+}
+.jt-fn-trend-table {
+    min-width: 480px;
+    font-size: 13px;
+}
+.jt-fn-trend-grid {
+    display: grid;
+    grid-template-columns: 1.4fr repeat(4, 1fr);
+}
+.jt-fn-trend-grid > span {
+    padding: 8px 10px;
+}
+.jt-fn-trend-row {
+    border-top: 1px solid rgba(17, 17, 20, 0.08);
+}
+.jt-fn-trend-row > span {
+    padding: 9px 10px;
+}
+.jt-fn-thead {
+    color: var(--jt-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+}
+.jt-fn-r {
+    text-align: right;
+}
+.jt-fn-mono {
+    font-family: var(--jt-font-mono);
+}
+.jt-fn-strong {
+    font-weight: 600;
+}
+.jt-fn-semibold {
+    font-weight: 600;
+}
+.jt-fn-muted {
+    color: var(--jt-muted);
+}
+.jt-fn-ink2 {
+    color: var(--jt-ink-2);
+}
+.jt-fn-small {
+    font-size: 12px;
+    color: var(--jt-muted);
+}
+.jt-fn-list {
+    flex-direction: column;
+}
+.jt-fn-trend-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-height: 56px;
+    padding: 8px 2px;
+    box-sizing: border-box;
+}
+.jt-fn-trend-item + .jt-fn-trend-item,
+.jt-fn-exp-item + .jt-fn-exp-item {
+    border-top: 1px solid rgba(17, 17, 20, 0.08);
+}
+.jt-fn-trend-item__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+}
+.jt-fn-trend-item__date {
+    font-size: 14px;
+    font-weight: 700;
+}
+.jt-fn-trend-item__profit {
+    font-family: var(--jt-font-mono);
+    font-size: 14px;
+    font-weight: 600;
+}
+.jt-fn-trend-item__unit {
+    font-family: var(--jt-font-body);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--jt-muted);
+}
+.jt-fn-trend-item__line {
+    font-family: var(--jt-font-mono);
+    font-size: 12px;
+    color: var(--jt-ink-2);
+}
+
+/* ---- statement ---- */
+.jt-root .jt-fn-statement {
+    flex: 1 1 300px;
+    min-width: 0;
+    gap: 10px;
+    animation-delay: 0.65s;
+}
+.jt-fn-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.jt-fn-h2 {
+    margin: 0;
+    font-family: var(--jt-font-display);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+.jt-fn-lines {
+    display: flex;
+    flex-direction: column;
+}
+.jt-fn-line {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 11px 0;
+}
+.jt-fn-line + .jt-fn-line {
+    border-top: 1px solid rgba(17, 17, 20, 0.08);
+}
+.jt-fn-line + .jt-fn-line--total {
+    border-top: 1.5px solid var(--jt-ink);
+    margin-top: 4px;
+}
+.jt-fn-line__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+}
+.jt-fn-line__label {
+    font-size: 14px;
+    font-weight: 700;
+}
+.jt-fn-line__nums {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+.jt-fn-line__pct {
+    font-size: 11px;
+    color: var(--jt-muted);
+    font-family: var(--jt-font-mono);
+}
+.jt-fn-line__value {
+    font-family: var(--jt-font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.jt-fn-line--cost .jt-fn-line__label,
+.jt-fn-line--cost .jt-fn-line__value {
+    font-weight: 500;
+}
+.jt-fn-line--total .jt-fn-line__label {
+    font-size: 16px;
+}
+.jt-fn-line--total .jt-fn-line__value {
+    font-family: var(--jt-font-display);
+    font-size: 24px;
+}
+.jt-fn-line__track {
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(17, 17, 20, 0.06);
+    overflow: hidden;
+}
+.jt-fn-line__bar {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--jt-ink);
+    transform-origin: left;
+    animation: mg-bar 0.7s var(--jt-ease-out) both;
+}
+.jt-fn-line--cost .jt-fn-line__bar {
+    background: #8e8e96;
+}
+
+/* ---- expenses ---- */
+.jt-root .jt-fn-expenses {
+    gap: 14px;
+}
+.jt-fn-expenses .jt-panel__head {
+    align-items: baseline;
+}
+.jt-fn-mix {
+    display: flex;
+    height: 14px;
+    border-radius: 7px;
+    overflow: hidden;
+    gap: 2px;
+}
+.jt-fn-mix > span {
+    display: block;
+    height: 100%;
+    transform-origin: left;
+    animation: mg-bar 0.7s var(--jt-ease-out) both;
+}
+.jt-fn-scroll {
+    overflow-x: auto;
+}
+.jt-fn-exp-table {
+    min-width: 560px;
+    font-size: 14px;
+}
+.jt-fn-exp-grid {
+    display: grid;
+    grid-template-columns: minmax(220px, 2fr) 120px 120px minmax(160px, 1.4fr);
+}
+.jt-fn-exp-grid.jt-fn-thead > span {
+    padding: 8px 10px;
+}
+.jt-fn-exp-row {
+    align-items: center;
+    border-top: 1px solid rgba(17, 17, 20, 0.08);
+}
+.jt-fn-exp-row > span {
+    padding: 12px 10px;
+}
+.jt-fn-exp-cat {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.jt-fn-exp-cat__text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+.jt-fn-exp-cat .jt-fn-strong {
+    font-weight: 700;
+}
+.jt-fn-swatch {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+}
+.jt-fn-swatch--top {
+    margin-top: 4px;
+}
+.jt-fn-share {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.jt-fn-share__track {
+    flex: 1;
+    height: 8px;
+    border-radius: 4px;
+    background: rgba(17, 17, 20, 0.08);
+    overflow: hidden;
+}
+.jt-fn-share__track > span {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background: var(--jt-ink);
+}
+.jt-fn-share__text {
+    width: 40px;
+    text-align: right;
+    font-family: var(--jt-font-mono);
+    font-size: 13px;
+}
+.jt-fn-exp-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-height: 56px;
+    padding: 10px 2px;
+    box-sizing: border-box;
+}
+.jt-fn-exp-item__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.jt-fn-exp-item__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+.jt-fn-exp-item__cat {
+    font-size: 15px;
+    font-weight: 700;
+}
+.jt-fn-exp-item__share {
+    flex: none;
+    font-family: var(--jt-font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--jt-ink-2);
+    background: var(--jt-info-bg);
+    border-radius: 999px;
+    padding: 2px 8px;
+}
+.jt-fn-exp-item__amount {
+    font-family: var(--jt-font-mono);
+    font-size: 13px;
+    font-weight: 600;
+}
+.jt-fn-exp-item__amount > span {
+    font-weight: 400;
+    color: var(--jt-muted);
+}
+.jt-fn-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* ---- know your numbers ---- */
+.jt-fn-know {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    padding: 14px 18px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    animation: mg-frost-card 0.8s var(--jt-ease-out) 0.9s both;
+}
+.jt-fn-know svg {
+    flex: none;
+    margin-top: 2px;
+}
+.jt-fn-know p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--jt-ink-2);
+}
+.jt-fn-know strong {
+    color: var(--jt-ink);
+}
+
+@media (max-width: 600px) {
+    .jt-fn-foot .jt-pk-btn {
+        min-height: 44px;
+    }
+}

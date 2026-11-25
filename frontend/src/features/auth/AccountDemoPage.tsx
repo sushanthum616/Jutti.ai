@@ -1,8 +1,16 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, KeyRound, Mail, Store } from 'lucide-react';
+import { JuttiRoot } from '../../jutti';
+import { Icon } from '../../jutti/app';
 import PublicHeader from '../public/PublicHeader';
+import '../finance/page-kit.css';
 import './account-demo.css';
+
+const STORE = 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z';
+const MAIL = 'M4 6h16v12H4zM4 7l8 6 8-6';
+const CHECK = 'M5 12.5l4.5 4.5L19 7';
+const KEY = 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3';
+const ARROW = 'M5 12h14M13 6l6 6-6 6';
 
 type Account = {
   name: string;
@@ -198,8 +206,8 @@ export default function AccountDemoPage() {
     workspace: `Welcome, ${user?.name ?? ''}.`,
   }[stage];
   return (
-    <div className="account-demo-page">
-      <a className="skip-link" href="#account-demo">
+    <JuttiRoot canvas className="account-demo-page">
+      <a className="account-demo-skip" href="#account-demo">
         Skip to account demo
       </a>
       <PublicHeader />
@@ -211,7 +219,7 @@ export default function AccountDemoPage() {
             <br />
             Your restaurant.
             <br />
-            <span>Your RestroPilot.</span>
+            <span>Your JUTTI.AI.</span>
           </h2>
           <p>
             Walk through the experience from a new account to your own sample
@@ -219,15 +227,15 @@ export default function AccountDemoPage() {
           </p>
           <ol>
             <li>
-              <Store aria-hidden="true" />
+              <Icon d={STORE} size={18} />
               Create a fictional profile
             </li>
             <li>
-              <Mail aria-hidden="true" />
+              <Icon d={MAIL} size={18} />
               Confirm a simulated code
             </li>
             <li>
-              <CheckCircle2 aria-hidden="true" />
+              <Icon d={CHECK} size={18} strokeWidth={2.2} />
               Sign in to your demo workspace
             </li>
           </ol>
@@ -246,7 +254,7 @@ export default function AccountDemoPage() {
           aria-labelledby="account-heading"
         >
           <span className="account-demo-icon">
-            <KeyRound aria-hidden="true" />
+            <Icon d={KEY} size={22} strokeWidth={2} color="#F3C969" />
           </span>
           <p className="eyebrow">DEMO ACCOUNT · NOT REAL SIGN-IN</p>
           <h1 id="account-heading">{heading}</h1>
@@ -279,7 +287,7 @@ export default function AccountDemoPage() {
                 data require the production authentication service.
               </p>
               <button
-                className="button primary"
+                className="jt-pk-btn jt-pk-btn--gloss"
                 onClick={() => {
                   setUser(null);
                   move('signin');
@@ -445,7 +453,7 @@ export default function AccountDemoPage() {
                   )}
                   <button
                     type="submit"
-                    className="button primary account-demo-submit"
+                    className="jt-pk-btn jt-pk-btn--gloss account-demo-submit"
                   >
                     {busy
                       ? 'Please wait…'
@@ -458,7 +466,7 @@ export default function AccountDemoPage() {
                               ? 'Update demo password'
                               : 'Get demo reset code'
                             : 'Sign in to demo'}
-                    <ArrowRight size={18} aria-hidden="true" />
+                    <Icon d={ARROW} size={16} strokeWidth={2} />
                   </button>
                 </fieldset>
               </form>
@@ -486,6 +494,6 @@ export default function AccountDemoPage() {
           </Link>
         </section>
       </main>
-    </div>
+    </JuttiRoot>
   );
 }

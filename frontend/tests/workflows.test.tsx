@@ -18,21 +18,27 @@ describe('Core manager workflows', () => {
   it('filters inventory, handles empty search, and opens ingredient details', async () => {
     const user = userEvent.setup();
     mount(<InventoryPage />);
-    expect(screen.getByRole('status')).toBeInTheDocument();
-    await screen.findByText('Mozzarella');
-    await user.click(screen.getByRole('button', { name: 'Needs attention' }));
+    expect(
+      screen.getByRole('status', { name: 'Loading data' }),
+    ).toBeInTheDocument();
+    const table = await screen.findByRole('table', { name: 'Ingredients' });
+    await within(table).findByText('Mozzarella');
+    const attention = screen.getByRole('button', { name: 'Needs attention' });
+    await user.click(attention);
+    expect(attention).toHaveAttribute('aria-pressed', 'true');
     expect(screen.queryByText('Beef patties')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'View Mozzarella' }));
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(
-      within(screen.getByRole('dialog')).getByText('Valley Dairy Co.'),
-    ).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Close dialog' }));
+    const dialog = screen.getByRole('dialog', { name: 'Mozzarella' });
+    expect(within(dialog).getByText('Valley Dairy Co.')).toBeInTheDocument();
+    await user.click(
+      within(dialog).getAllByRole('button', { name: 'Close' })[0],
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await user.type(
-      screen.getByRole('textbox', { name: 'Search ingredients' }),
+      screen.getByRole('searchbox', { name: 'Search name or ingredient ID' }),
       'no-such-ingredient',
     );
-    expect(screen.getByText('No ingredients found')).toBeInTheDocument();
+    expect(screen.getByText('No matching ingredients')).toBeInTheDocument();
   });
   it('paginates and filters orders with an inspectable receipt', async () => {
     const user = userEvent.setup();
@@ -40,9 +46,11 @@ describe('Core manager workflows', () => {
     await screen.findByText('RP-1048');
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.queryByText('RP-1048')).not.toBeInTheDocument();
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Order status' }),
-      'Cancelled',
+    await user.click(
+      within(screen.getByRole('group', { name: 'Status' })).getByRole(
+        'button',
+        { name: 'Cancelled' },
+      ),
     );
     expect(screen.getByText('RP-1036')).toBeInTheDocument();
     await user.click(
@@ -53,17 +61,36 @@ describe('Core manager workflows', () => {
   it('opens deep-linked menu details and filters categories', async () => {
     const user = userEvent.setup();
     mount(<MenuPage />, '/menu?item=1');
-    await screen.findByRole('dialog');
-    expect(screen.getByRole('dialog')).toHaveTextContent('Mozzarella · 100 g');
-    await user.click(screen.getByRole('button', { name: 'Close dialog' }));
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Margherita Pizza',
+    });
+    expect(dialog).toHaveTextContent('Recipe ingredients');
+    expect(within(dialog).getByText('Mozzarella')).toBeInTheDocument();
+    expect(within(dialog).getByText('100 g')).toBeInTheDocument();
+    await user.click(
+      within(dialog).getAllByRole('button', { name: 'Close' })[0],
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Salads' }));
-    expect(screen.getByText('Caesar Salad')).toBeInTheDocument();
-    expect(screen.queryByText('Margherita Pizza')).not.toBeInTheDocument();
+    const table = screen.getByRole('table', { name: 'Dishes' });
+    expect(within(table).getByText('Caesar Salad')).toBeInTheDocument();
+    expect(
+      within(table).queryByText('Margherita Pizza'),
+    ).not.toBeInTheDocument();
+    await user.type(
+      screen.getByRole('searchbox', { name: 'Search menu' }),
+      'no-such-dish',
+    );
+    expect(screen.getByText('No dishes found')).toBeInTheDocument();
   });
   it('requires a confirmation before recording an assistant approval', async () => {
     const user = userEvent.setup();
     mount(<AssistantPage />);
-    await user.click(screen.getByRole('button', { name: /Check your stock/ }));
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Which ingredients are running low?',
+      }),
+    );
     await screen.findByText('Review mozzarella replenishment');
     expect(screen.getByText('pending', { exact: true })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Approve' }));
@@ -82,7 +109,11 @@ describe('Core manager workflows', () => {
   it('modifies a proposal with a manager note', async () => {
     const user = userEvent.setup();
     mount(<AssistantPage />);
-    await user.click(screen.getByRole('button', { name: /Check your stock/ }));
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Which ingredients are running low?',
+      }),
+    );
     await screen.findByText('Review mozzarella replenishment');
     await user.click(screen.getByRole('button', { name: 'Modify' }));
     await user.clear(screen.getByRole('spinbutton'));
@@ -132,7 +163,10 @@ describe('Core manager workflows', () => {
     await user.click(
       await screen.findByRole('button', { name: /Actual restaurant/ }),
     );
-    await screen.findByText('10000.00');
+    const balances = await screen.findByRole('table', {
+      name: 'Saved inventory balances',
+    });
+    expect(within(balances).getByText('10000.00')).toBeInTheDocument();
     expect(fetchMock.mock.calls[1][0]).toContain('/restaurants/7/inventory');
   });
   it('shows an API error, retries, then displays the real empty state', async () => {

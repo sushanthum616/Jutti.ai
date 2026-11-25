@@ -89,6 +89,38 @@ describe('Account credential transport', () => {
   });
 });
 
+describe('Account page', () => {
+  it('renders the signed-out account page inside the JUTTI.AI app frame without account requests', async () => {
+    window.history.replaceState({}, '', '/account');
+    const fetcher = vi.fn();
+    vi.stubGlobal('fetch', fetcher);
+    render(<App />);
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: 'Sign in to see your account' },
+        { timeout: 5000 },
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Please sign in to verify your restaurant membership.', {
+        exact: false,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+      'href',
+      '/login',
+    );
+    expect(
+      screen.getByRole('navigation', { name: 'Main' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Sign out' }),
+    ).not.toBeInTheDocument();
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+});
+
 describe('Account-scoped low-stock consumer', () => {
   it('wires account access through the normal application report route', async () => {
     window.history.replaceState({}, '', '/inventory/reports');
@@ -142,7 +174,7 @@ describe('Account-scoped low-stock consumer', () => {
       );
       vi.stubGlobal('fetch', fetcher);
       render(view(session()));
-      await screen.findByText('Low stock', { exact: true });
+      await screen.findByRole('cell', { name: 'Low stock' });
       expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
       expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
         base + '/auth/me',
@@ -158,7 +190,9 @@ describe('Account-scoped low-stock consumer', () => {
         });
         expect(options?.body).toBeUndefined();
       }
-      expect(screen.getByText('Stock not recorded')).toBeInTheDocument();
+      expect(
+        screen.getByRole('cell', { name: 'Stock not recorded' }),
+      ).toBeInTheDocument();
     },
   );
 
@@ -238,7 +272,7 @@ describe('Account-scoped low-stock consumer', () => {
     );
     vi.stubGlobal('fetch', fetcher);
     render(view(session()));
-    await screen.findByText('Low stock', { exact: true });
+    await screen.findByRole('cell', { name: 'Low stock' });
     selected = 12;
     await userEvent
       .setup()
@@ -272,7 +306,7 @@ describe('Account-scoped low-stock consumer', () => {
       render(view(session()));
       const user = userEvent.setup();
       await user.click(
-        await screen.findByRole('button', { name: 'Inspect ingredient #3' }),
+        await screen.findByRole('button', { name: /^Inspect ingredient #3\b/ }),
       );
       await screen.findByText('Damaged packaging');
       changed = true;
@@ -342,7 +376,7 @@ describe('Account-scoped low-stock consumer', () => {
     const mounted = render(view(session()));
     const user = userEvent.setup();
     await user.click(
-      await screen.findByRole('button', { name: 'Inspect ingredient #3' }),
+      await screen.findByRole('button', { name: /^Inspect ingredient #3\b/ }),
     );
     await screen.findByText('Damaged packaging');
     const historyCall = fetcher.mock.calls.find(([url]) =>
@@ -480,7 +514,7 @@ describe('Account-scoped low-stock consumer', () => {
     const mounted = render(view(session()));
     const user = userEvent.setup();
     await user.click(
-      await screen.findByRole('button', { name: 'Inspect ingredient #3' }),
+      await screen.findByRole('button', { name: /^Inspect ingredient #3\b/ }),
     );
     const older = await screen.findByRole('button', {
       name: 'Older movements',
@@ -518,7 +552,7 @@ describe('Account-scoped low-stock consumer', () => {
     await userEvent
       .setup()
       .click(
-        await screen.findByRole('button', { name: 'Inspect ingredient #3' }),
+        await screen.findByRole('button', { name: /^Inspect ingredient #3\b/ }),
       );
     await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(3));
     mounted.rerender(view(null));
@@ -547,13 +581,13 @@ describe('Account-scoped low-stock consumer', () => {
       );
       await act(async () => {});
       expect(
-        screen.getByText('Low stock', { exact: true }),
+        screen.getByRole('cell', { name: 'Low stock' }),
       ).toBeInTheDocument();
       await act(async () => {
         await vi.advanceTimersByTimeAsync(2_147_483_647);
       });
       expect(
-        screen.getByText('Low stock', { exact: true }),
+        screen.getByRole('cell', { name: 'Low stock' }),
       ).toBeInTheDocument();
       await act(async () => {
         await vi.advanceTimersByTimeAsync(10_001);
@@ -579,7 +613,7 @@ describe('Account-scoped low-stock consumer', () => {
       render(view(session()));
       await act(async () => {});
       expect(
-        screen.getByText('Low stock', { exact: true }),
+        screen.getByRole('cell', { name: 'Low stock' }),
       ).toBeInTheDocument();
       await act(async () => {
         await vi.advanceTimersByTimeAsync(60_001);
