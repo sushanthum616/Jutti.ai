@@ -19,3 +19,10 @@ def format_date_range(start: date, end: date) -> str:
     if start.year == end.year:
         return f"{day(start)} – {day(end)}, {end.year}"
     return f"{day(start)}, {start.year} – {day(end)}, {end.year}"
+
+
+def format_money(amount: object, currency: str) -> str:
+    """"$27.00" for USD; "27.00 EUR" otherwise. A minus sign goes before the symbol."""
+    text = str(amount)
+    sign, digits = ("-", text[1:]) if text.startswith("-") else ("", text)
+    return f"{sign}${digits}" if currency == "USD" else f"{text} {currency}"

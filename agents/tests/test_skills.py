@@ -96,3 +96,10 @@ def test_load_skill_schema_only_allows_real_skill_names():
     schema = convert_to_openai_tool(load_skill)["function"]["parameters"]  # what the model is sent
 
     assert schema["properties"]["name"]["enum"] == sorted(load_skills(SKILLS_DIR))
+
+
+def test_daily_briefing_ships_and_unlocks_reviews():
+    skill = load_skills(SKILLS_DIR)["daily-briefing"]
+
+    assert skill.tools == ("get_reviews",)
+    assert "compare_sales" in skill.instructions

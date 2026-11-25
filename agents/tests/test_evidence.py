@@ -250,3 +250,40 @@ def test_waste_error_results_produce_no_evidence():
     )
 
     assert build_evidence([error]) == []
+
+
+def comparison_result() -> dict:
+    def side(start, end, orders, revenue):
+        return {"restaurant_id": 1, "currency": "USD", "timezone": "America/Los_Angeles",
+                "start_date": start, "end_date": end, "completed_order_count": orders, "sales_revenue": revenue}
+
+    return {
+        "period": "this_week",
+        "comparison": "this week so far (Nov 30 – Dec 2, 2026) vs the same days last week (Nov 23 – Nov 25, 2026)",
+        "current": side("2026-11-30", "2026-12-02", 12, "540.00"),
+        "previous": side("2026-11-23", "2026-11-25", 10, "480.00"),
+        "order_count_change": 2,
+        "revenue_change": "60.00",
+        "revenue_change_percent": "12.5",
+        "summary": "x",
+    }
+
+
+def test_comparison_becomes_both_revenues_and_the_change():
+    message = ToolMessage(content=json.dumps(comparison_result()), name="compare_sales", tool_call_id="c1")
+
+    cards = build_evidence([message])
+
+    assert [(c.label, c.value) for c in cards] == [
+        ("Sales revenue · Nov 30 – Dec 2, 2026", "$540.00"),
+        ("Sales revenue · Nov 23 – Nov 25, 2026", "$480.00"),
+        ("Revenue change", "+$60.00 (+12.5%)"),
+    ]
+    assert all(c.href == SALES_EVIDENCE_HREF and c.tool == "compare_sales" for c in cards)
+
+
+def test_comparison_without_a_percentage_shows_the_amount_only():
+    result = {**comparison_result(), "revenue_change": "-27.00", "revenue_change_percent": None}
+    message = ToolMessage(content=json.dumps(result), name="compare_sales", tool_call_id="c1")
+
+    assert build_evidence([message])[-1].value == "-$27.00"

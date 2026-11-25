@@ -21,6 +21,7 @@ from typing import Protocol
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
 
 from .formatting import format_date_range
+from .tools.compare_tools import LABELS as COMPARISON_LABELS
 from .tools.review_tools import DEFAULT_DAYS as DEFAULT_REVIEW_DAYS
 
 MAX_LABEL_TEXT = 40
@@ -75,6 +76,9 @@ def step_label(tool: str, args: dict) -> str:
         return f"Loading the {_short(args.get('name') or 'requested')} skill"
     if tool == "get_reviews":
         return _reviews_label(args)
+    if tool == "compare_sales":
+        labels = COMPARISON_LABELS.get(str(args.get("period")))
+        return f"Comparing sales: {labels[0]} vs {labels[1]}" if labels else "Comparing sales"
     return GENERIC_LABEL
 
 

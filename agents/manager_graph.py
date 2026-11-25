@@ -11,6 +11,7 @@ from .llm.provider import get_chat_model
 from .schemas.docs import PolicySearch
 from .skills import shipped_skills, skill_index
 from .state import ManagerState
+from .tools.compare_tools import compare_sales
 from .tools.docs_tools import search_restaurant_docs
 from .tools.inventory_tools import get_stock_levels
 from .tools.periods import restaurant_today
@@ -23,6 +24,7 @@ from .tools.waste_tools import get_ingredient_waste
 BASE_TOOLS = [
     get_sales_for_period,
     get_sales_for_dates,
+    compare_sales,
     get_stock_levels,
     get_ingredient_waste,
     search_restaurant_docs,
