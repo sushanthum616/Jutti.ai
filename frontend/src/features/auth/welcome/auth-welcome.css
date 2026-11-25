@@ -1,0 +1,729 @@
+/*
+ * Auth.dc.html (desktop) + MAuth.dc.html (@media max-width 600px).
+ * Glass recipes verbatim: ccShell, ccModule, ccField, frost, gloss.
+ */
+.jt-root.jt-au-page {
+    font-family: var(--jt-font-body);
+    color: #111114;
+}
+.jt-root .jt-au-main {
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 48px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 56px 96px;
+}
+/* Auth helmet: a:hover{color:#3A3B40} (base.css uses the in-app amber) */
+.jt-root.jt-au-page :where(a:hover) {
+    color: #3a3b40;
+}
+
+/* ---- Hero ---- */
+.jt-root .jt-au-hero {
+    flex: 1 1 380px;
+    max-width: 540px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+}
+.jt-root .jt-au-logo {
+    width: 84px;
+    height: 84px;
+    border-radius: 26px;
+    display: grid;
+    place-items: center;
+    background: var(--jt-gloss-bg);
+    box-shadow: var(--jt-gloss-shadow);
+    animation: au-pop 0.8s var(--jt-ease-spring) both;
+}
+.jt-root .jt-au-logo__svg {
+    width: 44px;
+    height: 44px;
+}
+.jt-root .jt-au-logo__path {
+    stroke-dasharray: 1;
+    animation: au-draw 0.9s var(--jt-ease-draw) 0.35s both;
+}
+.jt-root .jt-au-h1 {
+    margin: 0;
+    font-family: var(--jt-font-display);
+    font-size: clamp(40px, 5vw, 60px);
+    line-height: 1.05;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.28em;
+}
+.jt-root .jt-au-word {
+    display: inline-block;
+    animation: au-word 0.7s var(--jt-ease-spring) both;
+}
+.jt-root .jt-au-brand {
+    position: relative;
+    display: inline-flex;
+    padding-bottom: 0.08em;
+}
+.jt-root .jt-au-letter {
+    display: inline-block;
+    animation: au-letter 0.6s var(--jt-ease-spring) both;
+}
+.jt-root .jt-au-underline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 0.1em;
+    border-radius: 999px;
+    background: #f3c969;
+    transform-origin: left center;
+    animation: au-line 0.6s var(--jt-ease-draw) 1.05s both;
+}
+.jt-root .jt-au-sub {
+    margin: 0;
+    max-width: 420px;
+    font-size: 17px;
+    line-height: 1.5;
+    color: #3a3b40;
+    animation: au-in 0.7s var(--jt-ease-out) 1.2s both;
+}
+
+/* ---- Explore now · Schedule a demo pill bar ---- */
+.jt-root .jt-au-ctas {
+    position: relative;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.55);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    backdrop-filter: blur(40px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.75),
+        0 0 0 0.5px rgba(17, 17, 20, 0.08),
+        0 18px 40px -24px rgba(20, 20, 30, 0.35);
+    animation: au-in 0.7s var(--jt-ease-out) 1.35s both;
+}
+.jt-root .jt-au-ctas__pill,
+.jt-root .jt-au-tiles__pill {
+    position: absolute;
+    z-index: 0;
+    left: 0;
+    top: 0;
+    box-sizing: border-box;
+    width: var(--pill-w);
+    height: var(--pill-h);
+    pointer-events: none;
+    transform: translate(var(--pill-x), var(--pill-y)) scale(var(--pill-scale));
+    opacity: var(--pill-opacity);
+    transition:
+        transform 0.38s var(--jt-ease-spring),
+        width 0.38s var(--jt-ease-spring),
+        opacity 0.2s ease;
+}
+.jt-root .jt-au-ctas__pill {
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid #ffffff;
+    box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 0 0 0.5px rgba(17, 17, 20, 0.1),
+        0 6px 16px -6px rgba(17, 17, 20, 0.3);
+}
+.jt-root .jt-au-cta {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    text-decoration: none;
+    font-size: 15px;
+    transition: color 0.2s ease;
+    color: #3a3b40;
+    font-weight: 600;
+}
+.jt-root .jt-au-cta.is-hovered,
+.jt-root .jt-au-cta:hover {
+    color: #111114;
+}
+.jt-root .jt-au-cta.is-hovered {
+    font-weight: 700;
+}
+
+/* ---- Control Center card ---- */
+.jt-root .jt-au-card {
+    flex: 1 1 380px;
+    max-width: 440px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 16px;
+    border-radius: 30px;
+    color: #ffffff;
+    background: var(--jt-cc-bg);
+    -webkit-backdrop-filter: var(--jt-cc-blur);
+    backdrop-filter: var(--jt-cc-blur);
+    border: var(--jt-cc-border);
+    box-shadow: var(--jt-cc-shadow-auth);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    animation: au-in 0.8s var(--jt-ease-spring-menu) 0.6s both;
+}
+.jt-root .jt-au-mod {
+    background: var(--jt-cc-module-bg);
+    border: var(--jt-cc-module-border);
+    box-shadow: var(--jt-cc-module-shadow);
+}
+.jt-root .jt-au-seg {
+    position: relative;
+    display: flex;
+    padding: 4px;
+    gap: 4px;
+    border-radius: 999px;
+}
+.jt-root .jt-au-seg__ind {
+    position: absolute;
+    z-index: 0;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    transform: translateX(calc(var(--idx) * (100% + 4px)));
+    border-radius: 999px;
+    pointer-events: none;
+    background: linear-gradient(180deg, #ffffff 0%, #f1f1f4 100%);
+    box-shadow:
+        inset 0 1px 0 #ffffff,
+        inset 0 -1px 0 rgba(17, 17, 20, 0.08),
+        0 0 0 0.5px rgba(0, 0, 0, 0.25),
+        0 6px 14px -4px rgba(0, 0, 0, 0.45);
+    transition: transform 0.5s var(--jt-ease-spring-soft);
+}
+.jt-root .jt-au-seg__ind.is-2 {
+    width: calc((100% - 12px) / 2);
+}
+.jt-root .jt-au-seg__ind.is-3 {
+    width: calc((100% - 16px) / 3);
+}
+.jt-root .jt-au-seg__btn {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-height: 44px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 14px;
+    background: transparent;
+    transition: color 0.3s ease;
+    color: #e4e4e8;
+    font-weight: 600;
+}
+.jt-root .jt-au-seg__btn.is-on {
+    color: #111114;
+    font-weight: 700;
+}
+
+/* Apple / Google tiles */
+.jt-root .jt-au-tiles {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+.jt-root .jt-au-tiles__pill {
+    border-radius: 20px;
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.2) 0%,
+        rgba(255, 255, 255, 0.1) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        0 10px 24px -10px rgba(0, 0, 0, 0.55);
+}
+.jt-root .jt-au-tile {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    padding: 10px 12px;
+    border-radius: 20px;
+    text-align: left;
+    color: #ffffff;
+}
+.jt-root .jt-au-tile__icon {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(120% 90% at 50% 0%, #ffffff 0%, #ececef 100%);
+    box-shadow:
+        inset 0 1px 0 #ffffff,
+        inset 0 -2px 4px rgba(17, 17, 20, 0.08),
+        0 4px 10px -3px rgba(0, 0, 0, 0.45);
+    transition: transform 0.45s var(--jt-ease-spring);
+}
+.jt-root .jt-au-tile__icon.is-hovered {
+    transform: scale(1.1) rotate(-4deg);
+}
+.jt-root .jt-au-tile__copy {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+}
+.jt-root .jt-au-tile__small {
+    font-size: 12px;
+    color: #e0e0e5;
+}
+.jt-root .jt-au-tile__big {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* Email module */
+.jt-root .jt-au-email {
+    box-sizing: border-box;
+    padding: 16px;
+    border-radius: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.jt-root .jt-au-email__t {
+    font-size: 15px;
+    font-weight: 700;
+}
+.jt-root .jt-au-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    animation: au-swap 0.45s var(--jt-ease-out) both;
+}
+.jt-root .jt-au-names > .jt-au-field {
+    flex: 1 1 140px;
+}
+.jt-root .jt-au-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.jt-root .jt-au-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #e0e0e5;
+}
+.jt-root .jt-au-pl4 {
+    padding-left: 4px;
+}
+.jt-root .jt-au-input {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    font-size: 15px;
+}
+.jt-root .jt-au-input--pw {
+    padding-right: 56px;
+}
+.jt-root .jt-au-pass-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+.jt-root .jt-au-forgot {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.jt-root .jt-au-forgot:hover {
+    color: #e4e4e8;
+}
+.jt-root .jt-au-pass {
+    position: relative;
+    display: block;
+}
+.jt-root .jt-au-eye {
+    position: absolute;
+    right: 2px;
+    top: 2px;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: #e4e4e8;
+}
+.jt-root .jt-au-hint {
+    font-size: 12px;
+    color: #e0e0e5;
+}
+
+/* Locations (sign up, desktop) */
+.jt-root .jt-au-locs {
+    margin: 0;
+    padding: 14px 16px 16px;
+    border-radius: 22px;
+    animation: au-swap 0.45s var(--jt-ease-out) 0.05s both;
+}
+.jt-root .jt-au-locs__legend {
+    float: left;
+    width: 100%;
+    padding: 0;
+    margin-bottom: 10px;
+    font-size: 15px;
+    font-weight: 700;
+}
+.jt-root .jt-au-locs__seg {
+    clear: both;
+    position: relative;
+    display: flex;
+    padding: 4px;
+    gap: 4px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 999px;
+}
+
+/* Checkboxes */
+.jt-root .jt-au-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 32px;
+    padding: 0 6px;
+    font-size: 13px;
+    color: #e4e4e8;
+    cursor: pointer;
+}
+.jt-root .jt-au-check > input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #ffffff;
+}
+.jt-root .jt-au-check--terms {
+    align-items: flex-start;
+    min-height: 0;
+    padding: 2px 6px;
+    line-height: 1.5;
+}
+.jt-root .jt-au-check--terms > input {
+    flex: none;
+    margin: 1px 0 0;
+}
+
+/* Submit + footnote */
+.jt-root .jt-au-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 52px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #111114;
+    background: #ffffff;
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.4) inset,
+        0 6px 16px -6px rgba(0, 0, 0, 0.6);
+}
+.jt-root .jt-au-submit:disabled {
+    opacity: 0.7;
+    cursor: default;
+}
+.jt-root .jt-au-foot {
+    margin: 0 0 4px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #e0e0e5;
+}
+.jt-root .jt-au-error {
+    margin: 0;
+    padding: 0 6px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #ffffff;
+}
+
+/* Setup / invitation notices (old behaviour, Control Center module look) */
+.jt-root .jt-au-notice {
+    box-sizing: border-box;
+    padding: 14px 16px;
+    border-radius: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    animation: au-swap 0.45s var(--jt-ease-out) both;
+}
+.jt-root .jt-au-notice__t {
+    font-size: 15px;
+    font-weight: 700;
+}
+.jt-root .jt-au-notice__p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #e4e4e8;
+}
+.jt-root .jt-au-notice__p:empty {
+    display: none;
+}
+.jt-root .jt-au-quote {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 13px;
+    line-height: 1.5;
+}
+.jt-root .jt-au-notice__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.jt-root .jt-au-notice__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        0 6px 16px -8px rgba(0, 0, 0, 0.4);
+}
+
+/* ---- Keyframes (Auth helmet; au-pop / au-draw live in jutti/motion.css) ---- */
+@keyframes au-in {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes au-word {
+    0% {
+        opacity: 0;
+        transform: translateY(0.45em) scale(0.85);
+    }
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes au-letter {
+    0% {
+        opacity: 0;
+        transform: translateY(-0.7em) rotate(-12deg) scale(0.7);
+    }
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes au-line {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+@keyframes au-swap {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes au-fade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+@keyframes au-m-in {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* ---- Phone: MAuth.dc.html ---- */
+@media (max-width: 600px) {
+    .jt-root .jt-au-main {
+        padding: 44px 20px 28px;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: 20px;
+    }
+    .jt-root .jt-au-main > * {
+        flex-shrink: 0;
+    }
+    .jt-root .jt-au-hero {
+        flex: none;
+        max-width: none;
+        gap: 16px;
+    }
+    .jt-root .jt-au-logo {
+        width: 60px;
+        height: 60px;
+        border-radius: 19px;
+    }
+    .jt-root .jt-au-logo__svg {
+        width: 32px;
+        height: 32px;
+    }
+    .jt-root .jt-au-h1 {
+        font-size: 38px;
+        gap: 0 0.26em;
+    }
+    .jt-root .jt-au-sub {
+        font-size: 15px;
+        max-width: none;
+        animation: au-m-in 0.6s var(--jt-ease-out) 1.15s both;
+    }
+    .jt-root .jt-au-card {
+        flex: none;
+        max-width: none;
+        padding: 12px;
+        border-radius: 28px;
+        gap: 10px;
+        animation: au-m-in 0.8s var(--jt-ease-spring-menu) 0.55s both;
+    }
+    .jt-root .jt-au-tiles {
+        gap: 10px;
+    }
+    .jt-root .jt-au-tiles__pill {
+        display: none;
+    }
+    .jt-root .jt-au-tile {
+        gap: 10px;
+        min-height: 56px;
+        padding: 8px 10px;
+        border-radius: 18px;
+    }
+    .jt-root .jt-au-tile__icon {
+        width: 36px;
+        height: 36px;
+        transition: none;
+    }
+    .jt-root .jt-au-tile__icon.is-hovered {
+        transform: none;
+    }
+    .jt-root .jt-au-tile__copy {
+        line-height: 1.2;
+    }
+    .jt-root .jt-au-tile__small {
+        font-size: 11px;
+    }
+    .jt-root .jt-au-tile__big {
+        font-size: 15px;
+    }
+    .jt-root .jt-au-email {
+        padding: 14px;
+        border-radius: 20px;
+        gap: 12px;
+    }
+    .jt-root .jt-au-names {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        gap: 12px;
+        animation: au-swap 0.4s ease both;
+    }
+    .jt-root .jt-au-names > .jt-au-field {
+        flex: none;
+    }
+    .jt-root .jt-au-input {
+        font-size: 16px;
+    }
+    .jt-root .jt-au-input--pw {
+        padding-right: 54px;
+    }
+    .jt-root .jt-au-submit {
+        box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.6);
+    }
+    .jt-root .jt-au-foot {
+        margin: 0 0 2px;
+    }
+    .jt-root .jt-au-ctas {
+        align-self: center;
+        display: inline-flex;
+        flex-wrap: nowrap;
+        padding: 5px;
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.75),
+            0 0 0 0.5px rgba(17, 17, 20, 0.08),
+            0 16px 40px -20px rgba(17, 17, 20, 0.3);
+        animation: au-m-in 0.6s var(--jt-ease-out) 1.3s both;
+    }
+    .jt-root .jt-au-cta {
+        gap: 6px;
+        min-height: 44px;
+        padding: 0 16px;
+        font-size: 14px;
+        color: #111114;
+    }
+    .jt-root .jt-au-cta.is-hovered {
+        font-weight: 600;
+    }
+    .jt-root .jt-au-cta--demo,
+    .jt-root .jt-au-cta--demo.is-hovered {
+        font-weight: 700;
+        background: rgba(255, 255, 255, 0.85);
+        color: #111114;
+        box-shadow:
+            inset 0 1px 0 #ffffff,
+            0 0 0 0.5px rgba(17, 17, 20, 0.1),
+            0 6px 16px -6px rgba(17, 17, 20, 0.3);
+    }
+}

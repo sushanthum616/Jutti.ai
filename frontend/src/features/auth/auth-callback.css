@@ -1,0 +1,177 @@
+/* States.dc.html view=callback (signing in / failed / denied). Values verbatim. */
+.jt-root .jt-cb-page {
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 48px 18px;
+    display: grid;
+    place-items: center;
+    font-family: var(--jt-font-body);
+    color: #111114;
+}
+.jt-root .jt-cb-card {
+    width: 100%;
+    max-width: 480px;
+    box-sizing: border-box;
+    border-radius: 34px;
+    padding: 30px 28px;
+    background: rgba(255, 255, 255, 0.62);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    backdrop-filter: blur(40px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.8),
+        0 0 0 0.5px rgba(17, 17, 20, 0.08),
+        0 18px 40px -24px rgba(20, 20, 30, 0.35);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    animation: mg-frost-panel 0.8s var(--jt-ease-out) 0.1s both;
+}
+.jt-root .jt-cb-logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    background: var(--jt-gloss-bg);
+    box-shadow: var(--jt-gloss-shadow);
+}
+.jt-root .jt-cb-lock {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #fdecec;
+}
+.jt-root .jt-cb-title {
+    margin: 0;
+    font-family: var(--jt-font-display);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+.jt-root .jt-cb-status {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: #3a3b40;
+}
+.jt-root .jt-cb-relay {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 20px;
+}
+.jt-root .jt-cb-relay > span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    animation: mg-relay 1.2s ease-in-out infinite;
+}
+.jt-root .jt-cb-relay > span:nth-child(1) {
+    background: #f3c969;
+    box-shadow: 0 0 0 1px rgba(17, 17, 20, 0.3);
+}
+.jt-root .jt-cb-relay > span:nth-child(2) {
+    background: #2f5d3e;
+    animation-delay: 0.15s;
+}
+.jt-root .jt-cb-relay > span:nth-child(3) {
+    background: #8a4a0b;
+    animation-delay: 0.3s;
+}
+.jt-root .jt-cb-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+}
+.jt-root .jt-cb-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid rgba(17, 17, 20, 0.08);
+    animation-name: mg-in;
+    animation-duration: 0.5s;
+    animation-timing-function: var(--jt-ease-out);
+    animation-fill-mode: both;
+}
+.jt-root .jt-cb-step__dot {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+}
+.jt-root .jt-cb-step.is-done .jt-cb-step__dot {
+    background: #111114;
+}
+.jt-root .jt-cb-step.is-now .jt-cb-step__dot {
+    border: 2px solid #111114;
+}
+.jt-root .jt-cb-step.is-next .jt-cb-step__dot {
+    border: 1.5px dashed #b8b8bf;
+}
+.jt-root .jt-cb-step__label {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 700;
+    color: #111114;
+}
+.jt-root .jt-cb-step.is-next .jt-cb-step__label {
+    font-weight: 500;
+    color: #55565c;
+}
+.jt-root .jt-cb-step__state {
+    font-size: 12px;
+    color: #3a3b40;
+}
+.jt-root .jt-cb-msg {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #3a3b40;
+}
+.jt-root .jt-cb-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.jt-root .jt-cb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    text-decoration: none;
+}
+.jt-root .jt-cb-btn.is-primary,
+.jt-root .jt-cb-btn.is-primary:hover {
+    background: var(--jt-gloss-bg);
+    box-shadow: var(--jt-gloss-shadow);
+    color: #ffffff;
+    border: 0;
+    font-weight: 600;
+}
+.jt-root .jt-cb-btn.is-glass,
+.jt-root .jt-cb-btn.is-glass:hover {
+    background: rgba(255, 255, 255, 0.7);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    color: #111114;
+    border: 1px solid #ffffff;
+    font-weight: 700;
+    box-shadow:
+        0 6px 16px -6px rgba(17, 17, 20, 0.22),
+        inset 0 -1px 0 rgba(17, 17, 20, 0.05);
+}

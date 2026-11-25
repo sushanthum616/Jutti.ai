@@ -97,7 +97,10 @@ for (const outcome of [
       await route.fulfill({ json: { ...assessment, restaurant_id: reportId } });
     });
     await page.goto('/login');
-    await page.getByRole('button', { name: 'Continue to sign in' }).click();
+    await page
+      .getByRole('form', { name: 'Log in' })
+      .getByRole('button', { name: 'Log in', exact: true })
+      .click();
     await expect(page).toHaveURL(/oauth2\/authorize/);
     const authorization = new URL(page.url());
     nonce = authorization.searchParams.get('nonce')!;

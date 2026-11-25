@@ -9,8 +9,6 @@ import './app/product-ui.css';
 import './app/reference-ui.css';
 import './app/workspace-depth.css';
 import './app/chat-focus.css';
-import { applyTheme, readThemePreference } from './app/theme';
-applyTheme(readThemePreference());
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <App />

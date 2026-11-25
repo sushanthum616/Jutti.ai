@@ -1,0 +1,352 @@
+/* Auth.dc.html "Schedule a demo" modal; MAuth.dc.html bottom sheet at ≤600px. */
+.jt-root .jt-au-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    box-sizing: border-box;
+    padding: 24px 16px;
+    overflow-y: auto;
+    display: grid;
+    place-items: center;
+    background: rgba(17, 17, 20, 0.28);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    animation: au-fade 0.3s ease both;
+}
+.jt-root .jt-au-dialog {
+    width: 100%;
+    max-width: 720px;
+    box-sizing: border-box;
+    padding: 16px;
+    border-radius: 30px;
+    color: #ffffff;
+    font-family: var(--jt-font-body);
+    background: var(--jt-cc-bg);
+    -webkit-backdrop-filter: var(--jt-cc-blur);
+    backdrop-filter: var(--jt-cc-blur);
+    border: var(--jt-cc-border);
+    box-shadow: var(--jt-cc-shadow-auth);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    animation: au-in 0.5s var(--jt-ease-spring-menu) both;
+}
+.jt-root .jt-au-dm__head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 4px 0 8px;
+}
+.jt-root .jt-au-dm__title {
+    margin: 0;
+    flex: 1;
+    font-family: var(--jt-font-display);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+.jt-root .jt-au-close {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: #ffffff;
+}
+.jt-root .jt-au-dm__body {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.jt-root .jt-au-cal {
+    flex: 1 1 320px;
+    box-sizing: border-box;
+    padding: 14px;
+    border-radius: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.jt-root .jt-au-cal__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.jt-root .jt-au-cal__label {
+    flex: 1;
+    padding-left: 4px;
+    font-size: 15px;
+    font-weight: 700;
+}
+.jt-root .jt-au-cal__nav {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #ffffff;
+}
+.jt-root .jt-au-cal__nav[aria-disabled='true'] {
+    opacity: 0.35;
+    cursor: default;
+}
+.jt-root .jt-au-cal__grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    text-align: center;
+}
+.jt-root .jt-au-cal__wd {
+    font-size: 11px;
+    font-weight: 700;
+    color: #e0e0e5;
+    padding: 4px 0;
+}
+.jt-root .jt-au-cal__cell {
+    display: grid;
+    place-items: center;
+}
+.jt-root .jt-au-day {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    font-size: 14px;
+    background: transparent;
+    color: #ffffff;
+    font-weight: 600;
+}
+.jt-root .jt-au-day.is-off {
+    color: #a6a6ae;
+    font-weight: 400;
+    cursor: default;
+}
+.jt-root .jt-au-day.is-on {
+    background: #ffffff;
+    color: #111114;
+    font-weight: 700;
+}
+.jt-root .jt-au-dm__side {
+    flex: 1 1 240px;
+    box-sizing: border-box;
+    padding: 14px;
+    border-radius: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.jt-root .jt-au-dm__day {
+    padding-left: 4px;
+    font-size: 15px;
+    font-weight: 700;
+}
+.jt-root .jt-au-dm__hint {
+    padding: 0 4px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #e0e0e5;
+}
+.jt-root .jt-au-times {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    animation: au-swap 0.35s var(--jt-ease-out) both;
+}
+.jt-root .jt-au-time {
+    min-height: 44px;
+    border-radius: 999px;
+    font-size: 14px;
+    background: rgba(0, 0, 0, 0.28);
+    color: #ffffff;
+    font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.jt-root .jt-au-time.is-on {
+    background: #ffffff;
+    color: #111114;
+    font-weight: 700;
+    border: 1px solid #ffffff;
+}
+.jt-root .jt-au-dm__email {
+    margin-top: auto;
+}
+.jt-root .jt-au-confirm {
+    min-height: 48px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.14);
+    color: #e0e0e5;
+    cursor: default;
+}
+.jt-root .jt-au-confirm.is-ready {
+    background: #ffffff;
+    color: #111114;
+    cursor: pointer;
+}
+.jt-root .jt-au-booked {
+    box-sizing: border-box;
+    padding: 32px 20px;
+    border-radius: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+    animation: au-swap 0.4s var(--jt-ease-out) both;
+}
+.jt-root .jt-au-booked__ok {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #ffffff;
+    animation: au-pop 0.6s var(--jt-ease-spring) both;
+}
+.jt-root .jt-au-booked__ok path {
+    stroke-dasharray: 1;
+    animation: au-draw 0.5s ease 0.25s both;
+}
+.jt-root .jt-au-booked__t {
+    font-size: 20px;
+    font-weight: 700;
+}
+.jt-root .jt-au-booked__when {
+    font-size: 14px;
+    color: #e4e4e8;
+}
+.jt-root .jt-au-booked__note {
+    font-size: 13px;
+    color: #e0e0e5;
+}
+.jt-root .jt-au-done {
+    margin-top: 8px;
+    min-height: 46px;
+    padding: 0 28px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #111114;
+    background: #ffffff;
+}
+.jt-root .jt-au-grab {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    .jt-root .jt-au-scrim {
+        z-index: 30;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        place-items: stretch;
+        background: rgba(17, 17, 20, 0.3);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+        animation: au-fade 0.25s ease both;
+    }
+    .jt-root .jt-au-dialog {
+        max-width: none;
+        max-height: 92%;
+        overflow-y: auto;
+        padding: 10px 14px 24px;
+        border-radius: 32px 32px 0 0;
+        animation: m-sheet 0.45s var(--jt-ease-out) both;
+    }
+    .jt-root .jt-au-grab {
+        display: block;
+        align-self: center;
+        width: 40px;
+        height: 5px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.35);
+    }
+    .jt-root .jt-au-dm__head {
+        gap: 10px;
+        padding: 0 0 0 6px;
+    }
+    .jt-root .jt-au-dm__title {
+        font-size: 20px;
+        letter-spacing: normal;
+    }
+    .jt-root .jt-au-dm__body.is-phone {
+        flex-direction: column;
+        flex-wrap: nowrap;
+    }
+    .jt-root .jt-au-cal {
+        flex: none;
+        padding: 10px;
+        border-radius: 20px;
+        gap: 6px;
+    }
+    .jt-root .jt-au-cal__head {
+        gap: 0;
+    }
+    .jt-root .jt-au-cal__label {
+        padding-left: 6px;
+    }
+    .jt-root .jt-au-cal__grid {
+        gap: 0;
+    }
+    .jt-root .jt-au-cal__wd {
+        padding: 2px 0 4px;
+    }
+    .jt-root .jt-au-dm__pday {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        animation: au-swap 0.3s ease both;
+    }
+    .jt-root .jt-au-dm__day {
+        padding-left: 6px;
+        font-size: 14px;
+    }
+    .jt-root .jt-au-times.is-row {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        animation: none;
+    }
+    .jt-root .jt-au-times.is-row .jt-au-time {
+        flex: none;
+        padding: 0 16px;
+        background: rgba(0, 0, 0, 0.2);
+    }
+    .jt-root .jt-au-times.is-row .jt-au-time.is-on {
+        background: #ffffff;
+    }
+    .jt-root .jt-au-pl4 {
+        padding-left: 6px;
+    }
+    .jt-root .jt-au-dm__email {
+        margin-top: 0;
+    }
+    .jt-root .jt-au-dialog .jt-au-input {
+        font-size: 16px;
+    }
+    .jt-root .jt-au-confirm {
+        min-height: 50px;
+    }
+    .jt-root .jt-au-booked {
+        padding: 28px 16px;
+        border-radius: 20px;
+        gap: 10px;
+    }
+    .jt-root .jt-au-booked__ok {
+        width: 52px;
+        height: 52px;
+    }
+    .jt-root .jt-au-booked__t {
+        font-size: 19px;
+    }
+    .jt-root .jt-au-done {
+        margin-top: 6px;
+    }
+}
