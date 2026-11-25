@@ -1,243 +1,325 @@
-import { useCallback, useState, type FormEvent } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { RefreshCw } from 'lucide-react';
-import { Badge, PageHeading, Panel, ResourceState } from '../../components/UI';
-import { useRestaurant } from '../../app/restaurantContext';
-import { useResource } from '../../hooks/useResource';
-import { getRestaurants, type Restaurant } from '../connection/api';
 import {
-  summaryPeriodSchema,
-  type SummaryPeriod,
-} from '../dashboard/summaryApi';
+  BriefingSlab,
+  ICONS,
+  Icon,
+  SlabHighlight,
+  useIsPhone,
+} from '../../jutti/app';
+import { useResource } from '../../hooks/useResource';
+import { exportCsv } from '../../utils/format';
+import type { Restaurant } from '../connection/api';
+import type { SummaryPeriod } from '../dashboard/summaryApi';
 import { getIngredientConsumption } from './consumptionApi';
-import { inventoryQuantity } from '../../utils/format';
+import { InventoryHeader } from './InventoryHeader';
+import { ErrorCard, IdleBox, LoadingCard, PageToast } from './InventoryStates';
+import { RestaurantGate } from './RestaurantScope';
+import { UsageDatePicker } from './UsageDatePicker';
+import { useUsageRange } from './useUsageRange';
+import { UsageResultPanel } from './UsageResultPanel';
+import { periodDays, usageRows } from './usageRows';
+import { useRestaurantScope, type RestaurantScope } from './useRestaurantScope';
+import './inventory-common.css';
+import './consumption.css';
 
-function UsageResult({ id, period }: { id: number; period: SummaryPeriod }) {
-  const { start_date, end_date } = period;
-  const loader = useCallback(
-    (signal: AbortSignal) =>
-      getIngredientConsumption(id, { start_date, end_date }, signal),
-    [id, start_date, end_date],
-  );
-  const { data, loading, error, retry } = useResource(loader);
+const NOTES = [
+  [
+    'An estimate, not a ledger',
+    'Usage = completed orders × today’s recipes. It is not a record of what left the shelf.',
+  ],
+  [
+    'Saved stock is unchanged',
+    'Loading usage never deducts or edits balances.',
+  ],
+  [
+    'Units as recorded',
+    'No unit conversion. A lb and an ea are never added together.',
+  ],
+] as const;
+
+function AnalystNotes() {
   return (
-    <Panel
-      title="Estimated usage"
-      action={
-        <button className="button small" onClick={retry} disabled={loading}>
-          <RefreshCw size={14} />
-          Refresh usage
-        </button>
-      }
-    >
-      <ResourceState {...{ loading, error, retry }} />
-      {data && (
-        <>
-          <p className="connection-note">
-            {data.start_date} through {data.end_date}, inclusive ·{' '}
-            {data.timezone} · Current recipes
-          </p>
-          {data.ingredients.length === 0 ? (
-            <p className="info-box" role="status">
-              No completed-order usage for this period.
-            </p>
-          ) : (
-            <div
-              className="table-scroll"
-              tabIndex={0}
-              role="region"
-              aria-label="Estimated ingredient usage table"
-            >
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Ingredient</th>
-                    <th scope="col">Estimated quantity</th>
-                    <th scope="col">Unit</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.ingredients.map((ingredient) => (
-                    <tr key={ingredient.ingredient_id}>
-                      <th scope="row">
-                        <span className="live-ingredient-name">
-                          {ingredient.name.trim()
-                            ? ingredient.name
-                            : 'Name not recorded'}
-                        </span>
-                        <small className="muted">
-                          Ingredient #{ingredient.ingredient_id}
-                        </small>
-                      </th>
-                      <td className="text-strong">
-                        {inventoryQuantity(ingredient.estimated_quantity)}
-                      </td>
-                      <td style={{ whiteSpace: 'pre' }}>{ingredient.unit}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </>
-      )}
-    </Panel>
+    <aside className="jt-inv-aside mg" aria-label="Analyst notes">
+      <div className="jt-inv-aside__head">
+        <h2 className="jt-inv-aside__title">What stands out</h2>
+        <span className="jt-inv-agent">
+          <span
+            className="jt-inv-agent__icon jt-inv-agent__icon--amber"
+            aria-hidden="true"
+          >
+            <Icon d={ICONS.trend} size={11} strokeWidth={2.6} color="#FFFFFF" />
+          </span>
+          Analyst
+        </span>
+      </div>
+      <ol className="jt-co-notes">
+        {NOTES.map(([title, body], i) => (
+          <li key={title}>
+            <span className="jt-co-notes__n" aria-hidden="true">
+              {i + 1}
+            </span>
+            <span className="jt-co-notes__text">
+              <span className="jt-co-notes__title">{title}</span>
+              <span className="jt-co-notes__body">{body}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div className="jt-co-links">
+        <Link to="/inventory/live" className="jt-inv-btn jt-inv-btn--glass">
+          Saved inventory
+        </Link>
+        <Link to="/dashboard/live" className="jt-inv-btn jt-inv-btn--glass">
+          Completed sales
+        </Link>
+      </div>
+    </aside>
   );
 }
 
-function ReportingForm({ restaurant }: { restaurant: Restaurant }) {
-  const [start, setStart] = useState('');
-  const [end, setEnd] = useState('');
-  const [inputError, setInputError] = useState<string | null>(null);
+function UsageArea({
+  scope,
+  restaurant,
+  refreshKey,
+  onRefresh,
+}: {
+  scope: RestaurantScope;
+  restaurant: Restaurant;
+  refreshKey: number;
+  onRefresh: () => void;
+}) {
+  const phone = useIsPhone();
   const [period, setPeriod] = useState<SummaryPeriod | null>(null);
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    const result = summaryPeriodSchema.safeParse({
-      start_date: start,
-      end_date: end,
-    });
-    if (!result.success) {
-      setPeriod(null);
-      setInputError(
-        result.error.issues[0]?.message ?? 'Check the reporting dates.',
-      );
-      return;
-    }
-    setInputError(null);
-    setPeriod(result.data);
+  const [toast, setToast] = useState('');
+  const range = useUsageRange({
+    value: period,
+    onApply: setPeriod,
+    timeZone: restaurant.timezone,
+  });
+  const start = period?.start_date;
+  const end = period?.end_date;
+  const loader = useCallback(
+    (signal: AbortSignal) =>
+      start && end
+        ? getIngredientConsumption(
+            restaurant.id,
+            { start_date: start, end_date: end },
+            signal,
+          )
+        : Promise.resolve(null),
+    // refreshKey re-reads usage when the header refresh is pressed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [restaurant.id, start, end, refreshKey],
+  );
+  const { data, loading, error, retry } = useResource(loader);
+  const rows = useMemo(() => (data ? usageRows(data) : []), [data]);
+  const name = restaurant.name.trim() || `Restaurant #${restaurant.id}`;
+  const ready = !!period && !!data && !loading;
+
+  const doExport = () => {
+    if (!data) return;
+    exportCsv(
+      `jutti-usage-${data.start_date}_${data.end_date}.csv`,
+      [
+        'Ingredient',
+        'Ingredient ID',
+        'Estimated quantity',
+        'Unit',
+        'Start date',
+        'End date',
+        'Basis',
+      ],
+      rows.map((r) => [
+        r.name,
+        r.id,
+        r.raw,
+        r.unit,
+        data.start_date,
+        data.end_date,
+        data.calculation_basis,
+      ]),
+    );
+    setToast(`Exported ${rows.length} rows`);
+    window.setTimeout(() => setToast(''), 2600);
+  };
+
+  const picker = (
+    <UsageDatePicker state={range} timeZone={restaurant.timezone} />
+  );
+  let content;
+  if (period && loading)
+    content = (
+      <LoadingCard
+        message={`Analyst is adding up completed orders for ${range.label}…`}
+      >
+        <div
+          className="jt-inv-skel-kpi"
+          style={{ height: 120, borderRadius: 26 }}
+          aria-hidden="true"
+        />
+      </LoadingCard>
+    );
+  else if (period && error)
+    content = (
+      <ErrorCard
+        chip="Couldn't load usage"
+        title="Usage didn’t come through"
+        message="Check the restaurant and both dates: start on or before the end, and no more than 366 days. Nothing was changed."
+        detail={error}
+        retry={retry}
+        extra={
+          <button
+            type="button"
+            className="jt-inv-btn jt-inv-btn--glass"
+            onClick={range.openPicker}
+          >
+            Change dates
+          </button>
+        }
+      />
+    );
+  else {
+    const days = data ? periodDays(data.start_date, data.end_date) : 0;
+    content = (
+      <div className="jt-inv-cols">
+        <div className="jt-inv-cols__main">
+          <BriefingSlab
+            className="jt-inv-slab"
+            ariaLabel="Usage summary"
+            eyebrow={`Estimated usage · ${name} · current recipes`}
+            title={
+              !ready ? (
+                <>
+                  Estimated ingredient usage —{' '}
+                  <SlabHighlight>current recipes</SlabHighlight>
+                </>
+              ) : rows.length === 0 ? (
+                <>
+                  No usage <SlabHighlight>in this period.</SlabHighlight>
+                </>
+              ) : (
+                <>
+                  {rows.length}{' '}
+                  {rows.length === 1 ? 'ingredient' : 'ingredients'} used{' '}
+                  <SlabHighlight>
+                    over {days} {days === 1 ? 'day' : 'days'}.
+                  </SlabHighlight>
+                </>
+              )
+            }
+            body={
+              ready
+                ? 'Estimated from completed orders × today’s recipes, so recipe edits can change earlier periods.'
+                : `Choose calendar dates in ${restaurant.timezone} (both days included, up to 366 days) to estimate ingredient usage from completed orders. Recipe edits can change estimates for earlier periods.`
+            }
+            actions={
+              <>
+                <button
+                  type="button"
+                  className="jt-inv-slab-white"
+                  onClick={range.openPicker}
+                >
+                  {period ? 'Change dates' : 'Choose dates'}
+                </button>
+                <Link to="/inventory/live" className="jt-frost-btn">
+                  View saved inventory
+                </Link>
+              </>
+            }
+          />
+          {ready ? (
+            <UsageResultPanel
+              data={data}
+              rows={rows}
+              onChangeDates={range.openPicker}
+            />
+          ) : (
+            <section
+              className="jt-panel jt-inv-panel mg"
+              aria-label="Estimated usage"
+            >
+              <div className="jt-panel__head">
+                <h2 className="jt-panel__title">Estimated usage</h2>
+              </div>
+              <IdleBox title="No dates chosen yet">
+                Pick a date range that matches your records, then load usage.
+                Nothing is requested until you do.
+              </IdleBox>
+            </section>
+          )}
+        </div>
+        <AnalystNotes />
+      </div>
+    );
   }
+
   return (
     <>
-      <Panel
-        title="Reporting dates"
-        subtitle={`Calendar dates in ${restaurant.timezone}. Both endpoints are included.`}
-      >
-        <form className="live-summary-form" onSubmit={submit}>
-          <label>
-            Start date
-            <input
-              type="date"
-              aria-label="Start date"
-              required
-              min="0001-01-01"
-              max="9999-12-31"
-              value={start}
-              onChange={(e) => {
-                setStart(e.target.value);
-                setPeriod(null);
-                setInputError(null);
-              }}
-            />
-          </label>
-          <label>
-            End date
-            <input
-              type="date"
-              aria-label="End date"
-              required
-              min="0001-01-01"
-              max="9999-12-31"
-              value={end}
-              onChange={(e) => {
-                setEnd(e.target.value);
-                setPeriod(null);
-                setInputError(null);
-              }}
-            />
-          </label>
-          <button type="submit" className="button primary">
-            Load usage
-          </button>
-        </form>
-        {inputError && (
-          <p className="info-box" role="alert">
-            {inputError}
-          </p>
-        )}
-        <p className="connection-note">
-          Choose dates that match your records, up to 366 days. Editing the
-          dates clears the previous result until you load the new period.
-        </p>
-      </Panel>
-      {period && <UsageResult id={restaurant.id} period={period} />}
+      <InventoryHeader
+        title="Usage"
+        scope={scope}
+        extraLeft={picker}
+        phoneExtra={
+          phone ? <div className="jt-co-phone-date">{picker}</div> : undefined
+        }
+        sync={`Completed orders · ${restaurant.timezone}`}
+        syncState={error ? 'error' : loading && period ? 'loading' : 'ready'}
+        refreshLabel="Refresh usage"
+        onRefresh={onRefresh}
+        onExport={doExport}
+        exportDisabled={!ready || rows.length === 0}
+      />
+      {content}
+      <PageToast message={toast} />
     </>
   );
 }
 
+const FOOTNOTE =
+  'This estimate uses current recipes. It is not a historical consumption ledger and does not deduct or change saved stock. Quantities stay in their recorded units.';
+
+/** /inventory/consumption: estimated ingredient usage from completed orders. */
 export default function LiveConsumptionPage() {
-  const { restaurant, selectRestaurant } = useRestaurant();
-  const { data, loading, error, retry } = useResource(getRestaurants);
-  const selected = data?.find((r) => r.id === restaurant?.id) ?? null;
+  const scope = useRestaurantScope();
+  const [refreshKey, setRefreshKey] = useState(0);
+  const refresh = () => {
+    scope.retry();
+    setRefreshKey((k) => k + 1);
+  };
+  const selected = scope.selected;
   return (
     <>
-      <PageHeading
-        eyebrow="COMPLETED-ORDER ESTIMATE"
-        title="Estimated ingredient usage — current recipes"
-        description="Estimate ingredient usage from completed orders for an explicit date range. Recipe edits can change estimates for earlier periods."
-        action={<Badge tone="neutral">Read-only</Badge>}
-      />
-      <Panel
-        title="Restaurant"
-        action={
-          <button className="button small" onClick={retry} disabled={loading}>
-            <RefreshCw size={14} />
-            Refresh restaurants
-          </button>
-        }
-      >
-        <ResourceState
-          {...{ loading, error, retry }}
-          empty={data?.length === 0}
-          emptyTitle="No restaurants yet"
-          emptyDescription="Choose a configured backend with restaurant records to begin."
+      {selected ? (
+        <UsageArea
+          key={selected.id}
+          scope={scope}
+          restaurant={selected}
+          refreshKey={refreshKey}
+          onRefresh={refresh}
         />
-        {data && data.length > 0 && (
-          <div className="table-toolbar filter-controls">
-            <label className="live-restaurant-picker">
-              Restaurant
-              <select
-                aria-label="Restaurant"
-                value={selected?.id ?? ''}
-                onChange={(e) =>
-                  selectRestaurant(
-                    data.find((r) => String(r.id) === e.target.value) ?? null,
-                  )
-                }
-              >
-                <option value="">Choose a restaurant</option>
-                {data.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name} (#{r.id})
-                  </option>
-                ))}
-              </select>
-            </label>
-            <span className="muted">
-              {selected && `${selected.currency} · ${selected.timezone}`}
-            </span>
-          </div>
-        )}
-        {data && restaurant && !selected && (
-          <p className="info-box">
-            The previous restaurant is no longer in the returned list. Choose
-            another restaurant.
-          </p>
-        )}
-      </Panel>
-      {selected && <ReportingForm key={selected.id} restaurant={selected} />}
-      <p className="connection-note">
-        This estimate uses current recipes. It is not a historical consumption
-        ledger and does not deduct or change saved stock. Quantities stay in
-        their recorded units.{' '}
-        <Link className="text-link" to="/inventory/live">
-          View saved inventory
-        </Link>{' '}
-        or{' '}
-        <Link className="text-link" to="/dashboard/live">
-          view completed sales
-        </Link>
-        .
-      </p>
+      ) : (
+        <>
+          <InventoryHeader
+            title="Usage"
+            scope={scope}
+            sync="Completed orders"
+            syncState={
+              scope.error ? 'error' : scope.loading ? 'loading' : 'ready'
+            }
+            refreshLabel="Refresh usage"
+            onRefresh={refresh}
+            onExport={() => undefined}
+            exportDisabled
+          />
+          <RestaurantGate
+            scope={scope}
+            emptyCopy="Choose a configured backend with restaurant records to begin."
+            chooseCopy="Choose a restaurant to estimate ingredient usage from its completed orders."
+          />
+        </>
+      )}
+      <p className="jt-inv-note">{FOOTNOTE}</p>
     </>
   );
 }

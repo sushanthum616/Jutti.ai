@@ -1,6 +1,6 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import RestaurantProvider from '../src/app/RestaurantProvider';
 import LiveConsumptionPage from '../src/features/inventory/LiveConsumptionPage';
@@ -22,6 +22,14 @@ const usage = {
     },
   ],
 };
+// Only Date is faked: "today" in Los Angeles is Tue Jan 20, 2026; timers stay real.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-01-20T20:00:00Z'));
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 function mount() {
   render(
     <MemoryRouter initialEntries={['/inventory/consumption']}>
@@ -37,31 +45,58 @@ function mount() {
     </MemoryRouter>,
   );
 }
-function dates(start = '2026-01-15', end = start) {
-  fireEvent.change(screen.getByLabelText('Start date'), {
-    target: { value: start },
-  });
-  fireEvent.change(screen.getByLabelText('End date'), {
-    target: { value: end },
-  });
-}
+type User = ReturnType<typeof userEvent.setup>;
+const restaurantButton = async (name: string) =>
+  within(await screen.findByRole('group', { name: 'Restaurant' })).getByRole(
+    'button',
+    { name },
+  );
 async function select() {
   const user = userEvent.setup();
-  await user.selectOptions(
-    await screen.findByRole('combobox', { name: 'Restaurant' }),
-    '7',
-  );
+  await user.click(await restaurantButton('River Kitchen'));
   return user;
 }
-function mockUsage(body: unknown = usage) {
+/** The header date trigger (the only aria-haspopup="dialog" button). */
+const dateTrigger = () =>
+  screen
+    .getAllByRole('button')
+    .find((b) => b.getAttribute('aria-haspopup') === 'dialog')!;
+/** Open the usage-date picker and pick days by their calendar labels. */
+async function dates(user: User, ...days: string[]) {
+  await user.click(dateTrigger());
+  const picker = screen.getByRole('dialog', { name: 'Choose usage dates' });
+  for (const day of days)
+    await user.click(within(picker).getByRole('button', { name: day }));
+  return picker;
+}
+async function load(user: User, ...days: string[]) {
+  const picker = await dates(
+    user,
+    ...(days.length ? days : ['Thursday, January 15']),
+  );
+  await user.click(within(picker).getByRole('button', { name: 'Load usage' }));
+}
+/** Echo the requested dates (the API checks they match the request). */
+function echo(url: string, body: typeof usage = usage) {
+  const q = new URL(url, 'http://x').searchParams;
+  return json({
+    ...body,
+    start_date: q.get('start_date'),
+    end_date: q.get('end_date'),
+  });
+}
+function mockUsage(body: typeof usage = usage) {
   const mock = vi.fn((url: string) =>
     Promise.resolve(
-      url.includes('/consumption?') ? json(body) : apiResponse(url),
+      url.includes('/consumption?') ? echo(url, body) : apiResponse(url),
     ),
   );
   vi.stubGlobal('fetch', mock);
   return mock;
 }
+const usageTable = () =>
+  screen.findByRole('table', { name: 'Estimated ingredient usage' });
+
 describe('Live ingredient usage', () => {
   it('requires explicit inputs and preserves exact quantities, distinct IDs, units and missing names', async () => {
     const mock = mockUsage({
@@ -88,22 +123,31 @@ describe('Live ingredient usage', () => {
     mount();
     const user = await select();
     expect(mock).toHaveBeenCalledTimes(1);
-    dates();
-    expect(mock).toHaveBeenCalledTimes(1);
-    await user.click(screen.getByRole('button', { name: 'Load usage' }));
-    await screen.findByText('9007199254740993.0001');
-    expect(screen.getAllByText('Rice')).toHaveLength(2);
-    expect(screen.getByText('Name not recorded')).toBeInTheDocument();
-    expect(screen.getByText('bags')).toBeInTheDocument();
-    expect(screen.getByText('2.00')).toBeVisible();
-    expect(screen.getByText('0.0001')).toBeVisible();
+    expect(screen.getByText('No dates chosen yet')).toBeInTheDocument();
+    const picker = await dates(user, 'Thursday, January 15');
+    expect(
+      within(picker).getByRole('button', { name: 'Thursday, January 15' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(mock).toHaveBeenCalledTimes(1); // a draft is not a request
+    await user.click(
+      within(picker).getByRole('button', { name: 'Load usage' }),
+    );
+    const table = await usageTable();
+    await within(table).findByText('9007199254740993.0001');
+    expect(mock.mock.calls[1][0]).toContain(
+      'start_date=2026-01-15&end_date=2026-01-15',
+    );
+    expect(within(table).getAllByText('Rice')).toHaveLength(2);
+    expect(within(table).getByText('Name not recorded')).toBeInTheDocument();
+    expect(within(table).getByText('bags')).toBeInTheDocument();
+    // 2.0000 bags over one day: quantity and per-day are both 2.00.
+    expect(within(table).getAllByText('2.00')).toHaveLength(2);
+    expect(within(table).getByText('0.0001')).toBeVisible();
     expect(
       screen.getByText(/2026-01-15 through 2026-01-15, inclusive/),
     ).toHaveTextContent('America/Los_Angeles · Current recipes');
     expect(
-      screen.getByRole('heading', {
-        name: 'Estimated ingredient usage — current recipes',
-      }),
+      screen.getByRole('heading', { name: '3 ingredients used over 1 day.' }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/does not deduct or change saved stock/),
@@ -111,15 +155,19 @@ describe('Live ingredient usage', () => {
     await user.click(
       screen.getByRole('link', { name: 'View saved inventory' }),
     );
-    expect(await screen.findByRole('combobox')).toHaveValue('7');
-    await screen.findByText('99999999.9999');
+    expect(await restaurantButton('River Kitchen')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await within(
+      await screen.findByRole('table', { name: 'Ingredients' }),
+    ).findByText('99999999.9999');
   });
   it('distinguishes a contextual empty report from fabricated zero rows', async () => {
     mockUsage({ ...usage, ingredients: [] });
     mount();
     const user = await select();
-    dates();
-    await user.click(screen.getByRole('button', { name: 'Load usage' }));
+    await load(user);
     await screen.findByText('No completed-order usage for this period.');
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.queryByText('0.00')).not.toBeInTheDocument();
@@ -134,7 +182,7 @@ describe('Live ingredient usage', () => {
         vi.fn((url: string) => {
           if (!url.includes('/consumption?'))
             return Promise.resolve(apiResponse(url));
-          if (!fail) return Promise.resolve(json(usage));
+          if (!fail) return Promise.resolve(echo(url));
           if (failure === 'network')
             return Promise.reject(new TypeError('failed'));
           if (failure === 'json')
@@ -151,11 +199,10 @@ describe('Live ingredient usage', () => {
       );
       mount();
       const user = await select();
-      dates();
-      await user.click(screen.getByRole('button', { name: 'Load usage' }));
+      await load(user);
       const alert = await screen.findByRole('alert');
-      expect(screen.getByLabelText('Start date')).toHaveValue('2026-01-15');
-      expect(screen.getByLabelText('End date')).toHaveValue('2026-01-15');
+      // The applied dates are kept on the trigger.
+      expect(dateTrigger()).toHaveTextContent('Jan 15');
       expect(
         screen.queryByText('No completed-order usage for this period.'),
       ).not.toBeInTheDocument();
@@ -164,20 +211,39 @@ describe('Live ingredient usage', () => {
       await user.click(
         within(alert).getByRole('button', { name: 'Try again' }),
       );
-      await screen.findByText('400.00');
+      expect(
+        (await within(await usageTable()).findAllByText('400.00')).length,
+      ).toBeGreaterThan(0);
     },
   );
-  it('validates date order and the 366-day limit before HTTP', async () => {
+  it('validates the 366-day limit before HTTP', async () => {
     const mock = mockUsage();
     mount();
     const user = await select();
-    dates('2026-02-01', '2026-01-01');
-    await user.click(screen.getByRole('button', { name: 'Load usage' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('on or after');
-    dates('2024-01-01', '2025-01-01');
-    await user.click(screen.getByRole('button', { name: 'Load usage' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('366');
+    const picker = await dates(user);
+    for (let i = 0; i < 12; i++)
+      await user.click(
+        within(picker).getByRole('button', { name: 'Previous month' }),
+      );
+    await user.click(
+      within(picker).getByRole('button', { name: 'Wednesday, January 1' }),
+    );
+    for (let i = 0; i < 12; i++)
+      await user.click(
+        within(picker).getByRole('button', { name: 'Next month' }),
+      );
+    await user.click(
+      within(picker).getByRole('button', { name: 'Tuesday, January 20' }),
+    );
+    expect(within(picker).getByRole('alert')).toHaveTextContent('366');
+    const apply = within(picker).getByRole('button', { name: 'Load usage' });
+    expect(apply).toHaveAttribute('aria-disabled', 'true');
+    await user.click(apply);
     expect(mock).toHaveBeenCalledTimes(1);
+    // A later start restarts the range; future days can't be picked.
+    expect(
+      within(picker).getByRole('button', { name: /Wednesday, January 21/ }),
+    ).toHaveAttribute('aria-disabled', 'true');
   });
   it.each(['date', 'restaurant'])(
     'cancels pending usage and ignores late success after a %s change',
@@ -197,21 +263,21 @@ describe('Live ingredient usage', () => {
       );
       mount();
       const user = await select();
-      dates();
-      await user.click(screen.getByRole('button', { name: 'Load usage' }));
+      await load(user);
       expect(
         screen.getByRole('status', { name: 'Loading data' }),
       ).toBeInTheDocument();
-      if (change === 'date') dates('2026-01-16');
-      else await user.selectOptions(screen.getByRole('combobox'), '12');
-      expect(signal?.aborted).toBe(true);
+      const first = signal;
+      if (change === 'date') await load(user, 'Friday, January 16');
+      else await user.click(await restaurantButton('Harbor Cafe'));
+      expect(first?.aborted).toBe(true);
       await act(async () => {
         finish(json(usage));
       });
       expect(screen.queryByText('400.00')).not.toBeInTheDocument();
       expect(screen.queryByRole('table')).not.toBeInTheDocument();
       if (change === 'restaurant')
-        expect(screen.getByLabelText('Start date')).toHaveValue('');
+        expect(dateTrigger()).toHaveTextContent('Choose dates');
     },
   );
   it('refreshes usage and clears results if the selected restaurant disappears on list refresh', async () => {
@@ -223,7 +289,7 @@ describe('Live ingredient usage', () => {
         Promise.resolve(
           url.endsWith('/restaurants')
             ? json(removed ? restaurants.slice(1) : restaurants)
-            : json({
+            : echo(url, {
                 ...usage,
                 ingredients: [
                   { ...usage.ingredients[0], estimated_quantity: quantity },
@@ -234,26 +300,32 @@ describe('Live ingredient usage', () => {
     );
     mount();
     const user = await select();
-    dates();
-    await user.click(screen.getByRole('button', { name: 'Load usage' }));
-    await screen.findByText('400.00');
+    await load(user);
+    expect(
+      (await within(await usageTable()).findAllByText('400.00')).length,
+    ).toBeGreaterThan(0);
     quantity = '500.0000';
     await user.click(screen.getByRole('button', { name: 'Refresh usage' }));
-    await screen.findByText('500.00');
+    expect(
+      (await within(await usageTable()).findAllByText('500.00')).length,
+    ).toBeGreaterThan(0);
     removed = true;
-    await user.click(
-      screen.getByRole('button', { name: 'Refresh restaurants' }),
-    );
+    await user.click(screen.getByRole('button', { name: 'Refresh usage' }));
     await screen.findByText(/previous restaurant is no longer/);
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(screen.getByRole('combobox')).toHaveValue('');
+    expect(await restaurantButton('Harbor Cafe')).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
   });
   it('shows an empty restaurant list without requesting usage', async () => {
     const mock = vi.fn().mockResolvedValue(json([]));
     vi.stubGlobal('fetch', mock);
     mount();
     await screen.findByText('No restaurants yet');
-    expect(screen.queryByLabelText('Start date')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Choose dates/ }),
+    ).not.toBeInTheDocument();
     expect(mock).toHaveBeenCalledTimes(1);
   });
 });

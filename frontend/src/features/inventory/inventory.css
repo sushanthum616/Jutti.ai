@@ -1,0 +1,170 @@
+/* Inventory.dc.html: table cells, detail sheet hero, KPI note pills. */
+.jt-inv-tr--body {
+    border-radius: 14px;
+    transition: background 0.2s ease;
+}
+.jt-inv-tr--body:hover {
+    background: rgba(255, 255, 255, 0.55);
+}
+.jt-inv-ingr {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+.jt-inv-ingr__icon {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: rgba(17, 17, 20, 0.06);
+    color: var(--jt-ink);
+}
+.jt-inv-ingr__icon--bad {
+    background: var(--jt-bad-bg);
+    color: var(--jt-bad);
+}
+.jt-inv-ingr__icon--warn {
+    background: var(--jt-warn-bg);
+    color: var(--jt-warn);
+}
+.jt-inv-num--plain {
+    font-weight: 400;
+}
+.jt-inv-num--muted {
+    font-weight: 400;
+    color: var(--jt-ink-2);
+}
+.jt-inv-num--none {
+    font-family: var(--jt-font-body);
+    font-weight: 600;
+    color: var(--jt-warn);
+}
+.jt-inv-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.jt-inv-unit {
+    font-size: 13px;
+    color: var(--jt-ink-2);
+    white-space: pre;
+    overflow-wrap: anywhere;
+}
+.jt-inv-updated {
+    font-size: 12px;
+    color: var(--jt-ink-2);
+}
+.jt-inv-end {
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* empty search result */
+.jt-inv-nomatch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 28px 12px;
+    text-align: center;
+}
+.jt-inv-nomatch__title {
+    font-family: var(--jt-font-display);
+    font-size: 18px;
+    font-weight: 700;
+}
+.jt-inv-nomatch__copy {
+    font-size: 13px;
+    color: var(--jt-ink-2);
+}
+
+/* detail sheet (dark): big quantity module */
+.jt-inv-hero {
+    padding: 16px;
+    border-radius: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+}
+.jt-inv-hero__qty {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+.jt-inv-hero__num {
+    font-family: var(--jt-font-display);
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+}
+.jt-inv-hero__unit {
+    font-size: 14px;
+    color: var(--jt-cc-text);
+}
+.jt-inv-hero__chips {
+    display: flex;
+    gap: 6px;
+}
+.jt-inv-sheet-note {
+    margin: 0;
+    padding: 0 8px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--jt-cc-text);
+}
+.jt-inv-sheet-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+}
+.jt-inv-sheet-close {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #ffffff;
+    background: var(--jt-cc-module-bg);
+    border: var(--jt-cc-module-border);
+    box-shadow: var(--jt-cc-module-shadow);
+    cursor: pointer;
+}
+.jt-inv-sheet-ask,
+.jt-root .jt-cc .jt-inv-sheet-ask,
+.jt-root .jt-cc .jt-inv-sheet-ask:hover {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--jt-ink);
+    background: #ffffff;
+    text-decoration: none;
+    box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.6);
+}
+
+/* aside link button */
+.jt-inv-aside .jt-inv-btn--glass {
+    min-height: 44px;
+    font-size: 13px;
+}
+.jt-inv-rec-why {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--jt-ink-2);
+}
+
+/* phone refresh pill (dot + "Read …" + icon) */
+.jt-inv-refresh-pill .jt-inv-sync__dot {
+    margin-right: 0;
+}

@@ -1,163 +1,89 @@
-import { useCallback, useState, type FormEvent } from 'react';
+import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { RefreshCw } from 'lucide-react';
-import { Badge, PageHeading, Panel, ResourceState } from '../../components/UI';
-import { useRestaurant } from '../../app/restaurantContext';
+import { BriefingSlab, ICONS, SlabHighlight } from '../../jutti/app';
 import { useResource } from '../../hooks/useResource';
-import { inventoryQuantity } from '../../utils/format';
-import { getRestaurants, type Restaurant } from '../connection/api';
+import type { Restaurant } from '../connection/api';
+import { InventoryHeader } from './InventoryHeader';
+import { EmptyCard, ErrorCard, LoadingCard } from './InventoryStates';
+import { RestaurantGate } from './RestaurantScope';
+import { ShortagePlanPanel, type DraftItem } from './ShortagePlanPanel';
+import { ShortagePreviewPanel } from './ShortagePreviewPanel';
 import {
   getMenuItems,
   previewShortages,
   shortagePlanSchema,
-  type ShortagePlan,
   type MenuItem,
+  type ShortagePlan,
 } from './shortageApi';
+import { useRestaurantScope } from './useRestaurantScope';
+import './inventory-common.css';
+import './shortages.css';
 
-function PreviewResult({
-  restaurant,
-  plan,
-  menus,
-}: {
-  restaurant: Restaurant;
-  plan: ShortagePlan;
-  menus: MenuItem[];
-}) {
+const PLAN_ERROR =
+  'Choose 1–100 distinct menu items from this restaurant and enter whole quantities from 1 to 2147483647. Remove unavailable items before trying again.';
+
+/** Menu choices for the restaurant; re-read on refresh while the previous list stays. */
+function useMenus(restaurantId: number, refreshKey: number) {
   const loader = useCallback(
-    (signal: AbortSignal) => previewShortages(restaurant.id, plan, signal),
-    [restaurant.id, plan],
+    (signal: AbortSignal) => getMenuItems(restaurantId, signal),
+    // refreshKey re-reads the menu when the header refresh is pressed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [restaurantId, refreshKey],
   );
   const { data, loading, error, retry } = useResource(loader);
-  const dates = new Intl.DateTimeFormat('en-US', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: restaurant.timezone,
-  });
-  return (
-    <Panel
-      title="Shortage preview"
-      action={
-        <button className="button small" onClick={retry} disabled={loading}>
-          <RefreshCw size={14} />
-          Refresh preview
-        </button>
-      }
-    >
-      <div className="connection-note">
-        <strong>Submitted plan</strong>
-        <ul>
-          {plan.items.map((item) => (
-            <li key={item.menu_item_id}>
-              {menus
-                .find((menu) => menu.id === item.menu_item_id)
-                ?.name.trim() || 'Name not recorded'}{' '}
-              (#{item.menu_item_id}): {item.quantity} whole units
-            </li>
-          ))}
-        </ul>
-        Current recipes and saved stock · Undated what-if plan
-      </div>
-      <ResourceState {...{ loading, error, retry }} />
-      {data && (
-        <>
-          <p className="connection-note">
-            Saved stock timestamps in {restaurant.timezone}. Refreshing a
-            preview does not make an old balance current.
-          </p>
-          <div
-            className="table-scroll"
-            role="region"
-            aria-label="Ingredient shortage results"
-            tabIndex={0}
-          >
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Ingredient</th>
-                  <th scope="col">Required</th>
-                  <th scope="col">Saved stock</th>
-                  <th scope="col">Shortage</th>
-                  <th scope="col">Unit</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Stock updated</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.ingredients.map((row) => (
-                  <tr key={row.ingredient_id}>
-                    <th scope="row">
-                      <span className="live-ingredient-name">
-                        {row.name.trim() ? row.name : 'Name not recorded'}
-                      </span>
-                      <small className="muted">
-                        Ingredient #{row.ingredient_id}
-                      </small>
-                    </th>
-                    <td className="text-strong">
-                      {inventoryQuantity(row.required_quantity)}
-                    </td>
-                    <td>
-                      {row.quantity_on_hand === null
-                        ? 'Unknown'
-                        : inventoryQuantity(row.quantity_on_hand)}
-                    </td>
-                    <td>
-                      {row.shortage_quantity === null
-                        ? 'Unknown'
-                        : inventoryQuantity(row.shortage_quantity)}
-                    </td>
-                    <td style={{ whiteSpace: 'pre' }}>{row.unit}</td>
-                    <td>
-                      {row.status === 'unknown_stock'
-                        ? 'Stock unknown'
-                        : row.status === 'shortage'
-                          ? 'Shortage for this plan'
-                          : 'Sufficient for this plan'}
-                    </td>
-                    <td>
-                      {row.stock_updated_at ? (
-                        <time dateTime={row.stock_updated_at}>
-                          {dates.format(new Date(row.stock_updated_at))}
-                        </time>
-                      ) : (
-                        'No saved record'
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
-      )}
-    </Panel>
-  );
+  const [kept, setKept] = useState<MenuItem[] | null>(null);
+  if (data && data !== kept) setKept(data);
+  if (error && kept) setKept(null);
+  return {
+    menus: data ?? (loading ? kept : null),
+    fresh: data,
+    loading,
+    error,
+    retry,
+  };
 }
 
-type DraftItem = { menuId: number; quantity: string };
-function PlanForm({ restaurant }: { restaurant: Restaurant }) {
-  const loader = useCallback(
-    (signal: AbortSignal) => getMenuItems(restaurant.id, signal),
-    [restaurant.id],
-  );
-  const { data: menus, loading, error, retry } = useResource(loader);
-  const [choice, setChoice] = useState('');
+function PlanArea({
+  restaurant,
+  refreshKey,
+  onRefresh,
+}: {
+  restaurant: Restaurant;
+  refreshKey: number;
+  onRefresh: () => void;
+}) {
+  const { menus, fresh, loading, error } = useMenus(restaurant.id, refreshKey);
   const [draft, setDraft] = useState<DraftItem[]>([]);
-  const [submitted, setSubmitted] = useState<ShortagePlan | null>(null);
-  const [inputError, setInputError] = useState<string | null>(null);
-  function edit(items: DraftItem[]) {
+  // Submitted plan + input error are tied to the refresh they were made in: a refresh of
+  // the menu choices clears the previous result but keeps the draft (old page behaviour).
+  const [submitted, setSubmitted] = useState<{
+    plan: ShortagePlan;
+    key: number;
+  } | null>(null);
+  const [inputError, setInputError] = useState<{
+    text: string;
+    key: number;
+  } | null>(null);
+  const [stale, setStale] = useState(false);
+  const plan =
+    submitted && submitted.key === refreshKey ? submitted.plan : null;
+
+  const previewLoader = useCallback(
+    (signal: AbortSignal) =>
+      plan
+        ? previewShortages(restaurant.id, plan, signal)
+        : Promise.resolve(null),
+    [restaurant.id, plan],
+  );
+  const preview = useResource(previewLoader);
+
+  const edit = (items: DraftItem[]) => {
     setDraft(items);
+    if (plan) setStale(true);
     setSubmitted(null);
     setInputError(null);
-  }
-  function refreshMenus() {
-    setSubmitted(null);
-    setChoice('');
-    setInputError(null);
-    retry();
-  }
-  function submit(event: FormEvent) {
-    event.preventDefault();
+  };
+  const submit = () => {
     const parsed = shortagePlanSchema.safeParse({
       items: draft.map((item) => ({
         menu_item_id: item.menuId,
@@ -166,231 +92,212 @@ function PlanForm({ restaurant }: { restaurant: Restaurant }) {
     });
     if (
       !parsed.success ||
-      !menus ||
-      draft.some((item) => !menus.some((menu) => menu.id === item.menuId))
+      !fresh ||
+      draft.some((item) => !fresh.some((menu) => menu.id === item.menuId))
     ) {
       setSubmitted(null);
-      setInputError(
-        'Choose 1–100 distinct menu items from this restaurant and enter whole quantities from 1 to 2147483647. Remove unavailable items before trying again.',
-      );
+      setInputError({ text: PLAN_ERROR, key: refreshKey });
       return;
     }
     setInputError(null);
-    setSubmitted(parsed.data);
-  }
+    setStale(false);
+    setSubmitted({ plan: parsed.data, key: refreshKey });
+  };
+
+  const name = restaurant.name.trim() || `Restaurant #${restaurant.id}`;
+  if (!menus && loading)
+    return (
+      <LoadingCard message={`Loading menu choices for ${name}…`}>
+        <div className="jt-sh-grid" aria-hidden="true">
+          <div
+            style={{
+              flex: '1 1 300px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10,
+            }}
+          >
+            {[1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="jt-inv-skel-kpi"
+                style={{ height: 58, borderRadius: 18 }}
+              />
+            ))}
+          </div>
+        </div>
+      </LoadingCard>
+    );
+  if (error)
+    return (
+      <ErrorCard
+        chip="Couldn't load menu choices"
+        title="We couldn’t load this view"
+        message="The saved menu items didn’t come through, so there’s nothing to plan yet. Nothing was changed."
+        detail={error}
+        retry={onRefresh}
+        extra={
+          <Link to="/inventory/live" className="jt-inv-btn jt-inv-btn--glass">
+            View saved inventory
+          </Link>
+        }
+      />
+    );
+  if (!menus) return null;
+
+  const short =
+    preview.data?.ingredients.filter((r) => r.status === 'shortage').length ??
+    0;
+  const hero =
+    plan && preview.data
+      ? short
+        ? [
+            `${short} ${short === 1 ? 'ingredient runs' : 'ingredients run'} short`,
+            'for this plan.',
+          ]
+        : ['Saved stock covers', 'this whole plan.']
+      : ['Plan a service.', 'See what runs short.'];
+  const previewOff = !fresh || fresh.length === 0;
+
   return (
     <>
-      <Panel
-        title="Manual menu plan"
-        subtitle="Choose saved menu items and whole quantities. This plan has no reporting dates."
-        action={
-          <button
-            className="button small"
-            onClick={refreshMenus}
-            disabled={loading}
-          >
-            <RefreshCw size={14} />
-            Refresh menu choices
-          </button>
-        }
-      >
-        <ResourceState
-          {...{ loading, error, retry: refreshMenus }}
-          empty={menus?.length === 0}
-          emptyTitle="No menu items yet"
-          emptyDescription="Ask your backend teammate to provide menu items and complete recipes for this restaurant."
-        />
-        <form onSubmit={submit} className="shortage-plan-form">
-          {menus && menus.length > 0 && (
-            <div className="live-summary-form">
-              <label>
-                Menu item
-                <select
-                  aria-label="Menu item"
-                  value={choice}
-                  onChange={(e) => {
-                    setChoice(e.target.value);
-                    setSubmitted(null);
-                  }}
-                >
-                  <option value="">Choose a menu item</option>
-                  {menus
-                    .filter(
-                      (menu) => !draft.some((item) => item.menuId === menu.id),
-                    )
-                    .map((menu) => (
-                      <option key={menu.id} value={menu.id}>
-                        {menu.name.trim() ? menu.name : 'Name not recorded'} (#
-                        {menu.id}) · {menu.is_active ? 'Active' : 'Inactive'}
-                      </option>
-                    ))}
-                </select>
-              </label>
+      {menus.length === 0 ? (
+        <EmptyCard
+          icon={ICONS.menu}
+          title="No menu items yet"
+          label="No menu items"
+          actions={
+            <>
+              <Link to="/connection" className="jt-inv-btn jt-inv-btn--gloss">
+                Sync POS menu
+              </Link>
               <button
                 type="button"
-                className="button"
-                disabled={!choice || draft.length >= 100}
-                onClick={() => {
-                  const menu = menus.find((item) => String(item.id) === choice);
-                  if (menu) {
-                    edit([...draft, { menuId: menu.id, quantity: '' }]);
-                    setChoice('');
-                  }
-                }}
+                className="jt-inv-btn jt-inv-btn--glass"
+                onClick={onRefresh}
               >
-                Add item
+                Refresh menu choices
               </button>
-            </div>
-          )}
-          {draft.map((item) => {
-            const menu = menus?.find((menu) => menu.id === item.menuId);
-            return (
-              <div className="shortage-plan-row" key={item.menuId}>
-                <div>
-                  <strong className="live-ingredient-name">
-                    {menu
-                      ? menu.name.trim()
-                        ? menu.name
-                        : 'Name not recorded'
-                      : menus
-                        ? 'Menu item unavailable'
-                        : 'Menu item'}
-                  </strong>
-                  <small className="muted">
-                    Menu #{item.menuId}
-                    {menu && ` · ${menu.is_active ? 'Active' : 'Inactive'}`}
-                  </small>
-                </div>
-                <label>
-                  Whole quantity
-                  <input
-                    aria-label={`Whole quantity for menu ${item.menuId}`}
-                    inputMode="numeric"
-                    type="text"
-                    autoComplete="off"
-                    value={item.quantity}
-                    onChange={(e) =>
-                      edit(
-                        draft.map((row) =>
-                          row.menuId === item.menuId
-                            ? { ...row, quantity: e.target.value }
-                            : row,
-                        ),
-                      )
-                    }
-                  />
-                </label>
-                <button
-                  type="button"
-                  className="button small"
-                  aria-label={`Remove menu ${item.menuId}`}
-                  onClick={() =>
-                    edit(draft.filter((row) => row.menuId !== item.menuId))
-                  }
-                >
-                  Remove
-                </button>
-              </div>
-            );
-          })}
-          <p className="connection-note">
-            {draft.length} / 100 items. Inactive items stay visible; this
-            calculation does not authorize a sale. Editing the plan clears the
-            previous result.
-          </p>
-          <button
-            className="button primary"
-            type="submit"
-            disabled={!menus || menus.length === 0}
-          >
-            Preview shortages
-          </button>
-          {inputError && (
-            <p role="alert" className="info-box">
-              {inputError}
-            </p>
-          )}
-        </form>
-      </Panel>
-      {submitted && menus && (
-        <PreviewResult restaurant={restaurant} plan={submitted} menus={menus} />
+            </>
+          }
+        >
+          {name} has no saved menu items, so there’s nothing to plan. Ask your
+          backend teammate to provide menu items and complete recipes, then come
+          back.
+        </EmptyCard>
+      ) : (
+        <BriefingSlab
+          className="jt-inv-slab"
+          ariaLabel="Shortage summary"
+          eyebrow={`Shortage check · ${name} · undated what-if plan`}
+          title={
+            <>
+              {hero[0]} <SlabHighlight>{hero[1]}</SlabHighlight>
+            </>
+          }
+          body="Plan how many of each dish you’ll sell. We multiply by today’s recipes and compare with saved stock. This is not a forecast and it doesn’t reserve or order anything."
+          actions={
+            <>
+              <button
+                type="button"
+                className="jt-inv-slab-white"
+                onClick={submit}
+                disabled={previewOff}
+              >
+                Preview shortages
+              </button>
+              <Link to="/forecast" className="jt-frost-btn">
+                Open forecasts
+              </Link>
+            </>
+          }
+        />
       )}
+      {menus.length > 0 || draft.length > 0 ? (
+        <div className="jt-sh-grid">
+          <ShortagePlanPanel
+            draft={draft}
+            menus={menus}
+            currency={restaurant.currency}
+            edit={edit}
+            inputError={
+              inputError && inputError.key === refreshKey
+                ? inputError.text
+                : null
+            }
+            onSubmit={submit}
+            previewDisabled={previewOff}
+          />
+          <ShortagePreviewPanel
+            preview={{
+              plan,
+              stale,
+              data: preview.data,
+              loading: preview.loading,
+              error: preview.error,
+              retry: preview.retry,
+            }}
+            menus={menus}
+            timeZone={restaurant.timezone}
+          />
+        </div>
+      ) : null}
     </>
   );
 }
 
+/** /inventory/shortages: manual what-if menu plan vs current recipes and saved stock. */
 export default function LiveShortagePage() {
-  const { restaurant, selectRestaurant } = useRestaurant();
-  const { data, loading, error, retry } = useResource(getRestaurants);
-  const selected = data?.find((r) => r.id === restaurant?.id) ?? null;
+  const scope = useRestaurantScope();
+  const [refreshKey, setRefreshKey] = useState(0);
+  const refresh = () => {
+    scope.retry();
+    setRefreshKey((k) => k + 1);
+  };
+  const selected = scope.selected;
   return (
     <>
-      <PageHeading
-        eyebrow="MANUAL WHAT-IF PLAN"
-        title="Planned-demand shortage preview"
-        description="Compare an explicit menu plan with current recipes and saved stock. This is not a forecast or a stock reservation."
-        action={<Badge tone="neutral">Read-only</Badge>}
-      />
-      <Panel
-        title="Restaurant"
-        action={
-          <button className="button small" onClick={retry} disabled={loading}>
-            <RefreshCw size={14} />
-            Refresh restaurants
-          </button>
+      <InventoryHeader
+        title="Shortages"
+        scope={scope}
+        sync={
+          selected
+            ? `Current recipes + saved stock · ${selected.currency} · ${selected.timezone}`
+            : 'Current recipes + saved stock'
         }
-      >
-        <ResourceState
-          {...{ loading, error, retry }}
-          empty={data?.length === 0}
-          emptyTitle="No restaurants yet"
-          emptyDescription="Choose a configured backend with restaurant records to begin."
+        syncState={scope.error ? 'error' : scope.loading ? 'loading' : 'ready'}
+        refreshLabel="Refresh restaurants and menu choices"
+        onRefresh={refresh}
+        rightAction={
+          <Link to="/inventory/live" className="jt-inv-headlink">
+            Saved inventory
+          </Link>
+        }
+        phoneTrailing={
+          <Link to="/inventory/live" className="jt-pill">
+            View inventory
+          </Link>
+        }
+      />
+      {selected ? (
+        <PlanArea
+          key={selected.id}
+          restaurant={selected}
+          refreshKey={refreshKey}
+          onRefresh={refresh}
         />
-        {data && data.length > 0 && (
-          <div className="table-toolbar filter-controls">
-            <label className="live-restaurant-picker">
-              Restaurant
-              <select
-                aria-label="Restaurant"
-                value={selected?.id ?? ''}
-                onChange={(e) =>
-                  selectRestaurant(
-                    data.find((r) => String(r.id) === e.target.value) ?? null,
-                  )
-                }
-              >
-                <option value="">Choose a restaurant</option>
-                {data.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name} (#{r.id})
-                  </option>
-                ))}
-              </select>
-            </label>
-            <span className="muted">
-              {selected && `${selected.currency} · ${selected.timezone}`}
-            </span>
-          </div>
-        )}
-        {data && restaurant && !selected && (
-          <p className="info-box">
-            The previous restaurant is no longer in the returned list. Choose
-            another restaurant.
-          </p>
-        )}
-      </Panel>
-      {selected && <PlanForm key={selected.id} restaurant={selected} />}
-      <p className="connection-note">
+      ) : (
+        <RestaurantGate
+          scope={scope}
+          emptyCopy="Choose a configured backend with restaurant records to begin."
+          chooseCopy="Choose a restaurant to plan a service against its current recipes and saved stock."
+        />
+      )}
+      <p className="jt-inv-note">
         Uses current recipes and saved stock. Unknown stock is not zero. This
-        preview does not deduct stock, reserve ingredients or place purchases.{' '}
-        <Link className="text-link" to="/inventory/live">
-          View saved inventory
-        </Link>{' '}
-        or{' '}
-        <Link className="text-link" to="/dashboard/live">
-          view completed sales
-        </Link>
-        .
+        preview doesn’t deduct stock, reserve ingredients or place purchases.{' '}
+        <Link to="/inventory/live">View saved inventory</Link> or{' '}
+        <Link to="/dashboard/live">view completed sales</Link>.
       </p>
     </>
   );

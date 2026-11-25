@@ -1,0 +1,381 @@
+/* Shortages.dc.html: menu plan list, stepper, menu picker, preview result. */
+.jt-sh-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: flex-start;
+}
+.jt-sh-grid > .jt-sh-plan {
+    position: relative;
+    z-index: 5;
+    flex: 1 1 340px;
+    overflow: visible;
+}
+.jt-sh-grid > .jt-sh-preview {
+    flex: 2 1 480px;
+}
+.jt-sh-plan.jt-inv-panel {
+    gap: 12px;
+}
+.jt-sh-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.jt-sh-count {
+    font-size: 12px;
+    color: var(--jt-ink-2);
+    font-family: var(--jt-font-mono);
+}
+.jt-sh-caption {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--jt-ink-2);
+}
+
+/* plan rows */
+.jt-sh-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.jt-sh-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 10px 10px 12px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid #ffffff;
+    box-shadow: 0 0 0 0.5px rgba(17, 17, 20, 0.05);
+    animation: mg-in 0.5s var(--jt-ease-out) var(--jt-inv-d, 0.45s) both;
+}
+.jt-sh-item__n {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--jt-ink);
+    color: var(--jt-gold);
+    font-size: 12px;
+    font-weight: 700;
+    font-family: var(--jt-font-mono);
+}
+.jt-sh-item__text {
+    flex: 1 1 150px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.jt-sh-item__name {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+.jt-sh-item__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--jt-muted);
+}
+.jt-sh-item__meta .jt-inv-chip {
+    font-size: 11px;
+    padding: 0 6px;
+}
+.jt-sh-stepper {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 999px;
+    background: rgba(17, 17, 20, 0.06);
+}
+.jt-sh-step {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--jt-ink);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.jt-sh-qty {
+    width: 54px;
+    min-height: 32px;
+    box-sizing: border-box;
+    text-align: center;
+    border-radius: 10px;
+    font-family: var(--jt-font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--jt-ink);
+    background: #ffffff;
+    border: 1px solid #e2e2e6;
+}
+.jt-sh-qty[aria-invalid='true'] {
+    background: var(--jt-bad-bg);
+    border: 1.5px solid var(--jt-bad);
+}
+.jt-sh-remove {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    color: var(--jt-muted);
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+}
+.jt-sh-empty {
+    padding: 18px;
+    border-radius: 18px;
+    border: 1.5px dashed rgba(17, 17, 20, 0.16);
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--jt-ink-2);
+}
+
+/* add button + picker */
+.jt-sh-add {
+    position: relative;
+}
+.jt-sh-add .jt-inv-btn--glass {
+    width: 100%;
+    min-height: 44px;
+    font-size: 13px;
+}
+.jt-sh-preview-btn {
+    min-height: 46px;
+    padding: 0 18px;
+    background: var(--jt-gloss-bg);
+    box-shadow: var(--jt-gloss-shadow);
+    color: #ffffff;
+    border: 0;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.jt-sh-preview-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+.jt-sh-pop {
+    position: absolute;
+    z-index: 40;
+    top: calc(100% + 10px);
+    left: 0;
+    right: 0;
+    box-sizing: border-box;
+    padding: 10px;
+    border-radius: 24px;
+    color: #ffffff;
+    background: rgba(40, 40, 44, 0.95);
+    -webkit-backdrop-filter: var(--jt-cc-blur);
+    backdrop-filter: var(--jt-cc-blur);
+    border: var(--jt-cc-border);
+    box-shadow: var(--jt-cc-shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transform-origin: top center;
+    animation: mg-menu 0.3s var(--jt-ease-spring-menu) both;
+}
+.jt-sh-find {
+    min-height: 40px;
+    box-sizing: border-box;
+    padding: 0 14px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13px;
+    color: #ffffff;
+    background: var(--jt-cc-module-bg);
+    border: var(--jt-cc-module-border);
+    box-shadow: var(--jt-cc-module-shadow);
+}
+.jt-sh-find::placeholder {
+    color: var(--jt-cc-placeholder);
+}
+.jt-sh-choices {
+    max-height: 280px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.jt-sh-choices--sheet {
+    max-height: none;
+    padding: 4px;
+    border-radius: 20px;
+    background: var(--jt-cc-module-bg);
+    border: var(--jt-cc-module-border);
+    box-shadow: var(--jt-cc-module-shadow);
+}
+.jt-sh-choice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: #ffffff;
+    text-align: left;
+    cursor: pointer;
+}
+.jt-sh-choice:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+.jt-sh-choices--sheet .jt-sh-choice {
+    min-height: 52px;
+    padding: 6px 12px;
+}
+.jt-sh-choice__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+.jt-sh-choice__name {
+    font-size: 13px;
+    font-weight: 600;
+}
+.jt-sh-choices--sheet .jt-sh-choice__name {
+    font-size: 15px;
+}
+.jt-sh-choice__meta {
+    font-size: 11px;
+    color: var(--jt-cc-text);
+}
+.jt-sh-choice__act {
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 1px 7px;
+    background: #ffffff;
+    color: var(--jt-ink);
+}
+.jt-sh-choice__act--off {
+    background: rgba(255, 255, 255, 0.14);
+    color: var(--jt-cc-text);
+}
+.jt-sh-none {
+    padding: 12px 10px;
+    font-size: 13px;
+    color: var(--jt-cc-text);
+}
+
+/* preview result */
+.jt-sh-result {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.jt-sh-submitted {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    font-size: 12px;
+    color: var(--jt-ink-2);
+}
+.jt-sh-submitted__label {
+    font-weight: 700;
+    color: var(--jt-ink);
+}
+.jt-sh-submitted__chip {
+    font-family: var(--jt-font-mono);
+    background: #f3f3f5;
+    border: 1px solid #e2e2e6;
+    border-radius: 6px;
+    padding: 2px 7px;
+}
+.jt-sh-filters {
+    align-self: flex-start;
+}
+.jt-sh-table .jt-inv-tr--body {
+    padding: 11px 10px;
+}
+.jt-sh-table .jt-inv-tr--anim {
+    animation-delay: var(--jt-inv-d, 0.1s);
+}
+.jt-sh-stock {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-family: var(--jt-font-mono);
+    font-size: 13px;
+    text-align: right;
+    color: var(--jt-ink-2);
+}
+.jt-sh-stock--unknown {
+    color: var(--jt-warn);
+}
+.jt-sh-plan-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+}
+.jt-sh-short {
+    font-size: 11px;
+    font-family: var(--jt-font-mono);
+    color: var(--jt-bad);
+    font-weight: 600;
+}
+.jt-sh-table .jt-inv-bar__fill {
+    animation-delay: 0.3s;
+}
+.jt-sh-table .jt-inv-bar__pct {
+    width: 40px;
+}
+.jt-sh-bad {
+    color: var(--jt-bad);
+}
+
+@media (max-width: 600px) {
+    .jt-sh-filters {
+        align-self: stretch;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .jt-sh-filters > .jt-inv-tab {
+        flex: none;
+        min-height: 44px;
+        padding: 0 12px;
+    }
+    .jt-sh-step,
+    .jt-sh-remove {
+        width: 44px;
+        height: 44px;
+    }
+    .jt-sh-qty {
+        min-height: 44px;
+        font-size: 16px;
+    }
+    .jt-sh-preview-btn {
+        min-height: 46px;
+    }
+}
