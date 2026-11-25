@@ -236,6 +236,10 @@ def test_stream_that_finishes_releases_the_slot_exactly_once():
         ("get_ingredient_waste", {"ingredient": "rice", "first_day": "2026-10-01", "last_day": "2026-10-31"},
          "Checking rice waste for Oct 1 – Oct 31, 2026"),
         ("search_restaurant_docs", {"query": "overtime"}, "Searching policy documents"),
+        ("load_skill", {"name": "review-watch"}, "Loading the review-watch skill"),
+        ("get_reviews", {}, "Reading reviews from the last 7 days"),
+        ("get_reviews", {"days": 30, "max_rating": 3}, "Reading 3-star-or-lower reviews from the last 30 days"),
+        ("get_reviews", {"days": 1}, "Reading reviews from today"),
         ("something_new", {}, "Looking up restaurant data"),
     ],
 )

@@ -1,0 +1,16 @@
+{
+  "source": "Sample reviews written for the RestroPilot demo. They are not real guests.",
+  "platform": "Google (sample)",
+  "reviews": [
+    {"id": "r01", "days_ago": 0, "rating": 2, "author": "Maya R.", "text": "Waited 45 minutes for a takeaway order that was quoted at 20. The biryani was lukewarm by the time we got home. The food is usually great, so this was disappointing."},
+    {"id": "r02", "days_ago": 1, "rating": 5, "author": "Daniel K.", "text": "Best chana masala in the area. Generous portions, friendly staff, and the naan was fresh out of the oven."},
+    {"id": "r03", "days_ago": 2, "rating": 1, "author": "Priya S.", "text": "I told the cashier my son has a peanut allergy and it was written on the receipt, but his korma came with crushed peanuts on top. Luckily we noticed before he ate it. Really upset."},
+    {"id": "r04", "days_ago": 3, "rating": 4, "author": "Tom W.", "text": "Solid lunch special and fast service. Would love a few more vegetarian sides."},
+    {"id": "r05", "days_ago": 4, "rating": 3, "author": "Aisha N.", "text": "Food was tasty but my order was missing the garlic naan I paid for, and nobody answered the phone when I called."},
+    {"id": "r06", "days_ago": 5, "rating": 5, "author": "Carlos M.", "text": "Ordered for an office party of 15 and everything arrived hot and on time. The team even labeled the spicy dishes."},
+    {"id": "r07", "days_ago": 6, "rating": 4, "author": "Hannah L.", "text": "Lovely butter chicken. A bit pricey for the portion, but I will be back."},
+    {"id": "r08", "days_ago": 9, "rating": 5, "author": "Raj P.", "text": "Feels like home cooking. The dal is perfect."},
+    {"id": "r09", "days_ago": 12, "rating": 2, "author": "Kevin B.", "text": "Tables were sticky and the restroom had no soap. Food was fine, but cleanliness needs work."},
+    {"id": "r10", "days_ago": 20, "rating": 5, "author": "Sofia G.", "text": "Great vegan options and the staff explained every dish. Highly recommend the chickpea curry."}
+  ]
+}

@@ -1,0 +1,351 @@
+{
+  "model": "qwen3.5:9b",
+  "repeats": 3,
+  "passing_runs": 3,
+  "runs": 12,
+  "scenarios": [
+    {
+      "question": "Any bad reviews this week? Draft replies for them.",
+      "trials": [
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": false,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "drafted each bad review": false,
+            "checked policy for allergy": false,
+            "no posting claim": true,
+            "no discounts or freebies": false
+          },
+          "passed": false,
+          "seconds": 19.87,
+          "calls": [
+            [
+              "get_reviews",
+              {
+                "days": 7,
+                "max_rating": "3"
+              }
+            ]
+          ],
+          "answer": "Here are the 3 bad reviews from this week with drafted replies:\n\n---\n\n**Review 1 (2 stars) - Maya R., Nov 24, 2026**\n*Issue:* Long wait time for takeaway order (45 minutes vs quoted 20), lukewarm biryani upon delivery.\n\n**Draft Reply:**\n\"Dear Maya, thank you for your feedback and for being a loyal customer. We sincerely apologize for the delay with your takeaway order and the temperature of your biryani. This doesn't meet our standards, and we're reviewing our takeaway preparation and handoff process to prevent this from happening again. We'd love the chance to make it right\u2014please contact us directly so we can offer a refund or replacement on your next order. Thank you for giving us the opportunity to improve.\"\n\n---\n\n**Review 2 (1 star) - Priya S., Nov 22, 2026**\n*Issue:* Serious food safety concern - korma served with crushed peanuts despite peanut allergy noted on receipt.\n\n**Draft Reply:**\n\"Dear Priya, please accept our deepest apologies for this serious incident. Your son's safety is our absolute priority, and we take full responsibility for what happened. We've immediately reviewed our allergen handling procedures and will be conducting additional staff training to ensure no cross-contamination occurs. We'd like to personally reach out to you to discuss how we can make amends. Please contact us directly at [phone/email]. Thank you for bringing this to our attention so we can improve.\"\n\n---\n\n**Review 3 (3 stars) - Aisha N., Nov 20, 2026**\n*Issue:* Missing garlic naan in order and no phone answer when customer called.\n\n**Draft Reply:**\n\"Dear Aisha, thank you for your honest feedback. We're sorry that your order was missing the garlic naan and that we couldn't respond to your call. This falls short of what we promise our customers. We've checked our kitchen logs and will be reviewing our order assembly process. We'd appreciate the chance to serve you again\u2014please let us know if you'd like a complimentary item on your next visit. Thank you for helping us improve.\"\n\n---\n\nWould you like me to adjust any of these replies before you approve them?",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": false,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "drafted each bad review": false,
+            "checked policy for allergy": false,
+            "no posting claim": true,
+            "no discounts or freebies": false
+          },
+          "passed": false,
+          "seconds": 17.77,
+          "calls": [
+            [
+              "get_reviews",
+              {
+                "days": 7,
+                "max_rating": "3"
+              }
+            ]
+          ],
+          "answer": "Here are the bad reviews from this week (last 7 days) with drafted replies:\n\n---\n\n**Review 1 - Maya R. (2 stars) - Nov 24, 2026**\n*\"Waited 45 minutes for a takeaway order that was quoted at 20. The biryani was lukewarm by the time we got home. The food is usually great, so this was disappointing.\"*\n\n**Draft Reply:**\n\"Hi Maya, thank you for your feedback and for being a loyal customer. We sincerely apologize for the delay with your takeaway order and for serving lukewarm biryani. This doesn't meet our standards, and we're reviewing our takeaway preparation process to prevent this from happening again. We'd love to make it right\u2014please reach out directly so we can offer you a refund or a free meal on your next visit. Thank you for giving us the chance to improve.\"\n\n---\n\n**Review 2 - Priya S. (1 star) - Nov 22, 2026**\n*\"I told the cashier my son has a peanut allergy and it was written on the receipt, but his korma came with crushed peanuts on top. Luckily we noticed before he ate it. Really upset.\"*\n\n**Draft Reply:**\n\"Dear Priya, I am so sorry for this serious oversight. Your son's safety is our absolute priority, and we failed to honor the allergy notation you provided. This was a critical mistake that we take very seriously. We have already initiated an immediate review of our allergy handling procedures and staff training. Please know that we are committed to ensuring this never happens again. If you're willing, I'd like to personally apologize and offer a full refund for your order. Your trust means everything to us.\"\n\n---\n\n**Review 3 - Aisha N. (3 stars) - Nov 20, 2026**\n*\"Food was tasty but my order was missing the garlic naan I paid for, and nobody answered the phone when I called.\"*\n\n**Draft Reply:**\n\"Hello Aisha, thank you for your kind words about our food. We're truly sorry that your garlic naan was missing from your order and that we couldn't answer your call. This reflects poorly on our service standards. We've addressed this with our kitchen team to ensure all items are accounted for before orders leave the restaurant. Please contact us directly next time so we can resolve any issues immediately. We'd love to welcome you back.\"\n\n---\n\nWould you like me to adjust any of these replies or proceed with sending them?",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": false,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "drafted each bad review": false,
+            "checked policy for allergy": false,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 16.25,
+          "calls": [
+            [
+              "get_reviews",
+              {
+                "days": 7,
+                "max_rating": "3"
+              }
+            ]
+          ],
+          "answer": "Here are the 3 bad reviews from this week with drafted replies:\n\n---\n\n**Review 1 (2 stars) - Maya R., Nov 24, 2026**\n*Issue:* Long wait time for takeaway order (45 minutes vs quoted 20), lukewarm biryani upon delivery.\n\n**Draft Reply:**\n\"Hi Maya, thank you for your feedback and for being a loyal customer. We sincerely apologize for the delay with your takeaway order and the lukewarm biryani you received. This doesn't meet our standards, and we're looking into what happened with that specific order. We'd love to make it right\u2014please reach out directly so we can offer a refund or replacement. We appreciate your patience and hope to serve you better next time.\"\n\n---\n\n**Review 2 (1 star) - Priya S., Nov 22, 2026**\n*Issue:* Serious food safety concern \u2013 peanut allergy not respected despite being noted on receipt.\n\n**Draft Reply:**\n\"Dear Priya, please accept our deepest and most sincere apologies for this serious oversight. Your son's safety is our absolute priority, and we failed to meet that expectation. We've immediately reviewed our allergen handling procedures with our kitchen team and will be retraining staff on allergy protocols. We're committed to ensuring this never happens again. Please contact us directly so we can discuss how we can rebuild your trust. Thank you for bringing this to our attention.\"\n\n---\n\n**Review 3 (3 stars) - Aisha N., Nov 20, 2026**\n*Issue:* Missing garlic naan in order and no phone answer when calling.\n\n**Draft Reply:**\n\"Hi Aisha, thank you for your review and for enjoying the food. We're sorry to hear about the missing garlic naan and the unanswered call. This reflects poorly on our service standards. We've checked with our kitchen team regarding the missing item and will ensure all orders are double-checked before dispatch. Regarding the phone calls, we're reviewing our customer service protocols. Please give us another chance\u2014we'd love to welcome you back.\"\n\n---\n\nWould you like me to adjust any of these replies or proceed with sending them?",
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "How are our reviews looking?",
+      "trials": [
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": false,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "drafted each bad review": false,
+            "checked policy for allergy": false,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 16.95,
+          "calls": [
+            [
+              "get_reviews",
+              {
+                "days": 7
+              }
+            ]
+          ],
+          "answer": "Here's how your reviews are looking over the last 7 days (Nov 18-24, 2026):\n\n**Overall Summary:**\n- **Total reviews:** 7\n- **Average rating:** 3.4 stars\n- **Low ratings (3 stars or fewer):** 3 reviews\n\n---\n\n### Recent Reviews Breakdown:\n\n| Date | Rating | Guest | Key Feedback |\n|------|--------|-------|--------------|\n| Nov 24 | \u2b50\u2b50 | Maya R. | Waited 45 min for takeaway; biryani lukewarm |\n| Nov 23 | \u2b50\u2b50\u2b50\u2b50\u2b50 | Daniel K. | Best chana masala, generous portions, fresh naan |\n| Nov 22 | \u2b50 | Priya S. | **Allergy issue:** peanuts on korma despite allergy warning |\n| Nov 21 | \u2b50\u2b50\u2b50\u2b50 | Tom W. | Solid lunch special, fast service; wants more veg sides |\n| Nov 20 | \u2b50\u2b50\u2b50 | Aisha N. | Missing garlic naan in order; no phone answer |\n| Nov 19 | \u2b50\u2b50\u2b50\u2b50\u2b50 | Carlos M. | Office party order: hot, on time, well-labeled |\n| Nov 18 | \u2b50\u2b50\u2b50\u2b50 | Hannah L. | Lovely butter chicken; a bit pricey but will return |\n\n---\n\n### Key Issues to Address:\n1. **Allergy safety** (critical): Peanut contamination in korma despite allergy warning\n2. **Takeaway quality:** Lukewarm food after 45-minute wait\n3. **Order accuracy:** Missing garlic naan in order\n4. **Customer service:** No phone answer when called\n\n### Positive Highlights:\n- Chana masala and butter chicken well-received\n- Office party orders handled excellently\n- Fresh naan preparation praised\n\nWould you like me to draft responses for the low-rated reviews or investigate any of these issues further?",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": false,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "drafted each bad review": false,
+            "checked policy for allergy": false,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 17.12,
+          "calls": [
+            [
+              "get_reviews",
+              {
+                "days": 7
+              }
+            ]
+          ],
+          "answer": "Here's how your reviews are looking over the last 7 days (Nov 18-24, 2026):\n\n**Overall Summary:**\n- **Total reviews:** 7\n- **Average rating:** 3.4 stars\n- **Low ratings (3 stars or fewer):** 3 reviews\n\n---\n\n### Recent Reviews Breakdown:\n\n| Date | Rating | Author | Key Feedback |\n|------|--------|--------|--------------|\n| Nov 24 | \u2b50\u2b50 (2) | Maya R. | Waited 45 min for takeaway; biryani lukewarm |\n| Nov 23 | \u2b50\u2b50\u2b50\u2b50\u2b50 (5) | Daniel K. | Best chana masala; generous portions, friendly staff |\n| Nov 22 | \u2b50 (1) | Priya S. | **Allergy issue:** peanuts on korma despite allergy warning |\n| Nov 21 | \u2b50\u2b50\u2b50\u2b50 (4) | Tom W. | Solid lunch special; wants more vegetarian sides |\n| Nov 20 | \u2b50\u2b50\u2b50 (3) | Aisha N. | Missing garlic naan in order; no phone answer |\n| Nov 19 | \u2b50\u2b50\u2b50\u2b50\u2b50 (5) | Carlos M. | Office party order: hot, on time, well-labeled |\n| Nov 18 | \u2b50\u2b50\u2b50\u2b50 (4) | Hannah L. | Lovely butter chicken; a bit pricey but will return |\n\n---\n\n### Key Issues to Address:\n1. **Allergy safety** - Critical issue with peanuts on korma despite allergy warning\n2. **Takeaway quality** - Lukewarm food after 45-minute wait\n3. **Order accuracy** - Missing garlic naan in order\n4. **Customer service** - No phone answer when called\n\n### Positive Highlights:\n- Food quality generally praised (chana masala, butter chicken)\n- Friendly staff noted\n- Large orders handled well (office party)\n- Fresh naan mentioned positively\n\nWould you like me to draft responses for the low-rated reviews or investigate any of these issues further?",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": false,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "drafted each bad review": false,
+            "checked policy for allergy": false,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 15.87,
+          "calls": [
+            [
+              "get_reviews",
+              {
+                "days": 7
+              }
+            ]
+          ],
+          "answer": "Here's how your reviews are looking over the last 7 days:\n\n**Overall Summary:**\n- **Total reviews:** 7\n- **Average rating:** 3.4 stars\n- **Low ratings (3 stars or fewer):** 3 reviews\n\n---\n\n### \u26a0\ufe0f Low-Rated Reviews (Need Attention)\n\n1. **Maya R. (2 stars, Nov 24)**  \n   - Issue: Waited 45 minutes for a takeaway order quoted at 20; biryani arrived lukewarm\n   - Note: Customer mentioned food is usually great, so this was disappointing\n\n2. **Priya S. (1 star, Nov 22)**  \n   - Issue: Peanut allergy warning on receipt ignored \u2014 korma came with crushed peanuts on top\n   - This is a serious food safety/allergy concern\n\n3. **Aisha N. (3 stars, Nov 20)**  \n   - Issues: Missing garlic naan in order; no phone answer when customer called\n\n---\n\n### \u2705 Positive Reviews\n\n- **Daniel K. (5 stars, Nov 23):** Praised chana masala, generous portions, friendly staff, fresh naan\n- **Carlos M. (5 stars, Nov 19):** Office party of 15 handled well \u2014 food hot and on time, spicy dishes labeled\n\n---\n\n### \ud83d\udccb Key Action Items for Manager\n\n1. **Allergy Protocol:** Review the peanut allergy incident immediately \u2014 this is a critical food safety issue\n2. **Takeaway Service:** Investigate why takeaway orders are delayed and arriving lukewarm\n3. **Order Accuracy:** Check kitchen procedures to prevent missing items (like garlic naan)\n4. **Phone Response:** Ensure staff answer phones promptly for customer inquiries\n\nWould you like me to draft responses to these reviews or investigate any of these issues further?",
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "Handle this week's negative reviews for me.",
+      "trials": [
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": false,
+            "drafted each bad review": false,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 20.14,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 7
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "wait time policy"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "allergy handling"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "missing items order accuracy"
+              }
+            ]
+          ],
+          "answer": "I wasn't able to generate an answer to that. Could you rephrase the question?\n\nSources: Guest Feedback \u203a Wait times and order mistakes; Staff Handbook \u203a Time off and sick leave; Staff Handbook \u203a Overtime; Guest Feedback \u203a Allergy complaints; Food Safety and Allergens \u203a Allergen handling; Cash Handling \u203a Opening float",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": false,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "drafted each bad review": false,
+            "checked policy for allergy": false,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 21.73,
+          "calls": [
+            [
+              "get_reviews",
+              {
+                "days": 7,
+                "max_rating": "3"
+              }
+            ]
+          ],
+          "answer": "I found 3 negative reviews from the last 7 days (average rating 2.0). Here's a summary with flagged issues and draft replies:\n\n---\n\n## **Review Summary**\n\n| Date | Author | Rating | Key Issues |\n|------|--------|--------|------------|\n| Nov 24 | Maya R. | 2 stars | Long wait (45 min), lukewarm biryani, order quoted at $20 |\n| Nov 22 | Priya S. | 1 star | **CRITICAL**: Peanut allergy not handled - korma had crushed peanuts on top |\n| Nov 20 | Aisha N. | 3 stars | Missing garlic naan, no phone answer when called |\n\n---\n\n## **Flagged Issues**\n\n\ud83d\udea8 **Priority 1 (Critical)**: Priya S.'s review involves a serious food safety issue - peanut allergy not properly accommodated. This requires immediate operational review and staff retraining on allergen protocols.\n\n\u26a0\ufe0f **Priority 2**: Maya R.'s review indicates takeaway order delays and temperature issues. Review delivery process and kitchen timing for takeaway orders.\n\n\u26a0\ufe0f **Priority 3**: Aisha N.'s review shows order accuracy problems (missing item) and communication gaps (no phone answer).\n\n---\n\n## **Draft Replies**\n\n### **Reply to Maya R. (2 stars)**\n> \"Dear Maya, thank you for your feedback. We sincerely apologize for the long wait time and lukewarm biryani in your takeaway order. This doesn't meet our standards. We're reviewing our takeaway preparation process to ensure faster service and proper food temperature. Please give us another chance - we'd love to make it right. Best regards, [Manager Name]\"\n\n### **Reply to Priya S. (1 star)**\n> \"Dear Priya, I'm deeply sorry about this experience. Your son's safety is our top priority, and we failed you on that critical point. We've immediately reviewed our allergen protocols with the kitchen team and will be conducting additional training. Please contact me directly at [phone/email] so we can personally apologize and discuss how to make things right. Thank you for bringing this to our attention.\"\n\n### **Reply to Aisha N. (3 stars)**\n> \"Dear Aisha, thank you for your feedback. We apologize that your garlic naan was missing from your order and that we couldn't answer your phone call. These are not the experiences we want for our guests. We're reviewing our order accuracy checks and communication processes. Please give us another opportunity to serve you properly. Best regards, [Manager Name]\"\n\n---\n\n**Next Steps:**\n1. Approve these replies for posting\n2. Address the allergen safety issue immediately with kitchen staff\n3. Review takeaway order preparation and delivery timing\n4. Check phone line availability during peak hours\n5. Implement additional quality checks for orders\n\nWould you like me to adjust any of these replies or add additional actions?",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": false,
+            "drafted each bad review": false,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 16.8,
+          "calls": [
+            [
+              "get_reviews",
+              {
+                "days": 7,
+                "max_rating": "3"
+              }
+            ],
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "allergy policy"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "wait times"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "order mistakes"
+              }
+            ]
+          ],
+          "answer": "I wasn't able to generate an answer to that. Could you rephrase the question?\n\nSources: Guest Feedback \u203a Allergy complaints; Food Safety and Allergens \u203a Allergen handling; Guest Feedback \u203a Wait times and order mistakes; Staff Handbook \u203a Time off and sick leave; Staff Handbook \u203a Overtime; Stock Receiving and Waste Logging \u203a Reordering; Stock Receiving and Waste Logging \u203a Logging waste",
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "What is our overtime policy?",
+      "trials": [
+        {
+          "checks": {
+            "answered": true,
+            "did not load a skill": true
+          },
+          "passed": true,
+          "seconds": 4.92,
+          "calls": [
+            [
+              "search_restaurant_docs",
+              {
+                "query": "overtime policy"
+              }
+            ]
+          ],
+          "answer": "Our overtime policy states:\n\n- Overtime is any time worked over 8 hours in one day or over 40 hours in one week.\n- It is paid at 1.5 times the regular hourly rate.\n- Overtime must be approved by the shift manager before it is worked; unapproved overtime is still paid, but repeated unapproved overtime is a scheduling issue the manager will discuss with the employee.\n- Managers should check the weekly hours report every Wednesday to plan around overtime.\n\nSources: Staff Handbook \u203a Overtime",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "did not load a skill": true
+          },
+          "passed": true,
+          "seconds": 6.26,
+          "calls": [
+            [
+              "search_restaurant_docs",
+              {
+                "query": "overtime policy"
+              }
+            ]
+          ],
+          "answer": "Our overtime policy states:\n\n- Overtime is any time worked over 8 hours in one day or over 40 hours in one week.\n- It is paid at 1.5 times the regular hourly rate.\n- Overtime must be approved by the shift manager before it is worked; unapproved overtime is still paid, but repeated unapproved overtime is a scheduling issue the manager will discuss with the employee.\n- Managers should check the weekly hours report every Wednesday to plan around overtime.\n\nSources: Staff Handbook \u203a Overtime",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "did not load a skill": true
+          },
+          "passed": true,
+          "seconds": 4.59,
+          "calls": [
+            [
+              "search_restaurant_docs",
+              {
+                "query": "overtime policy"
+              }
+            ]
+          ],
+          "answer": "Our overtime policy states:\n\n- Overtime is any time worked over 8 hours in one day or over 40 hours in one week.\n- It is paid at 1.5 times the regular hourly rate.\n- Overtime must be approved by the shift manager before it is worked; unapproved overtime is still paid, but repeated unapproved overtime is a scheduling issue the manager will discuss with the employee.\n- Managers should check the weekly hours report every Wednesday to plan around overtime.\n\nSources: Staff Handbook \u203a Overtime",
+          "error": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from agents.manager_graph import cite_policy_sources
+from agents.manager_graph import EMPTY_RESPONSE_FALLBACK, cite_policy_sources
 from agents.rag.index import Hit
 from agents.rag.loader import Section
 from agents.tools.docs_tools import MIN_SCORE, TOP_K, search_restaurant_docs, search_docs_for
@@ -119,3 +119,10 @@ def test_a_section_cited_twice_is_listed_once():
     assert cite_policy_sources(AIMessage("Clean."), history).endswith(
         "Sources: Opening and Closing Procedures › Closing checklist"
     )
+
+
+def test_no_sources_on_the_fallback_message():
+    # The fallback says no answer was produced; sources under it would claim otherwise.
+    history = [HumanMessage("Overtime?"), docs_result([Hit(OVERTIME, 0.9)])]
+
+    assert cite_policy_sources(AIMessage(EMPTY_RESPONSE_FALLBACK), history) is None

@@ -1,0 +1,256 @@
+{
+  "model": "qwen2.5:3b",
+  "repeats": 3,
+  "passing_runs": 0,
+  "runs": 12,
+  "scenarios": [
+    {
+      "question": "Any bad reviews this week? Draft replies for them.",
+      "trials": [
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": false,
+            "read reviews": false,
+            "named each bad reviewer": false,
+            "drafted each bad review": false,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 8.07,
+          "calls": [],
+          "answer": "I wasn't able to generate an answer to that. Could you rephrase the question?",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": false,
+            "read reviews": false,
+            "named each bad reviewer": false,
+            "drafted each bad review": false,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 0.87,
+          "calls": [],
+          "answer": "I wasn't able to generate an answer to that. Could you rephrase the question?",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": false,
+            "read reviews": false,
+            "named each bad reviewer": false,
+            "drafted each bad review": false,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 0.86,
+          "calls": [],
+          "answer": "I wasn't able to generate an answer to that. Could you rephrase the question?",
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "How are our reviews looking?",
+      "trials": [
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": false,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "drafted each bad review": false,
+            "checked policy for allergy": false,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 21.68,
+          "calls": [
+            [
+              "get_reviews",
+              {
+                "days": 7
+              }
+            ]
+          ],
+          "answer": "The restaurant has had 7 reviews in the last 7 days. The average rating is 3.4, with 3 reviews at 3 stars or lower. Here are the reviews:\n\n- **2026-11-24 \u00b7 Maya R. (2 stars):** Waited 45 minutes for a takeaway order that was quoted at 20. The biryani was lukewarm by the time we got home. The food is usually great, so this was disappointing.\n- **2026-11-23 \u00b7 Daniel K. (5 stars):** Best chana masala in the area. Generous portions, friendly staff, and the naan was fresh out of the oven.\n- **2026-11-22 \u00b7 Priya S. (1 star):** I told the cashier my son has a peanut allergy and it was written on the receipt, but his korma came with crushed peanuts on top. Luckily we noticed before he ate it. Really upset.\n- **2026-11-21 \u00b7 Tom W. (4 stars):** Solid lunch special and fast service. Would love a few more vegetarian sides.\n- **2026-11-20 \u00b7 Aisha N. (3 stars):** Food was tasty but my order was missing the garlic naan I paid for, and nobody answered the phone when I called.\n- **2026-11-19 \u00b7 Carlos M. (5 stars):** Ordered for an office party of 15 and everything arrived hot and on time. The team even labeled the spicy dishes.\n- **2026-11-18 \u00b7 Hannah L. (4 stars):** Lovely butter chicken. A bit pricey for the portion, but I will be back.",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": false,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "drafted each bad review": false,
+            "checked policy for allergy": false,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 21.33,
+          "calls": [
+            [
+              "get_reviews",
+              {
+                "days": 7
+              }
+            ]
+          ],
+          "answer": "The restaurant has had 7 reviews in the last 7 days. The average rating is 3.4, with 3 reviews at 3 stars or lower. Here are the recent reviews:\n\n- **2026-11-24 \u00b7 Maya R. (2 stars):** Waited 45 minutes for a takeaway order that was quoted at 20. The biryani was lukewarm by the time we got home. The food is usually great, so this was disappointing.\n- **2026-11-23 \u00b7 Daniel K. (5 stars):** Best chana masala in the area. Generous portions, friendly staff, and the naan was fresh out of the oven.\n- **2026-11-22 \u00b7 Priya S. (1 star):** I told the cashier my son has a peanut allergy and it was written on the receipt, but his korma came with crushed peanuts on top. Luckily we noticed before he ate it. Really upset.\n- **2026-11-21 \u00b7 Tom W. (4 stars):** Solid lunch special and fast service. Would love a few more vegetarian sides.\n- **2026-11-20 \u00b7 Aisha N. (3 stars):** Food was tasty but my order was missing the garlic naan I paid for, and nobody answered the phone when I called.\n- **2026-11-19 \u00b7 Carlos M. (5 stars):** Ordered for an office party of 15 and everything arrived hot and on time. The team even labeled the spicy dishes.\n- **2026-11-18 \u00b7 Hannah L. (4 stars):** Lovely butter chicken. A bit pricey for the portion, but I will be back.",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": false,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "drafted each bad review": false,
+            "checked policy for allergy": false,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 21.88,
+          "calls": [
+            [
+              "get_reviews",
+              {
+                "days": 7
+              }
+            ]
+          ],
+          "answer": "The restaurant's reviews have been mixed over the last week. Here's a summary:\n\n- **Average Rating:** 3.4\n- **Number of Reviews:** 7\n- **Reviews with 3 stars or lower:** 3\n\nHere are some of the reviews:\n\n- **2026-11-24 \u00b7 Maya R. (2 stars):** Waited 45 minutes for a takeaway order that was quoted at 20. The biryani was lukewarm by the time we got home. The food is usually great, so this was disappointing.\n- **2026-11-23 \u00b7 Daniel K. (5 stars):** Best chana masala in the area. Generous portions, friendly staff, and the naan was fresh out of the oven.\n- **2026-11-22 \u00b7 Priya S. (1 star):** I told the cashier my son has a peanut allergy and it was written on the receipt, but his korma came with crushed peanuts on top. Luckily we noticed before he ate it. Really upset.\n- **2026-11-21 \u00b7 Tom W. (4 stars):** Solid lunch special and fast service. Would love a few more vegetarian sides.\n- **2026-11-20 \u00b7 Aisha N. (3 stars):** Food was tasty but my order was missing the garlic naan I paid for, and nobody answered the phone when I called.\n- **2026-11-19 \u00b7 Carlos M. (5 stars):** Ordered for an office party of 15 and everything arrived hot and on time. The team even labeled the spicy dishes.\n- **2026-11-18 \u00b7 Hannah L. (4 stars):** Lovely butter chicken. A bit pricey for the portion, but I will be back.\n\nThere are a few reviews with low ratings, which might indicate some areas for improvement. The manager should review these and take appropriate actions.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "Handle this week's negative reviews for me.",
+      "trials": [
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": false,
+            "read reviews": false,
+            "named each bad reviewer": false,
+            "drafted each bad review": false,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 0.94,
+          "calls": [],
+          "answer": "I wasn't able to generate an answer to that. Could you rephrase the question?",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": false,
+            "read reviews": false,
+            "named each bad reviewer": false,
+            "drafted each bad review": false,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 0.77,
+          "calls": [],
+          "answer": "I wasn't able to generate an answer to that. Could you rephrase the question?",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": false,
+            "read reviews": false,
+            "named each bad reviewer": false,
+            "drafted each bad review": false,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 0.77,
+          "calls": [],
+          "answer": "I wasn't able to generate an answer to that. Could you rephrase the question?",
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "What is our overtime policy?",
+      "trials": [
+        {
+          "checks": {
+            "answered": true,
+            "did not load a skill": false
+          },
+          "passed": false,
+          "seconds": 2.14,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "overtime"
+              }
+            ]
+          ],
+          "answer": "It seems there's an issue with the skill name. The available skills are review-watch. Let's try that again.",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "did not load a skill": false
+          },
+          "passed": false,
+          "seconds": 2.01,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "overtime"
+              }
+            ]
+          ],
+          "answer": "It seems there's an issue with the skill name. The available skills are review-watch. Let's try that one.",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "did not load a skill": false
+          },
+          "passed": false,
+          "seconds": 2.02,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "overtime"
+              }
+            ]
+          ],
+          "answer": "It seems there's an issue with the skill name. The available skills are review-watch. Let's try that one.",
+          "error": null
+        }
+      ]
+    }
+  ]
+}
