@@ -12,6 +12,7 @@ from .schemas.docs import PolicySearch
 from .skills import shipped_skills, skill_index, skills_enabled
 from .state import ManagerState
 from .tools.compare_tools import compare_sales
+from .tools.dish_tools import get_top_dishes
 from .tools.docs_tools import search_restaurant_docs
 from .tools.inventory_tools import get_stock_levels
 from .tools.periods import restaurant_today
@@ -26,6 +27,7 @@ BASE_TOOLS = [
     get_sales_for_period,
     get_sales_for_dates,
     compare_sales,
+    get_top_dishes,
     get_stock_levels,
     get_ingredient_waste,
     check_forecast_shortages,
@@ -60,7 +62,7 @@ GENERIC_ERROR_EXPLANATION = "The data needed to answer that is unavailable right
 # write code on request anyway, so out-of-scope code replies are replaced here.
 OUT_OF_SCOPE_CODE_REPLY = (
     "I'm RestroPilot's restaurant assistant, so I don't write code. I can help with "
-    "completed sales, ingredient stock, forecast shortages and recorded waste for your restaurant."
+    "completed sales, top dishes, ingredient stock, forecast shortages and recorded waste for your restaurant."
 )
 # Input guard: "write/create/generate ... code/program/script/function/query".
 # Checked before the model runs, so the answer is instant and always the same.
@@ -91,6 +93,7 @@ def build_system_prompt(now: datetime | None = None, timezone: str | None = None
         "call the tool again. Never ask the user about tool arguments. If a tool "
         "returns data_unavailable, tell the user the data is unavailable and why; "
         "do not guess.\n"
+        "For which dishes or menu items sold the most, use get_top_dishes.\n"
         "For what will run short, whether stock covers the coming days or Saturday, "
         "or what to order, use check_forecast_shortages.\n"
         "Sales revenue means the recorded subtotal of completed orders. It is not "

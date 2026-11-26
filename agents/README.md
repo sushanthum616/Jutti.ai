@@ -206,6 +206,22 @@ removed about half of them but lost a correct section on the retrieval eval,
 so it was not shipped; embeddings are the planned fix. A full review-watch run
 takes about 28 s on the 9B; the streaming endpoint shows each step meanwhile.
 
+## Top dishes
+
+`get_top_dishes(period)` answers "which dish sold the most last month?", "best
+sellers this week" and similar questions.
+
+- **One argument:** a named period, the same names as `get_sales_for_period`. The
+  dates are worked out in `periods.py` and the restaurant comes from configuration.
+- **Source:** the backend's demo item-sales report
+  ([`docs/demo-item-sales-contract.md`](../docs/demo-item-sales-contract.md)),
+  top 5 by units sold, with range totals. That route exists only in the backend's
+  development app (labelled takeaway demo). Elsewhere the tool returns
+  `data_unavailable` saying dish-level sales are only in the development-data demo.
+- **Computed in code:** the share of revenue and the summary sentence. The evidence
+  cards (one per dish plus the range revenue) link to `/dashboard/live`, which shows
+  the same table when the frontend's demo setting is on.
+
 ## Forecast shortages
 
 `check_forecast_shortages` answers "what will run short by Saturday?", "do we have
