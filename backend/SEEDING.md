@@ -63,3 +63,65 @@ From `backend/`:
 Without the test database variable, the six seed integration tests skip with a
 reason. Checks cover linked demo records, repeatability, preservation of unrelated
 or changed data, refusal of partial datasets, and rollback after a simulated error.
+
+# Replayed takeaway history (local demo database)
+
+`app.seed_takeaway` fills an **empty, dedicated local** database with the cleaned
+Indian takeaway history, so dashboards, the Assistant and forecasts can be shown on
+years of realistic orders. It is replayed public history, not live restaurant data,
+and is for local demos only. Keep it in its own database, separate from the small
+synthetic dataset above.
+
+| Table | Rows |
+| --- | ---: |
+| restaurants | 2 |
+| users | 2 |
+| menu_items | 550 |
+| orders | 33,055 |
+| order_items | 194,001 |
+| ingredients | 53 |
+| recipe_items | 192 |
+| inventory | 53 |
+
+Demo choices, documented in the module docstring:
+
+- Every date is shifted forward by whole weeks (weekdays preserved) so the last
+  source day, Sat 2019-08-03, shows as Sat 2026-11-14.
+- The source does not state a currency. Prices keep their source numbers and are
+  labelled USD; recorded order times are treated as `America/Los_Angeles`.
+- Each order is stored as completed at its order time (the source has no status).
+- Recipes, ingredients and stock come from the illustrative tables in
+  `data/demo/recipe-table-v1` and `data/demo/stock-snapshot-v1`. Ingredient costs
+  use ONS 2019 retail prices converted at 1 GBP = 1.2772 USD; unpriced ones are 0.
+
+## Run
+
+1. Rebuild the cleaned dataset (it is gitignored) from the downloaded source files,
+   from the repository root:
+
+   ```sh
+   python -m ml.src.data.clean_takeaway <path-to-source-datasets> \
+     --output-dir ml/reports/indian-takeaway-clean-v1
+   ```
+
+2. Create a new local PostgreSQL database, point `DATABASE_URL` at it and apply the
+   migrations (`alembic upgrade head`).
+3. From `backend/`:
+
+   ```sh
+   ../.venv/bin/python -B -m app.seed_takeaway
+   ```
+
+The command accepts only local PostgreSQL, refuses to run if any table it loads
+already has rows, inserts everything in one transaction, and moves ID sequences past
+the loaded rows so the API can insert more afterwards. There is no reset option: to
+start over, drop and recreate the demo database.
+
+## Verification
+
+`tests/test_seed_takeaway.py` checks the whole-week date shift and the local-only
+guard without a database. Its non-empty-table refusal check uses the same
+`RESTROPILOT_TEST_DATABASE_URL` scratch database as the seed tests above. A full load
+on a freshly migrated database gave the row counts above, and the dashboard's last
+seven days (Sun 2026-11-08 to Sat 2026-11-14) match the ML demo sales report:
+R1 102 orders / 3,411.90, R2 132 orders / 4,593.15.
