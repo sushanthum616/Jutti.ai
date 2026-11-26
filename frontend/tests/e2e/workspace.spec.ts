@@ -12,10 +12,13 @@ test('dashboard period picker, chart metric, and CSV export', async ({
   await page.goto('/dashboard/demo');
   await expect(page.getByText('$29,750', { exact: true })).toBeVisible();
 
-  // The picker is labelled with today's dates, so assert behaviour, not the date text.
+  // Demo mode anchors the picker to the sample snapshot's last day (2026-09-22),
+  // so the picker's range and the sample data's label agree.
   const period = page.getByRole('button', { name: /vs previous period$/ });
   const picker = page.getByRole('dialog', { name: 'Choose sales dates' });
   const preset = (name: string) => picker.getByRole('button', { name });
+  await expect(period).toHaveAccessibleName(/^Sep 16 – Sep 22/);
+  await expect(page.getByText('Sample data · Sep 16 – 22, 2026')).toBeVisible();
   await period.click();
   await expect(preset('Last 7 days')).toHaveAttribute('aria-pressed', 'true');
   // Cancel discards the draft range.
@@ -28,6 +31,10 @@ test('dashboard period picker, chart metric, and CSV export', async ({
   await preset('Last 30 days').click();
   await picker.getByRole('button', { name: 'Show sales' }).click();
   await expect(picker).toHaveCount(0);
+  await expect(period).toHaveAccessibleName(/^Aug 24 – Sep 22/);
+  await expect(
+    page.getByText('Sample data · Aug 24 – Sep 22, 2026'),
+  ).toBeVisible();
   await period.click();
   await expect(preset('Last 30 days')).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
