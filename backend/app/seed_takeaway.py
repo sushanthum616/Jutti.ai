@@ -29,7 +29,6 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
-import pandas as pd
 from sqlalchemy import func, select, text
 
 from app.models import (
@@ -37,6 +36,8 @@ from app.models import (
 )
 
 REPO = Path(__file__).resolve().parents[2]
+# _pandas_note: pandas comes from the ML requirements, not the backend's. It is
+# imported only when loading, so importing this module (and its tests) needs no pandas.
 SOURCE = REPO / "ml/reports/indian-takeaway-clean-v1/clean_takeaway_dataset"
 RECIPES = REPO / "data/demo/recipe-table-v1"
 STOCK = REPO / "data/demo/stock-snapshot-v1/stock_on_hand.csv"
@@ -60,6 +61,8 @@ def shift_days(display_end=DISPLAY_END):
 
 
 def build_frames(display_end=DISPLAY_END):
+    import pandas as pd  # see _pandas_note above
+
     orders = pd.read_csv(
         SOURCE / "restaurant_orders_clean.csv",
         usecols=["restaurant_key", "order_key", "order_datetime", "menu_item_key",
@@ -83,6 +86,8 @@ def load(session, display_end=DISPLAY_END):
     for model in TABLES:
         if session.scalar(select(func.count()).select_from(model)):
             raise RuntimeError(f"Refused: table {model.__tablename__} is not empty")
+    import pandas as pd  # see _pandas_note above
+
     orders, products = build_frames(display_end)
     first = orders.groupby("restaurant_key")["at"].min()
     conn = session.connection()
