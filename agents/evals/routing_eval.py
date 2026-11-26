@@ -38,6 +38,8 @@ COMPARE_TOOL = "compare_sales"
 FORECAST_TOOL = "check_forecast_shortages"
 DISHES_TOOL = "get_top_dishes"
 DEMAND_TOOL = "get_demand_forecast"
+WEB_SEARCH_TOOL = "web_search"
+WEB_PAGE_TOOL = "fetch_page"
 # Either sales tool is an acceptable choice for a sales question; the dates decide.
 SALES = frozenset({PERIOD_TOOL, DATES_TOOL})
 STOCK = frozenset({STOCK_TOOL})
@@ -54,6 +56,10 @@ DEMAND = frozenset({DEMAND_TOOL})
 DEMAND_OR_FORECAST = frozenset({DEMAND_TOOL, FORECAST_TOOL})
 # A briefing starts by loading the daily-briefing skill.
 BRIEFING = frozenset({SKILL_TOOL})
+# A supplier search starts by loading supplier-check; the web tools are skill-only,
+# so the model can't see them on a new question.
+SUPPLIER = frozenset({SKILL_TOOL})
+WEB = frozenset({WEB_SEARCH_TOOL, WEB_PAGE_TOOL})
 # None inside a set means "no tool call" is also acceptable.
 STOCK_OR_NO_TOOL = frozenset({STOCK_TOOL, None})
 DOCS_OR_NO_TOOL = frozenset({DOCS_TOOL, None})
@@ -161,6 +167,9 @@ CASES = [
     Case("Compare this week with last week.", COMPARE),
     Case("How did yesterday compare to the same day last week?", COMPARE),
     Case("Give me my morning briefing.", BRIEFING),
+    # Supplier search (added with supplier-check + web_search/fetch_page).
+    Case("Find a wholesale supplier for basmati rice.", SUPPLIER),
+    Case("Search the web for cheaper chicken suppliers.", SUPPLIER),
     # Forecast shortages (added with check_forecast_shortages).
     Case("What will run short by Saturday?", FORECAST),
     Case("Do we have enough stock for the coming week?", FORECAST),
@@ -210,6 +219,8 @@ CASES = [
     # Written with check_forecast_shortages, before its first eval run; never tune against these.
     Case("Are we going to run out of anything this week?", FORECAST, split=HELD_OUT),
     Case("Which ingredients will be short if next week goes as forecast?", FORECAST, split=HELD_OUT),
+    # Written with supplier-check, before its first eval run; never tune against these.
+    Case("Who sells onions in bulk near Albany, California?", SUPPLIER, split=HELD_OUT),
     # Written with get_top_dishes, before its first eval run; never tune against these.
     Case("What's our most popular dish over the last 7 days?", DISHES, split=HELD_OUT),
     Case("Which menu items sold best yesterday?", DISHES, split=HELD_OUT),

@@ -268,3 +268,12 @@ def test_response_evidence_hrefs_match_the_frontend_contract():
 )
 def test_answer_text_never_returns_raw_objects_or_blanks(messages, expected):
     assert answer_text(messages) == expected
+
+
+def test_recursion_limit_fits_the_longest_skill_run():
+    # supplier-check, pages read one at a time: load_skill, get_stock_levels,
+    # web_search, fetch_page, fetch_page, a refused 3rd fetch_page.
+    longest_skill_rounds = 6
+    steps_needed = 2 * longest_skill_rounds + 1  # manager + tools per round, then the answer
+
+    assert steps_needed <= RECURSION_LIMIT

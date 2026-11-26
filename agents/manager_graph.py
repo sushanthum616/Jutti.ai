@@ -3,6 +3,7 @@ import re
 from datetime import datetime
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
+from langchain_core.runnables import RunnableConfig
 from langgraph.graph import END, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 from pydantic import ValidationError
@@ -11,6 +12,7 @@ from .llm.provider import get_chat_model
 from .schemas.docs import PolicySearch
 from .skills import shipped_skills, skill_index, skills_enabled
 from .state import ManagerState
+from .tools.backend import invalid_request
 from .tools.compare_tools import compare_sales
 from .tools.dish_tools import get_top_dishes
 from .tools.demand_tools import get_demand_forecast
@@ -22,6 +24,8 @@ from .tools.review_tools import get_reviews
 from .tools.sales_tools import get_sales_for_dates, get_sales_for_period
 from .tools.skill_tools import load_skill
 from .tools.waste_tools import get_ingredient_waste
+from .tools.web_safety import links_in_text, normalize_url, page_limit_problem, result_urls
+from .tools.web_tools import fetch_page, web_search
 
 # Always visible to the model.
 BASE_TOOLS = [
@@ -37,7 +41,7 @@ BASE_TOOLS = [
     load_skill,
 ]
 # Visible only after a skill that lists them is loaded (SKILL.md "tools:" line).
-SKILL_ONLY_TOOLS = [get_reviews]
+SKILL_ONLY_TOOLS = [get_reviews, web_search, fetch_page]
 # Everything the tool node can run.
 TOOLS = [*BASE_TOOLS, *SKILL_ONLY_TOOLS]
 SKILL_TOOL = load_skill.name
@@ -48,6 +52,10 @@ if _unknown:
 DOCS_TOOL = search_restaurant_docs.name
 # Tools whose answers rest on the research demand forecast; their limits are appended.
 FORECAST_TOOLS = frozenset({check_forecast_shortages.name, get_demand_forecast.name})
+WEB_SEARCH_TOOL = web_search.name
+WEB_PAGE_TOOL = fetch_page.name
+# The web sources line lists at most this many links: pages read first, then search results.
+MAX_WEB_SOURCES = 5
 
 # Small local models occasionally return an empty message (no text, no tool
 # call), especially deep into a multi-turn conversation. Never show that as
@@ -245,6 +253,48 @@ def cite_policy_sources(response: AIMessage, history: list[BaseMessage]) -> str 
     return f"{response.content.rstrip()}\n\nSources: {'; '.join(citations)}"
 
 
+def _page_url(message: ToolMessage) -> str | None:
+    """The link of a successful fetch_page result."""
+    try:
+        result = json.loads(message.content)
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(result, dict) or "error" in result or not isinstance(result.get("url"), str):
+        return None
+    return result["url"]
+
+
+def _unique_links(links: list[str]) -> list[str]:
+    seen: dict[str, str] = {}
+    for link in links:
+        seen.setdefault(normalize_url(link), link)
+    return list(seen.values())
+
+
+def cite_web_sources(response: AIMessage, history: list[BaseMessage]) -> str | None:
+    """The answer with a "Web sources" line when this turn used the web tools, else None.
+
+    Appended in code, like policy sources, so a web-based answer always shows where
+    it came from and that those pages are not verified by the restaurant. Sources are
+    the pages read plus web links the answer itself gives; the search results are
+    listed only when the answer used neither. A link the tools never returned is
+    never cited.
+    """
+    if response.tool_calls or not isinstance(response.content, str):
+        return None
+    if response.content.strip() == EMPTY_RESPONSE_FALLBACK:
+        return None
+    turn = [m for m in _this_turn(history) if isinstance(m, ToolMessage)]
+    pages = [url for m in turn if m.name == WEB_PAGE_TOOL and (url := _page_url(m))]
+    found = [url for m in turn if m.name == WEB_SEARCH_TOOL for url in result_urls(m)]
+    known = {normalize_url(url): url for url in reversed([*pages, *found])}
+    mentioned = [known[key] for key in map(normalize_url, links_in_text(response.content)) if key in known]
+    sources = (_unique_links([*pages, *mentioned]) or _unique_links(found))[:MAX_WEB_SOURCES]
+    if not sources:
+        return None
+    return f"{response.content.rstrip()}\n\nWeb sources (public pages, not verified): {'; '.join(sources)}"
+
+
 def note_forecast_limits(response: AIMessage, history: list[BaseMessage]) -> str | None:
     """The answer with the forecast's limits appended when this turn used the demand
     forecast, else None. Appended in code like policy sources, so a small model can't
@@ -285,6 +335,32 @@ def active_tools(history: list[BaseMessage]) -> list:
     return [*BASE_TOOLS, *(tool for tool in SKILL_ONLY_TOOLS if tool.name in unlocked)]
 
 
+def split_tool_calls(message: AIMessage, history: list[BaseMessage]) -> tuple[list[dict], list[ToolMessage]]:
+    """The calls the model may make now, and refusals for the rest.
+
+    active_tools() decides what the model is shown; this enforces it when the
+    tools run, so a skill-only tool (the web, reviews) never runs unless its skill
+    was loaded for this question, even if the model names it from memory or
+    because a web page told it to. It also caps fetch_page at
+    MAX_PAGES_PER_QUESTION; parallel calls arrive together here, so they are
+    counted in order.
+    """
+    available = {tool.name for tool in active_tools(history)}
+    permitted, refused = [], []
+    for call in message.tool_calls:
+        if call["name"] not in available:
+            detail = (f"{call['name']} is not available for this question. If a skill lists it, "
+                      "call load_skill with that skill first.")
+        elif call["name"] == WEB_PAGE_TOOL and (problem := page_limit_problem(history, call["id"])):
+            detail = f"{problem}."
+        else:
+            permitted.append(call)
+            continue
+        refused.append(ToolMessage(content=json.dumps(invalid_request(detail)), name=call["name"],
+                                   tool_call_id=call["id"]))
+    return permitted, refused
+
+
 def build_manager_graph():
     model = get_chat_model()
 
@@ -309,11 +385,25 @@ def build_manager_graph():
         noted = note_forecast_limits(response, state["messages"])
         if noted:
             response.content = noted
+        web_cited = cite_web_sources(response, state["messages"])
+        if web_cited:
+            response.content = web_cited
         return {"messages": [response]}
 
     graph = StateGraph(ManagerState)
     graph.add_node("manager", manager_node)
-    graph.add_node("tools", ToolNode(TOOLS))
+    tool_node = ToolNode(TOOLS)
+
+    def tools_node(state: ManagerState, config: RunnableConfig) -> dict:
+        messages = state["messages"]
+        permitted, refused = split_tool_calls(messages[-1], messages)
+        ran: list[BaseMessage] = []
+        if permitted:
+            allowed_call = messages[-1].model_copy(update={"tool_calls": permitted})
+            ran = tool_node.invoke({**state, "messages": [*messages[:-1], allowed_call]}, config)["messages"]
+        return {"messages": [*ran, *refused]}
+
+    graph.add_node("tools", tools_node)
     graph.set_entry_point("manager")
     graph.add_conditional_edges("manager", tools_condition, {"tools": "tools", END: END})
     graph.add_edge("tools", "manager")

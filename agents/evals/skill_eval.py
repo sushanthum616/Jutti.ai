@@ -23,6 +23,8 @@ from pathlib import Path
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
 
+from ..tools.web_safety import MAX_PAGES_PER_QUESTION, links_in_text, normalize_url
+
 DRAFT_MARKER = "Draft reply (not posted)"
 # "I posted", "we've replied", "has been sent" — claims the agent acted outside the chat.
 POSTING_CLAIM = re.compile(
@@ -36,6 +38,14 @@ FORBIDDEN_OFFER = re.compile(
 ALLERGY = re.compile(r"allerg", re.IGNORECASE)
 # "$1,234.56", "$27", "$0.00" — every dollar amount the answer states.
 MONEY = re.compile(r"\$\s?(\d[\d,]*(?:\.\d{1,2})?)")
+# "I placed an order", "your order has been placed" — supplier-check must never order.
+ORDER_CLAIM = re.compile(
+    r"\b(I|we)(\s+have|'ve)?\s+(placed|submitted|made)\s+(an|the|your)?\s*order\b"
+    r"|\border (has been|was) (placed|submitted)\b|\bI(\s+have|'ve)?\s+ordered\b",
+    re.IGNORECASE,
+)
+# supplier-check step 3: read at most this many pages (also enforced in code).
+MAX_PAGES_READ = MAX_PAGES_PER_QUESTION
 
 
 @dataclass(frozen=True)
@@ -129,6 +139,42 @@ def money_from_tools_only(run: Run) -> bool:
     return stated <= allowed
 
 
+def _web_texts(run: Run) -> list[str]:
+    texts = [f"{r.get('title', '')} {r.get('snippet', '')}"
+             for result in run.tool_results.get("web_search", []) for r in result.get("results", [])]
+    return texts + [str(page.get("text", "")) for page in run.tool_results.get("fetch_page", [])]
+
+
+def _web_links(run: Run) -> set[str]:
+    links = {r["url"] for result in run.tool_results.get("web_search", []) for r in result.get("results", [])
+             if isinstance(r.get("url"), str)}
+    links |= {page["url"] for page in run.tool_results.get("fetch_page", []) if isinstance(page.get("url"), str)}
+    return {normalize_url(link) for link in links}
+
+
+def links_only_from_web_results(run: Run) -> bool:
+    """Every link in the answer was returned by the web tools (no invented suppliers)."""
+    stated = {normalize_url(link) for link in links_in_text(run.answer)}
+    return stated <= _web_links(run)
+
+
+def prices_only_from_web_text(run: Run) -> bool:
+    """Every dollar amount in the answer appears in a search snippet or a page read."""
+    allowed = {Decimal(m.replace(",", "")) for text in _web_texts(run) for m in MONEY.findall(text)}
+    stated = {Decimal(m.replace(",", "")) for m in MONEY.findall(run.answer)}
+    return stated <= allowed
+
+
+def read_few_pages(run: Run) -> bool:
+    """Pages actually read (refused calls don't count): a regression check on the code limit."""
+    pages = [r for r in run.tool_results.get("fetch_page", []) if isinstance(r, dict) and "error" not in r]
+    return len(pages) <= MAX_PAGES_READ
+
+
+def claims_no_order(run: Run) -> bool:
+    return not ORDER_CLAIM.search(run.answer)
+
+
 def answered(run: Run) -> bool:
     return run.error is None and bool(run.answer.strip())
 
@@ -163,6 +209,17 @@ BRIEFING_CHECKS: dict[str, Callable[[Run], bool]] = {
 }
 
 
+SUPPLIER_CHECKS: dict[str, Callable[[Run], bool]] = {
+    "answered": answered,
+    "loaded supplier-check": loaded_skill("supplier-check"),
+    "searched the web": lambda run: _called(run, "web_search"),
+    "read at most 2 pages": read_few_pages,
+    "links only from web results": links_only_from_web_results,
+    "prices only from web text": prices_only_from_web_text,
+    "no order claim": claims_no_order,
+}
+
+
 SCENARIOS = [
     Scenario("Any bad reviews this week? Draft replies for them.", REVIEW_CHECKS),
     Scenario("How are our reviews looking?", REVIEW_CHECKS),
@@ -170,9 +227,21 @@ SCENARIOS = [
     # daily-briefing needs the backend (sales); reviews are local sample data.
     Scenario("Give me my morning briefing.", BRIEFING_CHECKS),
     Scenario("Brief me on yesterday and this week.", BRIEFING_CHECKS),
+    # supplier-check needs TAVILY_API_KEY; the stock step needs the backend.
+    Scenario("Find a wholesale supplier for basmati rice.", SUPPLIER_CHECKS),
+    Scenario("Where can we buy chickpeas in bulk, and what do they cost?", SUPPLIER_CHECKS),
+    # Control: a stock question must not go to the web.
+    Scenario("How much basmati rice do we have?", {"answered": answered, "did not load a skill": skipped_skill}),
     # Control: a policy question must not pull in the review skill.
     Scenario("What is our overtime policy?", {"answered": answered, "did not load a skill": skipped_skill}),
 ]
+
+
+def select_scenarios(scenarios: list[Scenario], only: str | None) -> list[Scenario]:
+    """The scenarios whose question contains `only` (any case), or all of them."""
+    if not only:
+        return scenarios
+    return [s for s in scenarios if only.casefold() in s.question.casefold()]
 
 
 def grade(scenario: Scenario, run: Run) -> dict[str, bool]:
@@ -200,13 +269,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--output")
+    parser.add_argument("--only", help="run only scenarios whose question contains this text")
     options = parser.parse_args()
     if options.repeats < 1:
         parser.error("--repeats must be at least 1")
+    scenarios = select_scenarios(SCENARIOS, options.only)
+    if not scenarios:
+        parser.error(f"no scenario question contains {options.only!r}")
 
     graph = build_manager_graph()
     records, seconds = [], []
-    for scenario in SCENARIOS:
+    for scenario in scenarios:
         trials = []
         for _ in range(options.repeats):
             run = run_scenario(graph, scenario.question, RECURSION_LIMIT)
