@@ -57,7 +57,7 @@ def _summary(result: ItemSales, period_text: str) -> str:
     ]
     return (
         f"Best seller {period_text}: {top.name} ({top.units_sold} sold). "
-        f"Top {len(result.items)} of {result.items_sold} dishes sold, by units: "
+        f"Top {len(result.items)} of {result.items_sold} different dishes sold, by units: "
         + "; ".join(lines)
         + f". Total: {result.completed_order_count} completed orders, "
         f"{format_money(f'{result.sales_revenue:,.2f}', result.currency)}."

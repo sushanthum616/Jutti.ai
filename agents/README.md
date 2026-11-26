@@ -14,6 +14,7 @@ fetch facts from the backend API; the answer uses only what the tools return.
 | `get_ingredient_waste(ingredient, first_day, last_day)` | Recorded waste for one ingredient on specific dates (gross, before corrections) | `GET .../ingredients` to resolve the ID, then `GET /api/v1/restaurants/{id}/ingredients/{ingredient_id}/inventory/waste` ([contract](../docs/inventory-waste-report-api-contract.md), [handoff](../docs/inventory-audit-handoff.md)) |
 | `search_restaurant_docs(query)` | Restaurant rules and procedures: overtime, breaks, opening/closing, food safety, cash, stock receiving, guest feedback | None: local policy documents in `agents/knowledge/` (see [Policy search (RAG)](#policy-search-rag)) |
 | `get_reviews(days=7, max_rating=None)` | Recent guest reviews, newest first, with average and low-rating count | None: **sample** reviews in `agents/data/sample_reviews.json`, labelled as sample in every result |
+| `get_demand_forecast()` | How busy each coming day will be: predicted portions of the forecast dishes per day vs the same weekday a week earlier, busiest/quietest day (see [Demand forecast](#demand-forecast)) | None: the exported v3 forecast (`frontend/public/takeaway/summary.json`); the restaurant record via `GET /api/v1/restaurants/{id}` |
 | `load_skill(name)` | Fetches a skill's step-by-step instructions (see [Skills](#skills)) | None: `agents/skills/<name>/SKILL.md` |
 
 The sales tools return completed-order count and sales revenue. The stock tool
@@ -245,6 +246,31 @@ enough stock for the coming week?" and "what should we order?".
   every answer that used it, so a small model can't present it as certain.
 - Missing or non-v3 exports, an out-of-date forecast or a restaurant with no
   forecast return `data_unavailable` with the reason.
+
+## Demand forecast
+
+`get_demand_forecast()` answers "how busy will Saturday be?", "which day will be
+busiest next week?" and "how much demand should we expect?". It takes no
+arguments, so the model never does date math.
+
+- **From the same v3 export** as `check_forecast_shortages`. For each forecast day
+  it sums the configured restaurant's forecast dishes: the model's predicted
+  portions, and the export's `baseline_prediction`, which is what those dishes
+  actually sold on the same weekday one week earlier. So every forecast comes with
+  a like-for-like comparison from recorded sales (checked against the database
+  for all seven days of the Takeaway R2 demo).
+- **Computed in Python** (`agents/tools/demand_tools.py`): rounding, the change in
+  percent (left out when nothing sold a week earlier), the busiest and quietest
+  day, the busiest day's top 3 dishes, and the summary sentence.
+- **Portions, never orders or customers**: the forecast covers the restaurant's
+  best-selling dishes only, and the tool description says so.
+- **Shared checks** with the shortage tool (`require_current`, `forecast_restaurant`
+  in `readiness_tools.py`): same out-of-date rule, same restaurant matching, and
+  the same limits text, appended in code to every answer that used either tool.
+- **Evidence**: one card per day, e.g. `Forecast · Sat, Dec 12 (week before: 176)` →
+  `167 portions`, linking to `/forecast`.
+- "How busy will Saturday be, and what should we prepare for?" makes the agent
+  call both forecast tools in one run: how busy, then which ingredients run short.
 
 ## Policy search (RAG)
 

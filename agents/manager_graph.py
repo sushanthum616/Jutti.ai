@@ -13,6 +13,7 @@ from .skills import shipped_skills, skill_index, skills_enabled
 from .state import ManagerState
 from .tools.compare_tools import compare_sales
 from .tools.dish_tools import get_top_dishes
+from .tools.demand_tools import get_demand_forecast
 from .tools.docs_tools import search_restaurant_docs
 from .tools.inventory_tools import get_stock_levels
 from .tools.periods import restaurant_today
@@ -31,6 +32,7 @@ BASE_TOOLS = [
     get_stock_levels,
     get_ingredient_waste,
     check_forecast_shortages,
+    get_demand_forecast,
     search_restaurant_docs,
     load_skill,
 ]
@@ -44,7 +46,8 @@ _unknown = {name for skill in shipped_skills().values() for name in skill.tools}
 if _unknown:
     raise ValueError(f"Skills list tools that do not exist: {sorted(_unknown)}")
 DOCS_TOOL = search_restaurant_docs.name
-FORECAST_TOOL = check_forecast_shortages.name
+# Tools whose answers rest on the research demand forecast; their limits are appended.
+FORECAST_TOOLS = frozenset({check_forecast_shortages.name, get_demand_forecast.name})
 
 # Small local models occasionally return an empty message (no text, no tool
 # call), especially deep into a multi-turn conversation. Never show that as
@@ -95,7 +98,8 @@ def build_system_prompt(now: datetime | None = None, timezone: str | None = None
         "do not guess.\n"
         "For which dishes or menu items sold the most, use get_top_dishes.\n"
         "For what will run short, whether stock covers the coming days or Saturday, "
-        "or what to order, use check_forecast_shortages.\n"
+        "or what to order, use check_forecast_shortages. For how busy the coming days "
+        "will be, use get_demand_forecast.\n"
         "Sales revenue means the recorded subtotal of completed orders. It is not "
         "profit, and it excludes taxes, tips, and refunds.\n"
         f"{_skills_section()}"
@@ -250,7 +254,7 @@ def note_forecast_limits(response: AIMessage, history: list[BaseMessage]) -> str
     if response.content.strip() == EMPTY_RESPONSE_FALLBACK:
         return None
     for message in reversed(_this_turn(history)):
-        if isinstance(message, ToolMessage) and message.name == FORECAST_TOOL:
+        if isinstance(message, ToolMessage) and message.name in FORECAST_TOOLS:
             try:
                 limits = json.loads(message.content).get("limits")
             except (TypeError, ValueError, AttributeError):

@@ -76,6 +76,10 @@ def step_label(tool: str, args: dict) -> str:
         return f"Loading the {_short(args.get('name') or 'requested')} skill"
     if tool == "get_reviews":
         return _reviews_label(args)
+    if tool == "get_demand_forecast":
+        return "Checking the demand forecast"
+    if tool == "check_forecast_shortages":
+        return "Checking the forecast for shortages"
     if tool == "compare_sales":
         labels = COMPARISON_LABELS.get(str(args.get("period")))
         return f"Comparing sales: {labels[0]} vs {labels[1]}" if labels else "Comparing sales"

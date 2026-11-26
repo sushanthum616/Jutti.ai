@@ -7,7 +7,7 @@ from .schemas.assistant import Evidence
 from .formatting import format_date_range, format_money, format_quantity
 from .schemas.dishes import TopDishes
 from .schemas.inventory import StockLevels
-from .schemas.readiness import ForecastShortages
+from .schemas.readiness import DemandForecast, ForecastShortages
 from .schemas.sales import SalesComparison, SalesSummary
 from .schemas.waste import IngredientWaste
 
@@ -151,11 +151,21 @@ def _dish_evidence(tool: str, result: TopDishes) -> list[Evidence]:
     ]
     cards.append(Evidence(
         tool=tool,
-        label=f"Sales revenue · {result.period} ({result.dishes_sold} dishes sold)",
+        label=f"Sales revenue · {result.period} ({result.dishes_sold} different dishes sold)",
         value=format_money(f"{result.sales_revenue:,.2f}", result.currency),
         href=SALES_EVIDENCE_HREF,
     ))
     return cards
+def _demand_evidence(tool: str, result: DemandForecast) -> list[Evidence]:
+    """One card per forecast day: predicted portions, with the same weekday a week earlier."""
+    return [
+        Evidence(tool=tool,
+                 label=(f"Forecast · {day.date:%a}, {day.date:%b} {day.date.day} "
+                        f"(week before: {day.same_weekday_last_week})"),
+                 value=f"{day.predicted_portions} portions",
+                 href=FORECAST_EVIDENCE_HREF)
+        for day in result.days
+    ]
 
 
 def _evidence_for(message: ToolMessage) -> list[Evidence]:
@@ -189,6 +199,10 @@ def _evidence_for(message: ToolMessage) -> list[Evidence]:
         pass
     try:
         return _dish_evidence(message.name, TopDishes.model_validate(result))
+    except ValidationError:
+        pass
+    try:
+        return _demand_evidence(message.name, DemandForecast.model_validate(result))
     except ValidationError:
         return []
 

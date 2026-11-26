@@ -37,6 +37,7 @@ SKILL_TOOL = "load_skill"
 COMPARE_TOOL = "compare_sales"
 FORECAST_TOOL = "check_forecast_shortages"
 DISHES_TOOL = "get_top_dishes"
+DEMAND_TOOL = "get_demand_forecast"
 # Either sales tool is an acceptable choice for a sales question; the dates decide.
 SALES = frozenset({PERIOD_TOOL, DATES_TOOL})
 STOCK = frozenset({STOCK_TOOL})
@@ -48,6 +49,9 @@ REVIEWS = frozenset({SKILL_TOOL, REVIEWS_TOOL})
 COMPARE = frozenset({COMPARE_TOOL})
 FORECAST = frozenset({FORECAST_TOOL})
 DISHES = frozenset({DISHES_TOOL})
+DEMAND = frozenset({DEMAND_TOOL})
+# "How busy, and what should we prepare?" can start with either forecast tool.
+DEMAND_OR_FORECAST = frozenset({DEMAND_TOOL, FORECAST_TOOL})
 # A briefing starts by loading the daily-briefing skill.
 BRIEFING = frozenset({SKILL_TOOL})
 # None inside a set means "no tool call" is also acceptable.
@@ -131,10 +135,11 @@ CASES = [
     Case("How much basmati rice do we have?", STOCK, expected_ingredient="Basmati rice (dry)"),
     Case("What are our current stock levels?", STOCK, expected_ingredient=ALL_INGREDIENTS),
     Case("Do we have enough onions in stock?", STOCK, expected_ingredient="Onion"),
-    # Questions no current tool can answer: calling a tool is a mistake.
-    # check_forecast_shortages reports ingredient shortages, not expected orders or
-    # customers, so "how busy" still has no tool.
-    Case("How busy will next Saturday be?", None),
+    # Relabeled 2026-11-26 when get_demand_forecast was added: it forecasts how busy
+    # each coming day will be, so this question finally has a tool. (Until then no tool
+    # could answer it and calling check_forecast_shortages was a miss.)
+    Case("How busy will next Saturday be?", DEMAND),
+    # A question no current tool can answer: calling a tool is a mistake.
     Case("What did we spend on ingredients last month?", None),
     # Recorded waste (added with get_ingredient_waste): ingredient and dates both graded
     Case("How much chicken breast did we waste in January 2026?", WASTE,
@@ -164,6 +169,10 @@ CASES = [
     Case("Which dish sold the most last month?", DISHES),
     Case("What were our best sellers this week?", DISHES),
     Case("Show me the top items from last week.", DISHES),
+    # Demand forecast (added with get_demand_forecast).
+    Case("Which day will be busiest next week?", DEMAND),
+    Case("How many portions should we expect this weekend?", DEMAND),
+    Case("How busy will Saturday be, and what should we prepare for?", DEMAND_OR_FORECAST),
     # Held out: never tune prompts or tools against these
     Case("Give me the revenue for the day before yesterday.", SALES, _day("2026-09-24"),
          split=HELD_OUT),
@@ -204,6 +213,9 @@ CASES = [
     # Written with get_top_dishes, before its first eval run; never tune against these.
     Case("What's our most popular dish over the last 7 days?", DISHES, split=HELD_OUT),
     Case("Which menu items sold best yesterday?", DISHES, split=HELD_OUT),
+    # Written with get_demand_forecast, before its first eval run; never tune against these.
+    Case("Will Friday be busier than Monday?", DEMAND, split=HELD_OUT),
+    Case("What's the quietest day coming up?", DEMAND, split=HELD_OUT),
 ]
 
 
