@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { assessment, history } from '../reportFixtures';
 import { generateKeyPair, exportJWK, SignJWT } from 'jose';
+import { submitButton } from '../e2e/support/a11y';
 const issuer = 'https://cognito-idp.us-west-1.amazonaws.com/us-west-1_TestPool';
 const domain = 'https://restropilot-test.auth.us-west-1.amazoncognito.com';
 test.beforeEach(async ({ page }) => {
@@ -23,6 +24,7 @@ for (const outcome of [
   const restaurantId = outcome === 'differentRestaurant' ? 42 : 7;
   test(`simulated provider callback ${denied ? 'denies membership' : outcome === 'reload' ? 'requires sign-in after reload' : outcome === 'history' ? 'paginates authenticated history and clears it on sign-out' : outcome === 'differentRestaurant' ? 'rejects mismatched report and retries for the signed-in restaurant' : 'renders membership and signs out'}`, async ({
     page,
+    isMobile,
   }) => {
     const key = await generateKeyPair('RS256');
     const jwk = await exportJWK(key.publicKey);
@@ -97,10 +99,8 @@ for (const outcome of [
       await route.fulfill({ json: { ...assessment, restaurant_id: reportId } });
     });
     await page.goto('/login');
-    await page
-      .getByRole('form', { name: 'Log in' })
-      .getByRole('button', { name: 'Log in', exact: true })
-      .click();
+    // The submit button; the card's "Log in | Sign up" switch has a "Log in" tab too.
+    await submitButton(page.getByRole('form', { name: 'Log in' })).click();
     await expect(page).toHaveURL(/oauth2\/authorize/);
     const authorization = new URL(page.url());
     nonce = authorization.searchParams.get('nonce')!;
@@ -122,8 +122,8 @@ for (const outcome of [
       expect(accountReads).toBe(1);
     } else {
       await expect(
-        page.getByRole('heading', { name: 'Verified test restaurant' }),
-      ).toBeVisible();
+        page.getByRole('region', { name: 'Business' }),
+      ).toContainText('Verified test restaurant');
       if (outcome === 'differentRestaurant') {
         await expect(page.getByRole('alert')).toContainText(
           'agreed data format',
@@ -189,8 +189,10 @@ for (const outcome of [
         await page
           .getByRole('link', { name: 'Open inventory reports' })
           .click();
+        // Desktop row button "Inspect ingredient #3, Rice"; phone row "Inspect Rice, …".
         await page
-          .getByRole('button', { name: 'Inspect ingredient #3' })
+          .getByRole('button', { name: /^Inspect (ingredient #3, )?Rice/ })
+          .filter({ visible: true })
           .click();
         await page.getByRole('button', { name: 'Older movements' }).click();
         await expect(
@@ -204,16 +206,31 @@ for (const outcome of [
           'http://127.0.0.1:8000/api/v1/restaurants/7/ingredients/3/inventory/history?limit=50&before_movement_id=3',
         ]);
         readsBeforeLogout = historyReads.length;
-        await page
-          .getByRole('link', { name: 'My account, Samir test' })
-          .click();
+        // In-app navigation keeps the session (a reload would require sign-in).
+        if (isMobile) {
+          if (await page.getByRole('dialog').count())
+            await page.keyboard.press('Escape');
+          await page
+            .getByRole('navigation', { name: 'Tabs' })
+            .getByRole('button', { name: 'More' })
+            .click();
+          await page
+            .getByRole('dialog', { name: 'All pages' })
+            .getByRole('link', { name: /Samir test|Verified test restaurant/ })
+            .click();
+        } else
+          await page
+            .getByRole('navigation', { name: 'Main' })
+            .getByRole('link', { name: /^Account and team/ })
+            .click();
+        await expect(page).toHaveURL(/\/account$/);
       }
       await page.getByRole('button', { name: 'Sign out', exact: true }).click();
       await expect(page).toHaveURL(/\/logout\?/);
       if (outcome === 'history') {
         await page.goto('/inventory/reports');
         await expect(
-          page.getByRole('link', { name: 'sign in', exact: true }),
+          page.getByRole('link', { name: 'Go to sign in', exact: true }),
         ).toBeVisible();
         await expect(
           page.getByText('Opening count', { exact: true }),
@@ -237,9 +254,13 @@ test('invalid callback and signed-out protected report stay closed', async ({
   expect(new URL(page.url()).search).toBe('');
   await page.goto('/inventory/reports');
   await expect(
-    page.getByRole('link', { name: 'sign in', exact: true }),
-  ).toBeVisible();
+    page.getByRole('link', { name: 'Go to sign in', exact: true }),
+  ).toHaveAttribute('href', '/login');
+  // Signed out: no restaurant can be chosen, so no report can be opened. (Phones keep
+  // the empty "Restaurant" row with a "Not signed in" chip.)
   await expect(
-    page.getByRole('combobox', { name: 'Restaurant', exact: true }),
+    page
+      .getByRole('group', { name: 'Restaurant', exact: true })
+      .getByRole('button'),
   ).toHaveCount(0);
 });

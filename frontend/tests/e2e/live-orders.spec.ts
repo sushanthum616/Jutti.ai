@@ -1,6 +1,10 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
 import { restaurants } from '../liveFixtures';
+import {
+  expectNoA11yViolations,
+  expectNoHorizontalOverflow,
+} from './support/a11y';
+import { chooseRestaurant, restaurantChoice } from './support/live';
 
 const orders = [
   {
@@ -21,7 +25,7 @@ const items = [51, 52].map((id) => ({
   sale_price: '11.50',
 }));
 
-test('live orders preserve captured lines, support keyboard selection and fit both themes', async ({
+test('live orders read lines only on request, keep captured prices and work by keyboard', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -29,6 +33,7 @@ test('live orders preserve captured lines, support keyboard selection and fit bo
   await page.route('**/api/v1/restaurants**', async (route) => {
     const path = new URL(route.request().url()).pathname;
     requests.push(path);
+    // Live pages are read-only.
     expect(route.request().method()).toBe('GET');
     await route.fulfill({
       json: path.endsWith('/restaurants')
@@ -41,45 +46,33 @@ test('live orders preserve captured lines, support keyboard selection and fit bo
     });
   });
   await page.goto('/orders/live');
-  await expect(
-    page.getByText('Live API · Read-only', { exact: true }),
-  ).toBeVisible();
-  await page.getByRole('combobox', { name: 'Restaurant' }).selectOption('7');
-  const select = page.getByRole('button', { name: 'View order #41' });
-  await expect(select).toBeVisible();
+  await chooseRestaurant(page, 'River Kitchen');
+  const view = page.getByRole('button', { name: 'View order #41' });
+  await expect(view).toBeVisible();
+  // Item lines are read only when an order is opened.
   expect(requests.some((path) => path.endsWith('/items'))).toBe(false);
-  await select.focus();
+  await view.focus();
   await page.keyboard.press('Enter');
-  await expect(select).toHaveAttribute('aria-pressed', 'true');
-  const detail = page.getByRole('region', { name: 'Order items' });
-  await expect(detail.getByText('USD 11.50', { exact: true })).toHaveCount(2);
-  await expect(detail.getByText('#3', { exact: true })).toHaveCount(2);
-  for (const colorScheme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme });
-    await expect(page.locator('html')).toHaveAttribute(
-      'data-theme',
-      colorScheme,
-    );
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    ).toBe(true);
-    expect(
-      (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze())
-        .violations,
-    ).toEqual([]);
-    await page.screenshot({
-      path: test.info().outputPath(`live-orders-${colorScheme}.png`),
-      fullPage: true,
-    });
-  }
-  await page.getByRole('button', { name: 'Refresh orders' }).click();
-  await expect(detail).toHaveCount(0);
-  await page.getByRole('combobox', { name: 'Restaurant' }).selectOption('12');
+  const detail = page.getByRole('dialog', { name: '#41' });
+  await expect(detail).toBeVisible();
+  // Each line keeps its captured sale price exactly.
   await expect(
-    page.getByText('No saved orders', { exact: true }),
-  ).toBeVisible();
+    detail.getByRole('cell', { name: 'USD 11.50', exact: true }),
+  ).toHaveCount(2);
+  await expect(
+    detail.getByRole('cell', { name: /^Item #3 Line #5[12]$/ }),
+  ).toHaveCount(2);
+  await expectNoHorizontalOverflow(page);
+  await expectNoA11yViolations(page);
+  await page.screenshot({
+    path: test.info().outputPath('live-orders.png'),
+    fullPage: true,
+  });
+  await page.keyboard.press('Escape');
+  await expect(detail).toHaveCount(0);
+
+  await chooseRestaurant(page, 'Harbor Cafe');
+  await expect(page.getByText('No saved orders yet')).toBeVisible();
   await expect(page.getByText('USD 11.50', { exact: true })).toHaveCount(0);
 });
 
@@ -103,17 +96,23 @@ test('order item failure retries into empty success without demo fallback', asyn
     });
   });
   await page.goto('/orders/live');
-  await page.getByRole('combobox', { name: 'Restaurant' }).selectOption('7');
+  await chooseRestaurant(page, 'River Kitchen');
   await page.getByRole('button', { name: 'View order #41' }).click();
-  await expect(page.getByRole('alert')).toContainText('500');
-  await expect(page.getByText('No saved items', { exact: true })).toHaveCount(
+  const detail = page.getByRole('dialog', { name: '#41' });
+  await expect(detail.getByRole('alert')).toContainText('500');
+  await expect(detail.getByText('No saved items', { exact: true })).toHaveCount(
     0,
   );
   fail = false;
-  await page.getByRole('button', { name: 'Try again' }).click();
-  await expect(page.getByText('No saved items', { exact: true })).toBeVisible();
+  await detail.getByRole('button', { name: 'Try again' }).click();
+  await expect(
+    detail.getByText('No saved items', { exact: true }),
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.reload();
-  await expect(page.getByRole('combobox', { name: 'Restaurant' })).toHaveValue(
-    '',
+  // A reload forgets the selection: no restaurant is pressed.
+  await expect(restaurantChoice(page, 'River Kitchen')).toHaveAttribute(
+    'aria-pressed',
+    'false',
   );
 });

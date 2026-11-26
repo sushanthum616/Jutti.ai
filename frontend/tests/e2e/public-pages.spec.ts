@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import {
+  expectNoA11yViolations,
+  expectNoHorizontalOverflow,
+  submitButton,
+} from './support/a11y';
 
 test('visitors can learn about JUTTI.AI, inspect sign-in availability and enter the demo', async ({
   page,
@@ -26,7 +30,8 @@ test('visitors can learn about JUTTI.AI, inspect sign-in availability and enter 
     page.getByRole('heading', { name: 'Welcome to JUTTI.AI' }),
   ).toBeVisible();
   const form = page.getByRole('form', { name: 'Log in' });
-  await form.getByRole('button', { name: 'Log in', exact: true }).click();
+  await expect(submitButton(form)).toHaveText('Log in');
+  await submitButton(form).click();
   await expect(page.getByRole('status')).toContainText(
     'Sign-in is being set up',
   );
@@ -74,15 +79,8 @@ test('public pages fit narrow phone/tablet widths and pass axe', async ({
     for (const path of ['/', '/login', '/register']) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= window.innerWidth,
-        ),
-      ).toBe(true);
-      const results = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa'])
-        .analyze();
-      expect(results.violations).toEqual([]);
+      await expectNoHorizontalOverflow(page);
+      await expectNoA11yViolations(page);
     }
   }
 });
