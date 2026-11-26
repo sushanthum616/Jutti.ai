@@ -17,12 +17,20 @@ def test_date_shift_is_whole_weeks_and_keeps_saturday():
     assert seed_takeaway.SOURCE_END.weekday() == seed_takeaway.DISPLAY_END.weekday() == 5
 
 
+def test_display_end_can_move_by_whole_weeks_only():
+    from datetime import date
+
+    assert seed_takeaway.shift_days(date(2026, 12, 12)) == seed_takeaway.shift_days() + 7
+    with pytest.raises(ValueError, match="must be a Saturday"):
+        seed_takeaway.shift_days(date(2026, 12, 4))
+
+
 def test_main_refuses_non_local_database(monkeypatch, capsys):
     import app.core.database as database
 
     remote = create_engine("postgresql+psycopg://user:pw@db.example.com/restropilot")
     monkeypatch.setattr(database, "engine", remote)
-    assert seed_takeaway.main() == 1
+    assert seed_takeaway.main([]) == 1
     assert "only local PostgreSQL" in capsys.readouterr().out
 
 

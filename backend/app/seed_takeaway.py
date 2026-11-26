@@ -1,12 +1,13 @@
 """LOCAL DEMO ONLY - load the cleaned Indian takeaway history into an empty local DB.
 
-Run from backend/:  ../.venv/bin/python -B -m app.seed_takeaway
+Run from backend/:  ../.venv/bin/python -B -m app.seed_takeaway [--display-end YYYY-MM-DD]
 
 What it loads (replayed history, not live restaurant data):
 - 2 restaurants (takeaway_r1, takeaway_r2), 1 demo manager each
 - 550 menu items from the restaurants' own catalogues
 - 33,055 orders / 194,001 order lines (2015-2019), every date shifted forward by
-  whole weeks so the last source day (Sat 2019-08-03) shows as Sat 2026-11-14.
+  whole weeks so the last source day (Sat 2019-08-03) shows as Sat 2026-12-05, the
+  demo expo day (override with --display-end; it must be a Saturday).
   Weekdays are preserved. Source has no completion time or status, so each order
   is stored as completed at its recorded order time.
 - Illustrative demo recipes (data/demo/recipe-table-v1) for the 39 forecast items,
@@ -23,6 +24,7 @@ Refuses to run unless DATABASE_URL is local PostgreSQL and every loaded table is
 empty. Everything is inserted in one transaction. There is no delete/reset option.
 """
 
+import argparse
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -38,7 +40,8 @@ REPO = Path(__file__).resolve().parents[2]
 SOURCE = REPO / "ml/reports/indian-takeaway-clean-v1/clean_takeaway_dataset"
 RECIPES = REPO / "data/demo/recipe-table-v1"
 STOCK = REPO / "data/demo/stock-snapshot-v1/stock_on_hand.csv"
-SOURCE_END, DISPLAY_END = date(2019, 8, 3), date(2026, 11, 14)
+SOURCE_END = date(2019, 8, 3)  # a Saturday
+DISPLAY_END = date(2026, 12, 5)  # Sat 5 Dec 2026, demo expo day
 TZ = "America/Los_Angeles"
 CURRENCY = "USD"
 GBP_TO_USD_2019 = Decimal("1.2772")  # 2019 annual average exchange rate
@@ -49,14 +52,14 @@ RESTAURANTS = {
 TABLES = [Restaurant, User, MenuItem, Order, OrderItem, Ingredient, RecipeItem, Inventory]
 
 
-def shift_days():
-    days = (DISPLAY_END - SOURCE_END).days
+def shift_days(display_end=DISPLAY_END):
+    days = (display_end - SOURCE_END).days
     if days % 7:
-        raise ValueError("Date shift must be whole weeks")
+        raise ValueError("Date shift must be whole weeks: display end must be a Saturday")
     return days
 
 
-def build_frames():
+def build_frames(display_end=DISPLAY_END):
     orders = pd.read_csv(
         SOURCE / "restaurant_orders_clean.csv",
         usecols=["restaurant_key", "order_key", "order_datetime", "menu_item_key",
@@ -65,7 +68,7 @@ def build_frames():
     )
     products = pd.read_csv(SOURCE / "restaurant_products_clean.csv",
                            dtype={"catalog_unit_price": str})
-    when = pd.to_datetime(orders["order_datetime"]) + pd.Timedelta(days=shift_days())
+    when = pd.to_datetime(orders["order_datetime"]) + pd.Timedelta(days=shift_days(display_end))
     orders["at"] = when.dt.tz_localize(TZ, ambiguous=False, nonexistent="shift_forward")
     return orders, products
 
@@ -75,12 +78,12 @@ def insert(conn, model, rows):
         conn.execute(model.__table__.insert(), rows)
 
 
-def load(session):
+def load(session, display_end=DISPLAY_END):
     session.execute(text("SELECT pg_advisory_xact_lock(21719, 2026)"))
     for model in TABLES:
         if session.scalar(select(func.count()).select_from(model)):
             raise RuntimeError(f"Refused: table {model.__tablename__} is not empty")
-    orders, products = build_frames()
+    orders, products = build_frames(display_end)
     first = orders.groupby("restaurant_key")["at"].min()
     conn = session.connection()
 
@@ -158,7 +161,13 @@ def load(session):
     return {m.__tablename__: session.scalar(select(func.count()).select_from(m)) for m in TABLES}
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Load the takeaway demo history.")
+    parser.add_argument("--display-end", type=date.fromisoformat, default=DISPLAY_END,
+                        help="date the last replayed day shows as (a Saturday)")
+    display_end = parser.parse_args(argv).display_end
+    shift_days(display_end)  # fail fast on a non-Saturday
+
     from app.core.database import SessionLocal, engine
 
     if (engine.url.get_backend_name() != "postgresql"
@@ -166,7 +175,7 @@ def main():
         print("Refused: only local PostgreSQL is supported.")
         return 1
     with SessionLocal.begin() as session:
-        counts = load(session)
+        counts = load(session, display_end)
     for table, n in counts.items():
         print(f"{table:14} {n:>8,}")
     return 0

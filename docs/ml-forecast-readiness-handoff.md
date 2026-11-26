@@ -27,10 +27,10 @@ dish forecast (next 7 days) -> ingredient needs (recipes) -> minus stock on hand
 | --- | --- | --- |
 | v2 model `takeaway-active-rf-v2` | One-day-ahead forecast widened from 3 to 39 menu items (top 20 per restaurant; restaurant 1 has 19 that qualify) | Real takeaway history |
 | v3 model `takeaway-horizon-rf-v3` | Forecasts each of the next 1-7 days from data available on the forecast day; produces next week's forecast | Real takeaway history |
-| Demo sales report | Sales history with every date shifted forward 380 weeks, so it ends Saturday 2026-11-14 with weekdays preserved | Real history, shifted dates |
+| Demo sales report | Sales history with every date shifted forward 383 weeks, so it ends Saturday 2026-12-05 (demo expo day) with weekdays preserved | Real history, shifted dates |
 | Recipe table (`data/demo/recipe-table-v1`) | 21 dishes, 27 ingredients, 104 grams-per-portion rows, mapping from the 39 menu items | Illustrative, authored |
 | Ingredient prices | 13 ingredients priced from ONS 2019 UK average retail prices (9 direct, 4 named proxies); 14 left unpriced | Public statistics |
-| Stock snapshot (`data/demo/stock-snapshot-v1`) | 53 balances at close on 2026-11-14, set from a stated rule with six deliberately low | Illustrative, authored |
+| Stock snapshot (`data/demo/stock-snapshot-v1`) | 53 balances at close on 2026-12-05, set from a stated rule with six deliberately low | Illustrative, authored |
 | Readiness report | Per restaurant and ingredient: need through the target day, run-out day, status, suggested order and cost | Derived |
 
 Code: `ml/src/features/takeaway_v2.py`, `ml/src/features/takeaway_horizon.py`,
@@ -54,7 +54,7 @@ Code: `ml/src/features/takeaway_v2.py`, `ml/src/features/takeaway_horizon.py`,
   after the forecast day by 50) left all features unchanged.
 - These scores include zero-sale days and are **not comparable** with v1's scores.
 
-## Demo output for Saturday 2026-11-21 (display dates)
+## Demo output for Saturday 2026-12-12 (display dates; first dated 2026-11-21)
 
 | Restaurant | Verdict | Short ingredients (runs out on) | Priced order cost |
 | --- | --- | --- | ---: |

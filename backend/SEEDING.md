@@ -86,7 +86,9 @@ synthetic dataset above.
 Demo choices, documented in the module docstring:
 
 - Every date is shifted forward by whole weeks (weekdays preserved) so the last
-  source day, Sat 2019-08-03, shows as Sat 2026-11-14.
+  source day, Sat 2019-08-03, shows as Sat 2026-12-05 (the demo expo day). Pass
+  `--display-end YYYY-MM-DD` (a Saturday) to end on another date, and generate the
+  ML demo outputs with the same `--display-end` so their dates line up.
 - The source does not state a currency. Prices keep their source numbers and are
   labelled USD; recorded order times are treated as `America/Los_Angeles`.
 - Each order is stored as completed at its order time (the source has no status).
@@ -109,7 +111,7 @@ Demo choices, documented in the module docstring:
 3. From `backend/`:
 
    ```sh
-   ../.venv/bin/python -B -m app.seed_takeaway
+   ../.venv/bin/python -B -m app.seed_takeaway                # ends Sat 2026-12-05
    ```
 
 The command accepts only local PostgreSQL, refuses to run if any table it loads
@@ -123,5 +125,5 @@ start over, drop and recreate the demo database.
 guard without a database. Its non-empty-table refusal check uses the same
 `RESTROPILOT_TEST_DATABASE_URL` scratch database as the seed tests above. A full load
 on a freshly migrated database gave the row counts above, and the dashboard's last
-seven days (Sun 2026-11-08 to Sat 2026-11-14) match the ML demo sales report:
+seven days (Sun 2026-11-29 to Sat 2026-12-05) match the ML demo sales report:
 R1 102 orders / 3,411.90, R2 132 orders / 4,593.15.
