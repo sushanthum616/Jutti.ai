@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from app.api.auth import create_auth_router
 from app.api.dashboard_summary import router as dashboard_summary_router
 from app.api.daily_sales import router as daily_sales_router
+from app.api.item_sales import router as item_sales_router
 from app.api.expenses import router as expenses_router
 from app.api.ingredient_consumption import router as ingredient_consumption_router
 from app.api.ingredients import router as ingredients_router
@@ -91,6 +92,7 @@ def create_legacy_development_app(
     application.include_router(order_items_router)
     application.include_router(dashboard_summary_router)
     application.include_router(daily_sales_router)  # development-data demo only
+    application.include_router(item_sales_router)  # development-data demo only
     application.include_router(ingredient_consumption_router)
     return application
 
