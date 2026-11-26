@@ -28,6 +28,9 @@ explains; add `--recreate-db` to drop and recreate that local database. Use
 `--rebuild-ml` to redo the ML outputs (old ones are moved aside, not deleted).
 Install packages first if it asks: `pip install -r backend/requirements.txt -r ml/requirements.txt`.
 
+For the demo frontend, also set `VITE_DEMO_SALES_DETAIL=true` so the dashboard shows
+the daily sales chart and top dishes (see `frontend/README.md`).
+
 The manual steps are below.
 
 ## Synthetic seed (backend test fixture)

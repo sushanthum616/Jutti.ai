@@ -24,7 +24,19 @@ import {
 import { DashboardHeader } from './DashboardHeader';
 import { DashboardView } from './DashboardView';
 import { EmptyCard, ErrorCard, LoadingCard } from './StateCard';
-import { assistantHref, type KpiItem } from './model';
+import {
+  assistantHref,
+  type KpiItem,
+  type SalesPoint,
+  type ShareRow,
+} from './model';
+import {
+  demoSalesDetailEnabled,
+  getDailySales,
+  getItemSales,
+  type DailySales,
+  type ItemSales,
+} from './salesDetailApi';
 
 /*
  * /dashboard/live: the JUTTI.AI dashboard fed only by what the backend returns:
@@ -202,6 +214,38 @@ const FOOTNOTE = (
   </>
 );
 
+/** With the demo sales setting on, daily sales and top dishes are shown, so no "trends" claim. */
+const DEMO_FOOTNOTE = (
+  <>
+    Daily sales and top dishes are replayed demo data from the development app.
+    Profit, costs, refunds, taxes and payment reconciliation are not included.{' '}
+    <Link to="/inventory/live">View saved inventory</Link>.
+  </>
+);
+
+/** Dishes shown in the "Top dishes" table (demo setting only). */
+const TOP_DISHES = 8;
+
+type SalesMetric = 'revenue' | 'orders';
+
+function dailyPoints(data: DailySales, metric: SalesMetric): SalesPoint[] {
+  return data.days.map((d) => ({
+    date: d.date,
+    value:
+      metric === 'revenue' ? Number(d.sales_revenue) : d.completed_order_count,
+  }));
+}
+
+function topDishRows(data: ItemSales): ShareRow[] {
+  const total = Number(data.sales_revenue);
+  return data.items.map((i) => ({
+    name: i.name,
+    value: `${i.units_sold} sold · ${data.currency} ${i.sales_revenue}`,
+    share:
+      total > 0 ? Math.round((Number(i.sales_revenue) / total) * 1000) / 10 : 0,
+  }));
+}
+
 function LiveSummary({
   restaurant,
   period,
@@ -216,6 +260,22 @@ function LiveSummary({
     [restaurant.id, start_date, end_date],
   );
   const { data, loading, error, retry } = useResource(loader);
+  // Development-data demo only (VITE_DEMO_SALES_DETAIL=true); otherwise these resolve to null.
+  const demo = demoSalesDetailEnabled();
+  const dailyLoader = useCallback(
+    (signal: AbortSignal) =>
+      getDailySales(restaurant.id, { start_date, end_date }, signal),
+    [restaurant.id, start_date, end_date],
+  );
+  const daily = useResource(dailyLoader);
+  const itemsLoader = useCallback(
+    (signal: AbortSignal) =>
+      getItemSales(restaurant.id, { start_date, end_date }, TOP_DISHES, signal),
+    [restaurant.id, start_date, end_date],
+  );
+  const items = useResource(itemsLoader);
+  const [metric, setMetric] = useState<SalesMetric>('revenue');
+  const askSales = `How did sales go from ${start_date} to ${end_date}?`;
   const none =
     data !== null &&
     data.completed_order_count === 0 &&
@@ -246,36 +306,82 @@ function LiveSummary({
           </div>
         ) : undefined
       }
-      sales={{
-        title: 'Net sales',
-        askQuestion: `How did sales go from ${start_date} to ${end_date}?`,
-        empty: (
-          <>
-            <p className="jt-dash-sales__empty-title">
-              Daily sales aren’t available yet.
-            </p>
-            <p className="jt-dash-sales__empty-body">
-              This backend reports totals for the dates you choose. Totals for{' '}
-              {rangeLabel(period)} are above.
-            </p>
-            <div className="jt-dash-sales__empty-actions">
-              <button
-                type="button"
-                className="jt-dash-glass-btn"
-                onClick={retry}
-                disabled={loading}
-              >
-                Refresh summary
-              </button>
-              <Link to="/orders/live" className="jt-dash-pill-link">
-                Explore live orders
-              </Link>
-            </div>
-          </>
-        ),
-      }}
+      sales={
+        demo && daily.data && daily.data.days.length > 0
+          ? {
+              title: metric === 'revenue' ? 'Net sales' : 'Orders',
+              metric: { value: metric, onChange: setMetric },
+              legend: { current: 'Recorded · demo data' },
+              points: dailyPoints(daily.data, metric),
+              kind: metric === 'revenue' ? 'money' : 'count',
+              chartLabel: `Daily recorded ${metric === 'revenue' ? 'sales revenue' : 'completed orders'} from ${start_date} to ${end_date}, replayed demo data.`,
+              askQuestion: askSales,
+            }
+          : {
+              title: 'Net sales',
+              askQuestion: askSales,
+              empty:
+                demo && daily.loading ? (
+                  <p className="jt-dash-sales__empty-title" role="status">
+                    Loading daily sales…
+                  </p>
+                ) : demo && daily.error ? (
+                  <>
+                    <p className="jt-dash-sales__empty-title">
+                      Daily sales couldn’t be loaded.
+                    </p>
+                    <p className="jt-dash-sales__empty-body">
+                      Totals for {rangeLabel(period)} are above. {daily.error}
+                    </p>
+                    <div className="jt-dash-sales__empty-actions">
+                      <button
+                        type="button"
+                        className="jt-dash-glass-btn"
+                        onClick={daily.retry}
+                      >
+                        Try again
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <p className="jt-dash-sales__empty-title">
+                      Daily sales aren’t available yet.
+                    </p>
+                    <p className="jt-dash-sales__empty-body">
+                      This backend reports totals for the dates you choose.
+                      Totals for {rangeLabel(period)} are above.
+                    </p>
+                    <div className="jt-dash-sales__empty-actions">
+                      <button
+                        type="button"
+                        className="jt-dash-glass-btn"
+                        onClick={retry}
+                        disabled={loading}
+                      >
+                        Refresh summary
+                      </button>
+                      <Link to="/orders/live" className="jt-dash-pill-link">
+                        Explore live orders
+                      </Link>
+                    </div>
+                  </>
+                ),
+            }
+      }
+      table={
+        demo && items.data && items.data.items.length > 0
+          ? {
+              title: 'Top dishes',
+              note: `${rangeLabel(period)} · demo data · share of recorded revenue`,
+              nameHeader: 'Dish',
+              valueHeader: 'Sold · revenue',
+              rows: topDishRows(items.data),
+            }
+          : undefined
+      }
       alerts={{ items: [], empty: ALERTS_EMPTY }}
-      footnote={FOOTNOTE}
+      footnote={demo ? DEMO_FOOTNOTE : FOOTNOTE}
       sampleChat={false}
     />
   );
