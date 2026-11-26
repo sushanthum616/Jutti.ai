@@ -154,7 +154,8 @@ and run from `backend/`:
 **Default dataset: the replayed takeaway history.** It loads 2 restaurants and
 33,055 orders ending Sat 2026-12-05; prerequisites, counts and checks are in
 [SEEDING.md](../backend/SEEDING.md#replayed-takeaway-history-default-local-dataset).
-It needs empty tables, so use a fresh database.
+It needs empty tables, so use a fresh database. `scripts/setup_takeaway_demo.py` does
+all of this, plus the ML outputs, in one command.
 
 The rest of this section describes the older synthetic seed, which is now the
 backend test fixture. Load it by hand only to reproduce a backend test locally

@@ -10,6 +10,26 @@ seed by hand. The synthetic seed stays because about ten PostgreSQL test files i
 `backend/tests` assert its exact values, and CI can't use the takeaway history: the
 cleaned dataset is gitignored until redistribution rights are confirmed.
 
+## Quick setup (one command)
+
+From the repository root, with PostgreSQL running and `DATABASE_URL` in `.env`
+pointing at a local database:
+
+```sh
+.venv/bin/python scripts/setup_takeaway_demo.py --source <folder with the takeaway CSVs>
+```
+
+It cleans the source data (first run only), migrates the database, loads the
+takeaway history, builds the v3 forecast, sales report and readiness check,
+exports the Forecasts page file, and checks that the database's last-7-days
+totals match the ML report. Steps already done are skipped, so it is safe to run
+again. If your database still has the old Jan 15 seed or other data, it stops and
+explains; add `--recreate-db` to drop and recreate that local database. Use
+`--rebuild-ml` to redo the ML outputs (old ones are moved aside, not deleted).
+Install packages first if it asks: `pip install -r backend/requirements.txt -r ml/requirements.txt`.
+
+The manual steps are below.
+
 ## Synthetic seed (backend test fixture)
 
 This small, fixed dataset backs the backend's PostgreSQL tests. It is not for
