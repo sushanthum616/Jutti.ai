@@ -384,7 +384,8 @@ export function ReportAssessment({
   const ready = data && data.ingredients.length > 0;
   return (
     <div className="jt-rp-wrap">
-      <main className="jt-rp-main">
+      {/* A div, not <main>: the app shell already provides the page's one main landmark. */}
+      <div className="jt-rp-main">
         <ReportIntro
           restaurantName={restaurant.name}
           actions={
@@ -452,7 +453,7 @@ export function ReportAssessment({
           </>
         ) : null}
         {footer}
-      </main>
+      </div>
       {ready ? (
         <ReportInspector
           restaurant={restaurant}
