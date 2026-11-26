@@ -28,12 +28,14 @@ import sys
 import time
 from importlib.util import find_spec
 from pathlib import Path
+from zipfile import ZipFile
 
 REPO = Path(__file__).resolve().parents[1]
 BACKEND = REPO / "backend"
 REPORTS = REPO / "ml/reports"
 CLEAN = REPORTS / "indian-takeaway-clean-v1"
 DATASET = CLEAN / "clean_takeaway_dataset"
+V2 = REPORTS / "takeaway-experiment-v2"  # the sales report reads its item selection
 V3 = REPORTS / "takeaway-experiment-v3"
 SALES = REPORTS / "demo-sales-report-v2"
 NEEDS = REPORTS / "ingredient-requirements-v1"
@@ -101,30 +103,41 @@ def database_url():
 
 
 def ensure_clean_dataset(source):
-    if (DATASET / "restaurant_orders_clean.csv").exists():
-        print("Cleaned dataset already present; checking its checksums.")
-        sys.path.insert(0, str(REPO))
-        from ml.src.data.analyze_takeaway import verify_delivery
+    """The cleaner writes its files and a complete zip into CLEAN; the loader and the
+    ML steps read the unzipped package in CLEAN/clean_takeaway_dataset."""
+    if not (DATASET / "restaurant_orders_clean.csv").exists():
+        package = CLEAN / "clean_takeaway_dataset.zip"
+        if not package.exists():
+            if source is None:
+                raise SetupError(
+                    "the cleaned dataset is missing. Pass --source <folder with the takeaway CSVs>"
+                )
+            if CLEAN.exists() and any(CLEAN.iterdir()):
+                raise SetupError(
+                    f"{CLEAN} exists but is incomplete; move it aside and run again"
+                )
+            run(
+                [
+                    "-m",
+                    "ml.src.data.clean_takeaway",
+                    str(Path(source).expanduser()),
+                    "--output-dir",
+                    str(CLEAN),
+                ]
+            )
+        with ZipFile(package) as archive:
+            names = archive.namelist()
+            if any(Path(n).name != n for n in names):
+                raise SetupError(f"unexpected paths inside {package.name}")
+            archive.extractall(DATASET)
+        print(f"Unpacked {package.name} into {DATASET.relative_to(REPO)}.")
+    else:
+        print("Cleaned dataset already present.")
+    sys.path.insert(0, str(REPO))
+    from ml.src.data.analyze_takeaway import verify_delivery
 
-        verify_delivery(DATASET)
-        return
-    if source is None:
-        raise SetupError(
-            "the cleaned dataset is missing. Pass --source <folder with the licensed takeaway CSVs>"
-        )
-    if CLEAN.exists():
-        raise SetupError(
-            f"{CLEAN} exists but is incomplete; move it aside and run again"
-        )
-    run(
-        [
-            "-m",
-            "ml.src.data.clean_takeaway",
-            str(Path(source).expanduser()),
-            "--output-dir",
-            str(CLEAN),
-        ]
-    )
+    verify_delivery(DATASET)
+    print("Checksums verified.")
 
 
 # --- 2. database ----------------------------------------------------------------
@@ -234,6 +247,20 @@ def build_ml(rebuild):
                 str(DATASET),
                 "--output-dir",
                 str(V3),
+            ]
+        )
+    if (V2 / "evaluation.json").exists():
+        print(f"{V2.name}: present, reused.")
+    else:
+        run(
+            [
+                "-m",
+                "ml.src.training.train_takeaway_v2",
+                str(DATASET),
+                "--output-dir",
+                str(V2),
+                "--top-n",
+                "20",
             ]
         )
     if not current(
