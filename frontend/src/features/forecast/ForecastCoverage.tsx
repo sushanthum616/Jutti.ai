@@ -58,7 +58,10 @@ export function ForecastCoverage({
       <div className="jt-fc-cov__head">
         <h2 className="jt-fc-h2">Coverage and per-item results</h2>
         <span className="jt-fc-sub">
-          No missing day was turned into zero sales. “—” means not scored.
+          {data.forward
+            ? 'Days with no recorded orders stay unknown. On days the restaurant recorded orders, an unsold dish counts as zero.'
+            : 'No missing day was turned into zero sales.'}{' '}
+          “—” means not scored.
         </span>
       </div>
       <div

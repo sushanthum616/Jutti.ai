@@ -15,7 +15,11 @@ export function ForecastAside({ data }: { data: Takeaway }) {
     mono: boolean;
     title?: string;
   }> = [
-    { label: 'Status', value: 'Historical evaluation', mono: false },
+    {
+      label: 'Status',
+      value: data.forward ? 'Research forecast' : 'Historical evaluation',
+      mono: false,
+    },
     {
       label: 'Training window',
       value: data.training_range.join(' to '),
@@ -52,10 +56,15 @@ export function ForecastAside({ data }: { data: Takeaway }) {
   ];
   const { better, scored } = beatCount(data);
   return (
-    <aside className="jt-fc-aside mg" aria-label="Active model">
+    <aside
+      className="jt-fc-aside mg"
+      aria-label={data.forward ? 'Forecast model' : 'Active model'}
+    >
       <div className="jt-fc-aside__head">
         <div className="jt-fc-aside__titles">
-          <h2 className="jt-fc-aside__title">Active model</h2>
+          <h2 className="jt-fc-aside__title">
+            {data.forward ? 'Forecast model' : 'Active model'}
+          </h2>
           <span className="jt-fc-aside__ver">{data.model_version}</span>
         </div>
         <ToneChip tone="warn">Not production ready</ToneChip>
@@ -100,8 +109,10 @@ export function ForecastAside({ data }: { data: Takeaway }) {
           </span>
           <span className="jt-insight__body">
             On past takeaway orders the model beat the simple weekly baseline
-            for {better} of {scored} scored items. It needs current orders
-            before it can forecast this week.
+            for {better} of {scored} scored items.{' '}
+            {data.forward
+              ? 'Its next-7-days forecast is built from replayed history, so it needs current orders before it can forecast your real week.'
+              : 'It needs current orders before it can forecast this week.'}
           </span>
           <div className="jt-insight__tags">
             <SourceChip kind="tag">Takeaway orders · CSV</SourceChip>

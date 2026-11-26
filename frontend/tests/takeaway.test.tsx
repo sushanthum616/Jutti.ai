@@ -119,6 +119,69 @@ describe('Takeaway model replaces synthetic forecasts', () => {
     expect(screen.queryByText('218')).not.toBeInTheDocument();
   });
 
+  it('shows the v3 next-7-days forecast with its research limits', async () => {
+    const day = (date: string, weekday: string, horizon: number) => ({
+      restaurant_key: 'example',
+      menu_item_key: 'a',
+      date,
+      weekday,
+      horizon,
+      baseline_prediction: 10,
+      model_prediction: 9.5,
+    });
+    const v3 = {
+      ...snapshot,
+      model_version: 'takeaway-horizon-rf-v3',
+      forecast_status: 'research_forecast',
+      series_horizon_days: 1,
+      forward: {
+        origin_date: '2026-12-05',
+        source_origin_date: '2019-08-03',
+        dates_shifted: true,
+        rows: [
+          day('2026-12-06', 'Sunday', 1),
+          day('2026-12-12', 'Saturday', 7),
+        ],
+      },
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response(JSON.stringify(v3))),
+    );
+    render(
+      <MemoryRouter>
+        <ForecastPage />
+      </MemoryRouter>,
+    );
+    await screen.findByText(/Next 7 days, Dec 6/);
+    expect(
+      screen.queryByText('No live forecast yet.', { exact: false }),
+    ).not.toBeInTheDocument();
+    const table = screen.getByRole('table', {
+      name: 'Next 7 days forecast for Example item',
+    });
+    expect(within(table).getByText('Sat, Dec 12')).toBeInTheDocument();
+    expect(within(table).getByText('19.00')).toBeInTheDocument(); // 7-day total
+    expect(screen.getByText(/can’t be\s+checked/)).toBeInTheDocument();
+    expect(screen.getByText('Not production ready')).toBeInTheDocument();
+  });
+
+  it('rejects a v3 payload that claims production readiness', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            ...snapshot,
+            model_version: 'takeaway-horizon-rf-v3',
+            production_ready: true,
+          }),
+        ),
+      ),
+    );
+    await expect(getForecast()).rejects.toThrow('invalid or incompatible');
+  });
+
   it('rejects production claims and incompatible payloads', async () => {
     vi.stubGlobal(
       'fetch',

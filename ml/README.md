@@ -180,6 +180,23 @@ manifest and evaluation to the active artifact, then recomputes historical
 predictions from that artifact. It shows measured errors and missing-day coverage,
 not a synthetic week-ahead forecast or invented confidence intervals.
 
+### Demo expo: v3 next-7-days forecast
+
+For the demo, export the v3 research experiment instead (it writes the same file,
+so run one exporter or the other):
+
+```sh
+python -m ml.src.export_takeaway_v3
+```
+
+`/forecast` then shows "Next 7 days" (Dec 6-12 with the default dates) for the 39
+v3 items, with the weekly baseline beside each day. The chart and score cards use
+the 1-day-ahead test predictions (Apr-Jul 2019, MAE 1.95 vs 2.52 baseline); the
+export computes those scores on exactly the rows it charts. The page labels v3 as
+a research forecast, not the active model: `active-model.json` is unchanged and
+the forecast days have no actuals. Run v3 training first (see above) so its
+`forward_forecast.csv` uses the same `--display-end` as the demo database.
+
 The local file `frontend/public/takeaway/summary.json` is gitignored. Missing or
 invalid exports show an unavailable state; no sample-data fallback is used.
 It is copied into a local frontend build by Vite, so do not publish that build

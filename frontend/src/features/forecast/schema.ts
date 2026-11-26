@@ -14,9 +14,11 @@ const scores = z.object({
 });
 export const takeawaySchema = z.object({
   dataset_kind: z.literal('supplied_takeaway_orders'),
-  model_version: z.literal('takeaway-observed-rf-v1'),
+  model_version: z.enum(['takeaway-observed-rf-v1', 'takeaway-horizon-rf-v3']),
   production_ready: z.literal(false),
-  forecast_status: z.literal('historical_evaluation_only'),
+  // v1: historical evaluation only. v3: research model with a next-7-days forecast
+  // on the demo's shifted dates (still not production-ready).
+  forecast_status: z.enum(['historical_evaluation_only', 'research_forecast']),
   source_manifest_sha256: z.string().regex(/^[a-f0-9]{64}$/),
   source_rows: count,
   source_items: count,
@@ -26,6 +28,9 @@ export const takeawaySchema = z.object({
   training_range: z.tuple([key, key]),
   test_range: z.tuple([key, key]),
   training_rows: count,
+  /** v3: the chart series and `test` scores are this many days ahead. */
+  series_horizon_days: z.number().int().min(1).max(7).optional(),
+  test_all_horizons: scores.optional(),
   test: scores.extend({
     by_item: z.array(
       scores.extend({ restaurant_key: key, menu_item_key: key }),
@@ -61,5 +66,25 @@ export const takeawaySchema = z.object({
       model_prediction: z.number().nonnegative().nullable(),
     }),
   ),
+  forward: z
+    .object({
+      origin_date: key,
+      source_origin_date: key,
+      dates_shifted: z.boolean(),
+      rows: z
+        .array(
+          z.object({
+            restaurant_key: key,
+            menu_item_key: key,
+            date: key,
+            weekday: key,
+            horizon: z.number().int().min(1).max(7),
+            baseline_prediction: z.number().nonnegative(),
+            model_prediction: z.number().nonnegative(),
+          }),
+        )
+        .min(1),
+    })
+    .optional(),
   limitations: z.array(z.string()),
 });
