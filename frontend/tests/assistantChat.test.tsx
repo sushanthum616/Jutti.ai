@@ -108,7 +108,30 @@ describe('agent stream client', () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe('http://127.0.0.1:8001/api/v1/agent/query/stream');
     expect(init).toMatchObject({ method: 'POST', credentials: 'omit' });
-    expect(JSON.parse(init.body)).toEqual({ question: 'Sales on January 16?' });
+    // A new chat sends no earlier turns.
+    expect(JSON.parse(init.body)).toEqual({
+      question: 'Sales on January 16?',
+      history: [],
+    });
+  });
+
+  it('posts earlier turns as history for follow-up questions', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(
+          lines([{ type: 'answer', run_id: 'sales-run', response: answer }]),
+        ),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+    const { streamAssistant } =
+      await import('../src/features/assistant/stream');
+    const history = [{ question: 'Rice?', answer: 'You have 5,000 grams.' }];
+    await streamAssistant('And waste?', { history });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      question: 'And waste?',
+      history,
+    });
   });
 
   it('throws the server detail on an error event', async () => {
@@ -166,6 +189,54 @@ describe('agent stream client', () => {
     );
   });
 });
+
+describe('chatHistory', () => {
+  const turn = (n: number, answer = `answer ${n}`) => ({
+    question: `question ${n}`,
+    response: { ...answer_(n), answer },
+  });
+  const answer_ = (n: number) => ({ ...answer, run_id: `run-${n}` });
+
+  it('keeps the last four turns, oldest first, as question and answer text', async () => {
+    const { chatHistory, MAX_HISTORY_TURNS } =
+      await import('../src/features/assistant/stream');
+    const history = chatHistory([1, 2, 3, 4, 5, 6].map((n) => turn(n)));
+    expect(MAX_HISTORY_TURNS).toBe(4);
+    expect(history).toEqual(
+      [3, 4, 5, 6].map((n) => ({
+        question: `question ${n}`,
+        answer: `answer ${n}`,
+      })),
+    );
+  });
+
+  it('shortens long answers to the agent limit and skips blank ones', async () => {
+    const { chatHistory, MAX_ANSWER_CHARS } =
+      await import('../src/features/assistant/stream');
+    const history = chatHistory([
+      turn(1, 'x'.repeat(MAX_ANSWER_CHARS + 50)),
+      turn(2, '   '),
+    ]);
+    expect(history).toHaveLength(1);
+    expect(history[0].answer).toHaveLength(MAX_ANSWER_CHARS);
+  });
+});
+
+/** Desktop mouse ('fine') or touch screen ('coarse') for matchMedia('(pointer: fine)'). */
+function stubPointer(pointer: 'fine' | 'coarse') {
+  vi.stubGlobal(
+    'matchMedia',
+    (query: string) =>
+      ({
+        matches: query.includes('pointer: fine') && pointer === 'fine',
+        media: query,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+      }) as unknown as MediaQueryList,
+  );
+}
 
 async function mountLivePage() {
   const { default: AssistantPage } =
@@ -244,6 +315,164 @@ describe('Ask JUTTI.AI live page', () => {
         name: 'What were total sales on January 16, 2026?',
       }),
     ).toBeInTheDocument();
+  });
+
+  it('sends the chat so far with a follow-up, and nothing after New chat', async () => {
+    const bodies: Array<{ question: string; history: unknown[] }> = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+        if (!url.includes('/agent/query/stream'))
+          return Promise.resolve(Response.json([]));
+        bodies.push(JSON.parse(String(init?.body)));
+        return Promise.resolve(
+          new Response(
+            lines([
+              {
+                type: 'answer',
+                run_id: `run-${bodies.length}`,
+                response: { ...answer, run_id: `run-${bodies.length}` },
+              },
+            ]),
+          ),
+        );
+      }),
+    );
+    const user = userEvent.setup();
+    await mountLivePage();
+    const ask = async (text: string) => {
+      await user.type(
+        screen.getByRole('textbox', { name: 'Message JUTTI.AI' }),
+        text,
+      );
+      await user.click(screen.getByRole('button', { name: 'Send question' }));
+      await waitFor(() =>
+        expect(
+          screen.getByRole('button', { name: 'Send question' }),
+        ).toBeInTheDocument(),
+      );
+    };
+    await ask('Sales on January 16?');
+    await screen.findAllByText(answer.answer);
+    await ask('And the day before?');
+    await waitFor(() => expect(bodies).toHaveLength(2));
+    expect(bodies[0].history).toEqual([]);
+    expect(bodies[1].history).toEqual([
+      { question: 'Sales on January 16?', answer: answer.answer },
+    ]);
+    await screen.findAllByText(answer.answer);
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Back to new chat' }),
+      ).toBeEnabled(),
+    );
+    await user.click(screen.getByRole('button', { name: 'Back to new chat' }));
+    await ask('Stock?');
+    await waitFor(() => expect(bodies).toHaveLength(3));
+    expect(bodies[2].history).toEqual([]);
+  });
+
+  it('keeps the cursor in the message box after sending and after the answer', async () => {
+    stubPointer('fine');
+    const stream = controlledStream();
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockImplementation((url: string) =>
+          Promise.resolve(
+            url.includes('/agent/query/stream')
+              ? stream.response
+              : Response.json([]),
+          ),
+        ),
+    );
+    const user = userEvent.setup();
+    await mountLivePage();
+    // Ready to type as soon as the page opens.
+    expect(
+      screen.getByRole('textbox', { name: 'Message JUTTI.AI' }),
+    ).toHaveFocus();
+    await user.keyboard('Sales on January 16?{Enter}');
+    stream.push(
+      lines([{ type: 'answer', run_id: 'sales-run', response: answer }]),
+    );
+    stream.end();
+    await screen.findAllByText(answer.answer);
+    // The thread's composer is a new element; the cursor follows it.
+    await waitFor(() =>
+      expect(
+        screen.getByRole('textbox', { name: 'Message JUTTI.AI' }),
+      ).toHaveFocus(),
+    );
+  });
+
+  it('does not move the cursor on touch screens (it would open the keyboard)', async () => {
+    stubPointer('coarse');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json([])));
+    await mountLivePage();
+    expect(
+      screen.getByRole('textbox', { name: 'Message JUTTI.AI' }),
+    ).not.toHaveFocus();
+  });
+
+  it('keeps a draft typed while the agent is still answering', async () => {
+    const stream = controlledStream();
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockImplementation((url: string) =>
+          Promise.resolve(
+            url.includes('/agent/query/stream')
+              ? stream.response
+              : Response.json([]),
+          ),
+        ),
+    );
+    const user = userEvent.setup();
+    await mountLivePage();
+    const box = () => screen.getByRole('textbox', { name: 'Message JUTTI.AI' });
+    await user.type(box(), 'Sales on January 16?');
+    await user.click(screen.getByRole('button', { name: 'Send question' }));
+    await user.clear(box());
+    await user.type(box(), 'And the day before?');
+    stream.push(
+      lines([{ type: 'answer', run_id: 'sales-run', response: answer }]),
+    );
+    stream.end();
+    await screen.findAllByText(answer.answer);
+    expect(box()).toHaveValue('And the day before?');
+  });
+
+  it('clears the box once its question is answered', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockImplementation((url: string) =>
+          Promise.resolve(
+            url.includes('/agent/query/stream')
+              ? new Response(
+                  lines([
+                    { type: 'answer', run_id: 'sales-run', response: answer },
+                  ]),
+                )
+              : Response.json([]),
+          ),
+        ),
+    );
+    const user = userEvent.setup();
+    await mountLivePage();
+    await user.type(
+      screen.getByRole('textbox', { name: 'Message JUTTI.AI' }),
+      'Sales on January 16?',
+    );
+    await user.click(screen.getByRole('button', { name: 'Send question' }));
+    await screen.findAllByText(answer.answer);
+    expect(
+      screen.getByRole('textbox', { name: 'Message JUTTI.AI' }),
+    ).toHaveValue('');
   });
 
   it('keeps the question and shows the error when the agent fails', async () => {

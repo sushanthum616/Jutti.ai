@@ -11,12 +11,29 @@ plus live progress while it works.
 POST {VITE_AGENT_BASE_URL}/agent/query/stream
 Content-Type: application/json
 
-{"question": "What were sales on January 15, 2026, and how much tomato do we have?"}
+{
+  "question": "And how much of it did we waste last month?",
+  "history": [
+    {"question": "How much rice do we have?", "answer": "You have 5,000 grams of rice."}
+  ]
+}
 ```
 
-The request body is identical to `/agent/query` (1–2,000 characters after
-trimming; no other fields). Development target: `http://127.0.0.1:8001/api/v1`,
-with the page's exact origin listed in the agent's `CORS_ALLOWED_ORIGINS`.
+The request body is identical to `/agent/query`:
+
+| Field | Required | Rules |
+| --- | --- | --- |
+| `question` | yes | 1–2,000 characters after trimming |
+| `history` | no (default `[]`) | Earlier turns of **this chat**, oldest first, at most **4**. Each turn is exactly `{question, answer}`: `question` 1–2,000 characters, `answer` 1–4,000 characters (trimmed). No other fields. |
+
+The agent keeps no conversation state: `history` is what makes follow-ups such as
+"and how much of it…" work, and a new chat sends `[]`. Only text is sent back; earlier
+tool results are not, so evidence and "Sources:" always come from the current run.
+The page sends the last 4 turns and cuts longer answers to 4,000 characters
+(`chatHistory` in `frontend/src/features/assistant/stream.ts`).
+
+Development target: `http://127.0.0.1:8001/api/v1`, with the page's exact origin
+listed in the agent's `CORS_ALLOWED_ORIGINS`.
 
 ## Errors before the stream starts
 
@@ -24,7 +41,7 @@ These are ordinary HTTP errors, exactly like `/agent/query`:
 
 | Status | When | Body |
 | --- | --- | --- |
-| 422 | Empty, too long, or extra fields | FastAPI validation error |
+| 422 | Empty or too-long question, more than 4 history turns, a bad turn, or extra fields | FastAPI validation error |
 | 429 | The agent is already answering its maximum number of questions | `{"detail": "The assistant is busy with other questions. Please try again in a moment."}` |
 
 ## Response: a stream of events
@@ -74,7 +91,7 @@ Example (real run, qwen2.5:3b on an M1):
 const res = await fetch(`${agentBaseUrl}/agent/query/stream`, {
   method: "POST",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ question }),
+  body: JSON.stringify({ question, history }), // history: this chat's last turns
   signal, // AbortController: cancelling closes the stream
 });
 if (!res.ok || !res.body) throw await toApiError(res); // 422 / 429 as today

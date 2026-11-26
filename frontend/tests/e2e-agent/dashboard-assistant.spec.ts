@@ -151,7 +151,8 @@ test('same scoped dashboard and Assistant evidence navigate together while analy
   });
   await page.route(agentStream, async (route) => {
     expect(route.request().method()).toBe('POST');
-    expect(route.request().postDataJSON()).toEqual({ question });
+    // First question of a new chat: no earlier turns.
+    expect(route.request().postDataJSON()).toEqual({ question, history: [] });
     await fulfillStream(route, streamedAnswer(answer));
   });
   await page.goto('/dashboard/live');
@@ -216,6 +217,25 @@ test('live agent steps render and stay with the answer', async ({ page }) => {
   const steps = page.getByRole('list', { name: 'Agent steps' });
   await expect(steps).toContainText('Reading recorded sales');
   await expect(steps).toContainText('get_sales_for_dates()');
+});
+
+test('a follow-up carries the earlier turn so the agent has context', async ({
+  page,
+}) => {
+  const bodies: Array<{ question: string; history: unknown[] }> = [];
+  await page.route(agentStream, (route) => {
+    bodies.push(route.request().postDataJSON());
+    return fulfillStream(route, streamedAnswer(answer));
+  });
+  await page.goto('/assistant');
+  await ask(page);
+  await expectAnswer(page, answer.answer);
+  await ask(page, 'And the week before?');
+  await expect.poll(() => bodies.length).toBe(2);
+  expect(bodies[1]).toEqual({
+    question: 'And the week before?',
+    history: [{ question, answer: answer.answer }],
+  });
 });
 
 test('unavailable backend yields dashboard error and an Assistant answer with no fabricated evidence', async ({
