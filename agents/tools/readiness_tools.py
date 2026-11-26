@@ -68,6 +68,34 @@ def load_forecast(path: Path | None = None) -> ForecastExport:
         raise BackendFailure(unavailable(DATA_NAME, "the exported forecast is not a valid v3 forecast")) from None
 
 
+def require_current(dates: list[date], today: date | None = None) -> None:
+    """Raise BackendFailure if the forecast's last day has already passed."""
+    if (today or restaurant_today()) > dates[-1]:
+        raise BackendFailure(unavailable(
+            DATA_NAME, f"the exported forecast ended on {dates[-1]}, so it is out of date"
+        ))
+
+
+def forecast_restaurant(forecast: ForecastExport, client: httpx.Client | None) -> tuple[int, Restaurant, str]:
+    """The configured restaurant (id, record) and its key in the forecast export.
+
+    Matched by the restaurant's saved name, so the export's two restaurants are never
+    mixed up. Raises BackendFailure with the result to return.
+    """
+    scope = restaurant_id(DATA_NAME)
+    try:
+        restaurant = Restaurant.model_validate(
+            get_json(f"/restaurants/{scope}", data_name=DATA_NAME, service=SERVICE, client=client)
+        )
+    except ValidationError as exc:
+        raise _malformed(exc) from None
+    key = next((r.restaurant_key for r in forecast.forward.restaurants
+                if r.name == restaurant.name.strip()), None)
+    if key is None:
+        raise BackendFailure(unavailable(DATA_NAME, "there is no demand forecast for this restaurant"))
+    return scope, restaurant, key
+
+
 def _malformed(exc: Exception) -> BackendFailure:
     logger.warning("Shortage data was malformed (%s)", type(exc).__name__)
     return BackendFailure(unavailable(DATA_NAME, f"the {SERVICE} returned malformed data"))
@@ -133,22 +161,8 @@ def forecast_shortages_for(
                     f"last_day must be one of the forecast days, {dates[0]} to {dates[-1]} "
                     "(YYYY-MM-DD), or left out for the whole forecast."
                 )
-        if (today or restaurant_today()) > dates[-1]:
-            return unavailable(
-                DATA_NAME, f"the exported forecast ended on {dates[-1]}, so it is out of date"
-            )
-
-        scope = restaurant_id(DATA_NAME)
-        try:
-            restaurant = Restaurant.model_validate(
-                get_json(f"/restaurants/{scope}", data_name=DATA_NAME, service=SERVICE, client=client)
-            )
-        except ValidationError as exc:
-            raise _malformed(exc) from None
-        key = next((r.restaurant_key for r in forecast.forward.restaurants
-                    if r.name == restaurant.name.strip()), None)
-        if key is None:
-            return unavailable(DATA_NAME, "there is no demand forecast for this restaurant")
+        require_current(dates, today)
+        scope, restaurant, key = forecast_restaurant(forecast, client)
 
         try:
             menu = [MenuItem.model_validate(m) for m in get_json(
@@ -197,7 +211,7 @@ def forecast_shortages_for(
 def check_forecast_shortages(last_day: str | None = None) -> dict:
     """Check which ingredients will run short over the coming days if the demand forecast comes true.
 
-    It answers stock questions only. It does not say how busy the restaurant will be or how many orders or customers to expect.
+    It answers stock questions only. For how busy the coming days will be, use get_demand_forecast.
 
     Use this when the manager asks what will run out or run short, whether there is enough stock for the coming days, the weekend or Saturday, or what to order. It uses the restaurant's demand forecast, current recipes and saved stock.
 

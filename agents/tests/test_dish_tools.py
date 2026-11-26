@@ -62,7 +62,7 @@ def test_resolves_the_period_in_code_and_ranks_dishes_with_shares():
     assert (result["period"], result["dishes_sold"], result["sales_revenue"]) == (
         "Nov 1 – Nov 30, 2026", 180, "15033.00")
     assert result["summary"] == (
-        "Best seller Nov 1 – Nov 30, 2026: Plain Papadum (300 sold). Top 2 of 180 dishes sold, "
+        "Best seller Nov 1 – Nov 30, 2026: Plain Papadum (300 sold). Top 2 of 180 different dishes sold, "
         "by units: 1. Plain Papadum: 300 sold in 140 orders, $240.00; 2. Chicken Tikka Masala: "
         "80 sold in 1 order, $716.00. Total: 448 completed orders, $15,033.00."
     )
@@ -98,5 +98,5 @@ def test_evidence_cards_come_from_the_result():
     assert [(c.label, c.value, c.href) for c in build_evidence([message])] == [
         ("#1 Plain Papadum · Nov 1 – Nov 30, 2026 (140 orders)", "300 sold", "/dashboard/live"),
         ("#2 Chicken Tikka Masala · Nov 1 – Nov 30, 2026 (1 order)", "80 sold", "/dashboard/live"),
-        ("Sales revenue · Nov 1 – Nov 30, 2026 (180 dishes sold)", "$15,033.00", "/dashboard/live"),
+        ("Sales revenue · Nov 1 – Nov 30, 2026 (180 different dishes sold)", "$15,033.00", "/dashboard/live"),
     ]
