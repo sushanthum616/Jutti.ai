@@ -148,12 +148,19 @@ and run from `backend/`:
 ```bash
 .venv/bin/python -B -m alembic upgrade head
 .venv/bin/python -B -m alembic current
-.venv/bin/python -B -m app.seed
-.venv/bin/python -B -m app.seed
+../.venv/bin/python -B -m app.seed_takeaway
 ```
 
-Expected: revision `21719c1643d3 (head)`, 21 synthetic records inserted on the first
-seed, and no changes on the repeat. If already at the expected head, do not reset
+**Default dataset: the replayed takeaway history.** It loads 2 restaurants and
+33,055 orders ending Sat 2026-12-05; prerequisites, counts and checks are in
+[SEEDING.md](../backend/SEEDING.md#replayed-takeaway-history-default-local-dataset).
+It needs empty tables, so use a fresh database. `scripts/setup_takeaway_demo.py` does
+all of this, plus the ML outputs, in one command.
+
+The rest of this section describes the older synthetic seed, which is now the
+backend test fixture. Load it by hand only to reproduce a backend test locally
+(`.venv/bin/python -B -m app.seed`, twice). Expected: the current head revision,
+21 synthetic records inserted on the first seed, and no changes on the repeat. If already at the expected head, do not reset
 anything; verify the existing schema/data and seed only when demo insertion is
 intended. The seed refuses partial, altered or unrelated data.
 

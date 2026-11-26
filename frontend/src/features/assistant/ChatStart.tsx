@@ -17,11 +17,7 @@ const SUGGESTIONS: ReadonlyArray<Suggestion> = isAgentDemo
       { q: 'What can you answer?', icon: 'logo', tone: 'ink' },
     ]
   : [
-      {
-        q: 'What were total sales on January 16, 2026?',
-        icon: 'trend',
-        tone: 'amber',
-      },
+      { q: 'What will run short by Saturday?', icon: 'box', tone: 'sage' },
       {
         q: 'What were completed sales yesterday?',
         icon: 'trend',
