@@ -171,6 +171,24 @@ configuration, unavailable-backend checks, and the unverified teammate-service s
 `npm run test:e2e:agent` runs isolated desktop/mobile tests on port 5174. It uses
 intercepted HTTP responses, not a live backend or model. Keep that port free.
 
+## Development-data demo: daily sales and top dishes
+
+For the labelled takeaway demo (`backend/SEEDING.md`), the live dashboard can also
+show a daily **Net sales** chart (Revenue/Orders) and a **Top dishes** table. Turn it
+on explicitly, next to the settings above, and restart Vite:
+
+```sh
+VITE_DEMO_SALES_DETAIL=true
+```
+
+It reads `/restaurants/{id}/sales/daily` and `/sales/items`
+([daily](../docs/demo-daily-sales-contract.md), [items](../docs/demo-item-sales-contract.md)).
+Those routes exist **only in the backend's legacy development app**, so leave the
+setting off for the signed-in / real-restaurant setup. Off (the default), the page
+behaves exactly as before and never calls them. The chart, table and footnote label
+the numbers as replayed demo data. If a read fails, the totals stay and the chart
+explains instead of guessing.
+
 ## Structure
 
 ```text
