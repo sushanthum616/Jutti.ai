@@ -270,7 +270,8 @@
 .jt-root .jtl-chapter__n {
     font-family: var(--jt-font-mono);
     font-size: 11px;
-    opacity: 0.7;
+    /* Solid muted ink, not opacity: 70% opacity fell to 4.34:1 (WCAG AA needs 4.5:1). */
+    color: var(--jt-muted);
 }
 .jt-root .jtl-chapter__track {
     position: absolute;

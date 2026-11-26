@@ -1,6 +1,5 @@
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import type { CurrentUser } from '../features/auth/currentUserApi';
-import { isAgentDemo, isDemo } from '../services/apiClient';
 import { useRestaurant } from './restaurantContext';
 import { Logo, NavRail, type NavRailItem } from '../jutti';
 import {
@@ -12,33 +11,8 @@ import {
   activePageKey,
   orgIdentity,
 } from '../jutti/app';
+import { dataSourceNote } from './dataSourceNote';
 import './shell.css';
-
-/** Routes that read saved backend records (no demo fallback). */
-const LIVE_ROUTES = [
-  '/orders/live',
-  '/dashboard/live',
-  '/inventory/live',
-  '/inventory/reports',
-  '/inventory/consumption',
-  '/inventory/shortages',
-  '/connection',
-];
-
-/** One honest line about where the page's data comes from (old shell footer/context row). */
-function dataSourceNote(pathname: string): string {
-  if (pathname === '/assistant')
-    return isAgentDemo
-      ? 'Scripted assistant · Demo responses'
-      : 'Agent service · No demo fallback';
-  if (pathname === '/forecast')
-    return 'Supplied datasets · Historical evaluation';
-  if (LIVE_ROUTES.includes(pathname))
-    return 'Saved backend records · Read-only · No demo fallback';
-  return isDemo
-    ? 'Demo workspace · Illustrative sample data'
-    : 'Connected services · No demo fallback';
-}
 
 /**
  * The JUTTI.AI app frame: frosted sidebar (desktop), floating tab bar (phone) and the
@@ -97,7 +71,9 @@ export default function Shell({
         </nav>
         <main id="main-content" tabIndex={-1} className="jt-main">
           <Outlet />
-          <p className="jt-shell__note">{dataSourceNote(pathname)}</p>
+          <p className="jt-shell__note">
+            {dataSourceNote(pathname, Boolean(account))}
+          </p>
         </main>
       </div>
       <PhoneTabBar org={org} />

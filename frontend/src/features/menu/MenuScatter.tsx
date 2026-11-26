@@ -60,7 +60,7 @@ export function MenuScatter({ dishes, selectedId, onOpen }: ScatterProps) {
       <svg
         className="jt-only-desk jt-mn-svg"
         viewBox="0 0 600 320"
-        role="img"
+        role="group"
         aria-label={aria}
       >
         <rect
@@ -183,7 +183,7 @@ export function MenuScatter({ dishes, selectedId, onOpen }: ScatterProps) {
         <svg
           className="jt-mn-svg"
           viewBox="0 0 340 272"
-          role="img"
+          role="group"
           aria-label={aria}
         >
           <rect

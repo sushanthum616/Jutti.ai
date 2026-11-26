@@ -206,7 +206,8 @@ export function OrdersView(props: OrdersViewProps) {
       <Headers picker={props.picker} chips={props.chips} onExport={onExport} />
       {props.banner}
       <div className="jt-or-wrap">
-        <main className="jt-or-main">
+        {/* A div, not <main>: the app shell already provides the page's one main landmark. */}
+        <div className="jt-or-main">
           <section className="jt-or-intro mg" aria-labelledby="or-title">
             <div className="jt-or-intro__text">
               <span className="jt-or-eyebrow">
@@ -263,7 +264,7 @@ export function OrdersView(props: OrdersViewProps) {
             Completing or cancelling orders happens in your POS, not here.{' '}
             <Link to="/dashboard/live">See recorded sales totals</Link>
           </p>
-        </main>
+        </div>
         {rows && withChannels ? (
           <ChannelAside rows={rows} tipState={tipState} onTip={setTipState} />
         ) : null}

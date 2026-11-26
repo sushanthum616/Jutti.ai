@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { expectNoA11yViolations } from './support/a11y';
 test('chat history restores separate conversations and clears on reload', async ({
   page,
   isMobile,
@@ -15,10 +15,7 @@ test('chat history restores separate conversations and clears on reload', async 
   await expect(
     page.getByRole('heading', { name: /What do you want to know\?/ }),
   ).toBeInViewport();
-  expect(
-    (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze())
-      .violations,
-  ).toEqual([]);
+  await expectNoA11yViolations(page);
   await page.screenshot({
     path: test.info().outputPath('assistant-empty.png'),
     fullPage: true,

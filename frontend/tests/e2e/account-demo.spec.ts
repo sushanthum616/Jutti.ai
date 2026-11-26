@@ -1,5 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import {
+  expectNoA11yViolations,
+  expectNoHorizontalOverflow,
+  submitButton,
+} from './support/a11y';
 
 async function signup(
   page: Page,
@@ -49,10 +53,7 @@ test('two fictional users verify, sign in and see their own sample profiles with
       requests.push(request.url());
   });
   await page.goto('/login');
-  await page
-    .getByRole('form', { name: 'Log in' })
-    .getByRole('button', { name: 'Log in', exact: true })
-    .click();
+  await submitButton(page.getByRole('form', { name: 'Log in' })).click();
   await page.getByRole('link', { name: /Try the local account demo/ }).click();
   await signup(page);
   await verify(page);
@@ -166,18 +167,8 @@ for (const theme of ['light', 'dark'] as const) {
           .getByRole('button', { name: 'Create account', exact: true })
           .click();
       if (stage === 'verify') await signup(page);
-      expect(
-        (
-          await new AxeBuilder({ page })
-            .withTags(['wcag2a', 'wcag2aa'])
-            .analyze()
-        ).violations,
-      ).toEqual([]);
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-      ).toBe(true);
+      await expectNoA11yViolations(page);
+      await expectNoHorizontalOverflow(page);
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({
         path: test.info().outputPath(`account-${stage}-${theme}.png`),

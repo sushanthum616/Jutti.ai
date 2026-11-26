@@ -94,6 +94,9 @@ export function PillRow({ label, children, className }: PillRowProps) {
     <div
       role="group"
       aria-label={label}
+      // The row scrolls sideways on phones; a tab stop lets keyboard users scroll it
+      // even when it holds only status chips (axe: scrollable-region-focusable).
+      tabIndex={0}
       className={cx('jt-pill-row', className)}
     >
       {children}

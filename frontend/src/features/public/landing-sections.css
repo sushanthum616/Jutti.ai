@@ -433,6 +433,10 @@
 .jt-root .jtl-sheet__d {
     color: #c42f2f;
 }
+/* #c42f2f on the yellow highlight is 4.23:1; a darker red keeps WCAG AA (4.5:1). */
+.jt-root .jtl-sheet__row.is-on .jtl-sheet__d {
+    color: #9b1c1c;
+}
 .jt-root .jtl-callouts {
     flex: 1 1 320px;
     max-width: 420px;

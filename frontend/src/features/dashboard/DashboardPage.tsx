@@ -7,7 +7,7 @@ import {
   SlabButton,
   SlabHighlight,
 } from '../../jutti/app';
-import { getDashboard } from './api';
+import { dashboardToday, getDashboard } from './api';
 import { useResource } from '../../hooks/useResource';
 import { usePeriod } from '../../app/period';
 import { exportCsv } from '../../utils/format';
@@ -106,7 +106,8 @@ export default function DashboardPage() {
     [period],
   );
   const { data, loading, error, retry } = useResource(load);
-  const today = useMemo(() => new Date(), []);
+  // Demo mode: the sample snapshots' last day, so the picker matches the data.
+  const today = useMemo(() => dashboardToday(), []);
   const range = useMemo(() => periodRange(period, today), [period, today]);
   const revenue = metric === 'revenue';
 
