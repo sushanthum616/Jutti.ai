@@ -1,7 +1,7 @@
 # Demo stock snapshot v1 (illustrative)
 
 `stock_on_hand.csv` gives each restaurant's ingredient balance at close on the
-display date 2026-11-14 (the last replayed day). **These balances are authored
+display date 2026-12-05 (the last replayed day; the Dec 5 demo expo). **These balances are authored
 demo data, not real stock counts.** The source takeaway files contain no stock.
 
 | Column | Meaning |
@@ -16,7 +16,7 @@ demo data, not real stock counts.** The source takeaway files contain no stock.
 
 ## How the balances were set
 
-Balances were derived from the v3 forward forecast for 2026-11-15 to 2026-11-21
+Balances were derived from the v3 forward forecast for 2026-12-06 to 2026-12-12 (originally dated 2026-11-15 to 2026-11-21; same quantities)
 multiplied by the recipe table, rounded up to 100 g:
 
 - Most ingredients: 1.6 times the forecast need for those 7 days.
@@ -26,5 +26,5 @@ multiplied by the recipe table, rounded up to 100 g:
 
 Because the balances were set from the forecast, the shortages they produce
 demonstrate the readiness logic; they are not findings about the restaurants.
-The column names follow the backend `Inventory.quantity_on_hand` field, but
-nothing here is loaded into the database.
+The column names follow the backend `Inventory.quantity_on_hand` field. The local
+demo loader (`backend/app/seed_takeaway.py`) loads these balances into `inventory`.

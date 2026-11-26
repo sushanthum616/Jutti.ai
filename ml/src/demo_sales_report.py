@@ -19,7 +19,7 @@ from ml.src.features.takeaway import KEY, validate_observed
 from ml.src.features.takeaway_v2 import build_active_panel
 
 REPO = Path(__file__).resolve().parents[2]
-DEFAULT_DISPLAY_END = "2026-11-14"
+DEFAULT_DISPLAY_END = "2026-12-05"  # Sat 5 Dec 2026, demo expo day
 ITEM_HISTORY_START = "2017-01-01"
 NOTICE = (
     "Replayed historical data: real takeaway orders recorded 2015-2019, with every "

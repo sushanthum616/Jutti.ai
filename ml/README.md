@@ -92,7 +92,7 @@ frontend export or the inference service.
 
 The demo sales report replays the real history with every date shifted forward
 by whole weeks (default: the last source day, Saturday 2019-08-03, shows as
-Saturday 2026-11-14). Weekdays are preserved; months and seasons are not. The
+Saturday 2026-12-05, the demo expo day). Weekdays are preserved; months and seasons are not. The
 report states this on every output, models are still trained and scored on the
 real dates, and amounts stay in the unstated source currency.
 
@@ -119,7 +119,7 @@ about 15% lower than the baseline). For 7-day totals per item, MAE is 5.76 units
 vs 7.20.
 
 `forward_forecast.csv` forecasts the 7 days after the source ends (display dates
-2026-11-15 to 2026-11-21, including Saturday). Those days have no actual values.
+2026-12-06 to 2026-12-12, including Saturday). Those days have no actual values.
 v3 is a research experiment; it does not change `active-model.json`.
 
 ## Ingredient needs from the forecast
