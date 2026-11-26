@@ -70,6 +70,10 @@ export const takeawaySchema = z.object({
     .object({
       origin_date: key,
       source_origin_date: key,
+      /** Demo restaurant names as the local demo loader saves them. */
+      restaurants: z
+        .array(z.object({ restaurant_key: key, name: key }))
+        .optional(),
       dates_shifted: z.boolean(),
       rows: z
         .array(

@@ -205,6 +205,30 @@ removed about half of them but lost a correct section on the retrieval eval,
 so it was not shipped; embeddings are the planned fix. A full review-watch run
 takes about 28 s on the 9B; the streaming endpoint shows each step meanwhile.
 
+## Forecast shortages
+
+`check_forecast_shortages` answers "what will run short by Saturday?", "do we have
+enough stock for the coming week?" and "what should we order?".
+
+- **Plan from the forecast**: reads the exported v3 demand forecast
+  (`python -m ml.src.export_takeaway_v3`, default
+  `frontend/public/takeaway/summary.json`, override with `RESTROPILOT_FORECAST_PATH`).
+  For the configured restaurant, each forecast dish's predicted units from the
+  first forecast day through `last_day` (default: the end of the forecast, the
+  coming Saturday) are summed and rounded up to whole portions.
+- **Shortages from the backend**: the plan goes to the existing
+  `POST /restaurants/{id}/inventory/shortages/preview`, so needs and shortages use
+  current recipes and saved stock exactly like the Shortages page's "Fill from
+  forecast". Nothing is reserved, deducted or ordered.
+- **Matching**: the restaurant by its exact name (the export lists the demo
+  loader's names) and dishes by name on the restaurant's saved menu. Dishes not
+  on the menu are reported, never guessed.
+- **Limits added in code**: `note_forecast_limits()` appends the forecast's limits
+  (research model, replayed data, forecast dishes only, no deliveries assumed) to
+  every answer that used it, so a small model can't present it as certain.
+- Missing or non-v3 exports, an out-of-date forecast or a restaurant with no
+  forecast return `data_unavailable` with the reason.
+
 ## Policy search (RAG)
 
 `search_restaurant_docs` answers "how do we do things here" questions from the

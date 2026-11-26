@@ -845,7 +845,12 @@
 
 /* ---- slab action links (white primary + frosted secondary) ---- */
 .jt-root .jt-cc.jt-slab .jt-slab__actions > a.jt-frost-btn,
-.jt-root .jt-cc.jt-slab .jt-slab__actions > a.jt-frost-btn:hover {
+.jt-root .jt-cc.jt-slab .jt-slab__actions > a.jt-frost-btn:hover,
+.jt-root .jt-cc.jt-slab .jt-slab__actions > button.jt-frost-btn,
+.jt-root
+    .jt-cc.jt-slab
+    .jt-slab__actions
+    > button.jt-frost-btn:hover:not(:disabled) {
     background: rgba(255, 255, 255, 0.16);
     color: #ffffff;
     border: 1px solid rgba(255, 255, 255, 0.24);
@@ -1019,6 +1024,16 @@
     padding: 2px 7px;
 }
 .jt-inv-slab-white:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.jt-root .jt-cc.jt-slab .jt-slab__actions > button.jt-frost-btn {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+}
+.jt-root .jt-cc.jt-slab .jt-slab__actions > button.jt-frost-btn:disabled {
     opacity: 0.45;
     cursor: default;
 }

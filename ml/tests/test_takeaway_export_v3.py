@@ -1,14 +1,16 @@
 """v3 export: chart rows and scores agree, forecast keeps demo dates, bad inputs fail."""
 
+import ast
 import hashlib
 import json
+from pathlib import Path
 
 import pandas as pd
 import pytest
 
-from ml.src.export_takeaway_v3 import export_summary
+from ml.src.export_takeaway_v3 import DEMO_RESTAURANT_NAMES, export_summary
 
-ITEM = {"restaurant_key": "r1", "menu_item_key": "a", "item_name": "Naan"}
+ITEM = {"restaurant_key": "takeaway_r1", "menu_item_key": "a", "item_name": "Naan"}
 
 
 def _setup(
@@ -56,10 +58,10 @@ def _setup(
     pd.DataFrame(
         [
             # Horizon 1 test rows (exported), a horizon 2 row (not exported), validation.
-            ("r1", "a", 1, "2019-04-01", 4.0, "test", 2.0, 4.0),
-            ("r1", "a", 1, "2019-04-02", 6.0, "test", 6.0, 3.0),
-            ("r1", "a", 2, "2019-04-02", 6.0, "test", 0.0, 0.0),
-            ("r1", "a", 1, "2019-01-05", 1.0, "validation", 1.0, 1.0),
+            ("takeaway_r1", "a", 1, "2019-04-01", 4.0, "test", 2.0, 4.0),
+            ("takeaway_r1", "a", 1, "2019-04-02", 6.0, "test", 6.0, 3.0),
+            ("takeaway_r1", "a", 2, "2019-04-02", 6.0, "test", 0.0, 0.0),
+            ("takeaway_r1", "a", 1, "2019-01-05", 1.0, "validation", 1.0, 1.0),
         ],
         columns=[
             "restaurant_key",
@@ -76,7 +78,7 @@ def _setup(
         [
             {
                 "display_date": "2026-12-06",
-                "restaurant_key": "r1",
+                "restaurant_key": "takeaway_r1",
                 "menu_item_key": "a",
                 "origin_date": "2019-08-03",
                 "horizon": 1,
@@ -106,6 +108,9 @@ def test_export_scores_the_exported_one_day_rows_and_keeps_demo_dates(
     assert value["coverage"][0]["scored_days"] == 2
     assert value["forward"]["origin_date"] == "2026-12-05"
     assert value["forward"]["rows"][0]["date"] == "2026-12-06"
+    assert value["forward"]["restaurants"] == [
+        {"restaurant_key": "takeaway_r1", "name": DEMO_RESTAURANT_NAMES["takeaway_r1"]}
+    ]
     assert value["production_ready"] is False
 
 
@@ -123,3 +128,15 @@ def test_export_refuses_mismatched_inputs_before_writing(
     with pytest.raises(ValueError, match=message):
         export_summary(source, experiment, output)
     assert not output.exists()
+
+
+def test_restaurant_names_match_the_demo_loader():
+    loader = Path(__file__).resolve().parents[2] / "backend/app/seed_takeaway.py"
+    for node in ast.parse(loader.read_text()).body:
+        if (
+            isinstance(node, ast.Assign)
+            and getattr(node.targets[0], "id", "") == "RESTAURANTS"
+        ):
+            assert ast.literal_eval(node.value) == DEMO_RESTAURANT_NAMES
+            return
+    raise AssertionError("RESTAURANTS not found in the demo loader")

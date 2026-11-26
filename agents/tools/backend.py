@@ -47,11 +47,13 @@ def restaurant_id(data_name: str) -> int:
         ) from None
 
 
-def _get(url: str, params: dict | None, client: httpx.Client | None) -> httpx.Response:
+def _send(
+    method: str, url: str, params: dict | None, body: Any, client: httpx.Client | None
+) -> httpx.Response:
     if client is not None:
-        return client.get(url, params=params)
+        return client.request(method, url, params=params, json=body)
     with httpx.Client(timeout=REQUEST_TIMEOUT_SECONDS) as default_client:
-        return default_client.get(url, params=params)
+        return default_client.request(method, url, params=params, json=body)
 
 
 def _not_found_reason(response: httpx.Response, service: str, not_found: dict[str, str] | None) -> str:
@@ -87,8 +89,42 @@ def get_json(
     (invalid_detail), otherwise data_unavailable. not_found maps a 404's exact
     detail text to its explanation, for endpoints scoped below the restaurant.
     """
+    return _request_json("GET", path, None, data_name=data_name, service=service, params=params,
+                         client=client, invalid_detail=invalid_detail, not_found=not_found)
+
+
+def post_json(
+    path: str,
+    body: Any,
+    *,
+    data_name: str,
+    service: str,
+    client: httpx.Client | None = None,
+    invalid_detail: str | None = None,
+    not_found: dict[str, str] | None = None,
+) -> Any:
+    """POST a JSON body for a read-only calculation (such as the shortage preview).
+
+    Same failure handling as get_json.
+    """
+    return _request_json("POST", path, body, data_name=data_name, service=service, params=None,
+                         client=client, invalid_detail=invalid_detail, not_found=not_found)
+
+
+def _request_json(
+    method: str,
+    path: str,
+    body: Any,
+    *,
+    data_name: str,
+    service: str,
+    params: dict | None,
+    client: httpx.Client | None,
+    invalid_detail: str | None,
+    not_found: dict[str, str] | None,
+) -> Any:
     try:
-        response = _get(f"{api_base_url()}{path}", params, client)
+        response = _send(method, f"{api_base_url()}{path}", params, body, client)
     except httpx.HTTPError as exc:
         logger.warning("%s request failed (%s)", service, type(exc).__name__)
         raise BackendFailure(unavailable(data_name, f"the {service} could not be reached")) from None
