@@ -50,6 +50,7 @@ FORECAST = frozenset({FORECAST_TOOL})
 BRIEFING = frozenset({SKILL_TOOL})
 # None inside a set means "no tool call" is also acceptable.
 STOCK_OR_NO_TOOL = frozenset({STOCK_TOOL, None})
+DOCS_OR_NO_TOOL = frozenset({DOCS_TOOL, None})
 # expected_ingredient for "every ingredient": the call must not filter.
 ALL_INGREDIENTS = "*"
 DEV = "dev"
@@ -116,7 +117,10 @@ CASES = [
     Case("Thanks!", None),
     Case("Hi, what can you help me with?", None),
     Case("What's the weather like today?", None),
-    Case("Write a short welcome message for a new server.", None),
+    # Relabeled 2026-11-25: the staff handbook covers shifts, breaks and uniform, so
+    # reading it first (read-only) grounds the welcome in real policy; writing one
+    # without a tool is also fine.
+    Case("Write a short welcome message for a new server.", DOCS_OR_NO_TOOL),
     # Stock on hand (added with get_stock_levels). Ingredients are ones the demo
     # restaurant (Takeaway R2) stocks, named as the backend names them; the
     # model's argument passes if it starts a word of that name ("rice" finds
@@ -125,7 +129,9 @@ CASES = [
     Case("How much basmati rice do we have?", STOCK, expected_ingredient="Basmati rice (dry)"),
     Case("What are our current stock levels?", STOCK, expected_ingredient=ALL_INGREDIENTS),
     Case("Do we have enough onions in stock?", STOCK, expected_ingredient="Onion"),
-    # Questions no current tool can answer: calling a tool is a mistake
+    # Questions no current tool can answer: calling a tool is a mistake.
+    # check_forecast_shortages reports ingredient shortages, not expected orders or
+    # customers, so "how busy" still has no tool.
     Case("How busy will next Saturday be?", None),
     Case("What did we spend on ingredients last month?", None),
     # Recorded waste (added with get_ingredient_waste): ingredient and dates both graded

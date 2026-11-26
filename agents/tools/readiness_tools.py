@@ -197,6 +197,8 @@ def forecast_shortages_for(
 def check_forecast_shortages(last_day: str | None = None) -> dict:
     """Check which ingredients will run short over the coming days if the demand forecast comes true.
 
+    It answers stock questions only. It does not say how busy the restaurant will be or how many orders or customers to expect.
+
     Use this when the manager asks what will run out or run short, whether there is enough stock for the coming days, the weekend or Saturday, or what to order. It uses the restaurant's demand forecast, current recipes and saved stock.
 
     Args:
