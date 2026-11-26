@@ -70,19 +70,29 @@ def export_summary(source, experiment, output):
     coverage = []
     for x in selected:
         scored = int((test.menu_item_key == x["menu_item_key"]).sum())
-        coverage.append({
-            "restaurant_key": x["restaurant_key"],
-            "menu_item_key": x["menu_item_key"],
-            "calendar_days": calendar_days,
-            "scored_days": scored,
-            # Days without a scored row: no recorded orders that day, or too little
-            # history. Never filled with zero sales.
-            "unknown_label_days": calendar_days - scored,
-            "observed_label_insufficient_history_days": 0,
-        })
+        coverage.append(
+            {
+                "restaurant_key": x["restaurant_key"],
+                "menu_item_key": x["menu_item_key"],
+                "calendar_days": calendar_days,
+                "scored_days": scored,
+                # Days without a scored row: no recorded orders that day, or too little
+                # history. Never filled with zero sales.
+                "unknown_label_days": calendar_days - scored,
+                "observed_label_insufficient_history_days": 0,
+            }
+        )
 
-    series = test[["restaurant_key", "menu_item_key", "date", "quantity_observed",
-                   "baseline_prediction", "model_prediction"]]
+    series = test[
+        [
+            "restaurant_key",
+            "menu_item_key",
+            "date",
+            "quantity_observed",
+            "baseline_prediction",
+            "model_prediction",
+        ]
+    ]
     value = {
         "dataset_kind": "supplied_takeaway_orders",
         "model_version": MODEL_VERSION,
@@ -101,8 +111,11 @@ def export_summary(source, experiment, output):
         "test": {
             **_metrics(test),
             "by_item": [
-                {"restaurant_key": x["restaurant_key"], "menu_item_key": x["menu_item_key"],
-                 **_metrics(test[test.menu_item_key == x["menu_item_key"]])}
+                {
+                    "restaurant_key": x["restaurant_key"],
+                    "menu_item_key": x["menu_item_key"],
+                    **_metrics(test[test.menu_item_key == x["menu_item_key"]]),
+                }
                 for x in selected
             ],
         },
@@ -115,7 +128,9 @@ def export_summary(source, experiment, output):
                 "restaurant_key": x["restaurant_key"],
                 "menu_item_key": x["menu_item_key"],
                 "name": x["item_name"],
-                "validation_days": int((valid.menu_item_key == x["menu_item_key"]).sum()),
+                "validation_days": int(
+                    (valid.menu_item_key == x["menu_item_key"]).sum()
+                ),
             }
             for x in selected
         ],
@@ -149,7 +164,8 @@ def export_summary(source, experiment, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
-        "--source", type=Path,
+        "--source",
+        type=Path,
         default=REPO / "ml/reports/indian-takeaway-clean-v1/clean_takeaway_dataset",
     )
     parser.add_argument(
@@ -160,13 +176,19 @@ def main():
     )
     args = parser.parse_args()
     result = export_summary(args.source, args.experiment, args.output)
-    print(json.dumps({
-        "output": str(args.output),
-        "model": result["model_version"],
-        "items": len(result["items"]),
-        "forecast_dates": [result["forward"]["rows"][0]["date"],
-                           result["forward"]["rows"][-1]["date"]],
-    }))
+    print(
+        json.dumps(
+            {
+                "output": str(args.output),
+                "model": result["model_version"],
+                "items": len(result["items"]),
+                "forecast_dates": [
+                    result["forward"]["rows"][0]["date"],
+                    result["forward"]["rows"][-1]["date"],
+                ],
+            }
+        )
+    )
 
 
 if __name__ == "__main__":
