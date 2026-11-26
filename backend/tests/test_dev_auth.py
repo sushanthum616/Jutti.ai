@@ -96,6 +96,7 @@ def serve(application, **kwargs):
         ("/health", "GET"),
         ("/api/v1/auth/me", "GET"),
         ("/api/v1/restaurants/{restaurant_id}/orders/saved", "GET"),
+        ("/api/v1/restaurants/{restaurant_id}/sales/saved-summary", "GET"),
         ("/api/v1/restaurants/{restaurant_id}/inventory/low-stock", "GET"),
         ("/api/v1/restaurants/{restaurant_id}/ingredients/{ingredient_id}/inventory/history", "GET"),
     }
