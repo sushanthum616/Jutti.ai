@@ -41,13 +41,18 @@
     min-height: 52px;
     font-size: 15px;
 }
-.jt-ask-composer__input:focus {
+/* The page puts the cursor in this box on load (Composer's useFocusWhenFree), and a
+   focused text box always matches :focus-visible, so the shared 2px black ring would
+   show on every visit. The prototype has no ring here. Typing focus is shown on the
+   whole card instead: a soft ring around it, plus the text cursor.
+   Must out-rank the global `.jt-root :is(…textarea…):focus-visible` ring (0,3,0). */
+.jt-root .jt-ask-composer .jt-ask-composer__input:is(:focus, :focus-visible) {
     outline: none;
 }
-.jt-ask-composer__input:focus-visible {
-    outline: var(--jt-focus);
-    outline-offset: var(--jt-focus-offset);
-    border-radius: 12px;
+.jt-ask-composer:has(.jt-ask-composer__input:focus) {
+    box-shadow:
+        0 0 0 2px rgba(17, 17, 20, 0.16),
+        var(--jt-thick-shadow);
 }
 .jt-ask-composer__row {
     display: flex;
