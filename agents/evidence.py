@@ -5,6 +5,7 @@ from pydantic import ValidationError
 
 from .schemas.assistant import Evidence
 from .formatting import format_date_range, format_money, format_quantity
+from .schemas.dishes import TopDishes
 from .schemas.inventory import StockLevels
 from .schemas.readiness import ForecastShortages
 from .schemas.sales import SalesComparison, SalesSummary
@@ -137,6 +138,26 @@ def _forecast_shortage_evidence(tool: str, result: ForecastShortages) -> list[Ev
     return cards
 
 
+def _dish_evidence(tool: str, result: TopDishes) -> list[Evidence]:
+    """One card per ranked dish (units sold), then the range total; values stay short."""
+    cards = [
+        Evidence(
+            tool=tool,
+            label=f"#{d.rank} {d.dish} · {result.period} ({d.orders} order{'s' if d.orders != 1 else ''})",
+            value=f"{d.units_sold} sold",
+            href=SALES_EVIDENCE_HREF,
+        )
+        for d in result.dishes
+    ]
+    cards.append(Evidence(
+        tool=tool,
+        label=f"Sales revenue · {result.period} ({result.dishes_sold} dishes sold)",
+        value=format_money(f"{result.sales_revenue:,.2f}", result.currency),
+        href=SALES_EVIDENCE_HREF,
+    ))
+    return cards
+
+
 def _evidence_for(message: ToolMessage) -> list[Evidence]:
     if not message.name:
         return []
@@ -164,6 +185,10 @@ def _evidence_for(message: ToolMessage) -> list[Evidence]:
         pass
     try:
         return _forecast_shortage_evidence(message.name, ForecastShortages.model_validate(result))
+    except ValidationError:
+        pass
+    try:
+        return _dish_evidence(message.name, TopDishes.model_validate(result))
     except ValidationError:
         return []
 
