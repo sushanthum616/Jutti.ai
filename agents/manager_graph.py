@@ -15,6 +15,7 @@ from .tools.compare_tools import compare_sales
 from .tools.docs_tools import search_restaurant_docs
 from .tools.inventory_tools import get_stock_levels
 from .tools.periods import restaurant_today
+from .tools.readiness_tools import check_forecast_shortages
 from .tools.review_tools import get_reviews
 from .tools.sales_tools import get_sales_for_dates, get_sales_for_period
 from .tools.skill_tools import load_skill
@@ -27,6 +28,7 @@ BASE_TOOLS = [
     compare_sales,
     get_stock_levels,
     get_ingredient_waste,
+    check_forecast_shortages,
     search_restaurant_docs,
     load_skill,
 ]
@@ -40,6 +42,7 @@ _unknown = {name for skill in shipped_skills().values() for name in skill.tools}
 if _unknown:
     raise ValueError(f"Skills list tools that do not exist: {sorted(_unknown)}")
 DOCS_TOOL = search_restaurant_docs.name
+FORECAST_TOOL = check_forecast_shortages.name
 
 # Small local models occasionally return an empty message (no text, no tool
 # call), especially deep into a multi-turn conversation. Never show that as
@@ -57,7 +60,7 @@ GENERIC_ERROR_EXPLANATION = "The data needed to answer that is unavailable right
 # write code on request anyway, so out-of-scope code replies are replaced here.
 OUT_OF_SCOPE_CODE_REPLY = (
     "I'm RestroPilot's restaurant assistant, so I don't write code. I can help with "
-    "completed sales, ingredient stock and recorded waste for your restaurant."
+    "completed sales, ingredient stock, forecast shortages and recorded waste for your restaurant."
 )
 # Input guard: "write/create/generate ... code/program/script/function/query".
 # Checked before the model runs, so the answer is instant and always the same.
@@ -88,6 +91,8 @@ def build_system_prompt(now: datetime | None = None, timezone: str | None = None
         "call the tool again. Never ask the user about tool arguments. If a tool "
         "returns data_unavailable, tell the user the data is unavailable and why; "
         "do not guess.\n"
+        "For what will run short, whether stock covers the coming days or Saturday, "
+        "or what to order, use check_forecast_shortages.\n"
         "Sales revenue means the recorded subtotal of completed orders. It is not "
         "profit, and it excludes taxes, tips, and refunds.\n"
         f"{_skills_section()}"
@@ -233,6 +238,24 @@ def cite_policy_sources(response: AIMessage, history: list[BaseMessage]) -> str 
     return f"{response.content.rstrip()}\n\nSources: {'; '.join(citations)}"
 
 
+def note_forecast_limits(response: AIMessage, history: list[BaseMessage]) -> str | None:
+    """The answer with the forecast's limits appended when this turn used the demand
+    forecast, else None. Appended in code like policy sources, so a small model can't
+    present a research forecast as certain by leaving the caveat out."""
+    if response.tool_calls or not isinstance(response.content, str):
+        return None
+    if response.content.strip() == EMPTY_RESPONSE_FALLBACK:
+        return None
+    for message in reversed(_this_turn(history)):
+        if isinstance(message, ToolMessage) and message.name == FORECAST_TOOL:
+            try:
+                limits = json.loads(message.content).get("limits")
+            except (TypeError, ValueError, AttributeError):
+                return None
+            return f"{response.content.rstrip()}\n\nNote: {limits}" if limits else None
+    return None
+
+
 def _loaded_skills(history: list[BaseMessage]) -> set[str]:
     """Skills successfully loaded since the user's latest question."""
     loaded = set()
@@ -276,6 +299,9 @@ def build_manager_graph():
         cited = cite_policy_sources(response, state["messages"])
         if cited:
             response.content = cited
+        noted = note_forecast_limits(response, state["messages"])
+        if noted:
+            response.content = noted
         return {"messages": [response]}
 
     graph = StateGraph(ManagerState)

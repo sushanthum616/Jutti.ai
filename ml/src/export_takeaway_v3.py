@@ -24,6 +24,13 @@ from ml.src.evaluation.metrics import forecast_metrics
 REPO = Path(__file__).resolve().parents[2]
 MODEL_VERSION = "takeaway-horizon-rf-v3"
 SERIES_HORIZON = 1
+# Restaurant names the local demo loader (backend/app/seed_takeaway.py) saves, so the
+# Shortages page and the agent can find each forecast's restaurant in the backend.
+# ml/tests/test_takeaway_export_v3.py keeps the two in sync.
+DEMO_RESTAURANT_NAMES = {
+    "takeaway_r1": "Takeaway R1 (replayed 2015-2019 history)",
+    "takeaway_r2": "Takeaway R2 (replayed 2015-2019 history)",
+}
 
 
 def _metrics(rows):
@@ -137,6 +144,10 @@ def export_summary(source, experiment, output):
         "series": json.loads(series.to_json(orient="records")),
         "forward": {
             "origin_date": meta["display_end"],
+            "restaurants": [
+                {"restaurant_key": k, "name": DEMO_RESTAURANT_NAMES[k]}
+                for k in sorted({x["restaurant_key"] for x in selected})
+            ],
             "source_origin_date": meta["origin_date"],
             "dates_shifted": True,
             "rows": [

@@ -16,6 +16,9 @@ import {
   type ShortagePlan,
 } from './shortageApi';
 import { useRestaurantScope } from './useRestaurantScope';
+import { getForecast } from '../forecast/api';
+import { shortDay, weekDay } from '../forecast/forecastModel';
+import { forecastPlanFor, type ForecastPlan } from './forecastPlan';
 import './inventory-common.css';
 import './shortages.css';
 
@@ -65,6 +68,10 @@ function PlanArea({
     key: number;
   } | null>(null);
   const [stale, setStale] = useState(false);
+  // Set while the plan is exactly the forecast plan; any manual edit clears it.
+  const [fromForecast, setFromForecast] = useState<ForecastPlan | null>(null);
+  const [forecastMsg, setForecastMsg] = useState<string | null>(null);
+  const [forecastLoading, setForecastLoading] = useState(false);
   const plan =
     submitted && submitted.key === refreshKey ? submitted.plan : null;
 
@@ -83,9 +90,15 @@ function PlanArea({
     setSubmitted(null);
     setInputError(null);
   };
-  const submit = () => {
+  const manualEdit = (items: DraftItem[]) => {
+    setFromForecast(null);
+    setForecastMsg(null);
+    edit(items);
+  };
+  const submit = () => submitItems(draft);
+  const submitItems = (items: DraftItem[]) => {
     const parsed = shortagePlanSchema.safeParse({
-      items: draft.map((item) => ({
+      items: items.map((item) => ({
         menu_item_id: item.menuId,
         quantity: /^\d+$/.test(item.quantity) ? Number(item.quantity) : NaN,
       })),
@@ -93,7 +106,7 @@ function PlanArea({
     if (
       !parsed.success ||
       !fresh ||
-      draft.some((item) => !fresh.some((menu) => menu.id === item.menuId))
+      items.some((item) => !fresh.some((menu) => menu.id === item.menuId))
     ) {
       setSubmitted(null);
       setInputError({ text: PLAN_ERROR, key: refreshKey });
@@ -102,6 +115,36 @@ function PlanArea({
     setInputError(null);
     setStale(false);
     setSubmitted({ plan: parsed.data, key: refreshKey });
+  };
+  const fillFromForecast = async () => {
+    if (!fresh) return;
+    setForecastLoading(true);
+    setForecastMsg(null);
+    try {
+      const result = forecastPlanFor(
+        await getForecast(),
+        restaurant.name,
+        fresh,
+      );
+      if (!result.ok) {
+        setForecastMsg(result.reason);
+        return;
+      }
+      const { plan: next } = result;
+      edit(next.draft);
+      setFromForecast(next);
+      submitItems(next.draft);
+      if (next.missing.length)
+        setForecastMsg(
+          `Left out ${next.missing.length} forecast dish${next.missing.length === 1 ? '' : 'es'} this saved menu doesn’t have: ${next.missing.join(', ')}.`,
+        );
+    } catch (err) {
+      setForecastMsg(
+        err instanceof Error ? err.message : 'The forecast couldn’t be loaded.',
+      );
+    } finally {
+      setForecastLoading(false);
+    }
   };
 
   const name = restaurant.name.trim() || `Restaurant #${restaurant.id}`;
@@ -153,9 +196,16 @@ function PlanArea({
       ? short
         ? [
             `${short} ${short === 1 ? 'ingredient runs' : 'ingredients run'} short`,
-            'for this plan.',
+            fromForecast
+              ? `by ${weekDay(fromForecast.last)}.`
+              : 'for this plan.',
           ]
-        : ['Saved stock covers', 'this whole plan.']
+        : fromForecast
+          ? [
+              'Saved stock covers',
+              `the forecast through ${weekDay(fromForecast.last)}.`,
+            ]
+          : ['Saved stock covers', 'this whole plan.']
       : ['Plan a service.', 'See what runs short.'];
   const previewOff = !fresh || fresh.length === 0;
 
@@ -189,13 +239,21 @@ function PlanArea({
         <BriefingSlab
           className="jt-inv-slab"
           ariaLabel="Shortage summary"
-          eyebrow={`Shortage check · ${name} · undated what-if plan`}
+          eyebrow={
+            fromForecast
+              ? `Shortage check · ${name} · forecast plan ${shortDay(fromForecast.first)} – ${shortDay(fromForecast.last)}`
+              : `Shortage check · ${name} · undated what-if plan`
+          }
           title={
             <>
               {hero[0]} <SlabHighlight>{hero[1]}</SlabHighlight>
             </>
           }
-          body="Plan how many of each dish you’ll sell. We multiply by today’s recipes and compare with saved stock. This is not a forecast and it doesn’t reserve or order anything."
+          body={
+            fromForecast
+              ? `The plan is the research forecast for ${shortDay(fromForecast.first)} – ${weekDay(fromForecast.last)}, made from sales up to ${weekDay(fromForecast.origin)} and rounded up to whole portions. We multiply by today’s recipes and compare with saved stock, assuming no deliveries. Only the forecast dishes are counted, and nothing is reserved or ordered.`
+              : 'Plan how many of each dish you’ll sell. We multiply by today’s recipes and compare with saved stock. This is not a forecast and it doesn’t reserve or order anything.'
+          }
           actions={
             <>
               <button
@@ -206,6 +264,14 @@ function PlanArea({
               >
                 Preview shortages
               </button>
+              <button
+                type="button"
+                className="jt-frost-btn"
+                onClick={() => void fillFromForecast()}
+                disabled={previewOff || forecastLoading}
+              >
+                {forecastLoading ? 'Loading forecast…' : 'Fill from forecast'}
+              </button>
               <Link to="/forecast" className="jt-frost-btn">
                 Open forecasts
               </Link>
@@ -213,13 +279,18 @@ function PlanArea({
           }
         />
       )}
+      {forecastMsg ? (
+        <p role="status" className="jt-inv-note">
+          {forecastMsg}
+        </p>
+      ) : null}
       {menus.length > 0 || draft.length > 0 ? (
         <div className="jt-sh-grid">
           <ShortagePlanPanel
             draft={draft}
             menus={menus}
             currency={restaurant.currency}
-            edit={edit}
+            edit={manualEdit}
             inputError={
               inputError && inputError.key === refreshKey
                 ? inputError.text

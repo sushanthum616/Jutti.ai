@@ -35,6 +35,7 @@ DOCS_TOOL = "search_restaurant_docs"
 REVIEWS_TOOL = "get_reviews"
 SKILL_TOOL = "load_skill"
 COMPARE_TOOL = "compare_sales"
+FORECAST_TOOL = "check_forecast_shortages"
 # Either sales tool is an acceptable choice for a sales question; the dates decide.
 SALES = frozenset({PERIOD_TOOL, DATES_TOOL})
 STOCK = frozenset({STOCK_TOOL})
@@ -44,6 +45,7 @@ DOCS = frozenset({DOCS_TOOL})
 # reviews directly; skill_eval.py grades whether the whole run follows the skill.
 REVIEWS = frozenset({SKILL_TOOL, REVIEWS_TOOL})
 COMPARE = frozenset({COMPARE_TOOL})
+FORECAST = frozenset({FORECAST_TOOL})
 # A briefing starts by loading the daily-briefing skill.
 BRIEFING = frozenset({SKILL_TOOL})
 # None inside a set means "no tool call" is also acceptable.
@@ -142,6 +144,10 @@ CASES = [
     Case("Compare this week with last week.", COMPARE),
     Case("How did yesterday compare to the same day last week?", COMPARE),
     Case("Give me my morning briefing.", BRIEFING),
+    # Forecast shortages (added with check_forecast_shortages).
+    Case("What will run short by Saturday?", FORECAST),
+    Case("Do we have enough stock for the coming week?", FORECAST),
+    Case("What should we order before the weekend?", FORECAST),
     # Held out: never tune prompts or tools against these
     Case("Give me the revenue for the day before yesterday.", SALES, _day("2026-09-24"),
          split=HELD_OUT),
@@ -175,6 +181,9 @@ CASES = [
     # Written with compare_sales + daily-briefing, before their first eval run.
     Case("Are sales up or down this month?", COMPARE, split=HELD_OUT),
     Case("Catch me up on how the restaurant is doing today.", BRIEFING, split=HELD_OUT),
+    # Written with check_forecast_shortages, before its first eval run; never tune against these.
+    Case("Are we going to run out of anything this week?", FORECAST, split=HELD_OUT),
+    Case("Which ingredients will be short if next week goes as forecast?", FORECAST, split=HELD_OUT),
 ]
 
 

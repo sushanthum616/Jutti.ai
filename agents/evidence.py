@@ -6,6 +6,7 @@ from pydantic import ValidationError
 from .schemas.assistant import Evidence
 from .formatting import format_date_range, format_money, format_quantity
 from .schemas.inventory import StockLevels
+from .schemas.readiness import ForecastShortages
 from .schemas.sales import SalesComparison, SalesSummary
 from .schemas.waste import IngredientWaste
 
@@ -112,6 +113,30 @@ def _waste_evidence(tool: str, waste: IngredientWaste) -> list[Evidence]:
     ]
 
 
+FORECAST_EVIDENCE_HREF = "/forecast"
+
+
+def _forecast_shortage_evidence(tool: str, result: ForecastShortages) -> list[Evidence]:
+    """The forecast window, then each short ingredient with its need and saved stock."""
+    period = format_date_range(result.first_day, result.last_day)
+    # Values stay short (the panel sizes its value column to fit); details go in the label.
+    dishes = f"{result.dishes_planned} dish{'es' if result.dishes_planned != 1 else ''}"
+    cards = [Evidence(tool=tool, label=f"Research demand forecast · {period}", value=dishes,
+                      href=FORECAST_EVIDENCE_HREF)]
+    for item in result.short[: MAX_STOCK_EVIDENCE - 1]:
+        cards.append(Evidence(
+            tool=tool,
+            label=(f"{item.ingredient} · short by {result.last_day:%a} (needs "
+                   f"{format_quantity(item.needed)}, has {format_quantity(item.on_hand)} {item.unit})"),
+            value=f"{format_quantity(item.short_by)} {item.unit}",
+            href=STOCK_EVIDENCE_HREF,
+        ))
+    if not result.short:
+        cards.append(Evidence(tool=tool, label=f"Short ingredients · {period}", value="None",
+                              href=STOCK_EVIDENCE_HREF))
+    return cards
+
+
 def _evidence_for(message: ToolMessage) -> list[Evidence]:
     if not message.name:
         return []
@@ -135,6 +160,10 @@ def _evidence_for(message: ToolMessage) -> list[Evidence]:
         pass
     try:
         return _waste_evidence(message.name, IngredientWaste.model_validate(result))
+    except ValidationError:
+        pass
+    try:
+        return _forecast_shortage_evidence(message.name, ForecastShortages.model_validate(result))
     except ValidationError:
         return []
 
