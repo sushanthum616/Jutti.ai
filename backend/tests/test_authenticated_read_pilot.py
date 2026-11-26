@@ -16,6 +16,7 @@ READS = {
     "/health",
     "/api/v1/auth/me",
     "/api/v1/restaurants/{restaurant_id}/orders/saved",
+    "/api/v1/restaurants/{restaurant_id}/sales/saved-summary",
     "/api/v1/restaurants/{restaurant_id}/inventory/low-stock",
     "/api/v1/restaurants/{restaurant_id}/ingredients/{ingredient_id}/inventory/history",
 }
@@ -76,6 +77,7 @@ def test_all_default_entry_points_have_exact_read_allowlist(application):
         for path in [
             "/api/v1/auth/me",
             "/api/v1/restaurants/1/orders/saved",
+            "/api/v1/restaurants/1/sales/saved-summary",
             "/api/v1/restaurants/1/inventory/low-stock",
             "/api/v1/restaurants/1/ingredients/1/inventory/history",
         ]:

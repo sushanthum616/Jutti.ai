@@ -1,6 +1,6 @@
 """Explicit loopback startup for the authenticated operational read pilot.
 
-Serves health, account context, low stock, ingredient history and saved orders.
+Serves health, account context, inventory reads, saved orders and saved sales.
 Use a fresh process and two explicitly selected private configuration files.
 """
 import argparse
