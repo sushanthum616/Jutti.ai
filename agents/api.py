@@ -13,7 +13,7 @@ import logging
 import os
 import threading
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Protocol
@@ -29,7 +29,7 @@ from pydantic import AnyHttpUrl, TypeAdapter, ValidationError
 
 from .evidence import build_evidence
 from .manager_graph import EMPTY_RESPONSE_FALLBACK, build_manager_graph
-from .schemas.assistant import AssistantResponse, QueryRequest
+from .schemas.assistant import AssistantResponse, QueryRequest, Turn
 from .streaming import StreamingGraph, run_steps
 
 logger = logging.getLogger(__name__)
@@ -110,11 +110,20 @@ def build_response(messages: list[BaseMessage], run_id: str) -> AssistantRespons
     )
 
 
-def answer_question(graph: Graph, question: str, run_id: str) -> AssistantResponse:
-    # Every request is a fresh one-question conversation: the frontend sends no
-    # conversation id, so there is no history to continue.
+def history_messages(history: Sequence[Turn]) -> list[BaseMessage]:
+    """Earlier turns as plain messages, oldest first. The server keeps no state:
+    a request without history is a fresh conversation."""
+    messages: list[BaseMessage] = []
+    for turn in history:
+        messages += [HumanMessage(content=turn.question), AIMessage(content=turn.answer)]
+    return messages
+
+
+def answer_question(
+    graph: Graph, question: str, run_id: str, history: Sequence[Turn] = ()
+) -> AssistantResponse:
     result = graph.invoke(
-        {"messages": [HumanMessage(content=question)]},
+        {"messages": [*history_messages(history), HumanMessage(content=question)]},
         config={"recursion_limit": RECURSION_LIMIT},
     )
     return build_response(result["messages"], run_id)
@@ -133,13 +142,19 @@ def _log_failure(run_id: str, exc: Exception) -> None:
     logger.debug("Agent run %s failure details", run_id, exc_info=True)
 
 
-def stream_question(graph: Graph, question: str, run_id: str, release: Callable[[], None]) -> Iterator[str]:
+def stream_question(
+    graph: Graph,
+    question: str,
+    run_id: str,
+    release: Callable[[], None],
+    history: Sequence[Turn] = (),
+) -> Iterator[str]:
     """NDJSON lines for one run. Releases the query slot however the stream ends,
     including when the client disconnects and the generator is closed."""
     started = time.perf_counter()
     try:
         yield _line({"type": "run_started", "run_id": run_id})
-        transcript: list[BaseMessage] = []
+        transcript: list[BaseMessage] = history_messages(history)
         try:
             for event in run_steps(graph, question, run_id, {"recursion_limit": RECURSION_LIMIT}, transcript):
                 yield _line(event)
@@ -193,7 +208,7 @@ def create_app(
         run_id = str(uuid4())
         started = time.perf_counter()
         try:
-            response = answer_question(agent, body.question, run_id)
+            response = answer_question(agent, body.question, run_id, body.history)
         except Exception as exc:  # model or graph failure; never leak internals
             _log_failure(run_id, exc)
             raise HTTPException(status_code=503, detail=UNAVAILABLE_DETAIL) from exc
@@ -217,7 +232,7 @@ def create_app(
         if not slots.acquire(blocking=False):
             logger.warning("Agent stream rejected: all %d slots busy", max_concurrent_queries)
             raise HTTPException(status_code=429, detail=BUSY_DETAIL)
-        lines = stream_question(agent, body.question, str(uuid4()), slots.release)
+        lines = stream_question(agent, body.question, str(uuid4()), slots.release, body.history)
         # Start the generator now: once it is inside its try block, closing it
         # (normal end, error or disconnect) always runs the finally that frees the slot.
         first = next(lines)

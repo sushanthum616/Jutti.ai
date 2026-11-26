@@ -1,10 +1,30 @@
-import type { FormEvent, KeyboardEvent } from 'react';
+import { useEffect, useRef, type FormEvent, type KeyboardEvent } from 'react';
 import { Icon } from './icons';
 import { isAgentDemo } from '../../services/apiClient';
 import './composer.css';
 
 const NOT_YET = 'Attachments are not supported yet';
 const AUTO_ONLY = 'The agent picks the right checks automatically for now';
+
+/**
+ * Put the cursor in the message box when it is free and nothing else has focus.
+ * Needed because the start screen and the thread each render their own composer:
+ * after the first question a new textarea appears and focus fell back to <body>,
+ * so a typed follow-up went nowhere. Never steals focus from something the user
+ * chose (an evidence link, a dialog), and skips touch screens, where focusing
+ * would open the on-screen keyboard.
+ */
+function useFocusWhenFree(busy: boolean) {
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (busy) return;
+    const active = document.activeElement;
+    if (active && active !== document.body) return;
+    if (!window.matchMedia?.('(pointer: fine)')?.matches) return;
+    inputRef.current?.focus({ preventScroll: true });
+  }, [busy]);
+  return inputRef;
+}
 
 /**
  * Chat.dc.html "Who answers" switch. The agent has one entry point today, so only
@@ -51,6 +71,7 @@ export function Composer({
   onCancel,
 }: ComposerProps) {
   const start = variant === 'start';
+  const inputRef = useFocusWhenFree(busy);
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     onSubmit();
@@ -70,6 +91,7 @@ export function Composer({
         Message JUTTI.AI
       </label>
       <textarea
+        ref={inputRef}
         id="jt-ask-message"
         className="jt-ask-composer__input"
         rows={start ? 3 : 2}

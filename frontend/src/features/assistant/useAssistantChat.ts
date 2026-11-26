@@ -4,7 +4,12 @@
  * question in flight, errors and cancel.
  */
 import { useEffect, useRef, useState } from 'react';
-import { applyStepEvent, streamAssistant, type AgentStep } from './stream';
+import {
+  applyStepEvent,
+  chatHistory,
+  streamAssistant,
+  type AgentStep,
+} from './stream';
 import type { AssistantResponse, Recommendation } from '../../types/contracts';
 
 export interface Entry {
@@ -76,6 +81,8 @@ export function useAssistantChat(initialQuestion: string) {
     try {
       const response = await streamAssistant(q, {
         signal: controller.signal,
+        // This chat's earlier turns, so follow-ups ("and how much of it…") have context.
+        history: chatHistory(entries),
         onEvent: (event) => {
           steps = applyStepEvent(steps, event);
           if (mounted.current) setPending({ question: q, steps, startedAt });
@@ -87,7 +94,9 @@ export function useAssistantChat(initialQuestion: string) {
         { question: q, response, steps, elapsedMs: Date.now() - startedAt },
       ]);
       setArrivedRunId(response.run_id);
-      setInput('');
+      // Clear the box only if it still holds this question: a follow-up typed
+      // while the agent was answering is kept.
+      setInput((current) => (current === q ? '' : current));
     } catch (err) {
       if (mounted.current)
         setError(

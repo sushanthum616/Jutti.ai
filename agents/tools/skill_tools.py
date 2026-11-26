@@ -26,7 +26,11 @@ def get_skill_instructions(name: str | None) -> dict:
         return unavailable("Skills", "the skill files could not be read")
     skill = skills.get(_normalize(name))
     if skill is None:
-        return invalid_request(f"Unknown skill. Available skills: {', '.join(sorted(skills))}.")
+        return invalid_request(
+            f"Unknown skill. Available skills: {', '.join(sorted(skills))}. "
+            "For questions about restaurant policies or procedures, call "
+            "search_restaurant_docs instead."
+        )
     return {"skill": skill.name, "description": skill.description, "instructions": skill.instructions}
 
 

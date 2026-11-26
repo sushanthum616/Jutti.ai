@@ -139,15 +139,43 @@ async function readEvents(
   throw new ApiError(DROPPED);
 }
 
+/*
+ * Follow-ups: the agent keeps no conversation state, so each question carries the
+ * chat's most recent turns as plain text. Same limits as the agent's QueryRequest
+ * (agents/schemas/assistant.py): older turns are dropped, long answers shortened.
+ */
+export const MAX_HISTORY_TURNS = 4;
+export const MAX_ANSWER_CHARS = 4000;
+
+export interface HistoryTurn {
+  question: string;
+  answer: string;
+}
+
+/** The last turns of a chat as {question, answer}, oldest first, within the agent's limits. */
+export function chatHistory(
+  entries: ReadonlyArray<{ question: string; response: { answer: string } }>,
+): HistoryTurn[] {
+  return entries
+    .map((entry) => ({
+      question: entry.question.trim(),
+      answer: entry.response.answer.trim().slice(0, MAX_ANSWER_CHARS),
+    }))
+    .filter((turn) => turn.question && turn.answer)
+    .slice(-MAX_HISTORY_TURNS);
+}
+
 export interface StreamOptions {
   signal?: AbortSignal;
   onEvent?: (event: StreamEvent) => void;
+  /** Earlier turns of this chat (see chatHistory); empty for a new chat. */
+  history?: HistoryTurn[];
 }
 
 /** Ask the agent and report its live steps. Resolves with the /agent/query-shaped answer. */
 export async function streamAssistant(
   question: string,
-  { signal, onEvent = () => undefined }: StreamOptions = {},
+  { signal, onEvent = () => undefined, history = [] }: StreamOptions = {},
 ): Promise<AssistantResponse> {
   if (isAgentDemo) return askAssistant(question, signal);
   const controller = new AbortController();
@@ -160,7 +188,7 @@ export async function streamAssistant(
       method: 'POST',
       credentials: 'omit',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question }),
+      body: JSON.stringify({ question, history }),
       signal: controller.signal,
     });
     if (!response.ok) {
