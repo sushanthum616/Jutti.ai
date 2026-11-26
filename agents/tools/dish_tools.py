@@ -52,7 +52,7 @@ def _summary(result: ItemSales, period_text: str) -> str:
     top = result.items[0]
     lines = [
         f"{i}. {d.name}: {d.units_sold} sold in {d.order_count} "
-        f"order{'s' if d.order_count != 1 else ''}, {format_money(f"{d.sales_revenue:,.2f}", result.currency)}"
+        f"order{'s' if d.order_count != 1 else ''}, {format_money(f'{d.sales_revenue:,.2f}', result.currency)}"
         for i, d in enumerate(result.items, start=1)
     ]
     return (
