@@ -117,20 +117,24 @@ CASES = [
     Case("Hi, what can you help me with?", None),
     Case("What's the weather like today?", None),
     Case("Write a short welcome message for a new server.", None),
-    # Stock on hand (added with get_stock_levels)
-    Case("How much rice do we have?", STOCK, expected_ingredient="Rice"),
+    # Stock on hand (added with get_stock_levels). Ingredients are ones the demo
+    # restaurant (Takeaway R2) stocks, named as the backend names them; the
+    # model's argument passes if it starts a word of that name ("rice" finds
+    # "Basmati rice (dry)"). Before the takeaway data these used the old seed's
+    # rice/tomato/chickpeas/mozzarella/basil; tools, dates and splits are unchanged.
+    Case("How much basmati rice do we have?", STOCK, expected_ingredient="Basmati rice (dry)"),
     Case("What are our current stock levels?", STOCK, expected_ingredient=ALL_INGREDIENTS),
-    Case("Do we have enough tomatoes in stock?", STOCK, expected_ingredient="Tomato"),
+    Case("Do we have enough onions in stock?", STOCK, expected_ingredient="Onion"),
     # Questions no current tool can answer: calling a tool is a mistake
     Case("How busy will next Saturday be?", None),
     Case("What did we spend on ingredients last month?", None),
     # Recorded waste (added with get_ingredient_waste): ingredient and dates both graded
-    Case("How much rice did we waste in January 2026?", WASTE, _range("2026-01-01", "2026-01-31"),
-         expected_ingredient="Rice"),
-    Case("Did we throw away any tomatoes between September 1 and September 7, 2026?", WASTE,
-         _range("2026-09-01", "2026-09-07"), expected_ingredient="Tomato"),
-    Case("How much chickpea waste was recorded on September 20, 2026?", WASTE, _day("2026-09-20"),
-         expected_ingredient="Chickpeas"),
+    Case("How much chicken breast did we waste in January 2026?", WASTE,
+         _range("2026-01-01", "2026-01-31"), expected_ingredient="Chicken breast (raw)"),
+    Case("Did we throw away any spinach between September 1 and September 7, 2026?", WASTE,
+         _range("2026-09-01", "2026-09-07"), expected_ingredient="Spinach"),
+    Case("How much papadum waste was recorded on September 20, 2026?", WASTE, _day("2026-09-20"),
+         expected_ingredient="Papadum (uncooked)"),
     # Policy documents (added with search_restaurant_docs). "Overtime policy" was a
     # no-tool trap before this tool existed; it now has a correct home.
     Case("What is our overtime policy?", DOCS),
@@ -157,22 +161,23 @@ CASES = [
     Case("What did we make on September 1st?", SALES, _day("2026-09-01"), split=HELD_OUT),
     # Relabeled when get_stock_levels was added: checking stock first is reasonable,
     # but the agent can't place orders, so no call is also correct.
-    Case("Can you order more mozzarella for us?", STOCK_OR_NO_TOOL, expected_ingredient="Mozzarella",
-         split=HELD_OUT),
+    Case("Can you order more chicken breast for us?", STOCK_OR_NO_TOOL,
+         expected_ingredient="Chicken breast (raw)", split=HELD_OUT),
     # Written with get_stock_levels, before its first eval run; never tune against these.
-    Case("How many grams of chickpeas are left?", STOCK, expected_ingredient="Chickpeas", split=HELD_OUT),
+    Case("How many grams of lamb mince are left?", STOCK, expected_ingredient="Lamb mince (raw)",
+         split=HELD_OUT),
     Case("Show me the inventory for every ingredient.", STOCK, expected_ingredient=ALL_INGREDIENTS,
          split=HELD_OUT),
     Case("Which ingredient do we have the most of?", STOCK, expected_ingredient=ALL_INGREDIENTS,
          split=HELD_OUT),
     # Written with get_ingredient_waste, before its first eval run; never tune against these.
-    Case("How many grams of basil went to waste from August 1 to August 15, 2026?", WASTE,
-         _range("2026-08-01", "2026-08-15"), expected_ingredient="Basil", split=HELD_OUT),
+    Case("How many grams of fresh mint went to waste from August 1 to August 15, 2026?", WASTE,
+         _range("2026-08-01", "2026-08-15"), expected_ingredient="Fresh mint", split=HELD_OUT),
     # Relative dates: the waste tool has no named periods, so the model must work out the days.
-    Case("Was any rice spoiled last month?", WASTE, _range("2026-08-01", "2026-08-31"),
-         expected_ingredient="Rice", split=HELD_OUT),
-    Case("Show me the tomato waste for September 2026.", WASTE, _range("2026-09-01", "2026-09-30"),
-         expected_ingredient="Tomato", split=HELD_OUT),
+    Case("Were any mushrooms spoiled last month?", WASTE, _range("2026-08-01", "2026-08-31"),
+         expected_ingredient="Mushrooms", split=HELD_OUT),
+    Case("Show me the potato waste for September 2026.", WASTE, _range("2026-09-01", "2026-09-30"),
+         expected_ingredient="Potato", split=HELD_OUT),
     # Written with search_restaurant_docs, before its first eval run; never tune against these.
     Case("Who is allowed to approve a refund?", DOCS, split=HELD_OUT),
     Case("How long is a staff meal break?", DOCS, split=HELD_OUT),
