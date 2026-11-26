@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from .llm.provider import get_chat_model
 from .schemas.docs import PolicySearch
-from .skills import shipped_skills, skill_index
+from .skills import shipped_skills, skill_index, skills_enabled
 from .state import ManagerState
 from .tools.compare_tools import compare_sales
 from .tools.docs_tools import search_restaurant_docs
@@ -90,6 +90,21 @@ def build_system_prompt(now: datetime | None = None, timezone: str | None = None
         "do not guess.\n"
         "Sales revenue means the recorded subtotal of completed orders. It is not "
         "profit, and it excludes taxes, tips, and refunds.\n"
+        f"{_skills_section()}"
+    )
+
+
+def _skills_section() -> str:
+    """The skill index, or nothing when AGENT_SKILLS=off.
+
+    Only the prompt changes; the tool list stays the same. On qwen2.5:3b this index
+    sent policy questions to load_skill (2/15 reached search_restaurant_docs, 15/15
+    without it), while removing the load_skill tool made some tool calls come back
+    empty (chickpea waste 0/10). See agents/evals/results/2026-11-25-*.
+    """
+    if not skills_enabled():
+        return ""
+    return (
         "Skills: when a request matches one of these, call load_skill with its name "
         "first, then follow its steps.\n"
         f"{skill_index(shipped_skills())}"

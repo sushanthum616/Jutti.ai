@@ -17,6 +17,7 @@ skill, so the skill's steps can't be skipped and each decision has fewer tools.
 Malformed skill files raise at load time instead of half-working.
 """
 
+import os
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -26,6 +27,12 @@ SKILL_FILE = "SKILL.md"
 # The description sits in every prompt; keep it to one short line.
 MAX_DESCRIPTION_CHARS = 200
 FENCE = "---"
+# AGENT_SKILLS=off removes the skill index from the prompt. Small models cannot follow
+# skills (qwen2.5:3b scored 0/12) and the index pulled their policy questions away from
+# search_restaurant_docs, so local 3B runs turn it off. The tool list is unchanged.
+SKILLS_SETTING = "AGENT_SKILLS"
+_ON = frozenset({"on", "true", "1"})
+_OFF = frozenset({"off", "false", "0"})
 
 
 @dataclass(frozen=True)
@@ -66,6 +73,16 @@ def load_skills(directory: Path = SKILLS_DIR) -> dict[str, Skill]:
         skill = _parse(path.parent.name, path.read_text(encoding="utf-8"))
         skills[skill.name] = skill
     return skills
+
+
+def skills_enabled() -> bool:
+    """Whether the model is offered skills. Read on every call; defaults to on."""
+    raw = os.environ.get(SKILLS_SETTING, "on").strip().casefold()
+    if raw in _ON:
+        return True
+    if raw in _OFF:
+        return False
+    raise ValueError(f"{SKILLS_SETTING} must be on or off")
 
 
 @lru_cache(maxsize=1)
