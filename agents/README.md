@@ -65,7 +65,8 @@ Run it as a module from the repository root; running `agents/main.py` directly
 breaks the package's relative imports. Each answer prints the tool calls it made,
 so every number can be traced to a backend response.
 
-With the synthetic seed, ask about January 15, 2026 (1 completed order, $27.00).
+With the takeaway history loaded (backend/SEEDING.md) and restaurant 1, ask about
+December 5, 2026 (24 completed orders, $720.65) or "What will run short by Saturday?".
 
 ## HTTP API (for the frontend assistant)
 
@@ -80,11 +81,11 @@ frontend's Assistant page expects (`frontend/src/types/contracts.ts`,
 ```json
 {
   "run_id": "68981f8c-...",
-  "answer": "On January 15, 2026, the sales revenue was $27.00.",
+  "answer": "Total sales on December 5, 2026 were $720.65 USD, with 24 completed orders.",
   "generated_at": "2026-10-06T23:23:56+00:00",
   "evidence": [
-    {"tool": "get_sales_for_dates", "label": "Completed orders · Jan 15, 2026", "value": "1", "href": "/dashboard/live"},
-    {"tool": "get_sales_for_dates", "label": "Sales revenue · Jan 15, 2026", "value": "$27.00", "href": "/dashboard/live"}
+    {"tool": "get_sales_for_dates", "label": "Completed orders · Dec 5, 2026", "value": "24", "href": "/dashboard/live"},
+    {"tool": "get_sales_for_dates", "label": "Sales revenue · Dec 5, 2026", "value": "$720.65", "href": "/dashboard/live"}
   ],
   "recommendation": null
 }
