@@ -322,7 +322,8 @@ def main(argv=None):
         "--rebuild-ml", action="store_true", help="redo every ML output"
     )
     args = parser.parse_args(argv)
-    sys.stdout.reconfigure(line_buffering=True)  # keep our lines in order with the steps' output
+    # Keep our lines in order with the steps' output.
+    sys.stdout.reconfigure(line_buffering=True)
     try:
         if Path.cwd().resolve() != REPO:
             raise SetupError(f"run this from the repository root: cd {REPO}")
