@@ -15,6 +15,7 @@ from app.api.order_items import router as order_items_router
 from app.api.orders import router as orders_router
 from app.api.recipe_items import router as recipe_items_router
 from app.api.restaurants import router as restaurants_router
+from app.api.saved_orders import create_saved_orders_router
 from app.core.config import CorsSettings, get_cors_settings
 from app.core.cors import ScopedCORSMiddleware
 from app.core.cognito_runtime_config import load_cognito_runtime
@@ -23,7 +24,7 @@ from app.core.cognito_token_verifier import TokenPolicyInvalid
 
 def create_app(cors_settings: CorsSettings | None = None, *,
                auth_runtime=None, auth_session_factory=None) -> FastAPI:
-    """Default read pilot: health plus three explicitly authenticated reads."""
+    """Default read pilot: health plus four explicitly authenticated reads."""
     return _create_read_app(cors_settings, auth_runtime=auth_runtime,
                             auth_session_factory=auth_session_factory, docs_enabled=False)
 
@@ -41,12 +42,16 @@ def _create_read_app(cors_settings, *, auth_runtime, auth_session_factory,
         auth_context_enabled=settings.cors_auth_context_enabled,
         low_stock_enabled=settings.cors_low_stock_enabled,
         movement_history_enabled=settings.cors_movement_history_enabled,
+        order_reads_enabled=settings.cors_order_reads_enabled,
     )
     application.include_router(create_auth_router(
         auth_runtime=auth_runtime, auth_session_factory=auth_session_factory))
     application.include_router(create_inventory_low_stock_router(
         auth_runtime=auth_runtime, auth_session_factory=auth_session_factory))
     application.include_router(create_inventory_movement_history_router(
+        auth_runtime=auth_runtime, auth_session_factory=auth_session_factory))
+
+    application.include_router(create_saved_orders_router(
         auth_runtime=auth_runtime, auth_session_factory=auth_session_factory))
 
     @application.get("/health")

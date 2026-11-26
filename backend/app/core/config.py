@@ -32,6 +32,7 @@ class CorsSettings(BaseSettings):
     cors_auth_context_enabled: bool = False
     cors_low_stock_enabled: bool = False
     cors_movement_history_enabled: bool = False
+    cors_order_reads_enabled: bool = False
 
     @field_validator("cors_allowed_origins")
     @classmethod
