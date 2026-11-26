@@ -68,10 +68,13 @@ export function useAssistantChat(initialQuestion: string) {
     ...(entries.length ? [{ id: activeChat, entries }] : []),
   ].sort((a, b) => b.id - a.id);
 
-  async function submit(question = input) {
-    const q = question.trim();
+  /** Sends `question`, or the box's text when called without one. */
+  async function submit(question?: string) {
+    const q = (question ?? input).trim();
     if (!q || busy) return;
-    setInput(q);
+    // A question sent from the box moves into the conversation, so the box empties
+    // right away. A suggestion or Regenerate leaves whatever is typed there alone.
+    if (question === undefined) setInput('');
     setError('');
     const startedAt = Date.now();
     let steps: AgentStep[] = [];
@@ -94,16 +97,13 @@ export function useAssistantChat(initialQuestion: string) {
         { question: q, response, steps, elapsedMs: Date.now() - startedAt },
       ]);
       setArrivedRunId(response.run_id);
-      // Clear the box only if it still holds this question: a follow-up typed
-      // while the agent was answering is kept.
-      setInput((current) => (current === q ? '' : current));
     } catch (err) {
-      if (mounted.current)
-        setError(
-          err instanceof Error
-            ? err.message
-            : 'The assistant could not respond.',
-        );
+      if (!mounted.current) return;
+      setError(
+        err instanceof Error ? err.message : 'The assistant could not respond.',
+      );
+      // "Your question is preserved": put it back, unless a new draft is there.
+      setInput((current) => (current.trim() ? current : q));
     } finally {
       if (mounted.current) setPending(null);
     }

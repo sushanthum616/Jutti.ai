@@ -88,7 +88,8 @@
     gap: 22px;
 }
 .jt-ask-conv__foot {
-    margin-top: 10px;
+    /* Clears the page-colour strip under the pinned composer (composer.css). */
+    margin-top: 16px;
     font-size: 12px;
     color: var(--jt-muted);
     text-align: center;
@@ -705,6 +706,10 @@
 }
 
 @media (max-width: 600px) {
+    /* The phone composer is fixed above the tab bar; stop scrolling above it. */
+    .jt-ask-conv__end {
+        scroll-margin-bottom: calc(250px + env(safe-area-inset-bottom));
+    }
     .jt-ask-head,
     .jt-ask-ev,
     .jt-ask-conv__foot,
