@@ -190,6 +190,20 @@
     flex-direction: column;
     gap: 14px;
 }
+/* Side by side with the chat (250px card + 560px chat + gap + page padding fit):
+   the card stays put, full height, while the conversation scrolls; a long history
+   scrolls inside it. Narrower windows stack it above the chat, where pinning it
+   would cover the messages, so it scrolls with the page there. */
+@media (min-width: 860px) {
+    .jt-ask-side {
+        position: sticky;
+        top: 16px;
+        align-self: flex-start;
+        height: calc(100vh - 32px);
+        height: calc(100dvh - 32px);
+        overflow-y: auto;
+    }
+}
 .jt-ask-brand {
     display: flex;
     align-items: center;

@@ -43,10 +43,12 @@ export function Thread({
   const { entries, pending } = chat;
   const title = entries[0]?.question ?? pending?.question ?? 'New chat';
 
+  // Follow the newest message. The marker sits after the composer and footnote, so
+  // scrolling to it shows the latest text above the pinned box, not hidden under it.
   useEffect(() => {
     endRef.current?.scrollIntoView?.({
       behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-      block: 'nearest',
+      block: 'end',
     });
   }, [entries, pending]);
 
@@ -98,7 +100,6 @@ export function Thread({
             ))}
             {pending && <PendingMessage pending={pending} />}
             {errorBox}
-            <div ref={endRef} />
           </div>
           {composer}
           <span className="jt-ask-conv__foot">
@@ -106,6 +107,7 @@ export function Thread({
               ? 'Demo responses are scripted. Decisions last only on this page.'
               : 'JUTTI.AI explains your restaurant data. Every number links to its source.'}
           </span>
+          <div ref={endRef} className="jt-ask-conv__end" />
         </section>
 
         {evidenceEntry && !evidenceHidden && (

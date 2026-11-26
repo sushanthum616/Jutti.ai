@@ -1,10 +1,40 @@
-import { useEffect, useRef, type FormEvent, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  type FormEvent,
+  type KeyboardEvent,
+  type RefObject,
+} from 'react';
 import { Icon } from './icons';
 import { isAgentDemo } from '../../services/apiClient';
 import './composer.css';
 
 const NOT_YET = 'Attachments are not supported yet';
 const AUTO_ONLY = 'The agent picks the right checks automatically for now';
+/** The box starts one line tall and grows with the text up to this, then scrolls. */
+const MAX_INPUT_HEIGHT_PX = 200;
+const PHONE_QUERY = '(max-width: 600px)';
+
+/** Fit the box to its text (desktop). Phones keep their fixed one-line box. */
+function useAutoGrow(
+  ref: RefObject<HTMLTextAreaElement | null>,
+  value: string,
+) {
+  useLayoutEffect(() => {
+    const box = ref.current;
+    if (!box) return;
+    if (window.matchMedia?.(PHONE_QUERY)?.matches) {
+      box.style.height = '';
+      return;
+    }
+    box.style.height = 'auto';
+    const fit = Math.min(box.scrollHeight, MAX_INPUT_HEIGHT_PX);
+    box.style.height = `${fit}px`;
+    box.style.overflowY =
+      box.scrollHeight > MAX_INPUT_HEIGHT_PX ? 'auto' : 'hidden';
+  }, [ref, value]);
+}
 
 /**
  * Put the cursor in the message box when it is free and nothing else has focus.
@@ -72,6 +102,7 @@ export function Composer({
 }: ComposerProps) {
   const start = variant === 'start';
   const inputRef = useFocusWhenFree(busy);
+  useAutoGrow(inputRef, value);
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     onSubmit();
@@ -94,7 +125,7 @@ export function Composer({
         ref={inputRef}
         id="jt-ask-message"
         className="jt-ask-composer__input"
-        rows={start ? 3 : 2}
+        rows={1}
         maxLength={2000}
         placeholder={
           start

@@ -17,15 +17,25 @@
     padding: 14px;
     border-radius: 32px;
 }
+/* Pinned to the bottom while the conversation scrolls. The glass is made solid
+   (#FCFCFD = 82% white over the #EEEEF1 page, so it looks the same), and the last
+   shadow layer is a page-coloured copy of the box shifted down by `bottom`, which
+   fills the gap under it; the soft shadow is drawn on top of that copy. Answers
+   scrolling past never show through or below the box. */
 .jt-ask-composer--thread {
+    --jt-ask-gap-fill: 0 16px 0 0 var(--jt-bg);
     position: sticky;
     bottom: 16px;
     z-index: 5;
     margin-top: 22px;
     padding: 12px;
     border-radius: 30px;
+    background: #fcfcfd;
+    box-shadow: var(--jt-thick-shadow), var(--jt-ask-gap-fill);
 }
+/* One line to start; Composer's useAutoGrow sets the height as the text grows. */
 .jt-ask-composer__input {
+    box-sizing: border-box;
     resize: none;
     padding: 6px 8px;
     background: transparent;
@@ -35,10 +45,10 @@
     line-height: 1.5;
 }
 .jt-ask-composer--start .jt-ask-composer__input {
-    min-height: 76px;
+    min-height: 48px;
 }
 .jt-ask-composer--thread .jt-ask-composer__input {
-    min-height: 52px;
+    min-height: 36px;
     font-size: 15px;
 }
 /* The page puts the cursor in this box on load (Composer's useFocusWhenFree), and a
@@ -53,6 +63,14 @@
     box-shadow:
         0 0 0 2px rgba(17, 17, 20, 0.16),
         var(--jt-thick-shadow);
+}
+@media (min-width: 601px) {
+    .jt-ask-composer--thread:has(.jt-ask-composer__input:focus) {
+        box-shadow:
+            0 0 0 2px rgba(17, 17, 20, 0.16),
+            var(--jt-thick-shadow),
+            var(--jt-ask-gap-fill);
+    }
 }
 .jt-ask-composer__row {
     display: flex;

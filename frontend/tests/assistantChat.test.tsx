@@ -445,7 +445,8 @@ describe('Ask JUTTI.AI live page', () => {
     expect(box()).toHaveValue('And the day before?');
   });
 
-  it('clears the box once its question is answered', async () => {
+  it('clears the box as soon as the question is sent', async () => {
+    const stream = controlledStream();
     vi.stubGlobal(
       'fetch',
       vi
@@ -453,26 +454,50 @@ describe('Ask JUTTI.AI live page', () => {
         .mockImplementation((url: string) =>
           Promise.resolve(
             url.includes('/agent/query/stream')
-              ? new Response(
-                  lines([
-                    { type: 'answer', run_id: 'sales-run', response: answer },
-                  ]),
-                )
+              ? stream.response
               : Response.json([]),
           ),
         ),
     );
     const user = userEvent.setup();
     await mountLivePage();
-    await user.type(
-      screen.getByRole('textbox', { name: 'Message JUTTI.AI' }),
-      'Sales on January 16?',
-    );
+    const box = () => screen.getByRole('textbox', { name: 'Message JUTTI.AI' });
+    await user.type(box(), 'Sales on January 16?');
     await user.click(screen.getByRole('button', { name: 'Send question' }));
+    // The question moves into the conversation; the box is empty while it runs.
+    expect(box()).toHaveValue('');
+    stream.push(
+      lines([{ type: 'answer', run_id: 'sales-run', response: answer }]),
+    );
+    stream.end();
     await screen.findAllByText(answer.answer);
-    expect(
-      screen.getByRole('textbox', { name: 'Message JUTTI.AI' }),
-    ).toHaveValue('');
+    expect(box()).toHaveValue('');
+  });
+
+  it('does not overwrite a new draft when a question fails', async () => {
+    const stream = controlledStream();
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockImplementation((url: string) =>
+          Promise.resolve(
+            url.includes('/agent/query/stream')
+              ? stream.response
+              : Response.json([]),
+          ),
+        ),
+    );
+    const user = userEvent.setup();
+    await mountLivePage();
+    const box = () => screen.getByRole('textbox', { name: 'Message JUTTI.AI' });
+    await user.type(box(), 'Sales yesterday?');
+    await user.click(screen.getByRole('button', { name: 'Send question' }));
+    await user.type(box(), 'And stock?');
+    stream.push(lines([{ type: 'run_started', run_id: 'r' }]));
+    stream.end(); // dropped before an answer
+    await screen.findByRole('alert');
+    expect(box()).toHaveValue('And stock?');
   });
 
   it('keeps the question and shows the error when the agent fails', async () => {
