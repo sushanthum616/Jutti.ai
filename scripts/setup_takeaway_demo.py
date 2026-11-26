@@ -35,6 +35,7 @@ BACKEND = REPO / "backend"
 REPORTS = REPO / "ml/reports"
 CLEAN = REPORTS / "indian-takeaway-clean-v1"
 DATASET = CLEAN / "clean_takeaway_dataset"
+V2 = REPORTS / "takeaway-experiment-v2"  # the sales report reads its item selection
 V3 = REPORTS / "takeaway-experiment-v3"
 SALES = REPORTS / "demo-sales-report-v2"
 NEEDS = REPORTS / "ingredient-requirements-v1"
@@ -246,6 +247,20 @@ def build_ml(rebuild):
                 str(DATASET),
                 "--output-dir",
                 str(V3),
+            ]
+        )
+    if (V2 / "evaluation.json").exists():
+        print(f"{V2.name}: present, reused.")
+    else:
+        run(
+            [
+                "-m",
+                "ml.src.training.train_takeaway_v2",
+                str(DATASET),
+                "--output-dir",
+                str(V2),
+                "--top-n",
+                "20",
             ]
         )
     if not current(
