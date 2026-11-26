@@ -124,6 +124,10 @@ for (const outcome of [
       await expect(
         page.getByRole('region', { name: 'Business' }),
       ).toContainText('Verified test restaurant');
+      // The footer names real account data, never "demo".
+      await expect(
+        page.getByText('Signed-in account · Verified by your backend'),
+      ).toBeVisible();
       if (outcome === 'differentRestaurant') {
         await expect(page.getByRole('alert')).toContainText(
           'agreed data format',
@@ -242,6 +246,9 @@ for (const outcome of [
         page.getByText('Please sign in to verify your restaurant membership.', {
           exact: false,
         }),
+      ).toBeVisible();
+      await expect(
+        page.getByText('Not signed in · No account data shown'),
       ).toBeVisible();
     }
   });
