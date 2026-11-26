@@ -720,3 +720,21 @@
         min-height: 44px;
     }
 }
+
+/* v3 next-7-days card */
+.jt-fc-next {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.jt-fc-next__days {
+    max-height: none;
+}
+.jt-fc-next__sat {
+    background: rgba(243, 201, 105, 0.18);
+    border-radius: 8px;
+}
+.jt-fc-next__total {
+    font-weight: 700;
+    border-top: 1px solid rgba(17, 17, 20, 0.18);
+}

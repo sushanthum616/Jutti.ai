@@ -27,6 +27,7 @@ import { ForecastChart } from './ForecastChart';
 import { ForecastCoverage } from './ForecastCoverage';
 import { ForecastAside } from './ForecastAside';
 import { ItemPicker } from './ItemPicker';
+import { ForecastNextWeek } from './ForecastNextWeek';
 import {
   DESK_BOX,
   n2,
@@ -184,6 +185,9 @@ function ChartPanel({
         <span className="jt-fc-sub">
           {shortDay(d.test_range[0])} – {niceDay(d.test_range[1])} · units sold
           per day
+          {d.series_horizon_days
+            ? ` · predicted ${d.series_horizon_days} day${d.series_horizon_days > 1 ? 's' : ''} ahead`
+            : ''}
         </span>
       </div>
       {item.validation_days === 0 ? (
@@ -318,7 +322,12 @@ function Ready({
   onPick: (k: string) => void;
   onExport: () => void;
 }) {
-  const question = 'Why can’t the takeaway model forecast this week yet?';
+  const fwd = d.forward;
+  const question = fwd
+    ? 'How reliable is the takeaway forecast for next week?'
+    : 'Why can’t the takeaway model forecast this week yet?';
+  const item = d.items.find((i) => i.menu_item_key === itemKey) ?? d.items[0];
+  const fwdDates = fwd ? fwd.rows.map((r) => r.date).sort() : [];
   return (
     <>
       <section
@@ -339,19 +348,46 @@ function Ready({
               />
               Takeaway data · historical analysis
             </span>
-            <span className="jt-fc-slab__chip">Historical evaluation only</span>
-          </div>
-          <h1 id="fc-title" className="jt-slab__title">
-            No live forecast yet.{' '}
-            <span className="jt-slab__hl">
-              Here’s how the model did on past orders.
+            <span className="jt-fc-slab__chip">
+              {fwd
+                ? 'Research forecast · not production'
+                : 'Historical evaluation only'}
             </span>
-          </h1>
-          <p className="jt-slab__body jt-fc-slab__body">
-            The source data ends on {niceDay(d.source_end)}. Missing days stay
-            unknown, so these results can’t tell you today’s demand or
-            ingredient shortages. Predictions are shown on their original dates.
-          </p>
+          </div>
+          {fwd ? (
+            <>
+              <h1 id="fc-title" className="jt-slab__title">
+                Next 7 days, {shortDay(fwdDates[0])} –{' '}
+                {shortDay(fwdDates[fwdDates.length - 1])}.{' '}
+                <span className="jt-slab__hl">
+                  {d.items.length} best-selling dishes forecast.
+                </span>
+              </h1>
+              <p className="jt-slab__body jt-fc-slab__body">
+                A research model trained on replayed 2015-2019 takeaway orders,
+                with dates shifted so the history ends{' '}
+                {niceDay(fwd.origin_date)}. On past orders it missed by{' '}
+                {n2(d.test.model?.mae_units)} units a day versus{' '}
+                {n2(d.test.baseline?.mae_units)} for the weekly baseline. It
+                covers these dishes only and isn’t production-ready.
+              </p>
+            </>
+          ) : (
+            <>
+              <h1 id="fc-title" className="jt-slab__title">
+                No live forecast yet.{' '}
+                <span className="jt-slab__hl">
+                  Here’s how the model did on past orders.
+                </span>
+              </h1>
+              <p className="jt-slab__body jt-fc-slab__body">
+                The source data ends on {niceDay(d.source_end)}. Missing days
+                stay unknown, so these results can’t tell you today’s demand or
+                ingredient shortages. Predictions are shown on their original
+                dates.
+              </p>
+            </>
+          )}
         </div>
         <div className="jt-slab__actions jt-fc-slab__actions">
           <Link to={`/assistant?question=${encodeURIComponent(question)}`}>
@@ -367,6 +403,13 @@ function Ready({
       <div className="jt-fc-wrap">
         <div className="jt-fc-col">
           <ChartPanel d={d} itemKey={itemKey} onPick={onPick} />
+          {fwd ? (
+            <ForecastNextWeek
+              forward={fwd}
+              itemKey={item.menu_item_key}
+              itemName={item.name}
+            />
+          ) : null}
           <ForecastCoverage data={d} selected={itemKey} onPick={onPick} />
         </div>
         <ForecastAside data={d} />
@@ -388,9 +431,12 @@ export default function ForecastPage() {
   const onExport = series.length
     ? () => exportSeries(itemKey, series)
     : undefined;
+  const status = data?.forward
+    ? 'Research forecast · not live'
+    : 'Historical evaluation · not live';
   const chips = data
     ? [
-        { tone: 'warn' as const, label: 'Historical evaluation · not live' },
+        { tone: 'warn' as const, label: status },
         {
           tone: 'muted' as const,
           label: `${data.source_restaurants} locations · takeaway only`,
