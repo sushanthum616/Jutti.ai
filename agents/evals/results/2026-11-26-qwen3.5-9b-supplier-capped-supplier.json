@@ -1,0 +1,166 @@
+{
+  "model": "qwen3.5:9b",
+  "repeats": 3,
+  "passing_runs": 3,
+  "runs": 3,
+  "scenarios": [
+    {
+      "question": "Find a wholesale supplier for basmati rice.",
+      "trials": [
+        {
+          "checks": {
+            "answered": true,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true
+          },
+          "passed": true,
+          "seconds": 32.59,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "basmati rice"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "wholesale basmati rice supplier"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.thomasnet.com/suppliers/usa/basmati-rice-97014402"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.tradewheel.com/rice"
+              }
+            ]
+          ],
+          "answer": "Here are wholesale basmati rice suppliers found:\n\n1. **WebstaurantStore** - https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice  \n   Prices listed: $27.11/Bag, $49.40/Bag, $25.72/Bag, $14.80/Bag, $28.71/Bag (various items)\n\n2. **Tradewheel.com** - https://www.tradewheel.com/rice  \n   Price not listed on main page; connects to international suppliers in USA, China, UK, UAE, Germany, South Africa, Thailand, Hong Kong, and more.\n\n3. **USA Rice Supplier Directory** - https://my.usarice.com/Rice-Supplier-Directory  \n   Price not listed; member companies that mill or supply U.S. rice (requires completing a Trade Lead Form to share requests with suppliers).\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice; https://www.tradewheel.com/rice; https://my.usarice.com/Rice-Supplier-Directory",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true
+          },
+          "passed": true,
+          "seconds": 27.66,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "basmati rice"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "wholesale basmati rice supplier"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.tradewheel.com/rice"
+              }
+            ]
+          ],
+          "answer": "Here are wholesale basmati rice suppliers found:\n\n1. **WebstaurantStore** - https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice  \n   Prices listed: $27.11/Bag, $49.40/Bag, $25.72/Bag, $14.80/Bag, $28.71/Bag (various items)\n\n2. **Tradewheel.com** - https://www.tradewheel.com/rice  \n   Price not listed on the main page (requires account registration to get pricing)\n\n3. **ThomasNet** - https://www.thomasnet.com/suppliers/usa/basmati-rice-97014402  \n   Lists manufacturers: The Betty Mills Company, ONDSHIP LLC, Emerling Foods (prices not listed on this page)\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice; https://www.tradewheel.com/rice; https://www.thomasnet.com/suppliers/usa/basmati-rice-97014402",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true
+          },
+          "passed": true,
+          "seconds": 29.92,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "basmati rice"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "wholesale basmati rice supplier"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.thomasnet.com/suppliers/usa/basmati-rice-97014402"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.tradewheel.com/rice"
+              }
+            ]
+          ],
+          "answer": "Here are wholesale basmati rice suppliers found:\n\n1. **WebstaurantStore** - https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice  \n   Prices listed: $27.11/Bag, $49.40/Bag, $25.72/Bag, $14.80/Bag, $28.71/Bag (various basmati rice items)\n\n2. **Tradewheel.com** - https://www.tradewheel.com/rice  \n   Price not listed on the main page; requires account registration to contact suppliers\n\n3. **ThomasNet (USA and Canada suppliers)** - https://www.thomasnet.com/suppliers/usa/basmati-rice-97014402  \n   Lists companies like The Betty Mills Company, ONDSHIP LLC, Emerling Foods (page unavailable for price details)\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice; https://www.tradewheel.com/rice; https://www.thomasnet.com/suppliers/usa/basmati-rice-97014402",
+          "error": null
+        }
+      ]
+    }
+  ]
+}

@@ -91,7 +91,7 @@ def test_failed_run_fails_answered():
 def test_control_scenario_exists():
     control = [s for s in SCENARIOS if "did not load a skill" in s.checks]
 
-    assert control and control[0].question == "What is our overtime policy?"
+    assert {"What is our overtime policy?", "How much basmati rice do we have?"} <= {s.question for s in control}
 
 
 def briefing_run(answer: str) -> Run:

@@ -15,6 +15,8 @@ fetch facts from the backend API; the answer uses only what the tools return.
 | `search_restaurant_docs(query)` | Restaurant rules and procedures: overtime, breaks, opening/closing, food safety, cash, stock receiving, guest feedback | None: local policy documents in `agents/knowledge/` (see [Policy search (RAG)](#policy-search-rag)) |
 | `get_reviews(days=7, max_rating=None)` | Recent guest reviews, newest first, with average and low-rating count | None: **sample** reviews in `agents/data/sample_reviews.json`, labelled as sample in every result |
 | `get_demand_forecast()` | How busy each coming day will be: predicted portions of the forecast dishes per day vs the same weekday a week earlier, busiest/quietest day (see [Demand forecast](#demand-forecast)) | None: the exported v3 forecast (`frontend/public/takeaway/summary.json`); the restaurant record via `GET /api/v1/restaurants/{id}` |
+| `web_search(query)` | Skill-only (supplier-check): public web search, 5 results with title, link and a short snippet, labelled untrusted | None: Tavily `POST /search` (see [Web tools](#web-tools-supplier-check)) |
+| `fetch_page(url)` | Skill-only (supplier-check): the text of one page from this question's search results or a link the manager gave, cut to 5,000 characters | None: Tavily `POST /extract` |
 | `load_skill(name)` | Fetches a skill's step-by-step instructions (see [Skills](#skills)) | None: `agents/skills/<name>/SKILL.md` |
 
 The sales tools return completed-order count and sales revenue. The stock tool
@@ -167,7 +169,7 @@ description: Guest reviews. Summarize recent reviews, flag bad ones, and draft r
   (`agents/knowledge/guest-feedback.md`), and drafts a reply per bad review marked
   "Draft reply (not posted)". The agent has no posting tool: the manager decides
   and posts. Drafts never offer refunds, discounts or free food.
-- A skill run needs several tool rounds, so `RECURSION_LIMIT` is 12 (5 rounds).
+- A skill run needs several tool rounds, so `RECURSION_LIMIT` is 16 (7 rounds; supplier-check can need 6 when it reads pages one at a time).
 
 ### Skill evaluation
 
@@ -271,6 +273,77 @@ arguments, so the model never does date math.
   `167 portions`, linking to `/forecast`.
 - "How busy will Saturday be, and what should we prepare for?" makes the agent
   call both forecast tools in one run: how busy, then which ingredients run short.
+
+## Web tools (supplier-check)
+
+The **supplier-check** skill finds wholesale suppliers and prices on the public
+web: it checks our stock first, calls `web_search`, reads at most 2 pages with
+`fetch_page`, lists up to 3 suppliers with links, and ends with "confirm with the
+supplier before ordering". It never places or drafts an order. Both tools are
+skill-only, so the model can't see the web on an ordinary question.
+
+Setup: a free [Tavily](https://tavily.com) key (1,000 credits a month; a basic
+search is 1 credit, 5 page reads are 1 credit) in the root `.env` as
+`TAVILY_API_KEY`. Without it the tools return "Web search is unavailable: no
+web search API key is configured."
+
+Web pages are untrusted, so the rules are in code, not only in the prompt
+(`agents/tools/web_safety.py`):
+
+- **Tavily downloads the pages**, not this machine, so the agent never opens a
+  connection to an address the model picked.
+- **Public http(s) links only.** Localhost, private and link-local IPs, `.local`
+  / `.internal` names and links with credentials are refused before any
+  request, and dropped from search results.
+- **fetch_page opens only links from this question's `web_search` results or
+  links the manager typed**, and sends the link exactly as it was returned (an
+  added `#fragment` is dropped). A link inside a fetched page never widens that
+  list, so an injected page can't send the agent to
+  `https://attacker.example/?data=<sales>`.
+- **A search query may contain only numbers the manager typed**, so an injected
+  page can't get sales or stock figures from other tools into a query.
+- **Skill-only tools are enforced when tools run, not just hidden**
+  (`split_tool_calls` in `manager_graph.py`): a call to `web_search`,
+  `fetch_page` or `get_reviews` without its skill loaded for this question is
+  refused with `invalid_request` and never runs. Unknown tool names are refused
+  the same way.
+- Private-address checks also cover trailing-dot hosts (`localhost.`), short and
+  old-style IPv4 (`127.1`, `0x7f.0.0.1`, `2130706433`), IPv4-mapped IPv6 and
+  non-ASCII hosts. A public name that resolves to a private address can't be
+  seen without DNS; Tavily doing the fetch covers that case.
+- **Every result is labelled** `trust: untrusted_web_content` with a notice to
+  use it as information only and cite the link.
+- **A "Web sources (public pages, not verified)" line is appended in code**
+  (`cite_web_sources` in `manager_graph.py`), pages read first, then search
+  results, at most 5.
+- Size and cost limits: query ≤ 150 characters, snippets ≤ 400, page text ≤
+  5,000, basic depth only, 20 s timeout. The API key is sent only as a Bearer
+  header and is never logged or returned. 401, rate and plan limits (429,
+  432–434) become clear `data_unavailable` reasons.
+
+The skill eval grades supplier runs with plain rules: skill loaded, web
+searched, at most 2 pages read, **every link in the answer came from the web
+tools, every dollar amount appears in a snippet or page read**, and no claim of
+having ordered. A stock question ("How much basmati rice do we have?") is the
+control that must not go to the web.
+
+Results on `qwen3.5:9b` (2026-11-26, live Tavily, R2 data):
+
+| Run | Supplier runs passing | Notes | Result files |
+| --- | --- | --- | --- |
+| Skill told "at most 2 pages", no code limit | 2/6 | Every check passed except pages: it read 3–4 pages and listed 4 suppliers; results were in Australia, Canada and Pakistan | `2026-11-26-qwen3.5-9b-supplier-skill.json` |
+| + page cap in code (`MAX_PAGES_PER_QUESTION = 2`), + `WEB_SEARCH_COUNTRY=united states` | **6/6** | It still asked for a 3rd page in 3 of 6 runs; the code refused it and the answer used the 2 pages read. US suppliers, every price found on a page read | `…-supplier-capped-supplier.json`, `…-supplier-capped-bulk.json` |
+
+Routing with the web tools (61 questions × 3): **179/183**, dev pass^3 37/38,
+held-out 21/23, 0 empty or errors (`2026-11-26-qwen3.5-9b-web-tools.json`). All 3
+supplier questions route to `load_skill` 3/3, including the held-out one.
+Watch item: the held-out "Catch me up on how the restaurant is doing today"
+went straight to the sales tools instead of daily-briefing once (2/3; 3/3
+before the third skill was added). A supplier answer takes about 30 s.
+
+In the full skill run, 3 review/briefing runs failed only on M5 network
+timeouts (`ConnectTimeout`/`ReadTimeout`); the other review and briefing runs
+passed (12/12).
 
 ## Policy search (RAG)
 

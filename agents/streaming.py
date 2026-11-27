@@ -17,6 +17,7 @@ import json
 from collections.abc import Iterator
 from datetime import date
 from typing import Protocol
+from urllib.parse import urlsplit
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
 
@@ -83,7 +84,20 @@ def step_label(tool: str, args: dict) -> str:
     if tool == "compare_sales":
         labels = COMPARISON_LABELS.get(str(args.get("period")))
         return f"Comparing sales: {labels[0]} vs {labels[1]}" if labels else "Comparing sales"
+    if tool == "web_search":
+        query = (args.get("query") or "").strip()
+        return f'Searching the web for "{_short(query)}"' if query else "Searching the web"
+    if tool == "fetch_page":
+        return _page_label(args.get("url"))
     return GENERIC_LABEL
+
+
+def _page_label(url: object) -> str:
+    try:
+        host = urlsplit(str(url or "")).hostname
+    except ValueError:
+        host = None
+    return f"Reading {_short(host)}" if host else "Reading a web page"
 
 
 def _reviews_label(args: dict) -> str:
