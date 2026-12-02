@@ -32,6 +32,7 @@ from langchain_ollama import ChatOllama
 
 from ..invoices.checks import arithmetic_problems
 from ..invoices.reader import InvoiceReadError, read_invoice
+from ..llm.failover import model_name
 from ..llm.ollama_provider import context_window
 from ..schemas.invoice import InvoiceExtraction, InvoiceLine
 from .invoice_cases import INVOICES, Invoice
@@ -241,11 +242,21 @@ def main() -> None:
     parser.add_argument("--think", choices=("on", "off"), default="off")
     parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT_SECONDS)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--cloud", action="store_true",
+                        help="read with the cloud model (OPENAI_MODEL, OPENAI_API_KEY) instead of Ollama")
     args = parser.parse_args()
     if args.repeats < 1:
         parser.error("--repeats must be at least 1")
 
-    model = build_model(args.timeout, args.think == "on")
+    if args.cloud:
+        from dotenv import load_dotenv
+
+        from ..llm.openai_provider import build_openai_chat_model
+
+        load_dotenv()
+        model = build_openai_chat_model()
+    else:
+        model = build_model(args.timeout, args.think == "on")
     results = []
     for _ in range(args.repeats):
         for invoice in selected(args.only):
@@ -262,7 +273,7 @@ def main() -> None:
         report = {
             "eval": "invoice_reading",
             "run_date": date.today().isoformat(),
-            "model": model.model,
+            "model": model_name(model),
             "think": args.think,
             "repeats": args.repeats,
             "only": args.only,
