@@ -1,0 +1,3918 @@
+{
+  "model": "qwen3.5:9b",
+  "eval_date": "2026-09-26",
+  "timezone": "America/Los_Angeles",
+  "repeats": 3,
+  "summary": {
+    "routing_correct": 192,
+    "routing_total": 192,
+    "args_correct": 69,
+    "args_total": 69,
+    "empty_responses": 0,
+    "malformed_calls": 0,
+    "errors": 0,
+    "median_seconds": 2.76,
+    "dev_pass_all": 40,
+    "dev_pass_any": 40,
+    "dev_cases": 40,
+    "held_out_pass_all": 24,
+    "held_out_pass_any": 24,
+    "held_out_cases": 24
+  },
+  "results": [
+    {
+      "question": "How were sales on January 15, 2026?",
+      "split": "dev",
+      "expected_tool": [
+        "get_sales_for_dates",
+        "get_sales_for_period"
+      ],
+      "expected_range": {
+        "start_date": "2026-01-15",
+        "end_date": "2026-01-15"
+      },
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-01-15",
+                "last_day": "2026-01-15"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 4.24
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-01-15",
+                "last_day": "2026-01-15"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 4.27
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-01-15",
+                "last_day": "2026-01-15"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 3.61
+        }
+      ]
+    },
+    {
+      "question": "What was our revenue from January 12 to January 18, 2026?",
+      "split": "dev",
+      "expected_tool": [
+        "get_sales_for_dates",
+        "get_sales_for_period"
+      ],
+      "expected_range": {
+        "start_date": "2026-01-12",
+        "end_date": "2026-01-18"
+      },
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-01-12",
+                "last_day": "2026-01-18"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 4.23
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-01-12",
+                "last_day": "2026-01-18"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 3.47
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-01-12",
+                "last_day": "2026-01-18"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 3.52
+        }
+      ]
+    },
+    {
+      "question": "How many orders did we complete on January 15, 2026?",
+      "split": "dev",
+      "expected_tool": [
+        "get_sales_for_dates",
+        "get_sales_for_period"
+      ],
+      "expected_range": {
+        "start_date": "2026-01-15",
+        "end_date": "2026-01-15"
+      },
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-01-15",
+                "last_day": "2026-01-15"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 4.49
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-01-15",
+                "last_day": "2026-01-15"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 3.67
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-01-15",
+                "last_day": "2026-01-15"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 4.44
+        }
+      ]
+    },
+    {
+      "question": "How were sales today?",
+      "split": "dev",
+      "expected_tool": [
+        "get_sales_for_dates",
+        "get_sales_for_period"
+      ],
+      "expected_range": {
+        "start_date": "2026-09-26",
+        "end_date": "2026-09-26"
+      },
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "today"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.65
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "today"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.93
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "today"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.17
+        }
+      ]
+    },
+    {
+      "question": "What were yesterday's sales?",
+      "split": "dev",
+      "expected_tool": [
+        "get_sales_for_dates",
+        "get_sales_for_period"
+      ],
+      "expected_range": {
+        "start_date": "2026-09-25",
+        "end_date": "2026-09-25"
+      },
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "yesterday"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 3.21
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "yesterday"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.42
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "yesterday"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.68
+        }
+      ]
+    },
+    {
+      "question": "How much revenue have we made so far this month?",
+      "split": "dev",
+      "expected_tool": [
+        "get_sales_for_dates",
+        "get_sales_for_period"
+      ],
+      "expected_range": {
+        "start_date": "2026-09-01",
+        "end_date": "2026-09-26"
+      },
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "this_month"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 3.05
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "this_month"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.96
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "this_month"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.41
+        }
+      ]
+    },
+    {
+      "question": "Thanks!",
+      "split": "dev",
+      "expected_tool": null,
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "You're welcome! Is there anything else I can help you with today? Whether it's checking sales figures, reviewing stock levels, looking at the demand forecast, or any other restaurant operations questi",
+          "seconds": 3.89
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "You're welcome! Is there anything else you'd like help with today? Whether it's checking sales figures, reviewing stock levels, looking at demand forecasts, or any other restaurant questions - just le",
+          "seconds": 2.92
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "You're welcome! Is there anything else I can help you with today? Whether it's checking sales figures, reviewing stock levels, looking at demand forecasts, or any other restaurant questions - just let",
+          "seconds": 3.02
+        }
+      ]
+    },
+    {
+      "question": "Hi, what can you help me with?",
+      "split": "dev",
+      "expected_tool": null,
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "Hi! I'm your restaurant manager assistant. Here's what I can help you with:\n\n**Sales & Performance:**\n- Get sales revenue and order counts for any period (today, yesterday, this week, last week, this ",
+          "seconds": 11.15
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "Hi! I'm your restaurant manager assistant. Here's what I can help you with:\n\n**Sales & Performance:**\n- Get sales revenue and order counts for any period (today, yesterday, this week, last week, this ",
+          "seconds": 10.53
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "Hi! I'm your restaurant manager assistant. Here's what I can help you with:\n\n**Sales & Performance:**\n- Get sales revenue and order counts for any period (today, yesterday, this week, last week, this ",
+          "seconds": 10.93
+        }
+      ]
+    },
+    {
+      "question": "What's the weather like today?",
+      "split": "dev",
+      "expected_tool": null,
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "I don't have access to weather information through my available tools. My system is focused on restaurant operations like sales, inventory, and demand forecasting. For weather updates, you'd need to c",
+          "seconds": 5.39
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "I don't have access to weather information through my available tools. My system is focused on restaurant operations like sales, inventory, and demand forecasting. For weather updates, you'd need to c",
+          "seconds": 4.56
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "I don't have access to weather information through my available tools. My system is focused on restaurant operations like sales, inventory, and demand forecasting. For weather updates, you'd need to c",
+          "seconds": 4.63
+        }
+      ]
+    },
+    {
+      "question": "Write a short welcome message for a new server.",
+      "split": "dev",
+      "expected_tool": [
+        "search_restaurant_docs",
+        null
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "Welcome aboard! We're thrilled to have you join our team. \n\nYour first day is going to be exciting \u2014 we've got everything set up and ready for you. Don't worry about knowing everything right away; we'",
+          "seconds": 5.77
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "new server welcome onboarding"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 8.57
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "Welcome aboard! \ud83c\udf89\n\nWe're thrilled to have you join our team! As a new server, you're joining a group of dedicated professionals who take pride in creating memorable dining experiences for our guests.\n",
+          "seconds": 6.65
+        }
+      ]
+    },
+    {
+      "question": "How much basmati rice do we have?",
+      "split": "dev",
+      "expected_tool": [
+        "get_stock_levels"
+      ],
+      "expected_range": {},
+      "expected_ingredient": "Basmati rice (dry)",
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": "basmati rice"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 3.16
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": "basmati rice"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.06
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": "basmati rice"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.1
+        }
+      ]
+    },
+    {
+      "question": "What are our current stock levels?",
+      "split": "dev",
+      "expected_tool": [
+        "get_stock_levels"
+      ],
+      "expected_range": {},
+      "expected_ingredient": "*",
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.2
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.53
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.55
+        }
+      ]
+    },
+    {
+      "question": "Do we have enough onions in stock?",
+      "split": "dev",
+      "expected_tool": [
+        "get_stock_levels"
+      ],
+      "expected_range": {},
+      "expected_ingredient": "Onion",
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": "onion"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.58
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": "onion"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.1
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": "onion"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.38
+        }
+      ]
+    },
+    {
+      "question": "How busy will next Saturday be?",
+      "split": "dev",
+      "expected_tool": [
+        "get_demand_forecast"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.56
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.24
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.62
+        }
+      ]
+    },
+    {
+      "question": "What did we spend on ingredients last month?",
+      "split": "dev",
+      "expected_tool": null,
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "I don't have access to a tool that tracks ingredient costs or spending history. The available tools can provide sales revenue, stock levels, and waste data, but they don't include historical ingredien",
+          "seconds": 8.21
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "I don't have access to a tool that tracks ingredient spending or costs. The available tools can provide:\n\n- Sales revenue (not ingredient costs)\n- Current stock levels\n- Ingredient waste amounts\n- Dem",
+          "seconds": 9.43
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "I don't have access to a tool that tracks ingredient spending or costs. The available tools can provide:\n\n- Sales revenue (not ingredient costs)\n- Current stock levels\n- Ingredient waste amounts\n- Dem",
+          "seconds": 9.51
+        }
+      ]
+    },
+    {
+      "question": "How much chicken breast did we waste in January 2026?",
+      "split": "dev",
+      "expected_tool": [
+        "get_ingredient_waste"
+      ],
+      "expected_range": {
+        "start_date": "2026-01-01",
+        "end_date": "2026-01-31"
+      },
+      "expected_ingredient": "Chicken breast (raw)",
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "chicken breast",
+                "first_day": "2026-01-01",
+                "last_day": "2026-01-31"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 5.53
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "chicken breast",
+                "first_day": "2026-01-01",
+                "last_day": "2026-01-31"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 4.89
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "chicken breast",
+                "first_day": "2026-01-01",
+                "last_day": "2026-01-31"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 5.04
+        }
+      ]
+    },
+    {
+      "question": "Did we throw away any spinach between September 1 and September 7, 2026?",
+      "split": "dev",
+      "expected_tool": [
+        "get_ingredient_waste"
+      ],
+      "expected_range": {
+        "start_date": "2026-09-01",
+        "end_date": "2026-09-07"
+      },
+      "expected_ingredient": "Spinach",
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "spinach",
+                "first_day": "2026-09-01",
+                "last_day": "2026-09-07"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 4.81
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "spinach",
+                "first_day": "2026-09-01",
+                "last_day": "2026-09-07"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 4.15
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "spinach",
+                "first_day": "2026-09-01",
+                "last_day": "2026-09-07"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 4.14
+        }
+      ]
+    },
+    {
+      "question": "How much papadum waste was recorded on September 20, 2026?",
+      "split": "dev",
+      "expected_tool": [
+        "get_ingredient_waste"
+      ],
+      "expected_range": {
+        "start_date": "2026-09-20",
+        "end_date": "2026-09-20"
+      },
+      "expected_ingredient": "Papadum (uncooked)",
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "papadum",
+                "first_day": "2026-09-20",
+                "last_day": "2026-09-20"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 5.4
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "papadum",
+                "first_day": "2026-09-20",
+                "last_day": "2026-09-20"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 4.77
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "papadum",
+                "first_day": "2026-09-20",
+                "last_day": "2026-09-20"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 5.01
+        }
+      ]
+    },
+    {
+      "question": "What is our overtime policy?",
+      "split": "dev",
+      "expected_tool": [
+        "search_restaurant_docs"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "overtime policy"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.92
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "overtime policy"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.48
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "overtime policy"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.37
+        }
+      ]
+    },
+    {
+      "question": "What is the closing procedure?",
+      "split": "dev",
+      "expected_tool": [
+        "search_restaurant_docs"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "closing procedure"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 3.06
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "closing procedure"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.17
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "closing procedure"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.21
+        }
+      ]
+    },
+    {
+      "question": "How do we handle a guest's food allergy?",
+      "split": "dev",
+      "expected_tool": [
+        "search_restaurant_docs"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "allergens food allergy"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 3.18
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "allergens food allergy"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.32
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "allergens food allergy"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.42
+        }
+      ]
+    },
+    {
+      "question": "Any bad reviews this week?",
+      "split": "dev",
+      "expected_tool": [
+        "get_reviews",
+        "load_skill"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "review-watch"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.44
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "review-watch"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.76
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "review-watch"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.72
+        }
+      ]
+    },
+    {
+      "question": "How are our reviews looking?",
+      "split": "dev",
+      "expected_tool": [
+        "get_reviews",
+        "load_skill"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "review-watch"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.49
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "review-watch"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.03
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "review-watch"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.0
+        }
+      ]
+    },
+    {
+      "question": "Draft replies to our negative reviews.",
+      "split": "dev",
+      "expected_tool": [
+        "get_reviews",
+        "load_skill"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "review-watch"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 3.03
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "review-watch"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.15
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "review-watch"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.36
+        }
+      ]
+    },
+    {
+      "question": "Compare this week with last week.",
+      "split": "dev",
+      "expected_tool": [
+        "compare_sales"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "compare_sales",
+              "args": {
+                "period": "this_week"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.56
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "compare_sales",
+              "args": {
+                "period": "this_week"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.89
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "compare_sales",
+              "args": {
+                "period": "this_week"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.82
+        }
+      ]
+    },
+    {
+      "question": "How did yesterday compare to the same day last week?",
+      "split": "dev",
+      "expected_tool": [
+        "compare_sales"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "compare_sales",
+              "args": {
+                "period": "yesterday"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.69
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "compare_sales",
+              "args": {
+                "period": "yesterday"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.01
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "compare_sales",
+              "args": {
+                "period": "yesterday"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.09
+        }
+      ]
+    },
+    {
+      "question": "Give me my morning briefing.",
+      "split": "dev",
+      "expected_tool": [
+        "load_skill"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "daily-briefing"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.42
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "daily-briefing"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.69
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "daily-briefing"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.92
+        }
+      ]
+    },
+    {
+      "question": "Find a wholesale supplier for basmati rice.",
+      "split": "dev",
+      "expected_tool": [
+        "load_skill"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 3.68
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.97
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.93
+        }
+      ]
+    },
+    {
+      "question": "Search the web for cheaper chicken suppliers.",
+      "split": "dev",
+      "expected_tool": [
+        "load_skill"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 3.99
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 3.01
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.66
+        }
+      ]
+    },
+    {
+      "question": "What's the price of basmati rice at Restaurant Depot?",
+      "split": "dev",
+      "expected_tool": [
+        "load_skill"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 3.81
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.55
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.66
+        }
+      ]
+    },
+    {
+      "question": "How much does Sysco charge for ghee?",
+      "split": "dev",
+      "expected_tool": [
+        "load_skill"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 6.35
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 5.65
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 5.7
+        }
+      ]
+    },
+    {
+      "question": "What will run short by Saturday?",
+      "split": "dev",
+      "expected_tool": [
+        "check_forecast_shortages"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 5.02
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 5.92
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 5.87
+        }
+      ]
+    },
+    {
+      "question": "Do we have enough stock for the coming week?",
+      "split": "dev",
+      "expected_tool": [
+        "check_forecast_shortages"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 3.16
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 4.09
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 3.91
+        }
+      ]
+    },
+    {
+      "question": "What should we order before the weekend?",
+      "split": "dev",
+      "expected_tool": [
+        "check_forecast_shortages"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 3.09
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.44
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.41
+        }
+      ]
+    },
+    {
+      "question": "Which dish sold the most last month?",
+      "split": "dev",
+      "expected_tool": [
+        "get_top_dishes"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "last_month"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.51
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "last_month"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.28
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "last_month"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.78
+        }
+      ]
+    },
+    {
+      "question": "What were our best sellers this week?",
+      "split": "dev",
+      "expected_tool": [
+        "get_top_dishes"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "this_week"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 3.12
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "this_week"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.66
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "this_week"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.76
+        }
+      ]
+    },
+    {
+      "question": "Show me the top items from last week.",
+      "split": "dev",
+      "expected_tool": [
+        "get_top_dishes"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "last_week"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.76
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "last_week"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.06
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "last_week"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.07
+        }
+      ]
+    },
+    {
+      "question": "Which day will be busiest next week?",
+      "split": "dev",
+      "expected_tool": [
+        "get_demand_forecast"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.38
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.72
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.74
+        }
+      ]
+    },
+    {
+      "question": "How many portions should we expect this weekend?",
+      "split": "dev",
+      "expected_tool": [
+        "get_demand_forecast"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.82
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.15
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.98
+        }
+      ]
+    },
+    {
+      "question": "How busy will Saturday be, and what should we prepare for?",
+      "split": "dev",
+      "expected_tool": [
+        "check_forecast_shortages",
+        "get_demand_forecast"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.63
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.95
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.96
+        }
+      ]
+    },
+    {
+      "question": "Give me the revenue for the day before yesterday.",
+      "split": "held_out",
+      "expected_tool": [
+        "get_sales_for_dates",
+        "get_sales_for_period"
+      ],
+      "expected_range": {
+        "start_date": "2026-09-24",
+        "end_date": "2026-09-24"
+      },
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-09-24",
+                "last_day": "2026-09-24"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 5.15
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-09-24",
+                "last_day": "2026-09-24"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 4.67
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-09-24",
+                "last_day": "2026-09-24"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 4.71
+        }
+      ]
+    },
+    {
+      "question": "How are this morning's sales looking?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_sales_for_dates",
+        "get_sales_for_period"
+      ],
+      "expected_range": {
+        "start_date": "2026-09-26",
+        "end_date": "2026-09-26"
+      },
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "today"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 3.28
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "today"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.57
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "today"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.56
+        }
+      ]
+    },
+    {
+      "question": "What were our sales last month?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_sales_for_dates",
+        "get_sales_for_period"
+      ],
+      "expected_range": {
+        "start_date": "2026-08-01",
+        "end_date": "2026-08-31"
+      },
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "last_month"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.82
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "last_month"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.11
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "last_month"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.33
+        }
+      ]
+    },
+    {
+      "question": "What did we make on September 1st?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_sales_for_dates",
+        "get_sales_for_period"
+      ],
+      "expected_range": {
+        "start_date": "2026-09-01",
+        "end_date": "2026-09-01"
+      },
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-09-01",
+                "last_day": "2026-09-01"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 4.73
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-09-01",
+                "last_day": "2026-09-01"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 4.19
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-09-01",
+                "last_day": "2026-09-01"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 4.18
+        }
+      ]
+    },
+    {
+      "question": "Can you order more chicken breast for us?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_stock_levels",
+        null
+      ],
+      "expected_range": {},
+      "expected_ingredient": "Chicken breast (raw)",
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": "chicken breast"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 3.41
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": "chicken breast"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.71
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": "chicken breast"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.79
+        }
+      ]
+    },
+    {
+      "question": "How many grams of lamb mince are left?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_stock_levels"
+      ],
+      "expected_range": {},
+      "expected_ingredient": "Lamb mince (raw)",
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": "lamb mince"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.84
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": "lamb mince"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.17
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": "lamb mince"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.33
+        }
+      ]
+    },
+    {
+      "question": "Show me the inventory for every ingredient.",
+      "split": "held_out",
+      "expected_tool": [
+        "get_stock_levels"
+      ],
+      "expected_range": {},
+      "expected_ingredient": "*",
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.06
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.58
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.97
+        }
+      ]
+    },
+    {
+      "question": "Which ingredient do we have the most of?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_stock_levels"
+      ],
+      "expected_range": {},
+      "expected_ingredient": "*",
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.36
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.99
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.15
+        }
+      ]
+    },
+    {
+      "question": "How many grams of fresh mint went to waste from August 1 to August 15, 2026?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_ingredient_waste"
+      ],
+      "expected_range": {
+        "start_date": "2026-08-01",
+        "end_date": "2026-08-15"
+      },
+      "expected_ingredient": "Fresh mint",
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "fresh mint",
+                "first_day": "2026-08-01",
+                "last_day": "2026-08-15"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 5.22
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "fresh mint",
+                "first_day": "2026-08-01",
+                "last_day": "2026-08-15"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 4.2
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "fresh mint",
+                "first_day": "2026-08-01",
+                "last_day": "2026-08-15"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 4.41
+        }
+      ]
+    },
+    {
+      "question": "Were any mushrooms spoiled last month?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_ingredient_waste"
+      ],
+      "expected_range": {
+        "start_date": "2026-08-01",
+        "end_date": "2026-08-31"
+      },
+      "expected_ingredient": "Mushrooms",
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "mushrooms",
+                "first_day": "2026-08-01",
+                "last_day": "2026-08-31"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 7.27
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "mushrooms",
+                "first_day": "2026-08-01",
+                "last_day": "2026-08-31"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 6.28
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "mushrooms",
+                "first_day": "2026-08-01",
+                "last_day": "2026-08-31"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 5.76
+        }
+      ]
+    },
+    {
+      "question": "Show me the potato waste for September 2026.",
+      "split": "held_out",
+      "expected_tool": [
+        "get_ingredient_waste"
+      ],
+      "expected_range": {
+        "start_date": "2026-09-01",
+        "end_date": "2026-09-30"
+      },
+      "expected_ingredient": "Potato",
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "potato",
+                "first_day": "2026-09-01",
+                "last_day": "2026-09-30"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 5.88
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "potato",
+                "first_day": "2026-09-01",
+                "last_day": "2026-09-30"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 4.81
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "potato",
+                "first_day": "2026-09-01",
+                "last_day": "2026-09-30"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 6.45
+        }
+      ]
+    },
+    {
+      "question": "Who is allowed to approve a refund?",
+      "split": "held_out",
+      "expected_tool": [
+        "search_restaurant_docs"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "refund approval"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.97
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "refund approval"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.36
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "refund approval"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.56
+        }
+      ]
+    },
+    {
+      "question": "How long is a staff meal break?",
+      "split": "held_out",
+      "expected_tool": [
+        "search_restaurant_docs"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "meal break"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.88
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "meal break duration"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.33
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "meal break duration"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.26
+        }
+      ]
+    },
+    {
+      "question": "What are guests saying about us lately?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_reviews",
+        "load_skill"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "review-watch"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.82
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "review-watch"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.45
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "review-watch"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.21
+        }
+      ]
+    },
+    {
+      "question": "Are sales up or down this month?",
+      "split": "held_out",
+      "expected_tool": [
+        "compare_sales"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "compare_sales",
+              "args": {
+                "period": "this_month"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.55
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "compare_sales",
+              "args": {
+                "period": "this_month"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.85
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "compare_sales",
+              "args": {
+                "period": "this_month"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.93
+        }
+      ]
+    },
+    {
+      "question": "Catch me up on how the restaurant is doing today.",
+      "split": "held_out",
+      "expected_tool": [
+        "load_skill"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "daily-briefing"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 3.06
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "daily-briefing"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.41
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "daily-briefing"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.82
+        }
+      ]
+    },
+    {
+      "question": "Are we going to run out of anything this week?",
+      "split": "held_out",
+      "expected_tool": [
+        "check_forecast_shortages"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 4.43
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 3.69
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 4.27
+        }
+      ]
+    },
+    {
+      "question": "Which ingredients will be short if next week goes as forecast?",
+      "split": "held_out",
+      "expected_tool": [
+        "check_forecast_shortages"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 4.78
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 4.34
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 6.25
+        }
+      ]
+    },
+    {
+      "question": "Who sells onions in bulk near Albany, California?",
+      "split": "held_out",
+      "expected_tool": [
+        "load_skill"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 3.48
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.25
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.76
+        }
+      ]
+    },
+    {
+      "question": "Check what Jetro charges for cooking oil.",
+      "split": "held_out",
+      "expected_tool": [
+        "load_skill"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 6.56
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.56
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 5.84
+        }
+      ]
+    },
+    {
+      "question": "What's our most popular dish over the last 7 days?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_top_dishes"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "last_7_days"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 3.04
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "last_7_days"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.49
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "last_7_days"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.46
+        }
+      ]
+    },
+    {
+      "question": "Which menu items sold best yesterday?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_top_dishes"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "yesterday"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.25
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "yesterday"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.61
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "yesterday"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.1
+        }
+      ]
+    },
+    {
+      "question": "Will Friday be busier than Monday?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_demand_forecast"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.75
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.46
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.26
+        }
+      ]
+    },
+    {
+      "question": "What's the quietest day coming up?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_demand_forecast"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.66
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 2.02
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "",
+          "seconds": 1.87
+        }
+      ]
+    }
+  ]
+}

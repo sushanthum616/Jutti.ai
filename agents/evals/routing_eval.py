@@ -170,6 +170,9 @@ CASES = [
     # Supplier search (added with supplier-check + web_search/fetch_page).
     Case("Find a wholesale supplier for basmati rice.", SUPPLIER),
     Case("Search the web for cheaper chicken suppliers.", SUPPLIER),
+    # A named supplier's price (2026-12-02: a live follow-up skipped the skill, 6/10).
+    Case("What's the price of basmati rice at Restaurant Depot?", SUPPLIER),
+    Case("How much does Sysco charge for ghee?", SUPPLIER),
     # Forecast shortages (added with check_forecast_shortages).
     Case("What will run short by Saturday?", FORECAST),
     Case("Do we have enough stock for the coming week?", FORECAST),
@@ -221,6 +224,8 @@ CASES = [
     Case("Which ingredients will be short if next week goes as forecast?", FORECAST, split=HELD_OUT),
     # Written with supplier-check, before its first eval run; never tune against these.
     Case("Who sells onions in bulk near Albany, California?", SUPPLIER, split=HELD_OUT),
+    # Written with the named-supplier fix, before its eval run; never tune against these.
+    Case("Check what Jetro charges for cooking oil.", SUPPLIER, split=HELD_OUT),
     # Written with get_top_dishes, before its first eval run; never tune against these.
     Case("What's our most popular dish over the last 7 days?", DISHES, split=HELD_OUT),
     Case("Which menu items sold best yesterday?", DISHES, split=HELD_OUT),
