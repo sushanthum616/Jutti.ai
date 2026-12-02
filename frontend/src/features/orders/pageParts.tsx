@@ -35,14 +35,14 @@ export function AskField() {
     navigate(q ? `/assistant?question=${encodeURIComponent(q)}` : '/assistant');
   };
   return (
-    <form role="search" className="jt-ask" onSubmit={submit}>
-      <label className="jt-vh" htmlFor="jt-ask-field">
+    <form role="search" className="jt-hsearch" onSubmit={submit}>
+      <label className="jt-vh" htmlFor="jt-hsearch-field">
         Search or ask JUTTI.AI
       </label>
       <input
-        id="jt-ask-field"
+        id="jt-hsearch-field"
         type="search"
-        className="jt-ask__input"
+        className="jt-hsearch__input"
         placeholder="Search or ask JUTTI.AI…   ⌘K"
         value={value}
         onChange={(e) => setValue(e.target.value)}

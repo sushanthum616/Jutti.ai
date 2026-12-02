@@ -62,18 +62,21 @@ function SampleExchange() {
   const [dismissed, setDismissed] = useState(false);
   return (
     <>
-      <div className="jt-ask__bubble">{SAMPLE_QUESTION}</div>
-      <ol className="jt-ask__steps" aria-label="Sample agent steps">
-        <span className="jt-ask__rail" aria-hidden="true" />
-        <span className="jt-ask__rail jt-ask__rail--fill" aria-hidden="true" />
+      <div className="jt-askpanel__bubble">{SAMPLE_QUESTION}</div>
+      <ol className="jt-askpanel__steps" aria-label="Sample agent steps">
+        <span className="jt-askpanel__rail" aria-hidden="true" />
+        <span
+          className="jt-askpanel__rail jt-askpanel__rail--fill"
+          aria-hidden="true"
+        />
         {SAMPLE_STEPS.map((s, i) => (
           <li
             key={i}
-            className="jt-ask__step"
+            className="jt-askpanel__step"
             style={{ animationDelay: `${s.at}s` }}
           >
             <span
-              className="jt-ask__check"
+              className="jt-askpanel__check"
               style={{ animationDelay: `${s.done}s` }}
             >
               <Icon
@@ -83,27 +86,27 @@ function SampleExchange() {
                 color="#F3C969"
               />
             </span>
-            <span className="jt-ask__step-text">
-              <span className="jt-ask__agent">
+            <span className="jt-askpanel__step-text">
+              <span className="jt-askpanel__agent">
                 <span
-                  className="jt-ask__agent-dot"
+                  className="jt-askpanel__agent-dot"
                   style={{ background: s.color }}
                 />
                 {s.agent}
               </span>
-              <span className="jt-ask__step-title">{s.title}</span>
-              <span className="jt-ask__tool">{s.tool}</span>
+              <span className="jt-askpanel__step-title">{s.title}</span>
+              <span className="jt-askpanel__tool">{s.tool}</span>
             </span>
           </li>
         ))}
       </ol>
-      <div className="jt-ask__answer">
-        <p className="jt-ask__p">
+      <div className="jt-askpanel__answer">
+        <p className="jt-askpanel__p">
           Downtown’s food cost rose from <strong>32.0%</strong> to{' '}
-          <strong className="jt-ask__bad">33.8%</strong> this week. Two things
-          drove it:
+          <strong className="jt-askpanel__bad">33.8%</strong> this week. Two
+          things drove it:
         </p>
-        <ol className="jt-ask__list">
+        <ol className="jt-askpanel__list">
           <li>
             Chicken thigh price up <strong>18%</strong> on 4 Sysco invoices.
           </li>
@@ -114,7 +117,7 @@ function SampleExchange() {
         </ol>
         {dismissed ? null : (
           <RecommendationCard
-            className="jt-ask__rec"
+            className="jt-askpanel__rec"
             eyebrow="Recommendation · Analyst"
             impact="saves ~$410/wk"
             title="Buy chicken thigh from Restaurant Depot"
@@ -156,38 +159,42 @@ function PriceBar({
   good?: boolean;
 }) {
   return (
-    <div className="jt-ask__bar-row">
-      <span className="jt-ask__bar-name">{name}</span>
-      <span className="jt-ask__bar-track">
+    <div className="jt-askpanel__bar-row">
+      <span className="jt-askpanel__bar-name">{name}</span>
+      <span className="jt-askpanel__bar-track">
         <span
-          className={good ? 'jt-ask__bar jt-ask__bar--good' : 'jt-ask__bar'}
+          className={
+            good
+              ? 'jt-askpanel__bar jt-askpanel__bar--good'
+              : 'jt-askpanel__bar'
+          }
           style={{ width }}
         />
       </span>
-      <span className="jt-ask__bar-price">{price}</span>
+      <span className="jt-askpanel__bar-price">{price}</span>
     </div>
   );
 }
 
 export function AskPanel({ sample }: { sample: boolean }) {
   return (
-    <aside className="jt-ask mg" aria-label="Ask JUTTI.AI">
-      <div className="jt-ask__head">
-        <h2 className="jt-ask__title">Ask JUTTI.AI</h2>
-        <div className="jt-ask__head-actions">
-          <Link to="/assistant" className="jt-ask__history">
+    <aside className="jt-askpanel mg" aria-label="Ask JUTTI.AI">
+      <div className="jt-askpanel__head">
+        <h2 className="jt-askpanel__title">Ask JUTTI.AI</h2>
+        <div className="jt-askpanel__head-actions">
+          <Link to="/assistant" className="jt-askpanel__history">
             History
           </Link>
-          <Link to="/assistant" className="jt-ask__new">
+          <Link to="/assistant" className="jt-askpanel__new">
             New chat
           </Link>
         </div>
       </div>
-      <ul className="jt-ask__agents" aria-label="Agents">
+      <ul className="jt-askpanel__agents" aria-label="Agents">
         {AGENTS.map((a) => (
-          <li key={a.name} className="jt-ask__agent-chip">
+          <li key={a.name} className="jt-askpanel__agent-chip">
             <span
-              className="jt-ask__agent-icon"
+              className="jt-askpanel__agent-icon"
               style={{ background: a.color }}
             >
               <Icon d={a.d} size={11} strokeWidth={2.6} color={a.icon} />
@@ -199,21 +206,21 @@ export function AskPanel({ sample }: { sample: boolean }) {
       {sample ? (
         <SampleExchange />
       ) : (
-        <p className="jt-ask__intro">
+        <p className="jt-askpanel__intro">
           Ask about your sales, stock and costs. JUTTI.AI opens the question in
           a chat and shows the records behind every answer.
         </p>
       )}
       <AskForm
-        className="jt-ask__composer"
-        fieldClassName="jt-ask__field"
-        inputClassName="jt-ask__input"
+        className="jt-askpanel__composer"
+        fieldClassName="jt-askpanel__field"
+        inputClassName="jt-askpanel__input"
         label="Message JUTTI.AI"
         placeholder="Ask about sales, stock, costs…"
       >
-        <div className="jt-ask__tools">
-          <span className="jt-ask__hint">Opens in a new chat</span>
-          <button type="submit" className="jt-ask__send" aria-label="Send">
+        <div className="jt-askpanel__tools">
+          <span className="jt-askpanel__hint">Opens in a new chat</span>
+          <button type="submit" className="jt-askpanel__send" aria-label="Send">
             <Icon d={SEND_PATH} size={17} strokeWidth={2.2} />
           </button>
         </div>

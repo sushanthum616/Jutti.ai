@@ -101,7 +101,7 @@ export default function AssistantPage() {
   };
 
   return (
-    <JuttiRoot canvas className="jt-ask">
+    <JuttiRoot canvas className="jt-assistant-root">
       <div className={`jt-ask-page ${inThread ? 'jt-ask-page--thread' : ''}`}>
         <HistorySidebar {...historyProps} />
         <main
