@@ -277,9 +277,21 @@ def test_comparison_becomes_both_revenues_and_the_change():
     assert [(c.label, c.value) for c in cards] == [
         ("Sales revenue · Nov 30 – Dec 2, 2026", "$540.00"),
         ("Sales revenue · Nov 23 – Nov 25, 2026", "$480.00"),
-        ("Revenue change", "+$60.00 (+12.5%)"),
+        ("Revenue change · Nov 30 – Dec 2, 2026", "+$60.00 (+12.5%)"),
     ]
     assert all(c.href == SALES_EVIDENCE_HREF and c.tool == "compare_sales" for c in cards)
+
+
+def test_two_comparisons_give_distinct_change_cards():
+    # The daily briefing compares yesterday AND this week: two change cards that
+    # must say which period they belong to (and not share one label).
+    yesterday = {**comparison_result(), "current": {**comparison_result()["current"], "start_date": "2026-12-01", "end_date": "2026-12-01"}}
+    messages = [ToolMessage(content=json.dumps(r), name="compare_sales", tool_call_id=f"c{i}")
+                for i, r in enumerate([yesterday, comparison_result()])]
+
+    labels = [c.label for c in build_evidence(messages) if c.label.startswith("Revenue change")]
+
+    assert labels == ["Revenue change · Dec 1, 2026", "Revenue change · Nov 30 – Dec 2, 2026"]
 
 
 def test_comparison_without_a_percentage_shows_the_amount_only():

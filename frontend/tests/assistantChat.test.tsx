@@ -399,6 +399,93 @@ describe('Ask JUTTI.AI live page', () => {
     ).toEqual(['This week:', 'Draft reply (not posted):']);
   });
 
+  it('draws a markdown table in an answer as a real table', async () => {
+    const reply = {
+      ...answer,
+      answer:
+        '2 items will run short:\n\n| Ingredient | Short by |\n|---|---|\n| **Papadum** | 500 grams |\n| Chicken breast | 4,240 grams |\n\nOrder soon.',
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((url: string) =>
+        Promise.resolve(
+          url.includes('/agent/query/stream')
+            ? new Response(
+                lines([
+                  { type: 'run_started', run_id: 'sales-run' },
+                  { type: 'answer', run_id: 'sales-run', response: reply },
+                ]),
+              )
+            : Response.json([]),
+        ),
+      ),
+    );
+    const user = userEvent.setup();
+    const { container } = await mountLivePage();
+    await user.type(
+      screen.getByRole('textbox', { name: 'Message JUTTI.AI' }),
+      'What will run short?',
+    );
+    await user.click(screen.getByRole('button', { name: 'Send question' }));
+    const table = await screen.findByRole('table');
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((th) => th.textContent),
+    ).toEqual(['Ingredient', 'Short by']);
+    expect(within(table).getAllByRole('row')).toHaveLength(3);
+    expect(within(table).getByText('Papadum').tagName).toBe('STRONG');
+    expect(
+      container.querySelector('.jt-ask-answer')?.textContent,
+    ).not.toContain('|');
+  });
+
+  it('shows every evidence item, even two with the same label', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const change = {
+      tool: 'compare_sales',
+      label: 'Revenue change',
+      value: '+$1.00 (+1%)',
+      href: '/dashboard/live',
+    };
+    const reply = {
+      ...answer,
+      evidence: [change, { ...change, value: '+$2.00 (+2%)' }],
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((url: string) =>
+        Promise.resolve(
+          url.includes('/agent/query/stream')
+            ? new Response(
+                lines([
+                  { type: 'run_started', run_id: 'sales-run' },
+                  { type: 'answer', run_id: 'sales-run', response: reply },
+                ]),
+              )
+            : Response.json([]),
+        ),
+      ),
+    );
+    const user = userEvent.setup();
+    await mountLivePage();
+    await user.type(
+      screen.getByRole('textbox', { name: 'Message JUTTI.AI' }),
+      'Catch me up',
+    );
+    await user.click(screen.getByRole('button', { name: 'Send question' }));
+    const evidence = await screen.findByRole('complementary', {
+      name: 'Evidence',
+    });
+    expect(
+      within(evidence).getAllByRole('link', { name: /Revenue change/ }),
+    ).toHaveLength(2);
+    expect(
+      errors.mock.calls.some((call) => String(call[0]).includes('same key')),
+    ).toBe(false);
+    errors.mockRestore();
+  });
+
   it('shows no model note for answers from an agent without answered_by', async () => {
     vi.stubGlobal(
       'fetch',

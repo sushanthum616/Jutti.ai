@@ -83,7 +83,14 @@ def _comparison_evidence(tool: str, comparison: SalesComparison) -> list[Evidenc
     return [
         revenue(comparison.current),
         revenue(comparison.previous),
-        Evidence(tool=tool, label="Revenue change", value=value, href=SALES_EVIDENCE_HREF),
+        # Labelled with its period: a briefing compares yesterday and this week,
+        # and two cards both called "Revenue change" can't be told apart.
+        Evidence(
+            tool=tool,
+            label=f"Revenue change · {format_date_range(comparison.current.start_date, comparison.current.end_date)}",
+            value=value,
+            href=SALES_EVIDENCE_HREF,
+        ),
     ]
 
 

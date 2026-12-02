@@ -1,5 +1,5 @@
 import { Fragment, useState } from 'react';
-import { boldSegments, plainAnswer } from './answerText';
+import { answerBlocks, boldSegments, plainAnswer } from './answerText';
 import { Icon, JTile } from './icons';
 import { LiveProgress, StepsSummary } from './AgentProgress';
 import { RecommendationCard } from './RecommendationCard';
@@ -45,50 +45,96 @@ export function UserBubble({ text }: { text: string }) {
   return <div className="jt-ask-user">{text}</div>;
 }
 
-/** The final text arrives whole; new answers fade in word by word (ch-word).
- * **bold** markers become real bold text (answerText.ts), never raw asterisks. */
-function AnswerText({ text, animate }: { text: string; animate: boolean }) {
-  const segments = boldSegments(text);
-  if (!animate)
-    return (
-      <p className="jt-ask-answer">
-        {segments.map((segment, i) =>
-          segment.bold ? (
-            <strong key={i}>{segment.text}</strong>
-          ) : (
-            <Fragment key={i}>{segment.text}</Fragment>
-          ),
-        )}
-      </p>
-    );
-  let index = 0; // word position across segments, for the fade-in delay
+/** Text with **bold** markers drawn as bold (answerText.ts). */
+function BoldText({ text }: { text: string }) {
   return (
-    <p className="jt-ask-answer">
-      <span className="jt-sr-only">{plainAnswer(text)}</span>
-      <span aria-hidden="true">
-        {segments.map((segment, si) => {
-          const words = segment.text.split(' ');
-          const spans = words.map((word, wi) => {
-            const delay = Math.min(index++ * WORD_STEP_S, MAX_WORD_DELAY_S);
-            return (
-              <span
-                key={wi}
-                className="jt-ask-word"
-                style={{ animationDelay: `${delay.toFixed(3)}s` }}
-              >
-                {word}
-                {wi < words.length - 1 ? ' ' : ''}
-              </span>
-            );
-          });
-          return segment.bold ? (
-            <strong key={si}>{spans}</strong>
-          ) : (
-            <Fragment key={si}>{spans}</Fragment>
+    <>
+      {boldSegments(text).map((segment, i) =>
+        segment.bold ? (
+          <strong key={i}>{segment.text}</strong>
+        ) : (
+          <Fragment key={i}>{segment.text}</Fragment>
+        ),
+      )}
+    </>
+  );
+}
+
+/** A markdown table from the answer, drawn as a real (accessible) table. */
+function AnswerTable({ header, rows }: { header: string[]; rows: string[][] }) {
+  return (
+    <div className="jt-ask-table-wrap">
+      <table className="jt-ask-table">
+        <thead>
+          <tr>
+            {header.map((cell, i) => (
+              <th key={i} scope="col">
+                <BoldText text={cell} />
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, r) => (
+            <tr key={r}>
+              {row.map((cell, c) => (
+                <td key={c}>
+                  <BoldText text={cell} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** The final text arrives whole; new answers fade in word by word (ch-word).
+ * **bold** and markdown tables are drawn for real (answerText.ts), never as raw
+ * asterisks or pipes. */
+function AnswerText({ text, animate }: { text: string; animate: boolean }) {
+  let index = 0; // word position across blocks, for the fade-in delay
+  const fadeIn = (segmentText: string) => {
+    const words = segmentText.split(' ');
+    return words.map((word, wi) => {
+      const delay = Math.min(index++ * WORD_STEP_S, MAX_WORD_DELAY_S);
+      return (
+        <span
+          key={wi}
+          className="jt-ask-word"
+          style={{ animationDelay: `${delay.toFixed(3)}s` }}
+        >
+          {word}
+          {wi < words.length - 1 ? ' ' : ''}
+        </span>
+      );
+    });
+  };
+  return (
+    <div className="jt-ask-answer">
+      {answerBlocks(text).map((block, bi) => {
+        if (block.kind === 'table')
+          return (
+            <AnswerTable key={bi} header={block.header} rows={block.rows} />
           );
-        })}
-      </span>
-    </p>
+        if (!animate) return <BoldText key={bi} text={block.text} />;
+        return (
+          <Fragment key={bi}>
+            <span className="jt-sr-only">{plainAnswer(block.text)}</span>
+            <span aria-hidden="true">
+              {boldSegments(block.text).map((segment, si) =>
+                segment.bold ? (
+                  <strong key={si}>{fadeIn(segment.text)}</strong>
+                ) : (
+                  <Fragment key={si}>{fadeIn(segment.text)}</Fragment>
+                ),
+              )}
+            </span>
+          </Fragment>
+        );
+      })}
+    </div>
   );
 }
 

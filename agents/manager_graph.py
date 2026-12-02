@@ -111,8 +111,8 @@ def build_system_prompt(now: datetime | None = None, timezone: str | None = None
         "will be, use get_demand_forecast.\n"
         "Sales revenue means the recorded subtotal of completed orders. It is not "
         "profit, and it excludes taxes, tips, and refunds.\n"
-        "Reply in the same language as the manager's question (for example Hindi or "
-        "Nepali), and write tool arguments in English.\n"
+        "Reply in English unless the manager writes in another language; then reply "
+        "in the same language as the manager's question. Always write tool arguments in English.\n"
         f"{_skills_section()}"
     )
 
