@@ -399,6 +399,55 @@ describe('Ask JUTTI.AI live page', () => {
     ).toEqual(['This week:', 'Draft reply (not posted):']);
   });
 
+  it('highlights numbers and colours growth green, decline red', async () => {
+    const reply = {
+      ...answer,
+      answer:
+        'This week $1,050.60 from 30 orders (+13.7%). Today -$136.70 (−45.2%).',
+      evidence: [{ ...answer.evidence[0], value: '+$126.35 (+13.7%)' }],
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((url: string) =>
+        Promise.resolve(
+          url.includes('/agent/query/stream')
+            ? new Response(
+                lines([
+                  { type: 'run_started', run_id: 'sales-run' },
+                  { type: 'answer', run_id: 'sales-run', response: reply },
+                ]),
+              )
+            : Response.json([]),
+        ),
+      ),
+    );
+    const user = userEvent.setup();
+    const { container } = await mountLivePage();
+    await user.type(
+      screen.getByRole('textbox', { name: 'Message JUTTI.AI' }),
+      'How are sales?',
+    );
+    await user.click(screen.getByRole('button', { name: 'Send question' }));
+    await screen.findByRole('complementary', { name: 'Evidence' });
+    const marked = (selector: string) =>
+      [...container.querySelectorAll(selector)].map((el) =>
+        el.textContent?.replace(/[▲▼]/g, ''),
+      );
+    expect(marked('.jt-ask-answer .jt-num--number')).toEqual([
+      '$1,050.60',
+      '30 orders',
+    ]);
+    expect(marked('.jt-ask-answer .jt-num--up')).toEqual(['+13.7%']);
+    expect(marked('.jt-ask-answer .jt-num--down')).toEqual([
+      '-$136.70',
+      '−45.2%',
+    ]);
+    expect(marked('.jt-ask-ev__value .jt-num--up')).toEqual([
+      '+$126.35',
+      '+13.7%',
+    ]);
+  });
+
   it('draws a markdown table in an answer as a real table', async () => {
     const reply = {
       ...answer,
@@ -773,9 +822,15 @@ describe('Ask JUTTI.AI demo history', () => {
         name: 'Which ingredients are running low?',
       }),
     );
-    expect(await screen.findByText('8 kg on hand')).toBeInTheDocument();
+    // The evidence value's number is highlighted in its own element, so match
+    // the evidence link by its accessible name rather than one text node.
+    expect(
+      await screen.findByRole('link', { name: /8 kg on hand/ }),
+    ).toBeInTheDocument();
     await user.click(screen.getAllByRole('button', { name: /New chat/ })[0]);
-    expect(screen.queryByText('8 kg on hand')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: /8 kg on hand/ }),
+    ).not.toBeInTheDocument();
     await user.click(
       screen.getByRole('button', { name: 'How is profit looking this week?' }),
     );
@@ -786,6 +841,8 @@ describe('Ask JUTTI.AI demo history', () => {
         name: 'Which ingredients are running low?',
       }),
     );
-    expect(await screen.findByText('8 kg on hand')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('link', { name: /8 kg on hand/ }),
+    ).toBeInTheDocument();
   });
 });

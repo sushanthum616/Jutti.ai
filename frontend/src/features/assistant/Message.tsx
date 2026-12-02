@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react';
 import { answerBlocks, boldSegments, plainAnswer } from './answerText';
+import { highlightNumbers } from './highlightNumbers';
 import { Icon, JTile } from './icons';
 import { LiveProgress, StepsSummary } from './AgentProgress';
 import { RecommendationCard } from './RecommendationCard';
@@ -45,15 +46,15 @@ export function UserBubble({ text }: { text: string }) {
   return <div className="jt-ask-user">{text}</div>;
 }
 
-/** Text with **bold** markers drawn as bold (answerText.ts). */
+/** Text with **bold** markers drawn as bold and numbers highlighted. */
 function BoldText({ text }: { text: string }) {
   return (
     <>
       {boldSegments(text).map((segment, i) =>
         segment.bold ? (
-          <strong key={i}>{segment.text}</strong>
+          <strong key={i}>{highlightNumbers(segment.text)}</strong>
         ) : (
-          <Fragment key={i}>{segment.text}</Fragment>
+          <Fragment key={i}>{highlightNumbers(segment.text)}</Fragment>
         ),
       )}
     </>
@@ -125,9 +126,13 @@ function AnswerText({ text, animate }: { text: string; animate: boolean }) {
             <span aria-hidden="true">
               {boldSegments(block.text).map((segment, si) =>
                 segment.bold ? (
-                  <strong key={si}>{fadeIn(segment.text)}</strong>
+                  <strong key={si}>
+                    {highlightNumbers(segment.text, fadeIn)}
+                  </strong>
                 ) : (
-                  <Fragment key={si}>{fadeIn(segment.text)}</Fragment>
+                  <Fragment key={si}>
+                    {highlightNumbers(segment.text, fadeIn)}
+                  </Fragment>
                 ),
               )}
             </span>

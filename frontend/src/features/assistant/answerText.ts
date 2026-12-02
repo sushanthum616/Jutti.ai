@@ -87,3 +87,45 @@ export function answerBlocks(text: string): Block[] {
     blocks.push({ kind: 'text', text: text.slice(textStart) });
   return blocks.length ? blocks : [{ kind: 'text', text }];
 }
+
+export interface NumberToken {
+  text: string;
+  /** number: money, a percentage or a count with its unit; up / down: a signed change. */
+  kind: 'text' | 'number' | 'up' | 'down';
+}
+
+const AMOUNT = String.raw`\d[\d,]*(?:\.\d+)?`;
+const UNITS = String.raw`(?:orders?|grams?|g|kg|portions?|units?|items?|reviews?|stars?|dishes|sold)\b`;
+// Order matters: a link is skipped whole, a signed change wins over plain money.
+const NUMBER = new RegExp(
+  [
+    String.raw`(?<link>https?:\/\/\S+)`,
+    String.raw`(?<signed>(?<![\w$])[+\-−](?:\$${AMOUNT}|${AMOUNT}%))`,
+    String.raw`(?<money>(?<![\w])\$${AMOUNT})`,
+    String.raw`(?<percent>(?<![\w.,])${AMOUNT}%)`,
+    String.raw`(?<count>(?<![\w.,$])${AMOUNT}\s?${UNITS})`,
+  ].join('|'),
+  'g',
+);
+
+/** Text split into plain text and numbers to highlight: the parts join back to the text. */
+export function numberTokens(text: string): NumberToken[] {
+  const tokens: NumberToken[] = [];
+  let last = 0;
+  for (const match of text.matchAll(NUMBER)) {
+    const groups = match.groups ?? {};
+    if (groups.link) continue;
+    const start = match.index ?? 0;
+    if (start > last)
+      tokens.push({ text: text.slice(last, start), kind: 'text' });
+    const kind = groups.signed
+      ? match[0].startsWith('+')
+        ? 'up'
+        : 'down'
+      : 'number';
+    tokens.push({ text: match[0], kind });
+    last = start + match[0].length;
+  }
+  if (last < text.length) tokens.push({ text: text.slice(last), kind: 'text' });
+  return tokens.length ? tokens : [{ text, kind: 'text' }];
+}

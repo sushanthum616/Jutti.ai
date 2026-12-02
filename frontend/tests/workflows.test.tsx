@@ -123,8 +123,13 @@ describe('Core manager workflows', () => {
       'Extra weekend buffer',
     );
     await user.click(screen.getByRole('button', { name: 'Confirm decision' }));
-    await screen.findByText('modified', { exact: true });
-    expect(screen.getByText('12 kg', { exact: true })).toBeInTheDocument();
+    const status = await screen.findByText('modified', { exact: true });
+    // The decided quantity on the recommendation card (the evidence list also
+    // shows a highlighted "12 kg" in "12 kg minimum").
+    const card = status.closest('.jt-ask-rec') as HTMLElement;
+    expect(
+      within(card).getByText('12 kg', { exact: true }),
+    ).toBeInTheDocument();
   });
   it('loads saved backend balances only after explicitly connecting and selecting a restaurant', async () => {
     const user = userEvent.setup();
