@@ -361,6 +361,44 @@ describe('Ask JUTTI.AI live page', () => {
     expect(note.classList.contains('jt-ask-model--cloud')).toBe(isCloud);
   });
 
+  it('shows **bold** as bold text, never raw asterisks', async () => {
+    const reply = {
+      ...answer,
+      answer:
+        '**This week:** 2 reviews.\n**Draft reply (not posted):** Thanks, Maya.',
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((url: string) =>
+        Promise.resolve(
+          url.includes('/agent/query/stream')
+            ? new Response(
+                lines([
+                  { type: 'run_started', run_id: 'sales-run' },
+                  { type: 'answer', run_id: 'sales-run', response: reply },
+                ]),
+              )
+            : Response.json([]),
+        ),
+      ),
+    );
+    const user = userEvent.setup();
+    const { container } = await mountLivePage();
+    await user.type(
+      screen.getByRole('textbox', { name: 'Message JUTTI.AI' }),
+      'Any bad reviews?',
+    );
+    await user.click(screen.getByRole('button', { name: 'Send question' }));
+    await screen.findByText(/2 reviews\./);
+    const answerText = container.querySelector('.jt-ask-answer');
+    expect(answerText?.textContent).not.toContain('**');
+    expect(
+      [...(answerText?.querySelectorAll('strong') ?? [])].map(
+        (el) => el.textContent,
+      ),
+    ).toEqual(['This week:', 'Draft reply (not posted):']);
+  });
+
   it('shows no model note for answers from an agent without answered_by', async () => {
     vi.stubGlobal(
       'fetch',
