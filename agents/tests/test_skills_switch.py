@@ -72,3 +72,9 @@ def test_unknown_skill_points_policy_questions_to_the_document_search():
 
     assert result["error"] == "invalid_request"
     assert "search_restaurant_docs" in result["detail"]
+
+
+def test_prompt_asks_for_replies_in_the_managers_language():
+    prompt = build_system_prompt()
+    assert "same language as the manager's question" in prompt
+    assert "tool arguments in English" in prompt  # ingredient names must still match the backend
