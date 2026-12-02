@@ -1,6 +1,6 @@
 ---
 name: supplier-check
-description: Supplier search. Find wholesale suppliers and prices for an ingredient on the public web, with links, for the manager to contact.
+description: Supplier search. Find wholesale suppliers and prices for an ingredient on the public web (for example at Restaurant Depot), with links.
 tools: web_search, fetch_page
 ---
 1. If the ingredient is one the restaurant stocks, call get_stock_levels with that ingredient first.

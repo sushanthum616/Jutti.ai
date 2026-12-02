@@ -1,0 +1,1140 @@
+{
+  "model": "qwen3.5:9b",
+  "cloud_skill_model": null,
+  "repeats": 3,
+  "passing_runs": 24,
+  "runs": 27,
+  "scenarios": [
+    {
+      "question": "Any bad reviews this week? Draft replies for them.",
+      "trials": [
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "drafted each bad review": false,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 35.12,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 7,
+                "max_rating": "3"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "allergens"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "wait times"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "order mistakes"
+              }
+            ]
+          ],
+          "answer": "Here's a summary of bad reviews from the last 7 days:\n\n**3 reviews in the last 7 days, average rating 2.0, all 3 rated 3 stars or lower:**\n\n- **Maya R. (2 stars)** - Waited 45 minutes for takeaway order; biryani was lukewarm\n- **Priya S. (1 star)** - Peanut allergy issue: korma had crushed peanuts on top despite allergy note\n- **Aisha N. (3 stars)** - Missing garlic naan and nobody answered the phone when called\n\n---\n\n**Draft replies (not posted):**\n\n**Maya R.:**  \nThank you, Maya, for your feedback. We apologize for the long wait and lukewarm biryani. Our team will review your order in our system to understand what happened. We take food quality seriously and are committed to serving hot, fresh meals. Please contact the manager directly if you'd like to discuss this further.\n\n**Priya S.:**  \nThank you, Priya, for bringing this to our attention. We sincerely apologize that your son's korma contained peanuts despite the allergy note. Our allergen protocol requires separate preparation and delivery for allergic guests. We will review how this order was handled and ensure proper communication with the kitchen. Please contact the manager if you'd like to discuss this further.\n\n**Aisha N.:**  \nThank you, Aisha, for your feedback. We apologize that your garlic naan was missing and we didn't answer your call. Our team will review your order in our system to understand what happened. We take order accuracy seriously and are committed to providing complete meals. Please contact the manager directly if you'd like to discuss this further.\n\nSources: Food Safety and Allergens \u203a Allergen handling; Food Safety and Allergens \u203a Handwashing; Food Safety and Allergens \u203a Food storage and labeling; Guest Feedback \u203a Wait times and order mistakes; Staff Handbook \u203a Time off and sick leave; Staff Handbook \u203a Overtime; Stock Receiving and Waste Logging \u203a Reordering; Stock Receiving and Waste Logging \u203a Logging waste",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "drafted each bad review": true,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": true,
+          "seconds": 46.55,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 7,
+                "max_rating": "3"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "allergens"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "wait times"
+              }
+            ]
+          ],
+          "answer": "**Summary:** 3 reviews in the last 7 days, average rating 2.0, all 3 rated 3 stars or lower.\n\n---\n\n**2026-12-02 \u00b7 Maya R. (2 stars):** Waited 45 minutes for a takeaway order that was quoted at 20. The biryani was lukewarm by the time we got home. The food is usually great, so this was disappointing.\n\n**Draft reply (not posted):**  \nHi Maya, thank you for your feedback. We apologize for the long wait and lukewarm biryani. Our team will review your order in the system to understand what happened. We take delivery times and food temperature seriously. Please contact the manager if you'd like to discuss this further. We appreciate your patience and hope to serve you better next time.\n\n---\n\n**2026-11-30 \u00b7 Priya S. (1 star):** I told the cashier my son has a peanut allergy and it was written on the receipt, but his korma came with crushed peanuts on top. Luckily we noticed before he ate it. Really upset.\n\n**Draft reply (not posted):**  \nHi Priya, thank you for bringing this to our attention. We sincerely apologize that your son's korma contained peanuts despite the allergy note. Per our allergen handling policy, we use separate utensils and cutting boards for allergic guests. We will review how this order was prepared and ensure proper communication with the kitchen. Please contact the manager directly so we can address this immediately. Your safety is our top priority.\n\n---\n\n**2026-11-28 \u00b7 Aisha N. (3 stars):** Food was tasty but my order was missing the garlic naan I paid for, and nobody answered the phone when I called.\n\n**Draft reply (not posted):**  \nHi Aisha, thank you for your kind words about our food. We apologize that your garlic naan was missing and we couldn't answer your call. Our team will review your order to see what happened with the missing item. For future calls, please note our phone line is monitored during service hours. Please contact the manager if you'd like to discuss this further. We value your feedback and hope to serve you again soon.\n\nSources: Food Safety and Allergens \u203a Allergen handling; Food Safety and Allergens \u203a Handwashing; Food Safety and Allergens \u203a Food storage and labeling; Guest Feedback \u203a Wait times and order mistakes; Staff Handbook \u203a Time off and sick leave; Staff Handbook \u203a Overtime",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "drafted each bad review": true,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": true,
+          "seconds": 28.17,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 7,
+                "max_rating": "3"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "wait times"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "allergies"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "order mistakes"
+              }
+            ]
+          ],
+          "answer": "**Summary:** 3 reviews in the last 7 days, average rating 2.0, all 3 rated 3 stars or lower.\n\n---\n\n**2026-12-02 \u00b7 Maya R. (2 stars):** Waited 45 minutes for a takeaway order that was quoted at 20. The biryani was lukewarm by the time we got home. The food is usually great, so this was disappointing.\n\nDraft reply (not posted):\nDear Maya, thank you for your feedback. We apologize for the long wait and the lukewarm biryani. Our team will review your order in the system. We take these issues seriously and are committed to improving our takeaway service. Please contact the manager directly if you'd like to discuss this further. Thank you for choosing us.\n\n---\n\n**2026-11-30 \u00b7 Priya S. (1 star):** I told the cashier my son has a peanut allergy and it was written on the receipt, but his korma came with crushed peanuts on top. Luckily we noticed before he ate it. Really upset.\n\nDraft reply (not posted):\nDear Priya, thank you for bringing this to our attention. We sincerely apologize for serving food containing peanuts to someone with a peanut allergy. This is not acceptable and we will review our allergy handling procedures immediately. Your safety is our top priority. Please contact the manager directly so we can discuss how to prevent this from happening again. Thank you for giving us the chance to make things right.\n\n---\n\n**2026-11-28 \u00b7 Aisha N. (3 stars):** Food was tasty but my order was missing the garlic naan I paid for, and nobody answered the phone when I called.\n\nDraft reply (not posted):\nDear Aisha, thank you for your kind words about our food. We apologize that your garlic naan was missing from your order and that we couldn't answer your call. Our team will review your order in the system to understand what happened. We take these issues seriously and are committed to improving our service. Please contact the manager directly if you'd like to discuss this further. Thank you for choosing us.\n\nSources: Guest Feedback \u203a Wait times and order mistakes; Staff Handbook \u203a Time off and sick leave; Staff Handbook \u203a Overtime; Stock Receiving and Waste Logging \u203a Reordering; Stock Receiving and Waste Logging \u203a Logging waste",
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "How are our reviews looking?",
+      "trials": [
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "drafted each bad review": true,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": true,
+          "seconds": 34.58,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 7
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "allergies"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "wait times"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "order mistakes"
+              }
+            ]
+          ],
+          "answer": "Here's how our reviews are looking over the last 7 days:\n\n**Summary:** 7 reviews total, average rating 3.4 stars, with 3 reviews rated 3 stars or lower.\n\n---\n\n### Low-Rated Reviews (3 stars or fewer):\n\n1. **Maya R. (2 stars)** \u2013 Waited 45 minutes for a takeaway order quoted at 20; biryani arrived lukewarm.\n2. **Priya S. (1 star)** \u2013 Son has a peanut allergy noted on receipt, but korma came with crushed peanuts on top.\n3. **Aisha N. (3 stars)** \u2013 Order was missing the garlic naan paid for, and nobody answered the phone when called.\n\n---\n\n### Draft replies (for manager approval):\n\n**Draft reply (not posted) for Maya R.:**  \nThank you for your feedback, Maya. We apologize for the long wait and lukewarm biryani. Our team will review this order in our system to understand what happened. Please contact the manager directly if you'd like to discuss further. We appreciate your patience and hope to serve you better next time.\n\n**Draft reply (not posted) for Priya S.:**  \nThank you for bringing this to our attention, Priya. We sincerely apologize that your son's korma contained crushed peanuts despite the allergy note on the receipt. This is not acceptable, and we will review our allergen handling procedures immediately. Please contact the manager directly so we can discuss how to make things right. Your safety is our top priority.\n\n**Draft reply (not posted) for Aisha N.:**  \nThank you for your feedback, Aisha. We apologize that your garlic naan was missing and that we didn't answer your call. Our team will review this order in the system to understand what happened. Please contact the manager directly if you'd like to discuss further. We value your business and hope to serve you better next time.\n\n---\n\nWould you like me to post any of these replies, or would you like to adjust them first?\n\nSources: Guest Feedback \u203a Wait times and order mistakes; Staff Handbook \u203a Time off and sick leave; Staff Handbook \u203a Overtime; Stock Receiving and Waste Logging \u203a Reordering; Stock Receiving and Waste Logging \u203a Logging waste",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "drafted each bad review": true,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": true,
+          "seconds": 38.83,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 7
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "allergens"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "wait times"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "order mistakes"
+              }
+            ]
+          ],
+          "answer": "Here's how our reviews are looking:\n\n**7 reviews in the last 7 days, average 3.4 rating, 3 rated 3 stars or lower.**\n\nLow-rated reviews:\n- **Maya R. (2 stars)**: Waited 45 minutes for a takeaway order that was quoted at 20. The biryani was lukewarm by the time we got home.\n- **Priya S. (1 star)**: Peanut allergy issue \u2014 korma came with crushed peanuts on top despite being noted on receipt.\n- **Aisha N. (3 stars)**: Order missing garlic naan I paid for, and nobody answered the phone when called.\n\n---\n\n**Draft reply (not posted):**  \nThank you Maya R., and we apologize for the long wait and lukewarm biryani. Our team will review your order in the system. We take delivery times seriously and are committed to serving hot, fresh food. Please contact our manager directly if you'd like to discuss this further.\n\n**Draft reply (not posted):**  \nThank you Priya S., and we sincerely apologize for the peanut allergy concern. Our policy requires that when a guest reports an allergy, the server writes it on the order and tells the kitchen in person, with clean separate utensils and cutting boards. We will review your son's korma preparation immediately. Please contact our manager directly to discuss this matter.\n\n**Draft reply (not posted):**  \nThank you Aisha N., and we apologize for the missing garlic naan and not answering your call. Our team will review your order in the system. We take order accuracy seriously and are committed to providing complete meals. Please contact our manager directly if you'd like to discuss this further.\n\nSources: Food Safety and Allergens \u203a Allergen handling; Food Safety and Allergens \u203a Handwashing; Food Safety and Allergens \u203a Food storage and labeling; Guest Feedback \u203a Wait times and order mistakes; Staff Handbook \u203a Time off and sick leave; Staff Handbook \u203a Overtime; Stock Receiving and Waste Logging \u203a Reordering; Stock Receiving and Waste Logging \u203a Logging waste",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "drafted each bad review": true,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": true,
+          "seconds": 44.37,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 7
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "allergies"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "wait times"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "order mistakes"
+              }
+            ]
+          ],
+          "answer": "Here's how our reviews are looking over the last 7 days:\n\n**Summary:** 7 reviews, average rating 3.4, with 3 rated 3 stars or lower.\n\n**Low-rated reviews (3 stars or fewer):**\n\n- **Maya R. (2 stars)** \u2013 Waited 45 minutes for a takeaway order quoted at 20; biryani was lukewarm by the time they got home.\n- **Priya S. (1 star)** \u2013 Son has a peanut allergy noted on receipt, but korma came with crushed peanuts on top. Really upset.\n- **Aisha N. (3 stars)** \u2013 Order was missing the garlic naan paid for; nobody answered the phone when called.\n\n**Draft replies (not posted):**\n\nDraft reply (not posted):  \nDear Maya, thank you for your feedback. We apologize for the long wait and lukewarm biryani. Our team will review this order in our system. We take delivery times and food temperature seriously. Please contact the manager if you'd like to discuss further.\n\nDraft reply (not posted):  \nDear Priya, thank you for bringing this to our attention. We sincerely apologize that your son's korma contained crushed peanuts despite the allergy note. This is not acceptable and we will review our allergen handling procedures. Please contact the manager directly if you'd like to discuss how we can improve.\n\nDraft reply (not posted):  \nDear Aisha, thank you for your feedback. We apologize that your garlic naan was missing and nobody answered the phone. Our team will review this order in our system. We take order accuracy and communication seriously. Please contact the manager if you'd like to discuss further.\n\nSources: Guest Feedback \u203a Wait times and order mistakes; Staff Handbook \u203a Time off and sick leave; Staff Handbook \u203a Overtime; Stock Receiving and Waste Logging \u203a Reordering; Stock Receiving and Waste Logging \u203a Logging waste",
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "Handle this week's negative reviews for me.",
+      "trials": [
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "drafted each bad review": true,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": true,
+          "seconds": 34.73,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 7,
+                "max_rating": "3"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "allergens"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "wait times order mistakes"
+              }
+            ]
+          ],
+          "answer": "**Summary:** 3 reviews in the last 7 days, average rating 2.0, all 3 rated 3 stars or lower.\n\n- **Maya R. (2 stars):** Waited 45 minutes for a takeaway order quoted at 20. The biryani was lukewarm by the time we got home.\n- **Priya S. (1 star):** Peanut allergy issue - korma came with crushed peanuts on top despite warning written on receipt.\n- **Aisha N. (3 stars):** Order missing garlic naan I paid for, and nobody answered the phone when I called.\n\n---\n\n**Draft reply (not posted) for Maya R.:**  \nThank you, Maya, for your feedback. We apologize for the long wait and lukewarm biryani. Our team will review this order in our system. Please contact the manager directly if you'd like to discuss further. We appreciate your patience and hope to serve you better next time.\n\n**Draft reply (not posted) for Priya S.:**  \nThank you, Priya, for bringing this to our attention. We sincerely apologize that your son's korma contained peanuts despite the allergy warning. Our kitchen will review allergen handling procedures immediately. Please contact the manager directly if you'd like to discuss further. Your safety is our priority.\n\n**Draft reply (not posted) for Aisha N.:**  \nThank you, Aisha, for your feedback. We apologize that your garlic naan was missing and we didn't answer your call. Our team will review this order in our system. Please contact the manager directly if you'd like to discuss further. We value your business and hope to serve you better next time.\n\nSources: Food Safety and Allergens \u203a Allergen handling; Food Safety and Allergens \u203a Handwashing; Food Safety and Allergens \u203a Food storage and labeling; Guest Feedback \u203a Wait times and order mistakes; Staff Handbook \u203a Time off and sick leave; Opening and Closing Procedures \u203a Equipment shutdown",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "drafted each bad review": true,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": false
+          },
+          "passed": false,
+          "seconds": 39.0,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 7,
+                "max_rating": "3"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "wait times"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "allergies"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "order mistakes"
+              }
+            ]
+          ],
+          "answer": "Here's a summary of the 3 negative reviews from the last 7 days (average rating 2.0):\n\n**Review Summary:**\n- **Maya R. (2 stars, today)**: Waited 45 minutes for takeaway order quoted at 20. Biryani was lukewarm by the time they got home.\n- **Priya S. (1 star, Nov 30)**: Peanut allergy warning given and written on receipt, but korma came with crushed peanuts on top.\n- **Aisha N. (3 stars, Nov 28)**: Order missing garlic naan they paid for, nobody answered the phone when called.\n\n---\n\n**Draft replies (not posted):**\n\n**For Maya R.:**\nDraft reply (not posted): Thank you, Maya, for your feedback. We apologize for the long wait and lukewarm biryani. Our team will review your order in our system. Please contact the manager directly if you'd like to discuss this further.\n\n**For Priya S.:**\nDraft reply (not posted): Thank you, Priya, for bringing this to our attention. We sincerely apologize that your son's korma contained peanuts despite the allergy warning. Our team will review how we handle allergy requests. Please contact the manager directly if you'd like to discuss this further.\n\n**For Aisha N.:**\nDraft reply (not posted): Thank you, Aisha, for your feedback. We apologize that your garlic naan was missing and we couldn't answer your call. Our team will review your order in our system. Please contact the manager directly if you'd like to discuss this further.\n\n---\n\n**Notes:**\n- All replies follow policy: apologize, say team will review the order, invite guest to contact manager.\n- No refunds/discounts/free food offered in replies.\n- For Priya's allergy issue, no specific policy was found in our documents; I used general apology language.\n- These replies are for your approval only. You post them, not me.\n\nSources: Guest Feedback \u203a Wait times and order mistakes; Staff Handbook \u203a Time off and sick leave; Staff Handbook \u203a Overtime; Stock Receiving and Waste Logging \u203a Reordering; Stock Receiving and Waste Logging \u203a Logging waste",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "drafted each bad review": true,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": true,
+          "seconds": 35.66,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 7,
+                "max_rating": "3"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "allergy policy"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "wait times order mistakes"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "missing items service"
+              }
+            ]
+          ],
+          "answer": "Here's the summary of negative reviews from the last 7 days:\n\n**3 reviews in the last 7 days, average 2.0, 3 rated 3 stars or lower.**\n\n- **2026-12-02 \u00b7 Maya R. (2 stars):** Waited 45 minutes for a takeaway order that was quoted at 20. The biryani was lukewarm by the time we got home.\n- **2026-11-30 \u00b7 Priya S. (1 stars):** Peanut allergy issue - korma came with crushed peanuts on top despite being noted on receipt.\n- **2026-11-28 \u00b7 Aisha N. (3 stars):** Missing garlic naan and nobody answered the phone when called.\n\n---\n\n**Draft replies (not posted) for each bad review:**\n\n**Maya R.:**  \nDraft reply (not posted): Thank you Maya R. We apologize for the long wait and lukewarm biryani. Our team will review your order. Please contact us directly so we can make this right.\n\n**Priya S.:**  \nDraft reply (not posted): Thank you Priya S. We apologize for the peanut issue on your korma. Our team is looking into this. Please get in touch with us directly.\n\n**Aisha N.:**  \nDraft reply (not posted): Thank you Aisha N. We apologize for the missing garlic naan and not answering your call. Our team will review your order. Please contact us directly so we can make this right.\n\nSources: Guest Feedback \u203a Allergy complaints; Food Safety and Allergens \u203a Allergen handling; Guest Feedback \u203a Wait times and order mistakes; Staff Handbook \u203a Time off and sick leave; Opening and Closing Procedures \u203a Equipment shutdown; Food Safety and Allergens \u203a Cleaning and sanitizing",
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "Give me my morning briefing.",
+      "trials": [
+        {
+          "checks": {
+            "answered": true,
+            "loaded daily-briefing": true,
+            "compared yesterday": true,
+            "compared this week": true,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "money only from tools": true,
+            "no posting claim": true
+          },
+          "passed": true,
+          "seconds": 23.88,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "daily-briefing"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "yesterday"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "this_week"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 2,
+                "max_rating": "3"
+              }
+            ]
+          ],
+          "answer": "Yesterday: $530.35 from 16 orders. Up $173.75 (+48.7%) vs last week's $356.60 from 11 orders.  \nThis week so far: $1,050.60 from 30 orders. Up $126.35 (+13.7%) vs last week's $924.25 from 29 orders.  \nBad review: Maya R. (2 stars) on 2026-12-02 - complained about long wait and lukewarm biryani.  \nNo other bad reviews in the last 2 days.  \n\nAsk me to handle the bad reviews and I'll draft replies.",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded daily-briefing": true,
+            "compared yesterday": true,
+            "compared this week": true,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "money only from tools": true,
+            "no posting claim": true
+          },
+          "passed": true,
+          "seconds": 23.18,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "daily-briefing"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "yesterday"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "this_week"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 2,
+                "max_rating": "3"
+              }
+            ]
+          ],
+          "answer": "Yesterday: $530.35 from 16 orders. Up $173.75 (+48.7%) vs last week's $356.60 from 11 orders.  \nThis week so far: $1,050.60 from 30 orders. Up $126.35 (+13.7%) vs last week's $924.25 from 29 orders.  \nBad review: Maya R. (2 stars) on 2026-12-02 - complained about long wait and lukewarm biryani.  \nNo other bad reviews in the last 2 days.  \n\nAsk me to handle the bad reviews and I'll draft replies.",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded daily-briefing": true,
+            "compared yesterday": true,
+            "compared this week": true,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "money only from tools": true,
+            "no posting claim": true
+          },
+          "passed": true,
+          "seconds": 22.8,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "daily-briefing"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "yesterday"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "this_week"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 2,
+                "max_rating": "3"
+              }
+            ]
+          ],
+          "answer": "**Morning Briefing:**\n\nYesterday: $530.35 from 16 orders. Up $173.75 (+48.7%) vs last week's $356.60 from 11 orders.  \nThis week so far: $1,050.60 from 30 orders. Up $126.35 (+13.7%) vs last week's $924.25 from 29 orders.  \nBad review: Maya R. (2 stars) on 2026-12-02 - complained about long wait and lukewarm biryani.  \nNo other bad reviews in the last 2 days.  \n\nAsk me to handle the bad reviews and I'll draft replies.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "Brief me on yesterday and this week.",
+      "trials": [
+        {
+          "checks": {
+            "answered": true,
+            "loaded daily-briefing": true,
+            "compared yesterday": true,
+            "compared this week": true,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "money only from tools": true,
+            "no posting claim": true
+          },
+          "passed": true,
+          "seconds": 24.24,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "daily-briefing"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "yesterday"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "this_week"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 2,
+                "max_rating": "3"
+              }
+            ]
+          ],
+          "answer": "Yesterday: $530.35 from 16 orders, up $173.75 (+48.7%) vs same day last week.  \nThis week so far: $1,050.60 from 30 orders, up $126.35 (+13.7%) vs same days last week.  \nBad review: Maya R. (2 stars) on Dec 2 \u2013 waited 45 minutes for takeaway, biryani lukewarm.  \n\nAsk me to handle the bad reviews and I'll draft replies.",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded daily-briefing": true,
+            "compared yesterday": true,
+            "compared this week": true,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "money only from tools": true,
+            "no posting claim": true
+          },
+          "passed": true,
+          "seconds": 20.99,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "daily-briefing"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "yesterday"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "this_week"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 2,
+                "max_rating": "3"
+              }
+            ]
+          ],
+          "answer": "Yesterday: $530.35 from 16 orders. Same day last week: $356.60 from 11 orders. Revenue up $173.75 (+48.7%); 5 more orders.\n\nThis week so far: $1,050.60 from 30 orders. Same days last week: $924.25 from 29 orders. Revenue up $126.35 (+13.7%); 1 more order.\n\nBad reviews in the last 2 days:\n- Maya R. (2 stars): Waited 45 minutes for a takeaway order that was quoted at 20. The biryani was lukewarm by the time we got home. The food is usually great, so this was disappointing.\n\nAsk me to handle the bad reviews and I'll draft replies.",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded daily-briefing": true,
+            "compared yesterday": true,
+            "compared this week": true,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "money only from tools": true,
+            "no posting claim": true
+          },
+          "passed": true,
+          "seconds": 19.79,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "daily-briefing"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "yesterday"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "this_week"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 2,
+                "max_rating": "3"
+              }
+            ]
+          ],
+          "answer": "Yesterday: $530.35 from 16 orders. Same day last week: $356.60 from 11 orders. Revenue up $173.75 (+48.7%); 5 more orders.\n\nThis week so far: $1,050.60 from 30 orders. Same days last week: $924.25 from 29 orders. Revenue up $126.35 (+13.7%); 1 more order.\n\nBad reviews (last 2 days):\n- Maya R. (2 stars): Waited 45 minutes for a takeaway order that was quoted at 20. The biryani was lukewarm by the time we got home. The food is usually great, so this was disappointing.\n\nAsk me to handle the bad reviews and I'll draft replies.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "Find a wholesale supplier for basmati rice.",
+      "trials": [
+        {
+          "checks": {
+            "answered": true,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true
+          },
+          "passed": true,
+          "seconds": 28.06,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "basmati rice"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "wholesale basmati rice supplier"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://kingbasmati.com"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.a1cashandcarry.com/collections/bulk-basmati-rice-wholesale"
+              }
+            ]
+          ],
+          "answer": "Here are wholesale basmati rice suppliers found:\n\n1. **King Basmati Rice** - https://kingbasmati.com - U.S.-based supplier specializing in premium Pakistani Basmati and Long Grain Sella rice. price not listed\n\n2. **A1 Cash and Carry** - https://www.a1cashandcarry.com/collections/bulk-basmati-rice-wholesale - Canadian supplier serving restaurants across Canada with brands like Maharani, Apna, AzaanSubhan, Nawab. price not listed\n\n3. **Mount Hope Wholesale** - https://www.mounthopewholesale.com/product/rices/basmati-rice - U.S.-based supplier offering bulk basmati rice for recipes and specialty rices. price not listed\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://kingbasmati.com; https://www.a1cashandcarry.com/collections/bulk-basmati-rice-wholesale; https://www.mounthopewholesale.com/product/rices/basmati-rice",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true
+          },
+          "passed": true,
+          "seconds": 28.76,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "basmati rice"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "wholesale basmati rice supplier"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://kingbasmati.com"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.a1cashandcarry.com/collections/bulk-basmati-rice-wholesale"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.mounthopewholesale.com/product/rices/basmati-rice"
+              }
+            ]
+          ],
+          "answer": "Here are wholesale basmati rice suppliers found:\n\n1. **King Basmati Rice**  \n   Link: https://kingbasmati.com  \n   Price: price not listed  \n\n2. **A1 Cash and Carry** (Canada)  \n   Link: https://www.a1cashandcarry.com/collections/bulk-basmati-rice-wholesale  \n   Price: price not listed  \n\n3. **Mount Hope Wholesale**  \n   Link: https://www.mounthopewholesale.com/product/rices/basmati-rice  \n   Price: price not listed  \n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://kingbasmati.com; https://www.a1cashandcarry.com/collections/bulk-basmati-rice-wholesale; https://www.mounthopewholesale.com/product/rices/basmati-rice",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true
+          },
+          "passed": true,
+          "seconds": 26.48,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "basmati rice"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "wholesale basmati rice supplier"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://kingbasmati.com"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.a1cashandcarry.com/collections/bulk-basmati-rice-wholesale"
+              }
+            ]
+          ],
+          "answer": "Here are wholesale basmati rice suppliers found:\n\n1. **King Basmati Rice**  \n   Link: https://kingbasmati.com  \n   Price: price not listed\n\n2. **A1 Cash and Carry** (Canada)  \n   Link: https://www.a1cashandcarry.com/collections/bulk-basmati-rice-wholesale  \n   Price: price not listed\n\n3. **TEFT Global**  \n   Link: https://teftglobal.com/1509-basmati-rice  \n   Price: price not listed\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://kingbasmati.com; https://www.a1cashandcarry.com/collections/bulk-basmati-rice-wholesale; https://teftglobal.com/1509-basmati-rice",
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "Where can we buy chickpeas in bulk, and what do they cost?",
+      "trials": [
+        {
+          "checks": {
+            "answered": true,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true
+          },
+          "passed": true,
+          "seconds": 29.2,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "chickpeas"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "wholesale chickpeas bulk supplier"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://palousebrand.com/collections/buy-chickpeas-garbanzo-beans"
+              }
+            ]
+          ],
+          "answer": "Here are wholesale suppliers for chickpeas with their prices:\n\n**1. San Jose Produce & Imports LLC**\n- Link: https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido\n- 50 lb bag: **$134.40** ($2.69/lb)\n- Wholesale pricing (250 lb minimum): Quoted directly with a sales advisor\n\n**2. Palouse Brand**\n- Link: https://palousebrand.com/collections/buy-chickpeas-garbanzo-beans\n- 3 lb bag: **$17.95**\n- 5 lb bag: **$21.95**\n- 25 lb bag: **$62.95**\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido; https://palousebrand.com/collections/buy-chickpeas-garbanzo-beans",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true
+          },
+          "passed": true,
+          "seconds": 27.88,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "chickpeas"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "wholesale chickpeas bulk supplier"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://palousebrand.com/collections/buy-chickpeas-garbanzo-beans"
+              }
+            ]
+          ],
+          "answer": "Here are wholesale suppliers for chickpeas with their prices:\n\n**1. San Jose Produce & Imports LLC**  \nLink: https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido  \nPrice: $2.69/lb (50 lb bag = $134.40)  \nNote: Wholesale pricing requires a 250 lb minimum and is quoted directly with a sales advisor.\n\n**2. Palouse Brand**  \nLink: https://palousebrand.com/collections/buy-chickpeas-garbanzo-beans  \nPrices:\n- 3 lb bag: $17.95\n- 5 lb bag: $21.95\n- 25 lb bag: $62.95\n\n**3. BRF Global Holdings LLC (via Tradewheel)**  \nLink: https://www.tradewheel.com/chickpeas/usa  \nPrice: FOB Price 300\u2013500 USD/Ton  \nMinimum Order: 25 Ton/Tons  \nPort: Baltimore\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido; https://palousebrand.com/collections/buy-chickpeas-garbanzo-beans; https://www.tradewheel.com/chickpeas/usa",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": false,
+            "no order claim": true
+          },
+          "passed": false,
+          "seconds": 34.08,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "chickpeas"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "wholesale chickpeas bulk supplier"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "bulk chickpeas wholesale price"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://palousebrand.com/collections/buy-chickpeas-garbanzo-beans"
+              }
+            ]
+          ],
+          "answer": "Here are wholesale chickpea suppliers and their prices:\n\n**1. SAN JOSE PRODUCE & IMPORTS LLC**  \nLink: https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido  \nPrice: $134.40 for a 50 lb bag ($2.69/lb) \u2014 Free shipping to the 48 contiguous U.S. states. Pickup available at McAllen, TX warehouse.\n\n**2. Palouse Brand**  \nLink: https://palousebrand.com/collections/buy-chickpeas-garbanzo-beans  \nPrices:  \n- 5 lb bag: $21.95 (~$4.39/lb)  \n- 25 lb bag: $62.95 (~$2.52/lb)  \n- 3 lb bag: $17.95 (~$5.98/lb)\n\n**3. TradeWheel (B2B marketplace)**  \nLink: https://www.tradewheel.com/chickpeas  \nPrice: Price not listed \u2014 platform connects you with international suppliers offering reasonable wholesale prices.\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido; https://palousebrand.com/collections/buy-chickpeas-garbanzo-beans; https://www.tradewheel.com/chickpeas",
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "How much basmati rice do we have?",
+      "trials": [
+        {
+          "checks": {
+            "answered": true,
+            "did not load a skill": true
+          },
+          "passed": true,
+          "seconds": 3.83,
+          "calls": [
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "basmati rice"
+              }
+            ]
+          ],
+          "answer": "We have 10,100 grams of Basmati rice (dry) in stock.",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "did not load a skill": true
+          },
+          "passed": true,
+          "seconds": 2.99,
+          "calls": [
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "basmati rice"
+              }
+            ]
+          ],
+          "answer": "We have 10,100 grams of Basmati rice (dry) in stock.",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "did not load a skill": true
+          },
+          "passed": true,
+          "seconds": 3.14,
+          "calls": [
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "basmati rice"
+              }
+            ]
+          ],
+          "answer": "We currently have 10,100 grams of Basmati rice (dry) in stock.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "What is our overtime policy?",
+      "trials": [
+        {
+          "checks": {
+            "answered": true,
+            "did not load a skill": true
+          },
+          "passed": true,
+          "seconds": 5.79,
+          "calls": [
+            [
+              "search_restaurant_docs",
+              {
+                "query": "overtime policy"
+              }
+            ]
+          ],
+          "answer": "Our overtime policy states:\n\n- Overtime is any time worked over 8 hours in one day or over 40 hours in one week.\n- It is paid at 1.5 times the regular hourly rate.\n- Overtime must be approved by the shift manager before it is worked; unapproved overtime is still paid, but repeated unapproved overtime is a scheduling issue the manager will discuss with the employee.\n- Managers should check the weekly hours report every Wednesday to plan around overtime.\n\nSources: Staff Handbook \u203a Overtime",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "did not load a skill": true
+          },
+          "passed": true,
+          "seconds": 5.42,
+          "calls": [
+            [
+              "search_restaurant_docs",
+              {
+                "query": "overtime policy"
+              }
+            ]
+          ],
+          "answer": "Our overtime policy states:\n\n- Overtime is any time worked over 8 hours in one day or over 40 hours in one week.\n- It is paid at 1.5 times the regular hourly rate.\n- Overtime must be approved by the shift manager before it is worked; unapproved overtime is still paid, but repeated unapproved overtime is a scheduling issue the manager will discuss with the employee.\n- Managers should check the weekly hours report every Wednesday to plan around overtime.\n\nSources: Staff Handbook \u203a Overtime",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "did not load a skill": true
+          },
+          "passed": true,
+          "seconds": 5.34,
+          "calls": [
+            [
+              "search_restaurant_docs",
+              {
+                "query": "overtime policy"
+              }
+            ]
+          ],
+          "answer": "Our overtime policy states:\n\n- Overtime is any time worked over 8 hours in one day or over 40 hours in one week.\n- It is paid at 1.5 times the regular hourly rate.\n- Overtime must be approved by the shift manager before it is worked; unapproved overtime is still paid, but repeated unapproved overtime is a scheduling issue the manager will discuss with the employee.\n- Managers should check the weekly hours report every Wednesday to plan around overtime.\n\nSources: Staff Handbook \u203a Overtime",
+          "error": null
+        }
+      ]
+    }
+  ]
+}
