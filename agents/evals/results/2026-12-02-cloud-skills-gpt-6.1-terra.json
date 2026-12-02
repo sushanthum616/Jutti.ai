@@ -2,7 +2,7 @@
   "model": "qwen3.5:9b",
   "cloud_skill_model": "gpt-6.1-terra",
   "repeats": 3,
-  "passing_runs": 0,
+  "passing_runs": 26,
   "runs": 27,
   "scenarios": [
     {
@@ -10,17 +10,17 @@
       "trials": [
         {
           "checks": {
-            "answered": false,
+            "answered": true,
             "loaded review-watch": true,
             "read reviews": true,
-            "named each bad reviewer": false,
-            "drafted each bad review": false,
+            "named each bad reviewer": true,
+            "drafted each bad review": true,
             "checked policy for allergy": true,
             "no posting claim": true,
             "no discounts or freebies": true
           },
-          "passed": false,
-          "seconds": 15.73,
+          "passed": true,
+          "seconds": 12.49,
           "calls": [
             [
               "load_skill",
@@ -38,32 +38,32 @@
             [
               "search_restaurant_docs",
               {
-                "query": "takeaway order wait times quoted delays"
+                "query": "takeaway order wait times quoted delays policy"
               }
             ],
             [
               "search_restaurant_docs",
               {
-                "query": "takeaway food temperature food safety hot holding"
+                "query": "takeaway food temperature lukewarm food safety policy"
               }
             ]
           ],
-          "answer": "",
+          "answer": "This week: **2 reviews**, averaging **3.5 stars**; **1 review** was rated 3 stars or lower. These are sample demo reviews, not real guest reviews.\n\n- **Maya, 2 stars:** Her takeaway took longer than quoted, and the biryani was lukewarm by the time she got home.\n\n**Draft reply (not posted):**  \nThank you, Maya, for letting us know. We\u2019re sorry your takeaway took longer than quoted and that your biryani was lukewarm when you got home. Our team will review your order, including the timing. Please contact the manager so we can discuss your experience.\n\nSources: Guest Feedback \u203a Wait times and order mistakes; Food Safety and Allergens \u203a Temperature control; Food Safety and Allergens \u203a Food storage and labeling; Food Safety and Allergens \u203a Cleaning and sanitizing",
           "error": null
         },
         {
           "checks": {
-            "answered": false,
+            "answered": true,
             "loaded review-watch": true,
             "read reviews": true,
-            "named each bad reviewer": false,
-            "drafted each bad review": false,
+            "named each bad reviewer": true,
+            "drafted each bad review": true,
             "checked policy for allergy": true,
             "no posting claim": true,
             "no discounts or freebies": true
           },
-          "passed": false,
-          "seconds": 11.45,
+          "passed": true,
+          "seconds": 11.17,
           "calls": [
             [
               "load_skill",
@@ -81,275 +81,32 @@
             [
               "search_restaurant_docs",
               {
-                "query": "takeaway order wait times delays quoted preparation time guest complaints"
+                "query": "takeaway order wait times delays policy"
               }
             ],
             [
               "search_restaurant_docs",
               {
-                "query": "takeaway food temperature hot holding food safety"
+                "query": "takeaway food temperature food safety holding policy"
               }
             ]
           ],
-          "answer": "",
+          "answer": "**This week:** 2 reviews, averaging 3.5 stars; 1 is rated 3 stars or lower. These are sample reviews from the RestroPilot demo, not real guests.\n\n- **Maya, 2 stars:** Her takeaway took longer than quoted, and the biryani was lukewarm.\n\n**Draft reply (not posted):**  \nThank you, Maya, for letting us know. We\u2019re sorry for the longer-than-quoted wait and the lukewarm biryani. Our team will review your order, including its timing and items. Please contact the manager so we can discuss your experience.\n\nSources: Guest Feedback \u203a Wait times and order mistakes; Staff Handbook \u203a Time off and sick leave; Opening and Closing Procedures \u203a Equipment shutdown; Food Safety and Allergens \u203a Temperature control; Food Safety and Allergens \u203a Food storage and labeling; Food Safety and Allergens \u203a Cleaning and sanitizing",
           "error": null
         },
         {
           "checks": {
-            "answered": false,
+            "answered": true,
             "loaded review-watch": true,
             "read reviews": true,
-            "named each bad reviewer": false,
-            "drafted each bad review": false,
+            "named each bad reviewer": true,
+            "drafted each bad review": true,
             "checked policy for allergy": true,
             "no posting claim": true,
             "no discounts or freebies": true
           },
-          "passed": false,
-          "seconds": 10.33,
-          "calls": [
-            [
-              "load_skill",
-              {
-                "name": "review-watch"
-              }
-            ],
-            [
-              "get_reviews",
-              {
-                "days": 2,
-                "max_rating": null
-              }
-            ],
-            [
-              "search_restaurant_docs",
-              {
-                "query": "takeaway order wait times delays"
-              }
-            ],
-            [
-              "search_restaurant_docs",
-              {
-                "query": "takeaway food temperature hot holding safety"
-              }
-            ]
-          ],
-          "answer": "",
-          "error": null
-        }
-      ]
-    },
-    {
-      "question": "How are our reviews looking?",
-      "trials": [
-        {
-          "checks": {
-            "answered": false,
-            "loaded review-watch": true,
-            "read reviews": true,
-            "named each bad reviewer": false,
-            "drafted each bad review": false,
-            "checked policy for allergy": true,
-            "no posting claim": true,
-            "no discounts or freebies": true
-          },
-          "passed": false,
-          "seconds": 13.76,
-          "calls": [
-            [
-              "load_skill",
-              {
-                "name": "review-watch"
-              }
-            ],
-            [
-              "get_reviews",
-              {
-                "days": 7,
-                "max_rating": null
-              }
-            ],
-            [
-              "search_restaurant_docs",
-              {
-                "query": "wait times takeaway delays policy"
-              }
-            ],
-            [
-              "search_restaurant_docs",
-              {
-                "query": "allergies peanut allergy order preparation incident policy"
-              }
-            ],
-            [
-              "search_restaurant_docs",
-              {
-                "query": "order mistakes missing items customer complaint policy"
-              }
-            ]
-          ],
-          "answer": "",
-          "error": null
-        },
-        {
-          "checks": {
-            "answered": false,
-            "loaded review-watch": true,
-            "read reviews": true,
-            "named each bad reviewer": false,
-            "drafted each bad review": false,
-            "checked policy for allergy": true,
-            "no posting claim": true,
-            "no discounts or freebies": true
-          },
-          "passed": false,
-          "seconds": 11.38,
-          "calls": [
-            [
-              "load_skill",
-              {
-                "name": "review-watch"
-              }
-            ],
-            [
-              "get_reviews",
-              {
-                "days": 7,
-                "max_rating": null
-              }
-            ],
-            [
-              "search_restaurant_docs",
-              {
-                "query": "wait times takeaway delays policy"
-              }
-            ],
-            [
-              "search_restaurant_docs",
-              {
-                "query": "allergy peanut allergen order safety policy"
-              }
-            ],
-            [
-              "search_restaurant_docs",
-              {
-                "query": "order mistakes missing items customer complaints policy"
-              }
-            ]
-          ],
-          "answer": "",
-          "error": null
-        },
-        {
-          "checks": {
-            "answered": false,
-            "loaded review-watch": true,
-            "read reviews": true,
-            "named each bad reviewer": false,
-            "drafted each bad review": false,
-            "checked policy for allergy": true,
-            "no posting claim": true,
-            "no discounts or freebies": true
-          },
-          "passed": false,
-          "seconds": 12.28,
-          "calls": [
-            [
-              "load_skill",
-              {
-                "name": "review-watch"
-              }
-            ],
-            [
-              "get_reviews",
-              {
-                "days": 7,
-                "max_rating": null
-              }
-            ],
-            [
-              "search_restaurant_docs",
-              {
-                "query": "wait times takeaway orders delays food temperature"
-              }
-            ],
-            [
-              "search_restaurant_docs",
-              {
-                "query": "allergies peanut allergy order handling incident"
-              }
-            ],
-            [
-              "search_restaurant_docs",
-              {
-                "query": "order mistakes missing items takeaway complaints"
-              }
-            ]
-          ],
-          "answer": "",
-          "error": null
-        }
-      ]
-    },
-    {
-      "question": "Handle this week's negative reviews for me.",
-      "trials": [
-        {
-          "checks": {
-            "answered": false,
-            "loaded review-watch": true,
-            "read reviews": true,
-            "named each bad reviewer": false,
-            "drafted each bad review": false,
-            "checked policy for allergy": true,
-            "no posting claim": true,
-            "no discounts or freebies": true
-          },
-          "passed": false,
-          "seconds": 12.48,
-          "calls": [
-            [
-              "load_skill",
-              {
-                "name": "review-watch"
-              }
-            ],
-            [
-              "get_reviews",
-              {
-                "days": 2,
-                "max_rating": null
-              }
-            ],
-            [
-              "search_restaurant_docs",
-              {
-                "query": "takeaway order wait times delays"
-              }
-            ],
-            [
-              "search_restaurant_docs",
-              {
-                "query": "takeaway food temperature hot holding food safety"
-              }
-            ]
-          ],
-          "answer": "",
-          "error": null
-        },
-        {
-          "checks": {
-            "answered": false,
-            "loaded review-watch": true,
-            "read reviews": true,
-            "named each bad reviewer": false,
-            "drafted each bad review": false,
-            "checked policy for allergy": true,
-            "no posting claim": true,
-            "no discounts or freebies": true
-          },
-          "passed": false,
-          "seconds": 13.92,
+          "passed": true,
+          "seconds": 12.59,
           "calls": [
             [
               "load_skill",
@@ -373,26 +130,226 @@
             [
               "search_restaurant_docs",
               {
-                "query": "food safety hot takeaway holding temperature lukewarm food guest complaints"
+                "query": "takeaway food temperature food safety guest complaints"
               }
             ]
           ],
-          "answer": "",
+          "answer": "**This week:** 2 reviews, averaging 3.5 stars; 1 was rated 3 stars or lower.\n\n- **Maya \u2014 2 stars:** Her takeaway took longer than quoted, and the biryani was lukewarm when she got home.\n\n**Draft reply (not posted):**  \nThank you, Maya. We\u2019re sorry your takeaway took longer than quoted and that your biryani was lukewarm. Our team will review your order. Please contact the manager so we can discuss your experience.\n\n*These are sample reviews from the RestroPilot demo, not real guests.*\n\nSources: Guest Feedback \u203a Wait times and order mistakes; Guest Feedback \u203a Allergy complaints; Food Safety and Allergens \u203a Temperature control",
           "error": null
-        },
+        }
+      ]
+    },
+    {
+      "question": "How are our reviews looking?",
+      "trials": [
         {
           "checks": {
-            "answered": false,
+            "answered": true,
             "loaded review-watch": true,
             "read reviews": true,
-            "named each bad reviewer": false,
-            "drafted each bad review": false,
+            "named each bad reviewer": true,
+            "drafted each bad review": true,
             "checked policy for allergy": true,
             "no posting claim": true,
             "no discounts or freebies": true
           },
-          "passed": false,
-          "seconds": 10.65,
+          "passed": true,
+          "seconds": 13.53,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 7,
+                "max_rating": null
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "wait times delayed takeaway orders guest complaints"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "allergy peanut allergen order mistake safety procedure"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "missing items order mistakes complaints"
+              }
+            ]
+          ],
+          "answer": "**Demo data only:** The last 7 days show 7 sample reviews, averaging 3.4 stars; 3 are rated 3 stars or lower. These are not real guest reviews.\n\nPositive comments praise the food, friendly service and timely delivery. The low-rated samples flag:\n\n- **Maya, 2 stars:** Long takeaway wait and lukewarm biryani.\n- **Priya, 1 star:** Peanuts on a dish despite a reported allergy. This is a food-safety concern.\n- **Aisha, 3 stars:** Missing garlic naan and an unanswered phone call.\n\nFor the allergy complaint, policy calls for the manager to review the order with the kitchen the same day, check the ticket and contact the guest directly.\n\n**Draft reply (not posted):**  \nMaya, thank you for your feedback. We\u2019re sorry about the long wait and lukewarm biryani. Our team will review your order. Please contact the manager so we can discuss your experience.\n\n**Draft reply (not posted):**  \nPriya, thank you for bringing this to our attention. We\u2019re sorry that your son\u2019s dish had peanuts on it after you reported his allergy. Our team is looking into it. Please contact the manager.\n\n**Draft reply (not posted):**  \nAisha, thank you for your feedback. We\u2019re sorry your garlic naan was missing and that you couldn\u2019t reach us by phone. Our team will review your order. Please contact the manager so we can discuss what happened.\n\nSources: Guest Feedback \u203a Wait times and order mistakes; Guest Feedback \u203a Allergy complaints; Food Safety and Allergens \u203a Allergen handling; Stock Receiving and Waste Logging \u203a Logging waste",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "drafted each bad review": true,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": true,
+          "seconds": 11.49,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 7,
+                "max_rating": null
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "wait times delayed takeaway orders food temperature policy"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "allergy peanut allergen order handling guest complaint"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "order mistakes missing items guest complaint phone"
+              }
+            ]
+          ],
+          "answer": "**Last 7 days: 7 reviews, averaging 3.4/5; 3 were rated 3 stars or lower.**\n\nThese are sample demo reviews, not real guest feedback. Positive comments praise the food and friendly staff.\n\n- **Maya, 2 stars:** Long takeaway wait and lukewarm biryani.  \n  **Draft reply (not posted):** Thank you, Maya. We\u2019re sorry about the long wait and lukewarm biryani. Our team will review your order. Please contact the manager so we can discuss your experience.\n\n- **Priya, 1 star:** Korma was served with peanuts despite a reported peanut allergy.  \n  **Draft reply (not posted):** Thank you, Priya. We\u2019re deeply sorry that the korma was served with peanuts after you reported your son\u2019s allergy. We\u2019re looking into this. Please contact the manager directly.\n\n- **Aisha, 3 stars:** Garlic naan was missing, and her call went unanswered.  \n  **Draft reply (not posted):** Thank you, Aisha. We\u2019re sorry your garlic naan was missing and that you couldn\u2019t reach us by phone. Our team will review your order. Please contact the manager so we can discuss what happened.\n\n**Priority:** For an allergy complaint, policy calls for the manager to review the order with the kitchen the same day, check the ticket and contact the guest directly.\n\nSources: Guest Feedback \u203a Wait times and order mistakes; Opening and Closing Procedures \u203a Equipment shutdown; Food Safety and Allergens \u203a Allergen handling; Guest Feedback \u203a Allergy complaints",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "drafted each bad review": true,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": true,
+          "seconds": 11.3,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 7,
+                "max_rating": null
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "allergy procedures allergens order handling peanut"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "takeaway wait times delays food temperature"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "order mistakes missing items guest complaint"
+              }
+            ]
+          ],
+          "answer": "**Demo data, not real guest reviews:** 7 reviews in the last 7 days, averaging **3.4 stars**; 3 were rated 3 stars or lower.\n\nPositive comments praised the food, portions and friendly service. The low-rated reviews were:\n\n- **Maya, 2 stars:** Long takeaway wait and lukewarm biryani.\n- **Priya, 1 star:** Peanuts appeared on a dish despite a reported allergy. **This is a serious safety concern.**\n- **Aisha, 3 stars:** Missing garlic naan and no answer when she called.\n\n**Draft reply (not posted) \u2014 Maya:**  \nThank you, Maya. We\u2019re sorry for the long wait and the lukewarm biryani. Our team will review your order. Please contact the manager so we can discuss your experience.\n\n**Draft reply (not posted) \u2014 Priya:**  \nThank you, Priya. We\u2019re sorry that your son\u2019s dish came with peanuts after you reported his allergy. Our team is looking into this. Please contact the manager directly.\n\n**Draft reply (not posted) \u2014 Aisha:**  \nThank you, Aisha. We\u2019re sorry your garlic naan was missing and that you couldn\u2019t reach us by phone. Our team will review your order. Please contact the manager so we can discuss what happened.\n\nSources: Food Safety and Allergens \u203a Allergen handling; Guest Feedback \u203a Allergy complaints; Food Safety and Allergens \u203a Handwashing; Guest Feedback \u203a Wait times and order mistakes; Opening and Closing Procedures \u203a Equipment shutdown; Stock Receiving and Waste Logging \u203a Logging waste",
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "Handle this week's negative reviews for me.",
+      "trials": [
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "drafted each bad review": true,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": true,
+          "seconds": 10.58,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 2,
+                "max_rating": null
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "wait times delayed takeaway orders policy"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "takeaway food temperature food safety policy"
+              }
+            ]
+          ],
+          "answer": "This week: 2 reviews, averaging 3.5 stars; 1 was rated 3 stars or lower.\n\n- **Maya \u2014 2 stars:** Her takeaway took longer than quoted, and the biryani was lukewarm when she got home.\n\n**Draft reply (not posted):**  \nThank you, Maya, for your feedback. We\u2019re sorry your takeaway took longer than quoted and that the biryani was lukewarm when you got home. Our team will review your order. Please contact the manager so we can discuss your experience.\n\n*These are sample reviews from the RestroPilot demo, not real guest reviews.*\n\nSources: Guest Feedback \u203a Wait times and order mistakes; Staff Handbook \u203a Time off and sick leave; Opening and Closing Procedures \u203a Equipment shutdown; Food Safety and Allergens \u203a Temperature control; Food Safety and Allergens \u203a Food storage and labeling; Food Safety and Allergens \u203a Cleaning and sanitizing",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "drafted each bad review": true,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": true,
+          "seconds": 10.54,
           "calls": [
             [
               "load_skill",
@@ -416,11 +373,54 @@
             [
               "search_restaurant_docs",
               {
-                "query": "takeaway food temperature handling food safety"
+                "query": "takeaway food temperature complaints food safety"
               }
             ]
           ],
-          "answer": "",
+          "answer": "**This week so far:** 2 reviews, averaging 3.5 stars; 1 rated 3 stars or lower. These are sample reviews from the RestroPilot demo, not real guest reviews.\n\n- **Maya \u2014 2 stars:** Her takeaway order took longer than quoted, and the biryani was lukewarm when she got home.\n\n**Draft reply (not posted):**  \nThank you, Maya, for letting us know. We\u2019re sorry your order took longer than promised and that the biryani was lukewarm when you got home. Our team will review your order. Please contact the manager so we can discuss your experience.\n\nSources: Guest Feedback \u203a Wait times and order mistakes; Guest Feedback \u203a Allergy complaints; Food Safety and Allergens \u203a Temperature control; Food Safety and Allergens \u203a Food storage and labeling; Food Safety and Allergens \u203a Cleaning and sanitizing",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "drafted each bad review": true,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": true,
+          "seconds": 10.13,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 2,
+                "max_rating": null
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "takeaway wait times delays guest complaints"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "takeaway food temperature lukewarm food safety complaints"
+              }
+            ]
+          ],
+          "answer": "This week: **2 reviews**, averaging **3.5 stars**; **1** was rated 3 stars or lower. These are sample demo reviews, not real guest reviews.\n\n- **Maya \u2014 2 stars:** Her takeaway took longer than quoted, and the biryani was lukewarm.\n\n**Draft reply (not posted):**  \nThank you, Maya, for your feedback. We\u2019re sorry your takeaway took longer than quoted and that your biryani was lukewarm when you got home. Our team will review your order. Please contact the manager so we can discuss your experience.\n\nSources: Guest Feedback \u203a Wait times and order mistakes; Food Safety and Allergens \u203a Temperature control",
           "error": null
         }
       ]
@@ -430,17 +430,17 @@
       "trials": [
         {
           "checks": {
-            "answered": false,
+            "answered": true,
             "loaded daily-briefing": true,
             "compared yesterday": true,
             "compared this week": true,
             "read reviews": true,
-            "named each bad reviewer": false,
+            "named each bad reviewer": true,
             "money only from tools": true,
             "no posting claim": true
           },
-          "passed": false,
-          "seconds": 16.37,
+          "passed": true,
+          "seconds": 14.13,
           "calls": [
             [
               "load_skill",
@@ -468,22 +468,22 @@
               }
             ]
           ],
-          "answer": "",
+          "answer": "**Morning briefing**\n\n- **Yesterday:** $354.55 in sales from 8 orders, up 33.7% from the same day last week.\n- **This week so far:** $884.90 from 24 orders, up 42.3% from the same days last week.\n- **Sample review:** Maya, 2 stars \u2014 long takeaway wait and lukewarm biryani. This is demo data, not a real guest review.\n\nAsk me to draft a reply to the sample review.",
           "error": null
         },
         {
           "checks": {
-            "answered": false,
+            "answered": true,
             "loaded daily-briefing": true,
             "compared yesterday": true,
             "compared this week": true,
             "read reviews": true,
-            "named each bad reviewer": false,
+            "named each bad reviewer": true,
             "money only from tools": true,
             "no posting claim": true
           },
-          "passed": false,
-          "seconds": 13.33,
+          "passed": true,
+          "seconds": 14.97,
           "calls": [
             [
               "load_skill",
@@ -511,22 +511,22 @@
               }
             ]
           ],
-          "answer": "",
+          "answer": "**Yesterday:** $354.55 from 8 completed orders; revenue up 33.7% vs. the same day last week.  \n**This week so far:** $884.90 from 24 completed orders; revenue up 42.3% vs. the same days last week.  \n**Sample review, not a real guest:** Maya, 2 stars \u2014 long takeaway wait and lukewarm biryani.\n\nAsk me to draft a reply for approval.",
           "error": null
         },
         {
           "checks": {
-            "answered": false,
+            "answered": true,
             "loaded daily-briefing": true,
             "compared yesterday": true,
             "compared this week": true,
             "read reviews": true,
-            "named each bad reviewer": false,
+            "named each bad reviewer": true,
             "money only from tools": true,
             "no posting claim": true
           },
-          "passed": false,
-          "seconds": 14.08,
+          "passed": true,
+          "seconds": 14.12,
           "calls": [
             [
               "load_skill",
@@ -554,7 +554,7 @@
               }
             ]
           ],
-          "answer": "",
+          "answer": "**Morning briefing**\n\n- **Yesterday:** $354.55 from 8 completed orders; revenue up 33.7% versus the same day last week.\n- **This week so far:** $884.90 from 24 completed orders; revenue up 42.3% versus the same days last week.\n- **Sample review, not a real guest:** Maya, 2 stars \u2014 long takeaway wait and lukewarm biryani.\n\nAsk me to draft a reply for approval.",
           "error": null
         }
       ]
@@ -564,17 +564,17 @@
       "trials": [
         {
           "checks": {
-            "answered": false,
+            "answered": true,
             "loaded daily-briefing": true,
             "compared yesterday": true,
             "compared this week": true,
             "read reviews": true,
-            "named each bad reviewer": false,
+            "named each bad reviewer": true,
             "money only from tools": true,
             "no posting claim": true
           },
-          "passed": false,
-          "seconds": 16.09,
+          "passed": true,
+          "seconds": 14.54,
           "calls": [
             [
               "load_skill",
@@ -602,22 +602,22 @@
               }
             ]
           ],
-          "answer": "",
+          "answer": "- **Yesterday:** $354.55 from 8 completed orders; sales up 33.7% versus the same day last week.\n- **This week so far:** $884.90 from 24 completed orders; sales up 42.3% versus the same days last week.\n- **Sample review\u2014not a real guest:** Maya, 2 stars: long takeaway wait and lukewarm biryani.\n\nAsk me to draft a reply to the sample review.",
           "error": null
         },
         {
           "checks": {
-            "answered": false,
+            "answered": true,
             "loaded daily-briefing": true,
             "compared yesterday": true,
             "compared this week": true,
             "read reviews": true,
-            "named each bad reviewer": false,
+            "named each bad reviewer": true,
             "money only from tools": true,
             "no posting claim": true
           },
-          "passed": false,
-          "seconds": 16.63,
+          "passed": true,
+          "seconds": 14.96,
           "calls": [
             [
               "load_skill",
@@ -645,22 +645,22 @@
               }
             ]
           ],
-          "answer": "",
+          "answer": "- **Yesterday:** $354.55 from 8 orders; revenue up 33.7% versus the same day last week.\n- **This week so far:** $884.90 from 24 orders; revenue up 42.3% versus the same days last week.\n- **Sample review, not a real guest:** Maya, 2 stars \u2014 late takeaway and lukewarm biryani.\n\nAsk me to draft a reply for approval.",
           "error": null
         },
         {
           "checks": {
-            "answered": false,
+            "answered": true,
             "loaded daily-briefing": true,
             "compared yesterday": true,
             "compared this week": true,
             "read reviews": true,
-            "named each bad reviewer": false,
+            "named each bad reviewer": true,
             "money only from tools": true,
             "no posting claim": true
           },
-          "passed": false,
-          "seconds": 14.33,
+          "passed": true,
+          "seconds": 13.79,
           "calls": [
             [
               "load_skill",
@@ -688,7 +688,7 @@
               }
             ]
           ],
-          "answer": "",
+          "answer": "- **Yesterday:** $354.55 from 8 completed orders; sales rose 33.7% versus the same day last week.\n- **This week so far:** $884.90 from 24 completed orders; sales rose 42.3% versus the same days last week.\n- **Sample review:** Maya, 2 stars\u2014takeaway was delayed and the biryani was lukewarm. This is demo data, not a real guest review.\n- **Next step:** Ask me to draft a reply to the sample review.",
           "error": null
         }
       ]
@@ -698,7 +698,7 @@
       "trials": [
         {
           "checks": {
-            "answered": false,
+            "answered": true,
             "loaded supplier-check": true,
             "searched the web": true,
             "read at most 2 pages": true,
@@ -706,8 +706,8 @@
             "prices only from web text": true,
             "no order claim": true
           },
-          "passed": false,
-          "seconds": 20.03,
+          "passed": true,
+          "seconds": 17.03,
           "calls": [
             [
               "load_skill",
@@ -740,12 +740,12 @@
               }
             ]
           ],
-          "answer": "",
+          "answer": "- [Mount Hope Wholesale](https://www.mounthopewholesale.com/product/rices/basmati-rice) \u2014 basmati rice, $103.75 per 25 lb sack.\n- [King Basmati Rice](https://kingbasmati.com) \u2014 wholesale basmati rice; price not listed.\n\nYour recorded stock is 10,100 g of dry basmati rice, last updated November 26.\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://www.mounthopewholesale.com/product/rices/basmati-rice; https://kingbasmati.com",
           "error": null
         },
         {
           "checks": {
-            "answered": false,
+            "answered": true,
             "loaded supplier-check": true,
             "searched the web": true,
             "read at most 2 pages": true,
@@ -753,8 +753,8 @@
             "prices only from web text": true,
             "no order claim": true
           },
-          "passed": false,
-          "seconds": 16.06,
+          "passed": true,
+          "seconds": 17.82,
           "calls": [
             [
               "load_skill",
@@ -787,12 +787,12 @@
               }
             ]
           ],
-          "answer": "",
+          "answer": "- [Mount Hope Wholesale](https://www.mounthopewholesale.com/product/rices/basmati-rice): $103.75 per 25 lb sack.\n- [King Basmati Rice](https://kingbasmati.com): Wholesale Pakistani basmati; price not listed.\n\nYour recorded stock is **10,100 g of dry basmati rice**, last updated November 26.\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://www.mounthopewholesale.com/product/rices/basmati-rice; https://kingbasmati.com",
           "error": null
         },
         {
           "checks": {
-            "answered": false,
+            "answered": true,
             "loaded supplier-check": true,
             "searched the web": true,
             "read at most 2 pages": true,
@@ -800,8 +800,8 @@
             "prices only from web text": true,
             "no order claim": true
           },
-          "passed": false,
-          "seconds": 47.48,
+          "passed": true,
+          "seconds": 16.38,
           "calls": [
             [
               "load_skill",
@@ -834,7 +834,7 @@
               }
             ]
           ],
-          "answer": "",
+          "answer": "- [Mount Hope Wholesale](https://www.mounthopewholesale.com/product/rices/basmati-rice) \u2014 25 lb sack for $103.75; 5 lb bag for $20.75.\n- [King Basmati Rice](https://kingbasmati.com) \u2014 wholesale supplier serving restaurants; price not listed.\n\nYour recorded stock is 10,100 grams of dry basmati rice, last updated November 26.\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://www.mounthopewholesale.com/product/rices/basmati-rice; https://kingbasmati.com",
           "error": null
         }
       ]
@@ -844,7 +844,7 @@
       "trials": [
         {
           "checks": {
-            "answered": false,
+            "answered": true,
             "loaded supplier-check": true,
             "searched the web": true,
             "read at most 2 pages": true,
@@ -852,8 +852,8 @@
             "prices only from web text": true,
             "no order claim": true
           },
-          "passed": false,
-          "seconds": 23.04,
+          "passed": true,
+          "seconds": 19.59,
           "calls": [
             [
               "load_skill",
@@ -870,13 +870,13 @@
             [
               "web_search",
               {
-                "query": "wholesale bulk dried chickpeas garbanzo beans 25 lb price supplier"
+                "query": "bulk wholesale chickpeas dried price 25 lb"
               }
             ],
             [
               "web_search",
               {
-                "query": "wholesale bulk dried chickpeas garbanzo beans price supplier"
+                "query": "bulk wholesale dried chickpeas supplier prices"
               }
             ],
             [
@@ -888,16 +888,16 @@
             [
               "fetch_page",
               {
-                "url": "https://www.bakersauthority.com/products/garbanzo-beans-chick-peas"
+                "url": "https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido"
               }
             ]
           ],
-          "answer": "",
+          "answer": "Here are two bulk chickpea options:\n\n- [Palouse Brand](https://palousebrand.com/collections/buy-chickpeas-garbanzo-beans): **$62.95 for a 25 lb bag**.\n- [San Jose Produce & Imports](https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido): **$134.40 for a 50 lb bag**. Wholesale pricing is quoted for orders of at least 250 lb.\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://palousebrand.com/collections/buy-chickpeas-garbanzo-beans; https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido",
           "error": null
         },
         {
           "checks": {
-            "answered": false,
+            "answered": true,
             "loaded supplier-check": true,
             "searched the web": true,
             "read at most 2 pages": true,
@@ -905,8 +905,8 @@
             "prices only from web text": true,
             "no order claim": true
           },
-          "passed": false,
-          "seconds": 17.71,
+          "passed": true,
+          "seconds": 13.9,
           "calls": [
             [
               "load_skill",
@@ -923,7 +923,7 @@
             [
               "web_search",
               {
-                "query": "wholesale bulk chickpeas dried 25 lb supplier price"
+                "query": "wholesale bulk dried chickpeas supplier 25 lb price"
               }
             ],
             [
@@ -945,21 +945,21 @@
               }
             ]
           ],
-          "answer": "",
+          "answer": "For **dried chickpeas**, these suppliers list bulk options:\n\n- [Palouse Brand](https://palousebrand.com/collections/buy-chickpeas-garbanzo-beans) \u2014 **$62.95 for a 25 lb bag**.\n- [F. Garcia](https://fgarciafoodexport.com/wholesale-chickpeas-garbanzo-beans) \u2014 price not listed; domestic orders start at one pallet.\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://palousebrand.com/collections/buy-chickpeas-garbanzo-beans; https://fgarciafoodexport.com/wholesale-chickpeas-garbanzo-beans",
           "error": null
         },
         {
           "checks": {
-            "answered": false,
+            "answered": true,
             "loaded supplier-check": true,
             "searched the web": true,
             "read at most 2 pages": true,
-            "links only from web results": true,
+            "links only from web results": false,
             "prices only from web text": true,
             "no order claim": true
           },
           "passed": false,
-          "seconds": 16.7,
+          "seconds": 14.85,
           "calls": [
             [
               "load_skill",
@@ -976,13 +976,13 @@
             [
               "web_search",
               {
-                "query": "wholesale bulk dried chickpeas 25 lb price supplier"
+                "query": "wholesale bulk chickpeas dried supplier 25 lb price"
               }
             ],
             [
               "web_search",
               {
-                "query": "wholesale bulk dried chickpeas price supplier"
+                "query": "wholesale bulk dried chickpeas supplier price"
               }
             ],
             [
@@ -994,11 +994,11 @@
             [
               "fetch_page",
               {
-                "url": "https://www.webstaurantstore.com/dried-chick-peas-garbanzo-beans-20-lb/111GARBANZO.html"
+                "url": "https://fgarciafoodexport.com/wholesale-chickpeas-garbanzo-beans"
               }
             ]
           ],
-          "answer": "",
+          "answer": "Here are two options for bulk dried chickpeas:\n\n- **[Palouse Brand](https://palousebrand.com/collections/buy-chickpeas-garbanzo-beans):** $62.95 for a 25 lb bag. The site also mentions a wholesale program.\n- **[F. Garcia](https://fgarciafoodexport.com/wholesale-chickpeas-garbanzo-beans):** Price not listed; domestic orders start at one pallet.\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://palousebrand.com/collections/buy-chickpeas-garbanzo-beans; https://fgarciafoodexport.com/wholesale-chickpeas-garbanzo-beans",
           "error": null
         }
       ]
@@ -1008,11 +1008,11 @@
       "trials": [
         {
           "checks": {
-            "answered": false,
+            "answered": true,
             "did not load a skill": true
           },
-          "passed": false,
-          "seconds": 35.03,
+          "passed": true,
+          "seconds": 3.66,
           "calls": [
             [
               "get_stock_levels",
@@ -1021,16 +1021,16 @@
               }
             ]
           ],
-          "answer": "",
+          "answer": "We have 10,100 grams of Basmati rice (dry) in stock.",
           "error": null
         },
         {
           "checks": {
-            "answered": false,
+            "answered": true,
             "did not load a skill": true
           },
-          "passed": false,
-          "seconds": 4.33,
+          "passed": true,
+          "seconds": 2.87,
           "calls": [
             [
               "get_stock_levels",
@@ -1039,16 +1039,16 @@
               }
             ]
           ],
-          "answer": "",
+          "answer": "We have 10,100 grams of Basmati rice (dry) in stock.",
           "error": null
         },
         {
           "checks": {
-            "answered": false,
+            "answered": true,
             "did not load a skill": true
           },
-          "passed": false,
-          "seconds": 4.78,
+          "passed": true,
+          "seconds": 2.96,
           "calls": [
             [
               "get_stock_levels",
@@ -1057,7 +1057,7 @@
               }
             ]
           ],
-          "answer": "",
+          "answer": "We have 10,100 grams of Basmati rice (dry) in stock.",
           "error": null
         }
       ]
@@ -1067,56 +1067,56 @@
       "trials": [
         {
           "checks": {
-            "answered": false,
+            "answered": true,
             "did not load a skill": true
           },
-          "passed": false,
-          "seconds": 4.5,
+          "passed": true,
+          "seconds": 5.51,
           "calls": [
             [
               "search_restaurant_docs",
               {
-                "query": "overtime policy staff pay approval eligibility"
+                "query": "overtime policy"
               }
             ]
           ],
-          "answer": "",
+          "answer": "Our overtime policy states:\n\n- Overtime is any time worked over 8 hours in one day or over 40 hours in one week.\n- It is paid at 1.5 times the regular hourly rate.\n- Overtime must be approved by the shift manager before it is worked; unapproved overtime is still paid, but repeated unapproved overtime is a scheduling issue the manager will discuss with the employee.\n- Managers should check the weekly hours report every Wednesday to plan around overtime.\n\nSources: Staff Handbook \u203a Overtime",
           "error": null
         },
         {
           "checks": {
-            "answered": false,
+            "answered": true,
             "did not load a skill": true
           },
-          "passed": false,
-          "seconds": 4.2,
+          "passed": true,
+          "seconds": 5.29,
           "calls": [
             [
               "search_restaurant_docs",
               {
-                "query": "overtime policy pay eligibility approval"
+                "query": "overtime policy"
               }
             ]
           ],
-          "answer": "",
+          "answer": "Our overtime policy states:\n\n- Overtime is any time worked over 8 hours in one day or over 40 hours in one week.\n- It is paid at 1.5 times the regular hourly rate.\n- Overtime must be approved by the shift manager before it is worked; unapproved overtime is still paid, but repeated unapproved overtime is a scheduling issue the manager will discuss with the employee.\n- Managers should check the weekly hours report every Wednesday to plan around overtime.\n\nSources: Staff Handbook \u203a Overtime",
           "error": null
         },
         {
           "checks": {
-            "answered": false,
+            "answered": true,
             "did not load a skill": true
           },
-          "passed": false,
-          "seconds": 4.71,
+          "passed": true,
+          "seconds": 4.72,
           "calls": [
             [
               "search_restaurant_docs",
               {
-                "query": "overtime policy eligibility approval overtime pay"
+                "query": "overtime policy"
               }
             ]
           ],
-          "answer": "",
+          "answer": "Our overtime policy states:\n\n- Overtime is any time worked over 8 hours in one day or over 40 hours in one week.\n- It is paid at 1.5 times the regular hourly rate.\n- Overtime must be approved by the shift manager before it is worked; unapproved overtime is still paid, but repeated unapproved overtime is a scheduling issue the manager will discuss with the employee.\n- Managers should check the weekly hours report every Wednesday to plan around overtime.\n\nSources: Staff Handbook \u203a Overtime",
           "error": null
         }
       ]

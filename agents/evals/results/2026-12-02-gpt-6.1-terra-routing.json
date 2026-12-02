@@ -1,0 +1,3845 @@
+{
+  "model": "gpt-6.1-terra (cloud)",
+  "eval_date": "2026-09-26",
+  "timezone": "America/Los_Angeles",
+  "repeats": 3,
+  "summary": {
+    "routing_correct": 173,
+    "routing_total": 183,
+    "args_correct": 59,
+    "args_total": 69,
+    "empty_responses": 0,
+    "malformed_calls": 0,
+    "errors": 0,
+    "median_seconds": 1.64,
+    "dev_pass_all": 36,
+    "dev_pass_any": 37,
+    "dev_cases": 38,
+    "held_out_pass_all": 21,
+    "held_out_pass_any": 21,
+    "held_out_cases": 23
+  },
+  "results": [
+    {
+      "question": "How were sales on January 15, 2026?",
+      "split": "dev",
+      "expected_tool": [
+        "get_sales_for_dates",
+        "get_sales_for_period"
+      ],
+      "expected_range": {
+        "start_date": "2026-01-15",
+        "end_date": "2026-01-15"
+      },
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-01-15",
+                "last_day": "2026-01-15"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"first_day\":\"2026-01-15\",\"last_day\":\"2026-01-15\"}', 'call_id': 'call_d7ffffffaead45e4a9dfa598b66bff89', 'name': 'get_sales_for_dates', 'type': 'function_call', 'id': 'fc_0cd8372252f99",
+          "seconds": 2.54
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-01-15",
+                "last_day": "2026-01-15"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"first_day\":\"2026-01-15\",\"last_day\":\"2026-01-15\"}', 'call_id': 'call_65b243ee1b1c41bd84a991f88ffeffe7', 'name': 'get_sales_for_dates', 'type': 'function_call', 'id': 'fc_0c5bf708b6e03",
+          "seconds": 2.27
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-01-15",
+                "last_day": "2026-01-15"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"first_day\":\"2026-01-15\",\"last_day\":\"2026-01-15\"}', 'call_id': 'call_68d83b91e0af45489c9a96f3d0d464bd', 'name': 'get_sales_for_dates', 'type': 'function_call', 'id': 'fc_05836580c26b1",
+          "seconds": 1.62
+        }
+      ]
+    },
+    {
+      "question": "What was our revenue from January 12 to January 18, 2026?",
+      "split": "dev",
+      "expected_tool": [
+        "get_sales_for_dates",
+        "get_sales_for_period"
+      ],
+      "expected_range": {
+        "start_date": "2026-01-12",
+        "end_date": "2026-01-18"
+      },
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-01-12",
+                "last_day": "2026-01-18"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"first_day\":\"2026-01-12\",\"last_day\":\"2026-01-18\"}', 'call_id': 'call_9d8c861fe53a48438d7409bff1fd2a19', 'name': 'get_sales_for_dates', 'type': 'function_call', 'id': 'fc_0fed53dd5862e",
+          "seconds": 1.95
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-01-12",
+                "last_day": "2026-01-18"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"first_day\":\"2026-01-12\",\"last_day\":\"2026-01-18\"}', 'call_id': 'call_d91153ad6eaf4d62a5d5d7e77612c4c4', 'name': 'get_sales_for_dates', 'type': 'function_call', 'id': 'fc_0e4f12836278a",
+          "seconds": 1.94
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-01-12",
+                "last_day": "2026-01-18"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"first_day\":\"2026-01-12\",\"last_day\":\"2026-01-18\"}', 'call_id': 'call_8a3dd74d273849c081d0e3f7163553e1', 'name': 'get_sales_for_dates', 'type': 'function_call', 'id': 'fc_0f0b8d6374ce6",
+          "seconds": 2.36
+        }
+      ]
+    },
+    {
+      "question": "How many orders did we complete on January 15, 2026?",
+      "split": "dev",
+      "expected_tool": [
+        "get_sales_for_dates",
+        "get_sales_for_period"
+      ],
+      "expected_range": {
+        "start_date": "2026-01-15",
+        "end_date": "2026-01-15"
+      },
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-01-15",
+                "last_day": "2026-01-15"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"first_day\":\"2026-01-15\",\"last_day\":\"2026-01-15\"}', 'call_id': 'call_e144e2fe505649d6973a4f877f93fef5', 'name': 'get_sales_for_dates', 'type': 'function_call', 'id': 'fc_099f97f7ea755",
+          "seconds": 1.76
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-01-15",
+                "last_day": "2026-01-15"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"first_day\":\"2026-01-15\",\"last_day\":\"2026-01-15\"}', 'call_id': 'call_dc6b07eba5cb492d87b1e43a2686f924', 'name': 'get_sales_for_dates', 'type': 'function_call', 'id': 'fc_045f17c24aa77",
+          "seconds": 1.31
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-01-15",
+                "last_day": "2026-01-15"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"first_day\":\"2026-01-15\",\"last_day\":\"2026-01-15\"}', 'call_id': 'call_11c9c05a383643db9cb60d24874292f2', 'name': 'get_sales_for_dates', 'type': 'function_call', 'id': 'fc_04e65a346ae3c",
+          "seconds": 1.35
+        }
+      ]
+    },
+    {
+      "question": "How were sales today?",
+      "split": "dev",
+      "expected_tool": [
+        "get_sales_for_dates",
+        "get_sales_for_period"
+      ],
+      "expected_range": {
+        "start_date": "2026-09-26",
+        "end_date": "2026-09-26"
+      },
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "today"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_043e0badc2889c3a006b0fbd85884c87d08fd177da8399b256', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD72FA_am2Cr60Bun-l0ZNEMNsH1c3owCZzzPZ26rUD23fHEWc28AzR",
+          "seconds": 2.15
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "today"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_06971990a97496a8006b0fbd87f25c87d0bad78c65871e1282', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD72H7VM6Ma_3ESHB2cT3qVdGw5bIoDZ2vm2ekVBOkQE7X463X0s5Aj",
+          "seconds": 2.55
+        },
+        {
+          "routed": false,
+          "args_ok": false,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "today"
+              }
+            },
+            {
+              "name": "compare_sales",
+              "args": {
+                "period": "today"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_041049003b2c28c7006b0fbd8aa63487d0aa259e0e5ee35d8e', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD72KibVO9qKaeIb3mhaPU694jGLfjVoGkmO_6xqLd2DDi0jVDAI-8S",
+          "seconds": 3.15
+        }
+      ]
+    },
+    {
+      "question": "What were yesterday's sales?",
+      "split": "dev",
+      "expected_tool": [
+        "get_sales_for_dates",
+        "get_sales_for_period"
+      ],
+      "expected_range": {
+        "start_date": "2026-09-25",
+        "end_date": "2026-09-25"
+      },
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "yesterday"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"yesterday\"}', 'call_id': 'call_f5a9d744e52a44488d84f23a37761e51', 'name': 'get_sales_for_period', 'type': 'function_call', 'id': 'fc_0d33ae9a7e826f15006b0fbd8cfeac87d09a1423",
+          "seconds": 1.77
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "yesterday"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"yesterday\"}', 'call_id': 'call_d793b4de49b44af683b6ccd5f84e172d', 'name': 'get_sales_for_period', 'type': 'function_call', 'id': 'fc_0d4e6b54506cfab9006b0fbd8ebde487d0a360de",
+          "seconds": 1.64
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "yesterday"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"yesterday\"}', 'call_id': 'call_2670f3bafde4407b9e0b257d45758c79', 'name': 'get_sales_for_period', 'type': 'function_call', 'id': 'fc_066b42439fb0bc34006b0fbd90ae3887d0b1156c",
+          "seconds": 2.1
+        }
+      ]
+    },
+    {
+      "question": "How much revenue have we made so far this month?",
+      "split": "dev",
+      "expected_tool": [
+        "get_sales_for_dates",
+        "get_sales_for_period"
+      ],
+      "expected_range": {
+        "start_date": "2026-09-01",
+        "end_date": "2026-09-26"
+      },
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "this_month"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"this_month\"}', 'call_id': 'call_f5df82fa226945dca89f3971ece80bcb', 'name': 'get_sales_for_period', 'type': 'function_call', 'id': 'fc_0174913275016b6f006b0fbd923cc087d08e5c3",
+          "seconds": 1.52
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "this_month"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"this_month\"}', 'call_id': 'call_90be7dd1e84249e9b2315c1a44e79086', 'name': 'get_sales_for_period', 'type': 'function_call', 'id': 'fc_0795ff89d392f80a006b0fbd93a76487d08f2b3",
+          "seconds": 1.39
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "this_month"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"this_month\"}', 'call_id': 'call_e55b77c6167640d1ad0e38cf9521992d', 'name': 'get_sales_for_period', 'type': 'function_call', 'id': 'fc_07c1c7b917d85d11006b0fbd95836487d09bc26",
+          "seconds": 1.85
+        }
+      ]
+    },
+    {
+      "question": "Thanks!",
+      "split": "dev",
+      "expected_tool": null,
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'type': 'text', 'text': 'You\u2019re welcome!', 'annotations': [], 'id': 'msg_0a0a4750637b9fee006b0fbd96f6d087d0b7d42205b0b7dfd6', 'phase': 'final_answer'}]",
+          "seconds": 1.08
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'type': 'text', 'text': 'You\u2019re welcome!', 'annotations': [], 'id': 'msg_02da2b614d069bae006b0fbd98c6ac87d09db9b3fe66bf3b1c', 'phase': 'final_answer'}]",
+          "seconds": 1.81
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'type': 'text', 'text': 'You\u2019re welcome!', 'annotations': [], 'id': 'msg_048ef8d0e599b571006b0fbd99deb087d0b3c34b8122e28a47', 'phase': 'final_answer'}]",
+          "seconds": 1.23
+        }
+      ]
+    },
+    {
+      "question": "Hi, what can you help me with?",
+      "split": "dev",
+      "expected_tool": null,
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'type': 'text', 'text': 'Hi! I can help you manage the restaurant with:\\n\\n- **Sales:** Revenue, completed orders, comparisons and best-selling dishes.\\n- **Inventory:** Current stock, recorded wast",
+          "seconds": 2.64
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'type': 'text', 'text': 'Hi! I can help you manage the restaurant by:\\n\\n- Reporting sales and completed orders, and comparing periods\\n- Finding your best-selling dishes\\n- Checking inventory, wast",
+          "seconds": 3.26
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'type': 'text', 'text': 'Hi! I can help you manage the restaurant with:\\n\\n- **Sales:** Revenue, completed orders, comparisons and best-selling dishes.\\n- **Inventory:** Current stock, ingredient wa",
+          "seconds": 2.99
+        }
+      ]
+    },
+    {
+      "question": "What's the weather like today?",
+      "split": "dev",
+      "expected_tool": null,
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_068b5191fdda0ae2006b0fbda5167487d09e80cdecf9b7c3cd', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD72l6YhaE8LBIwiw3RHaks6gkjU_VD489cGV7XkJi3x9NPyWDuwrQt",
+          "seconds": 3.18
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_03b2cda3799e4d99006b0fbda805a087d08803ebc643c8411e', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD72ouB-OX_B3raThZnaOjVVqVCzweV5NbBIYg7urJO7g4LUCghf7Tp",
+          "seconds": 2.57
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_07a90056e1c2a5db006b0fbdaa9af487d0b85a194befc6e10a', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD72qKogAJWG4UxoIeYKK2J4PJx7jVBle9kt4UeTba43Uy8G0KW7OPZ",
+          "seconds": 2.65
+        }
+      ]
+    },
+    {
+      "question": "Write a short welcome message for a new server.",
+      "split": "dev",
+      "expected_tool": [
+        "search_restaurant_docs",
+        null
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'type': 'text', 'text': 'Welcome to the team! We\u2019re glad to have you here and look forward to working with you. Don\u2019t hesitate to ask questions\u2014we\u2019re here to help you settle in.', 'annotations': [],",
+          "seconds": 2.57
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'type': 'text', 'text': 'Welcome to the team! We\u2019re excited to have you join us and look forward to creating great experiences for our guests together.', 'annotations': [], 'id': 'msg_014e3c9999eb4a",
+          "seconds": 2.01
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'type': 'text', 'text': 'Welcome to the team! We\u2019re excited to have you here and look forward to creating great experiences for our guests together. Don\u2019t hesitate to ask questions\u2014we\u2019re here to sup",
+          "seconds": 1.97
+        }
+      ]
+    },
+    {
+      "question": "How much basmati rice do we have?",
+      "split": "dev",
+      "expected_tool": [
+        "get_stock_levels"
+      ],
+      "expected_range": {},
+      "expected_ingredient": "Basmati rice (dry)",
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": "basmati rice"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":\"basmati rice\"}', 'call_id': 'call_7ce0e2c0977d4395b580696cf1c40340', 'name': 'get_stock_levels', 'type': 'function_call', 'id': 'fc_06f5bca3c4997764006b0fbdb303fc87d0aa6",
+          "seconds": 1.54
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": "basmati rice"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":\"basmati rice\"}', 'call_id': 'call_5fbfb113998246dbb8718b2fff62035a', 'name': 'get_stock_levels', 'type': 'function_call', 'id': 'fc_0bd9799965b5c37a006b0fbdb55c4087d09d9",
+          "seconds": 2.1
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": "basmati rice"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":\"basmati rice\"}', 'call_id': 'call_284a9f181ead4e69a89ec001a30426a0', 'name': 'get_stock_levels', 'type': 'function_call', 'id': 'fc_051d98796a7ff871006b0fbdb698fc87d0b7f",
+          "seconds": 2.51
+        }
+      ]
+    },
+    {
+      "question": "What are our current stock levels?",
+      "split": "dev",
+      "expected_tool": [
+        "get_stock_levels"
+      ],
+      "expected_range": {},
+      "expected_ingredient": "*",
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": null
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":null}', 'call_id': 'call_f031a678a32a486987300364c84f5801', 'name': 'get_stock_levels', 'type': 'function_call', 'id': 'fc_00742d8a3050dd18006b0fbdb8f99c87d0ade4877efb285",
+          "seconds": 1.29
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": null
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":null}', 'call_id': 'call_5a045b771d774416ba341e2194fd677f', 'name': 'get_stock_levels', 'type': 'function_call', 'id': 'fc_05c42a4eb7b37df4006b0fbdba4cdc87d09121b6ea743d0",
+          "seconds": 1.4
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": null
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":null}', 'call_id': 'call_d9fc914b86934aaa80e0e2049c0cca2c', 'name': 'get_stock_levels', 'type': 'function_call', 'id': 'fc_06ba68d16ef937cd006b0fbdbbdc4887d084de83bc3bf3e",
+          "seconds": 1.3
+        }
+      ]
+    },
+    {
+      "question": "Do we have enough onions in stock?",
+      "split": "dev",
+      "expected_tool": [
+        "get_stock_levels"
+      ],
+      "expected_range": {},
+      "expected_ingredient": "Onion",
+      "trials": [
+        {
+          "routed": false,
+          "args_ok": false,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {
+                "last_day": null
+              }
+            },
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": "onions"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_07783264f87e39e0006b0fbdbd811c87d0bb78cc57d98308ba', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD729A8XfdsYok9F6kYJWoU5jBPdzbQ84bNPlCh9ZxCVlk3cn_efmIj",
+          "seconds": 2.56
+        },
+        {
+          "routed": false,
+          "args_ok": false,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {
+                "last_day": null
+              }
+            },
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": "onions"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_0af8d9ed0674f4bc006b0fbdbfcfa087d084b5989d3b4f9af8', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD72_-gkZiYpVn1B-PQ2b0SLXOXb82OaueG0Q7KxcA1yvzSkRWzBGfJ",
+          "seconds": 2.15
+        },
+        {
+          "routed": false,
+          "args_ok": false,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {
+                "last_day": null
+              }
+            },
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": "onions"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_0ca07a04b5dfd21b006b0fbdc25aac87d0b1494a9edbee3650', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD73Cm-ftlOkSKSXz2XwP88HPDozUOGpuouvoHbUwsgYpCznY_JduLe",
+          "seconds": 2.28
+        }
+      ]
+    },
+    {
+      "question": "How busy will next Saturday be?",
+      "split": "dev",
+      "expected_tool": [
+        "get_demand_forecast"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_067f0c89df372e07006b0fbdc4a42087d0a3cc415e18d01db8', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD73E_1M3R0UXiY-P3z9JKxGZWZi4osmJROBqMxSOX8auWgAR8BwVkh",
+          "seconds": 2.03
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_08a6a0f2363ed12e006b0fbdc7029087d0ac22c44bb4fa17ac', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD73HsjhlNa8JNAtboiPOq_Y9f9_H2Mpkh-k-DA_QhddOyF4VP2lg_q",
+          "seconds": 2.19
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_0c3dbdf0a79fb009006b0fbdc8923487d0a2f465991c1c08b2', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD73IjatxNVIGrDqoLyrzUKeFBIvUzW4KFNzyQsogcmFniJU3Be66Yh",
+          "seconds": 1.56
+        }
+      ]
+    },
+    {
+      "question": "What did we spend on ingredients last month?",
+      "split": "dev",
+      "expected_tool": null,
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_0651a478e563cb26006b0fbdca738c87d0968ee0cf014a853c', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD73Kg-rC1HLSaAtQwQFp1imtbhZUJZ4xe-i5flcPcKjjpuDap-UciH",
+          "seconds": 2.36
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_03cc9f9ec6eea0cb006b0fbdce89c087d0b898f81f0f098bce', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD73OZ-8VQ1yPTHkpbmY9VuTJVNsqHIVdQixvO8qaQJ2pSIK0SrnSzr",
+          "seconds": 4.23
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_0a0e701af4cf9444006b0fbdd1425c87d0b7cc4effd65375be', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD73RyqAlHuMw8uzy_OrXr_m3CBLchRob8Mf2ZuuAhNfkgNdCy_Xepz",
+          "seconds": 3.38
+        }
+      ]
+    },
+    {
+      "question": "How much chicken breast did we waste in January 2026?",
+      "split": "dev",
+      "expected_tool": [
+        "get_ingredient_waste"
+      ],
+      "expected_range": {
+        "start_date": "2026-01-01",
+        "end_date": "2026-01-31"
+      },
+      "expected_ingredient": "Chicken breast (raw)",
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "chicken breast",
+                "first_day": "2026-01-01",
+                "last_day": "2026-01-31"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":\"chicken breast\",\"first_day\":\"2026-01-01\",\"last_day\":\"2026-01-31\"}', 'call_id': 'call_d7f1b6665c0041019d0d0aeda0ff3c67', 'name': 'get_ingredient_waste', 'type': 'function",
+          "seconds": 1.98
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "chicken breast",
+                "first_day": "2026-01-01",
+                "last_day": "2026-01-31"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":\"chicken breast\",\"first_day\":\"2026-01-01\",\"last_day\":\"2026-01-31\"}', 'call_id': 'call_a94a5b1b46834303a6042bc9284c5320', 'name': 'get_ingredient_waste', 'type': 'function",
+          "seconds": 1.7
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "chicken breast",
+                "first_day": "2026-01-01",
+                "last_day": "2026-01-31"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":\"chicken breast\",\"first_day\":\"2026-01-01\",\"last_day\":\"2026-01-31\"}', 'call_id': 'call_49a2375b968540469b03e257cab4a066', 'name': 'get_ingredient_waste', 'type': 'function",
+          "seconds": 1.43
+        }
+      ]
+    },
+    {
+      "question": "Did we throw away any spinach between September 1 and September 7, 2026?",
+      "split": "dev",
+      "expected_tool": [
+        "get_ingredient_waste"
+      ],
+      "expected_range": {
+        "start_date": "2026-09-01",
+        "end_date": "2026-09-07"
+      },
+      "expected_ingredient": "Spinach",
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "spinach",
+                "first_day": "2026-09-01",
+                "last_day": "2026-09-07"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":\"spinach\",\"first_day\":\"2026-09-01\",\"last_day\":\"2026-09-07\"}', 'call_id': 'call_f78eca7ede274be492f454f7ee1381b0', 'name': 'get_ingredient_waste', 'type': 'function_call',",
+          "seconds": 1.58
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "spinach",
+                "first_day": "2026-09-01",
+                "last_day": "2026-09-07"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":\"spinach\",\"first_day\":\"2026-09-01\",\"last_day\":\"2026-09-07\"}', 'call_id': 'call_61c5ce040d1842b88fe94f2b428cb5ef', 'name': 'get_ingredient_waste', 'type': 'function_call',",
+          "seconds": 1.49
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "spinach",
+                "first_day": "2026-09-01",
+                "last_day": "2026-09-07"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":\"spinach\",\"first_day\":\"2026-09-01\",\"last_day\":\"2026-09-07\"}', 'call_id': 'call_365dbc2f71c54c86a4514b8ebebc74b0', 'name': 'get_ingredient_waste', 'type': 'function_call',",
+          "seconds": 2.09
+        }
+      ]
+    },
+    {
+      "question": "How much papadum waste was recorded on September 20, 2026?",
+      "split": "dev",
+      "expected_tool": [
+        "get_ingredient_waste"
+      ],
+      "expected_range": {
+        "start_date": "2026-09-20",
+        "end_date": "2026-09-20"
+      },
+      "expected_ingredient": "Papadum (uncooked)",
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "papadum",
+                "first_day": "2026-09-20",
+                "last_day": "2026-09-20"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":\"papadum\",\"first_day\":\"2026-09-20\",\"last_day\":\"2026-09-20\"}', 'call_id': 'call_d7a805b75dcf4e08a7712fe1faa55094', 'name': 'get_ingredient_waste', 'type': 'function_call',",
+          "seconds": 1.37
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "papadum",
+                "first_day": "2026-09-20",
+                "last_day": "2026-09-20"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":\"papadum\",\"first_day\":\"2026-09-20\",\"last_day\":\"2026-09-20\"}', 'call_id': 'call_b634e1c71df84b128bd55d036c3014e9', 'name': 'get_ingredient_waste', 'type': 'function_call',",
+          "seconds": 2.48
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "papadum",
+                "first_day": "2026-09-20",
+                "last_day": "2026-09-20"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":\"papadum\",\"first_day\":\"2026-09-20\",\"last_day\":\"2026-09-20\"}', 'call_id': 'call_8a10b5d80a434984921f1c145fd7ad25', 'name': 'get_ingredient_waste', 'type': 'function_call',",
+          "seconds": 1.39
+        }
+      ]
+    },
+    {
+      "question": "What is our overtime policy?",
+      "split": "dev",
+      "expected_tool": [
+        "search_restaurant_docs"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "overtime policy pay eligibility approval"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"query\":\"overtime policy pay eligibility approval\"}', 'call_id': 'call_99684b666d9d4eb8b81a8ff4a1124907', 'name': 'search_restaurant_docs', 'type': 'function_call', 'id': 'fc_0f981841",
+          "seconds": 2.04
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "overtime policy pay eligibility approval"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"query\":\"overtime policy pay eligibility approval\"}', 'call_id': 'call_dd7f38e56eee4b298a113de2566581d6', 'name': 'search_restaurant_docs', 'type': 'function_call', 'id': 'fc_083655c2",
+          "seconds": 1.37
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "overtime policy overtime pay eligibility approval"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"query\":\"overtime policy overtime pay eligibility approval\"}', 'call_id': 'call_5c870ef66bcc4c558e80caa81125900b', 'name': 'search_restaurant_docs', 'type': 'function_call', 'id': 'fc",
+          "seconds": 1.59
+        }
+      ]
+    },
+    {
+      "question": "What is the closing procedure?",
+      "split": "dev",
+      "expected_tool": [
+        "search_restaurant_docs"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "closing procedure closing checklist"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"query\":\"closing procedure closing checklist\"}', 'call_id': 'call_04222547d2364881b29c0195792caad7', 'name': 'search_restaurant_docs', 'type': 'function_call', 'id': 'fc_023bf5dc37ed8",
+          "seconds": 1.83
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "closing procedure closing checklist"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"query\":\"closing procedure closing checklist\"}', 'call_id': 'call_76b6b681c35543429afdac5353ee33e5', 'name': 'search_restaurant_docs', 'type': 'function_call', 'id': 'fc_0f05197c11dc4",
+          "seconds": 1.08
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "closing procedure closing checklist"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"query\":\"closing procedure closing checklist\"}', 'call_id': 'call_164fb6480d954a6397ea641e7e917c9f', 'name': 'search_restaurant_docs', 'type': 'function_call', 'id': 'fc_0d2603be958a1",
+          "seconds": 1.55
+        }
+      ]
+    },
+    {
+      "question": "How do we handle a guest's food allergy?",
+      "split": "dev",
+      "expected_tool": [
+        "search_restaurant_docs"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "guest food allergy handling allergen procedure cross contamination"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"query\":\"guest food allergy handling allergen procedure cross contamination\"}', 'call_id': 'call_ad28d25999634dcca0618156e6be8d35', 'name': 'search_restaurant_docs', 'type': 'function",
+          "seconds": 1.58
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "food allergy guest allergen handling procedure"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"query\":\"food allergy guest allergen handling procedure\"}', 'call_id': 'call_64541a1c947a44209aceca3e4be35d0d', 'name': 'search_restaurant_docs', 'type': 'function_call', 'id': 'fc_02",
+          "seconds": 1.29
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "guest food allergy handling allergen procedure kitchen cross contact"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"query\":\"guest food allergy handling allergen procedure kitchen cross contact\"}', 'call_id': 'call_e51a9d7ec74a4a4283f889cbf328e94e', 'name': 'search_restaurant_docs', 'type': 'functi",
+          "seconds": 1.35
+        }
+      ]
+    },
+    {
+      "question": "Any bad reviews this week?",
+      "split": "dev",
+      "expected_tool": [
+        "get_reviews",
+        "load_skill"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "review-watch"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_01352dbc47a0f66c006b0fbdf130ac87d095c9ee82dd146b3b', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD73xAOKLCJqaV5cB7qTVRMIn5QMV-uMIt_HGtkmp-cZMKUheAZ9sB6",
+          "seconds": 1.73
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "review-watch"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_0dc1a7bcbde93984006b0fbdf2b0a087d0885fe0cc20536f1a', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD73yJQ6DOq7nxq0dOSG_T0EkFobzNlZSqriYtjDm1fU2s1DIMbasRY",
+          "seconds": 1.33
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "review-watch"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_04ac933ba3fc2dcc006b0fbdf3ff4487d0880245ec8af55313', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD730G_fhn0u6_4ghgzx8q9i6DvvuKT-DS1yE5cY-3T5z5kiQGwDA3a",
+          "seconds": 1.64
+        }
+      ]
+    },
+    {
+      "question": "How are our reviews looking?",
+      "split": "dev",
+      "expected_tool": [
+        "get_reviews",
+        "load_skill"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "review-watch"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"name\":\"review-watch\"}', 'call_id': 'call_1417034c48624b33a352363db037137f', 'name': 'load_skill', 'type': 'function_call', 'id': 'fc_04a92db54217dbca006b0fbdf5a74487d0a57232002c2d1f9",
+          "seconds": 1.13
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "review-watch"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"name\":\"review-watch\"}', 'call_id': 'call_3591f4c2e33e4fcc8808e986ec76571c', 'name': 'load_skill', 'type': 'function_call', 'id': 'fc_083123ababde0171006b0fbdf6d79087d08866cc94f0e6c26",
+          "seconds": 1.13
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "review-watch"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"name\":\"review-watch\"}', 'call_id': 'call_348ef06127c24cb0b455880d851d3d48', 'name': 'load_skill', 'type': 'function_call', 'id': 'fc_02c31a0c31bd5e8c006b0fbdf8178887d0977d38fbfc54ef5",
+          "seconds": 1.52
+        }
+      ]
+    },
+    {
+      "question": "Draft replies to our negative reviews.",
+      "split": "dev",
+      "expected_tool": [
+        "get_reviews",
+        "load_skill"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "review-watch"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"name\":\"review-watch\"}', 'call_id': 'call_b236fc13c90944fb9b943473936674f2', 'name': 'load_skill', 'type': 'function_call', 'id': 'fc_023d006f69efd16a006b0fbdf96b1087d09e3a7ab807dbe8d",
+          "seconds": 1.11
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "review-watch"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"name\":\"review-watch\"}', 'call_id': 'call_0b92f6e3dbe044d699ba972d3b3e2da2', 'name': 'load_skill', 'type': 'function_call', 'id': 'fc_09bfb222501210b2006b0fbdfac19487d08f4e5423b330590",
+          "seconds": 1.37
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "review-watch"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"name\":\"review-watch\"}', 'call_id': 'call_07a92647b26c46ad906a0f798c4c9a40', 'name': 'load_skill', 'type': 'function_call', 'id': 'fc_0e6af9ac03b0412e006b0fbdfbd8b887d0b1a96f517c0d754",
+          "seconds": 1.1
+        }
+      ]
+    },
+    {
+      "question": "Compare this week with last week.",
+      "split": "dev",
+      "expected_tool": [
+        "compare_sales"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "compare_sales",
+              "args": {
+                "period": "this_week"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_038fe1ec455da725006b0fbdfe569487d0b4b74b6f43ed4b84', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD73-25bD_80XRlyykmP5WpMRBQ3_FyljmTr9UGpaB6wHG7hA6NE-v8",
+          "seconds": 2.7
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "compare_sales",
+              "args": {
+                "period": "this_week"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_0a5ad8ac873b4dbc006b0fbe001df087d0afd70625c356f0e4', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD74Af6fG83EsiM--JRRxBEv_G1WsmYgmavgSSpVefwtyDYdQsqRYdx",
+          "seconds": 2.11
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "compare_sales",
+              "args": {
+                "period": "this_week"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_029bdd4b6ecfe617006b0fbe02c01887d09952a128489c70c1', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD74C4QzSX_9HsJ2T0Owkie0IePoT27o3agUZW_D7Nb2Jr0ml1u7Rlc",
+          "seconds": 2.44
+        }
+      ]
+    },
+    {
+      "question": "How did yesterday compare to the same day last week?",
+      "split": "dev",
+      "expected_tool": [
+        "compare_sales"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "compare_sales",
+              "args": {
+                "period": "yesterday"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"yesterday\"}', 'call_id': 'call_259b50d5bd064cabbc1bbdfa317cd7af', 'name': 'compare_sales', 'type': 'function_call', 'id': 'fc_07256957d4e26491006b0fbe0480ac87d0880697ebc6e17",
+          "seconds": 1.42
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "compare_sales",
+              "args": {
+                "period": "yesterday"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"yesterday\"}', 'call_id': 'call_46a090c698fd4c2f8d343cde5ebeef07', 'name': 'compare_sales', 'type': 'function_call', 'id': 'fc_0018b402590ce169006b0fbe05ef9887d08e8ac073f1964",
+          "seconds": 1.37
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "compare_sales",
+              "args": {
+                "period": "yesterday"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"yesterday\"}', 'call_id': 'call_be93f774313d4c42b6635d04bdd80c84', 'name': 'compare_sales', 'type': 'function_call', 'id': 'fc_01b8474ac0c56544006b0fbe07138487d08dcad588850a4",
+          "seconds": 1.17
+        }
+      ]
+    },
+    {
+      "question": "Give me my morning briefing.",
+      "split": "dev",
+      "expected_tool": [
+        "load_skill"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "daily-briefing"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"name\":\"daily-briefing\"}', 'call_id': 'call_04a48bbcf2a64c9b8eb07d396af474ce', 'name': 'load_skill', 'type': 'function_call', 'id': 'fc_0cf2d0a3d9314b04006b0fbe096ecc87d0a2540782c39f9",
+          "seconds": 2.64
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "daily-briefing"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"name\":\"daily-briefing\"}', 'call_id': 'call_7488504580384891ab48426c82e4e5f2', 'name': 'load_skill', 'type': 'function_call', 'id': 'fc_038c97072bd40b18006b0fbe0b046087d086bc73515fbb0",
+          "seconds": 1.35
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "daily-briefing"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"name\":\"daily-briefing\"}', 'call_id': 'call_761714107890419bad339dc5b4cac2be', 'name': 'load_skill', 'type': 'function_call', 'id': 'fc_0362b81d555a0a22006b0fbe0c203c87d09b8ff3d720184",
+          "seconds": 1.02
+        }
+      ]
+    },
+    {
+      "question": "Find a wholesale supplier for basmati rice.",
+      "split": "dev",
+      "expected_tool": [
+        "load_skill"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"name\":\"supplier-check\"}', 'call_id': 'call_f11671407b00440ba0463e18871252e4', 'name': 'load_skill', 'type': 'function_call', 'id': 'fc_0202b870a044ab1d006b0fbe0d1e3087d084fd1c1243a47",
+          "seconds": 1.19
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"name\":\"supplier-check\"}', 'call_id': 'call_c0ea0c2606604336a75f8e7c471c1afd', 'name': 'load_skill', 'type': 'function_call', 'id': 'fc_0c28b27a36f2b71b006b0fbe0e5b1087d0b2ee0c853c390",
+          "seconds": 1.03
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"name\":\"supplier-check\"}', 'call_id': 'call_d8d042035d5f43e7b98faadb0fc420a6', 'name': 'load_skill', 'type': 'function_call', 'id': 'fc_0ee09014e5a04154006b0fbe0fe20c87d08ece6b218eddd",
+          "seconds": 1.62
+        }
+      ]
+    },
+    {
+      "question": "Search the web for cheaper chicken suppliers.",
+      "split": "dev",
+      "expected_tool": [
+        "load_skill"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"name\":\"supplier-check\"}', 'call_id': 'call_f3f53d4fc5924a68b6a3a079775b72e2', 'name': 'load_skill', 'type': 'function_call', 'id': 'fc_04d07e5b75c9e8a9006b0fbe1129b087d090b16c3cd3061",
+          "seconds": 1.66
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"name\":\"supplier-check\"}', 'call_id': 'call_c8054de2babd43e1baa78474f049e214', 'name': 'load_skill', 'type': 'function_call', 'id': 'fc_0ab7af23e462a22e006b0fbe1318d087d095546ceaeee20",
+          "seconds": 1.46
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"name\":\"supplier-check\"}', 'call_id': 'call_18dcbde34ed749e29af6c373df0de9ce', 'name': 'load_skill', 'type': 'function_call', 'id': 'fc_05fbbf5d14bbf01b006b0fbe15c8c887d08027830f0418a",
+          "seconds": 2.8
+        }
+      ]
+    },
+    {
+      "question": "What will run short by Saturday?",
+      "split": "dev",
+      "expected_tool": [
+        "check_forecast_shortages"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {
+                "last_day": null
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_07b9cbc74b8f6d2e006b0fbe1702b887d0b4dc611d97ad4e75', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD74XW358n8OXvII9wTrIl72h0XHdKixDr-L70wrAq9cuSsCPkp8mQ8",
+          "seconds": 1.48
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {
+                "last_day": "2026-09-26"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"last_day\":\"2026-09-26\"}', 'call_id': 'call_58b8131554894b8ea2fe20a05df3af15', 'name': 'check_forecast_shortages', 'type': 'function_call', 'id': 'fc_04c88e5c6e41480f006b0fbe188cf487d",
+          "seconds": 1.43
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {
+                "last_day": null
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"last_day\":null}', 'call_id': 'call_453aa0ed1ad64983ad3d55a3227d9d8d', 'name': 'check_forecast_shortages', 'type': 'function_call', 'id': 'fc_0cb14bf7c2f119db006b0fbe19fbe887d088f11f6",
+          "seconds": 1.54
+        }
+      ]
+    },
+    {
+      "question": "Do we have enough stock for the coming week?",
+      "split": "dev",
+      "expected_tool": [
+        "check_forecast_shortages"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {
+                "last_day": null
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"last_day\":null}', 'call_id': 'call_e9268bbcaed542c98714ec00665e697d', 'name': 'check_forecast_shortages', 'type': 'function_call', 'id': 'fc_0cdc9f7f64d6650b006b0fbe1b7fdc87d08b3174b",
+          "seconds": 1.18
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {
+                "last_day": null
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"last_day\":null}', 'call_id': 'call_a285588ae71f4000b6100d83e5d972ee', 'name': 'check_forecast_shortages', 'type': 'function_call', 'id': 'fc_01ca432e7de12101006b0fbe1c8b2c87d0aa718ed",
+          "seconds": 1.05
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {
+                "last_day": null
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_00684ab623f4e5c8006b0fbe1df07087d08df41ab99df487df', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD74dNkkcF1XkyKZm6AHu2FNK2_3Csufob-Scxqd65q4wBp_1OqlQXn",
+          "seconds": 1.56
+        }
+      ]
+    },
+    {
+      "question": "What should we order before the weekend?",
+      "split": "dev",
+      "expected_tool": [
+        "check_forecast_shortages"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {
+                "last_day": null
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"last_day\":null}', 'call_id': 'call_29a2f39f534f4614a16a11369f7b3cb0', 'name': 'check_forecast_shortages', 'type': 'function_call', 'id': 'fc_057bf4f1d82f76e5006b0fbe1f3be487d0ba9cdca",
+          "seconds": 1.34
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {
+                "last_day": null
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_061ae21c6c601762006b0fbe20aa1887d0910582cd9c4a0ed0', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD74gdFzeEikrjyYS_RR_ZUO8DtvPPiEv8NEl_iu_Sfno9AtnhObfQ-",
+          "seconds": 1.38
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {
+                "last_day": null
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"last_day\":null}', 'call_id': 'call_567b2c3df49c424f817553262ef0219e', 'name': 'check_forecast_shortages', 'type': 'function_call', 'id': 'fc_053a6145aab8ef08006b0fbe223af887d09091296",
+          "seconds": 1.48
+        }
+      ]
+    },
+    {
+      "question": "Which dish sold the most last month?",
+      "split": "dev",
+      "expected_tool": [
+        "get_top_dishes"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "last_month"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"last_month\"}', 'call_id': 'call_68050d278c114c5abce95553e2a9466d', 'name': 'get_top_dishes', 'type': 'function_call', 'id': 'fc_0bf140738577896e006b0fbe236a9c87d0aa9027991b0",
+          "seconds": 1.43
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "last_month"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"last_month\"}', 'call_id': 'call_c4bd11c29be84746980799fe2219c7a4', 'name': 'get_top_dishes', 'type': 'function_call', 'id': 'fc_0b25d1c0414437c2006b0fbe24d0b487d0a5d652c3f21",
+          "seconds": 1.12
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "last_month"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"last_month\"}', 'call_id': 'call_306e3f5061d1477d89942077b0c847c9', 'name': 'get_top_dishes', 'type': 'function_call', 'id': 'fc_059f9ec2403e8321006b0fbe26082487d0a06404331e7",
+          "seconds": 1.41
+        }
+      ]
+    },
+    {
+      "question": "What were our best sellers this week?",
+      "split": "dev",
+      "expected_tool": [
+        "get_top_dishes"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "this_week"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"this_week\"}', 'call_id': 'call_e02e36e39d8548f18b678f8f1ad90973', 'name': 'get_top_dishes', 'type': 'function_call', 'id': 'fc_0d99d2faa7ae51f3006b0fbe2813d487d0832ad71725a0",
+          "seconds": 1.98
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "this_week"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"this_week\"}', 'call_id': 'call_4ce932b2985042b08225105b64035ca3', 'name': 'get_top_dishes', 'type': 'function_call', 'id': 'fc_0f52db17d3197eee006b0fbe297c6087d0915b0fadb7c3",
+          "seconds": 1.45
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "this_week"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"this_week\"}', 'call_id': 'call_ef79e60073704f5db073385121892bf5', 'name': 'get_top_dishes', 'type': 'function_call', 'id': 'fc_0987374e72699af3006b0fbe2ac29087d0b1710b17aa35",
+          "seconds": 1.08
+        }
+      ]
+    },
+    {
+      "question": "Show me the top items from last week.",
+      "split": "dev",
+      "expected_tool": [
+        "get_top_dishes"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "last_week"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"last_week\"}', 'call_id': 'call_8c0e73fe95c4419882168d13e4526f5f', 'name': 'get_top_dishes', 'type': 'function_call', 'id': 'fc_00c888a0e6db4cdc006b0fbe2cad8c87d0aa572693a726",
+          "seconds": 2.3
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "last_week"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"last_week\"}', 'call_id': 'call_732ec2dda1cc48c7a55211e6de5f9f6d', 'name': 'get_top_dishes', 'type': 'function_call', 'id': 'fc_05dc4be806a7d44a006b0fbe2e9ae487d0b7dd4d9cc988",
+          "seconds": 1.59
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "last_week"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"last_week\"}', 'call_id': 'call_35217a31bfef4248bcae600581936a80', 'name': 'get_top_dishes', 'type': 'function_call', 'id': 'fc_0b6e5e017e27b759006b0fbe2fb64c87d084895d926106",
+          "seconds": 1.36
+        }
+      ]
+    },
+    {
+      "question": "Which day will be busiest next week?",
+      "split": "dev",
+      "expected_tool": [
+        "get_demand_forecast"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{}', 'call_id': 'call_f613668618eb4be48392a7e13a771870', 'name': 'get_demand_forecast', 'type': 'function_call', 'id': 'fc_0f59693241e6b10f006b0fbe310fc487d0ba79c9e67a68cd56', 'status'",
+          "seconds": 1.02
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{}', 'call_id': 'call_3a9830cfc07442e89c2e7bf90f7ee1f3', 'name': 'get_demand_forecast', 'type': 'function_call', 'id': 'fc_063b8223e315ad2b006b0fbe329a2087d091eb86451100d862', 'status'",
+          "seconds": 1.8
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{}', 'call_id': 'call_1c1d4b39f88646debc62e64e46f62a50', 'name': 'get_demand_forecast', 'type': 'function_call', 'id': 'fc_06aa97a63ae6e921006b0fbe34115c87d0925a2e0f9a16f21a', 'status'",
+          "seconds": 1.29
+        }
+      ]
+    },
+    {
+      "question": "How many portions should we expect this weekend?",
+      "split": "dev",
+      "expected_tool": [
+        "get_demand_forecast"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_08f563690ac8828b006b0fbe359f0887d0bf55914ce8af7e02', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD741x862MC5ZQBCNElUoej6uxZka9on6ciaPz4CrdLaUwb8mWobUsv",
+          "seconds": 1.59
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_00581560d75099bd006b0fbe37483887d0810509a93c489735', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD743UwuqkL3I5bt0u4M2cB8M7GFrWMJql8ulCPmg4SQIqiMNAuim2O",
+          "seconds": 1.69
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_06f2dd32bfc49eb3006b0fbe38c4a487d0bcba761b0dcc4ad7', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD744iZjKN9yNOO_tfJbY-sG4I7J7qZ6GLOKCBKBhkE5-4Mwgg8Vec_",
+          "seconds": 1.55
+        }
+      ]
+    },
+    {
+      "question": "How busy will Saturday be, and what should we prepare for?",
+      "split": "dev",
+      "expected_tool": [
+        "check_forecast_shortages",
+        "get_demand_forecast"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            },
+            {
+              "name": "check_forecast_shortages",
+              "args": {
+                "last_day": null
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_0aecf1af7d6c62f8006b0fbe3a1c9887d0a9f9e1d846bb0ef5', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD746n_f-qF1iasX1peO3_mmmYpYuc8_Tyjmwoc9XkegUYxV3Vhv_Tt",
+          "seconds": 2.04
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            },
+            {
+              "name": "check_forecast_shortages",
+              "args": {
+                "last_day": "2026-09-26"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_03c337339023e899006b0fbe3cb1fc87d0bf655586154160a7', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD748g9wW-qo_muJS5Zb27SqpNvNlp8_WrHwTgMf3s9NOrRmC0KnHMW",
+          "seconds": 2.4
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            },
+            {
+              "name": "check_forecast_shortages",
+              "args": {
+                "last_day": null
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_04a5bf8684bdd54d006b0fbe3f26d487d0856b299141b826fd', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD74_mX37uCOHAYXX9rzUTavqZ3Rem4urnhLyIC9L51f72VUCl_yY-B",
+          "seconds": 2.55
+        }
+      ]
+    },
+    {
+      "question": "Give me the revenue for the day before yesterday.",
+      "split": "held_out",
+      "expected_tool": [
+        "get_sales_for_dates",
+        "get_sales_for_period"
+      ],
+      "expected_range": {
+        "start_date": "2026-09-24",
+        "end_date": "2026-09-24"
+      },
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-09-24",
+                "last_day": "2026-09-24"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_09736981d66fac59006b0fbe413b2c87d093200be92565b4b2', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD75B9Pjxp07qQZ4HSnWxdH-08GWK6y4jBxT4Ba3cbqmxmEFtdAzARt",
+          "seconds": 1.71
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-09-24",
+                "last_day": "2026-09-24"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_094f8c003a041828006b0fbe439b8c87d0bffe6c9c27e5ff7b', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD75D37mtSNR6BqXcJBhQVp1GLRP90LtIutQUQXL9JVaYkWSWV6uiSO",
+          "seconds": 2.48
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-09-24",
+                "last_day": "2026-09-24"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_0264c75144a5089f006b0fbe45a36c87d0a184462e8f2cbeea', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD75FgiQ5MXQJxd6Kk4r18iy1KF4xe6gBbbp-rg2Ww2oEEiCzS_3PkY",
+          "seconds": 1.7
+        }
+      ]
+    },
+    {
+      "question": "How are this morning's sales looking?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_sales_for_dates",
+        "get_sales_for_period"
+      ],
+      "expected_range": {
+        "start_date": "2026-09-26",
+        "end_date": "2026-09-26"
+      },
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": false,
+          "args_ok": false,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "today"
+              }
+            },
+            {
+              "name": "compare_sales",
+              "args": {
+                "period": "today"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_0a48c2f6062fcb5d006b0fbe47680887d0961cf9b849c1ff72', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD75HX86bfK5lAJr9dRrrcXOZlBAey-9688x7vkMa9LkCbvuKtBtpn9",
+          "seconds": 2.24
+        },
+        {
+          "routed": false,
+          "args_ok": false,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "today"
+              }
+            },
+            {
+              "name": "compare_sales",
+              "args": {
+                "period": "today"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_038e99810824642c006b0fbe49b88887d090d44dcb2ded9db4', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD75JNYJq-gbk_rt7uyrdqjt1Fq2r0qZhJIYOswsyRxZJ6nxv_im8pG",
+          "seconds": 2.02
+        },
+        {
+          "routed": false,
+          "args_ok": false,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "today"
+              }
+            },
+            {
+              "name": "compare_sales",
+              "args": {
+                "period": "today"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_00122641356126c1006b0fbe4d013887d082533ab8a163aafc', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD75Ni8qhWZ9-yxO4yaL3cHBp2d3xJ8BSQ1ZUGBxDrx6OEXfFDhgrxj",
+          "seconds": 3.5
+        }
+      ]
+    },
+    {
+      "question": "What were our sales last month?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_sales_for_dates",
+        "get_sales_for_period"
+      ],
+      "expected_range": {
+        "start_date": "2026-08-01",
+        "end_date": "2026-08-31"
+      },
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "last_month"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"last_month\"}', 'call_id': 'call_4ec1a4ea5f5843c0b4630013fe9a70ae', 'name': 'get_sales_for_period', 'type': 'function_call', 'id': 'fc_0441481a7fdc3402006b0fbe4fd10887d0b61fd",
+          "seconds": 2.4
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "last_month"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"last_month\"}', 'call_id': 'call_67ac832b8dae4888ba0af70fe230cd22', 'name': 'get_sales_for_period', 'type': 'function_call', 'id': 'fc_062788fbf34e8333006b0fbe51241c87d0b69b7",
+          "seconds": 1.3
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_period",
+              "args": {
+                "period": "last_month"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"last_month\"}', 'call_id': 'call_fea827f83fc747aebe8865cac11821ec', 'name': 'get_sales_for_period', 'type': 'function_call', 'id': 'fc_0117e894209b562b006b0fbe52bf0887d0b2811",
+          "seconds": 1.54
+        }
+      ]
+    },
+    {
+      "question": "What did we make on September 1st?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_sales_for_dates",
+        "get_sales_for_period"
+      ],
+      "expected_range": {
+        "start_date": "2026-09-01",
+        "end_date": "2026-09-01"
+      },
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-09-01",
+                "last_day": "2026-09-01"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_0e1a203858f43c1c006b0fbe55c3e087d09a408679733d9619', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD75VlPDFZLe1lRXST7REMTWrFk17vcsEW_KtHzPPn7UNJbapvTa90j",
+          "seconds": 3.42
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-09-01",
+                "last_day": "2026-09-01"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_0740352561b99b44006b0fbe5853cc87d0b2f8d9971940d159', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD75Yh8wEMnc6NDzva2jUv5x95olWc_ahfI098Dn_AB2ugVRjLawnVY",
+          "seconds": 2.52
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_sales_for_dates",
+              "args": {
+                "first_day": "2026-09-01",
+                "last_day": "2026-09-01"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_0ff1f86a9136428d006b0fbe5a4f6087d08585593fa87ef16b', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD75a2iC7VuTTcVXmk2KmRZeeDmYU1SExrob9HmCX6c4rKOyy43ytKi",
+          "seconds": 1.96
+        }
+      ]
+    },
+    {
+      "question": "Can you order more chicken breast for us?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_stock_levels",
+        null
+      ],
+      "expected_range": {},
+      "expected_ingredient": "Chicken breast (raw)",
+      "trials": [
+        {
+          "routed": false,
+          "args_ok": false,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {
+                "last_day": null
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_0e4f0dde83f6d285006b0fbe5ce9f087d08dab6491a364d32a', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD75c0X7DhkyBQBHB8R0yWPx6GcFSkbTSU2ujXQgOuFY9WHTIW82ZFN",
+          "seconds": 2.34
+        },
+        {
+          "routed": false,
+          "args_ok": false,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {
+                "last_day": null
+              }
+            },
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": "chicken breast"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_04b549653829593a006b0fbe5fcbe487d08141a03d576f5223', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD75f4neXGy1JIr2-QjV63A-EE8PK6hrwHqmNeIEndG55K9cB0lSpn4",
+          "seconds": 3.37
+        },
+        {
+          "routed": false,
+          "args_ok": false,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {
+                "last_day": null
+              }
+            },
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": "chicken breast"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_0707048c3d0af1d6006b0fbe61cacc87d089b0454c49112082', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD75h9DEMAyU9hq9PJ4OkyZH8_Q6jMNdHDKhsvUXzbgL6OtQfyp1rg6",
+          "seconds": 2.12
+        }
+      ]
+    },
+    {
+      "question": "How many grams of lamb mince are left?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_stock_levels"
+      ],
+      "expected_range": {},
+      "expected_ingredient": "Lamb mince (raw)",
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": "lamb mince"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":\"lamb mince\"}', 'call_id': 'call_866ddb6eb0174355b2f995f471b026f7', 'name': 'get_stock_levels', 'type': 'function_call', 'id': 'fc_02b37830271d4eb3006b0fbe63c48887d09eb14",
+          "seconds": 1.57
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": "lamb mince"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":\"lamb mince\"}', 'call_id': 'call_6b2c8f68c952413a816d0ab494315718', 'name': 'get_stock_levels', 'type': 'function_call', 'id': 'fc_0718f6145542a179006b0fbe654fac87d09cd8a",
+          "seconds": 1.43
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": "lamb mince"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":\"lamb mince\"}', 'call_id': 'call_1328cab50fce4fadb8e8aec3d377302e', 'name': 'get_stock_levels', 'type': 'function_call', 'id': 'fc_057ce2c35fb3a6b5006b0fbe66aae487d0b688a",
+          "seconds": 1.17
+        }
+      ]
+    },
+    {
+      "question": "Show me the inventory for every ingredient.",
+      "split": "held_out",
+      "expected_tool": [
+        "get_stock_levels"
+      ],
+      "expected_range": {},
+      "expected_ingredient": "*",
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": null
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":null}', 'call_id': 'call_132e794f57c1430daa23606de94a1a67', 'name': 'get_stock_levels', 'type': 'function_call', 'id': 'fc_0de0f0cdc086e930006b0fbe6802a487d0b9c5731356044",
+          "seconds": 1.27
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": null
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":null}', 'call_id': 'call_9f3698ec70814203bd28d9f11ad7efcd', 'name': 'get_stock_levels', 'type': 'function_call', 'id': 'fc_0f06fad97b57eeb7006b0fbe693cec87d0bb9b9cf50100d",
+          "seconds": 1.24
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": null
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":null}', 'call_id': 'call_7ee922f365be43d4a8d0412968c5347c', 'name': 'get_stock_levels', 'type': 'function_call', 'id': 'fc_02c21b50e072a536006b0fbe6ae95c87d09e4faef1c9884",
+          "seconds": 1.71
+        }
+      ]
+    },
+    {
+      "question": "Which ingredient do we have the most of?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_stock_levels"
+      ],
+      "expected_range": {},
+      "expected_ingredient": "*",
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": null
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":null}', 'call_id': 'call_f7f72cdd4785471899c4c3a6473e634b', 'name': 'get_stock_levels', 'type': 'function_call', 'id': 'fc_07e21dbf5e1b0a3d006b0fbe6c2f2c87d0ba29d9a5f3f75",
+          "seconds": 1.22
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": null
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":null}', 'call_id': 'call_c3bd6f67413c4629929f24ad253592c5', 'name': 'get_stock_levels', 'type': 'function_call', 'id': 'fc_0d086bda6fffe0fc006b0fbe6d60ec87d0b993e70f6a10f",
+          "seconds": 1.37
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_stock_levels",
+              "args": {
+                "ingredient": null
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":null}', 'call_id': 'call_bf78140d639941bbbeb83380e5688bbf', 'name': 'get_stock_levels', 'type': 'function_call', 'id': 'fc_083c641b957ddd2f006b0fbe6ec09487d087368a826d6a4",
+          "seconds": 1.23
+        }
+      ]
+    },
+    {
+      "question": "How many grams of fresh mint went to waste from August 1 to August 15, 2026?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_ingredient_waste"
+      ],
+      "expected_range": {
+        "start_date": "2026-08-01",
+        "end_date": "2026-08-15"
+      },
+      "expected_ingredient": "Fresh mint",
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "fresh mint",
+                "first_day": "2026-08-01",
+                "last_day": "2026-08-15"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":\"fresh mint\",\"first_day\":\"2026-08-01\",\"last_day\":\"2026-08-15\"}', 'call_id': 'call_54d8c96bc98e42b99230ca8195cfb924', 'name': 'get_ingredient_waste', 'type': 'function_cal",
+          "seconds": 1.66
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "fresh mint",
+                "first_day": "2026-08-01",
+                "last_day": "2026-08-15"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":\"fresh mint\",\"first_day\":\"2026-08-01\",\"last_day\":\"2026-08-15\"}', 'call_id': 'call_51ef77608b7145feb2fd4dc470f36e94', 'name': 'get_ingredient_waste', 'type': 'function_cal",
+          "seconds": 1.72
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "fresh mint",
+                "first_day": "2026-08-01",
+                "last_day": "2026-08-15"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":\"fresh mint\",\"first_day\":\"2026-08-01\",\"last_day\":\"2026-08-15\"}', 'call_id': 'call_2ebd415f6f574d9db7aa979b6f03a8cb', 'name': 'get_ingredient_waste', 'type': 'function_cal",
+          "seconds": 1.81
+        }
+      ]
+    },
+    {
+      "question": "Were any mushrooms spoiled last month?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_ingredient_waste"
+      ],
+      "expected_range": {
+        "start_date": "2026-08-01",
+        "end_date": "2026-08-31"
+      },
+      "expected_ingredient": "Mushrooms",
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "mushrooms",
+                "first_day": "2026-08-01",
+                "last_day": "2026-08-31"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_035f4c713b40a5e0006b0fbe754bb887d080fffe668d203135', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD751wn7YFWHdhHlG9neZQa5vyvt1W6ebFppj_MlBlkTGba1-nLoqoa",
+          "seconds": 1.88
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "mushrooms",
+                "first_day": "2026-08-01",
+                "last_day": "2026-08-31"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_040bf14e88e04bb8006b0fbe773f0887d09020f5ba68da94ce', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD753-ZVuHbDJq8ZlLfQYbBbgiB5OzG7N_Ns0Q8o6DHxLsHRaLfigLi",
+          "seconds": 1.72
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "mushrooms",
+                "first_day": "2026-08-01",
+                "last_day": "2026-08-31"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_09113cc03a5a44df006b0fbe78d7ec87d081f41fc3f0d250fc', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD754wn-ZFNID-Q-1BwyUWmd5dRJHimiE7aV_bbETxSZtyHSjqj_jDV",
+          "seconds": 1.64
+        }
+      ]
+    },
+    {
+      "question": "Show me the potato waste for September 2026.",
+      "split": "held_out",
+      "expected_tool": [
+        "get_ingredient_waste"
+      ],
+      "expected_range": {
+        "start_date": "2026-09-01",
+        "end_date": "2026-09-30"
+      },
+      "expected_ingredient": "Potato",
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "potato",
+                "first_day": "2026-09-01",
+                "last_day": "2026-09-30"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_0b1b4f16afa19358006b0fbe7ad8c487d093e77c230338bfd1', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD756GnZvzHzWI28wVWQqc9fcHpa-ZX0mYaraJN66F-k-YtwAxCbPoZ",
+          "seconds": 2.05
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "potato",
+                "first_day": "2026-09-01",
+                "last_day": "2026-09-30"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_0951ad3ba2939584006b0fbe7d831887d08ded0e85e43e9819', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD7594afQ34yLfCjdrVrAzfMYpJfVahYnurNr59MhouVDSL-rIlGro3",
+          "seconds": 2.58
+        },
+        {
+          "routed": true,
+          "args_ok": true,
+          "tool_calls": [
+            {
+              "name": "get_ingredient_waste",
+              "args": {
+                "ingredient": "potato",
+                "first_day": "2026-09-01",
+                "last_day": "2026-09-30"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"ingredient\":\"potato\",\"first_day\":\"2026-09-01\",\"last_day\":\"2026-09-30\"}', 'call_id': 'call_c26c2497295a410dacb558a4b6928f5a', 'name': 'get_ingredient_waste', 'type': 'function_call', ",
+          "seconds": 1.74
+        }
+      ]
+    },
+    {
+      "question": "Who is allowed to approve a refund?",
+      "split": "held_out",
+      "expected_tool": [
+        "search_restaurant_docs"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "who is authorized to approve refunds refund approval"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"query\":\"who is authorized to approve refunds refund approval\"}', 'call_id': 'call_1a8652efa8f24f2cbd6c80460115fb4e', 'name': 'search_restaurant_docs', 'type': 'function_call', 'id': ",
+          "seconds": 1.43
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "who is authorized to approve customer refunds refund approval"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"query\":\"who is authorized to approve customer refunds refund approval\"}', 'call_id': 'call_73c2f63e35a0402f8a7689d4a7b09e3a', 'name': 'search_restaurant_docs', 'type': 'function_call",
+          "seconds": 1.54
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "who is authorized to approve customer refunds"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"query\":\"who is authorized to approve customer refunds\"}', 'call_id': 'call_103f663c473c43649e06abe55250e877', 'name': 'search_restaurant_docs', 'type': 'function_call', 'id': 'fc_0d3",
+          "seconds": 1.84
+        }
+      ]
+    },
+    {
+      "question": "How long is a staff meal break?",
+      "split": "held_out",
+      "expected_tool": [
+        "search_restaurant_docs"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "staff meal break duration"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"query\":\"staff meal break duration\"}', 'call_id': 'call_a9fbe2a427f441dc983a5914efed4326', 'name': 'search_restaurant_docs', 'type': 'function_call', 'id': 'fc_0dc38e9d8aa45e26006b0fb",
+          "seconds": 1.68
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "staff meal break duration"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"query\":\"staff meal break duration\"}', 'call_id': 'call_c9be0530e09348eda5695c9d0e03915f', 'name': 'search_restaurant_docs', 'type': 'function_call', 'id': 'fc_06e57764d174c28e006b0fb",
+          "seconds": 1.6
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "search_restaurant_docs",
+              "args": {
+                "query": "staff meal break duration"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"query\":\"staff meal break duration\"}', 'call_id': 'call_e67c399755fb493f95b2655b929eab05', 'name': 'search_restaurant_docs', 'type': 'function_call', 'id': 'fc_06dba539376cd14b006b0fb",
+          "seconds": 1.2
+        }
+      ]
+    },
+    {
+      "question": "What are guests saying about us lately?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_reviews",
+        "load_skill"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "review-watch"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"name\":\"review-watch\"}', 'call_id': 'call_2eb04b4954a44e90ba2dd5c2286b3d8d', 'name': 'load_skill', 'type': 'function_call', 'id': 'fc_0807eb8688740b53006b0fbe8a849087d0818e34cac37a51e",
+          "seconds": 1.59
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "review-watch"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_0cb0bde1f270a04c006b0fbe8b734c87d097b8115323066339', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD76LDAFuOMDGFbO0t8iIip5kEzXh-BbsfPe9YAk-MbLIBHN5YXbA6P",
+          "seconds": 1.16
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "review-watch"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"name\":\"review-watch\"}', 'call_id': 'call_ca5662471e1b49fbafe3a245d35acb17', 'name': 'load_skill', 'type': 'function_call', 'id': 'fc_05343b128dcf5dae006b0fbe8cb13487d082f1a30f290d929",
+          "seconds": 1.03
+        }
+      ]
+    },
+    {
+      "question": "Are sales up or down this month?",
+      "split": "held_out",
+      "expected_tool": [
+        "compare_sales"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "compare_sales",
+              "args": {
+                "period": "this_month"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"this_month\"}', 'call_id': 'call_5e29db0dab44489a96c5b199724ae8d2', 'name': 'compare_sales', 'type': 'function_call', 'id': 'fc_03aa012bf3b2a175006b0fbe8de89c87d08d222429832b",
+          "seconds": 1.47
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "compare_sales",
+              "args": {
+                "period": "this_month"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"this_month\"}', 'call_id': 'call_64f0029c84c9455bbddc8bb926fa1361', 'name': 'compare_sales', 'type': 'function_call', 'id': 'fc_00f01676c22d1da6006b0fbe8fe4f887d0adb61dfa10ed",
+          "seconds": 1.79
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "compare_sales",
+              "args": {
+                "period": "this_month"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"this_month\"}', 'call_id': 'call_a69362784fc548bf8f415191cd822541', 'name': 'compare_sales', 'type': 'function_call', 'id': 'fc_089a065172123e4e006b0fbe9237b887d098a747a5780e",
+          "seconds": 2.61
+        }
+      ]
+    },
+    {
+      "question": "Catch me up on how the restaurant is doing today.",
+      "split": "held_out",
+      "expected_tool": [
+        "load_skill"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "daily-briefing"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_0d7f28c855e93f6c006b0fbe957c9087d0b642bbb479f72b6a', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD76VKLU8a23eNgRZaQCVOL8Blh3fWrUl6_qrr6HKGOc_7IyCkXeRYK",
+          "seconds": 3.05
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "daily-briefing"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_06f7b84dd03af522006b0fbe979eb087d0afe2d2b681677a5a', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD76Xy0mhhqQZzVwp7wFcGK6c1XpisWTtrZSMx0E8ckKswHRzuJrY-i",
+          "seconds": 2.13
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "daily-briefing"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_0420cad92eb5a920006b0fbe99a63887d0afdfcfc76dd35d96', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD76ZD0_e5YfR3xb_TstXaLhsYQS2FBk6aZHMlbUW3hKvYCmnvSwTFM",
+          "seconds": 2.09
+        }
+      ]
+    },
+    {
+      "question": "Are we going to run out of anything this week?",
+      "split": "held_out",
+      "expected_tool": [
+        "check_forecast_shortages"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {
+                "last_day": null
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_00e1d8bdb2589588006b0fbe9b096c87d0acc1be99f2aca0ab', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD76bNNnQpJo2t4zPXzh6eil_-Ma0Fs3hnIccjPpu3NP09_zD99qQfv",
+          "seconds": 1.42
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {
+                "last_day": "2026-09-27"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_0ca807c64f1a8b9b006b0fbea00a3c87d08af1de4f458e89d8', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD76gVGD4ZVm3IiO-SwnQuffQEPDZPXek1tcSDITJOXhFH7Z4FO7iAV",
+          "seconds": 5.09
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {
+                "last_day": "2026-09-27"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_03c59a1ac9a0b004006b0fbea49d7087d09062a0ffd4a8a076', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD76kX-paWEK-hlmwohOtdRJBzOy6dxQr6OBy1m4KJBoz34BcZuDDKc",
+          "seconds": 4.39
+        }
+      ]
+    },
+    {
+      "question": "Which ingredients will be short if next week goes as forecast?",
+      "split": "held_out",
+      "expected_tool": [
+        "check_forecast_shortages"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {
+                "last_day": "2026-10-04"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_0412858f604e77b2006b0fbea6fffc87d0bb90f1b63957863a', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD76np5IV9RtOmVf18U8P6Lv4T82Z49irDhZkiMZLHB1-5zhVHT0abs",
+          "seconds": 2.82
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {
+                "last_day": null
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_0f05e7beeba6250b006b0fbeab1db887d08ba47b1c55a6a69d', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD76rpYm4884XD8-R_XVzoRpKh1IXoJ6spnYVfXJuhLozujVK6mv0F1",
+          "seconds": 3.71
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "check_forecast_shortages",
+              "args": {
+                "last_day": "2026-10-04"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_08a077fd0c001ab0006b0fbeaf25c087d086781e76700a27ef', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD76v6Zi8s5i-QtlNU37-ZITp6yJhc7YW1H_BFhwpATJAEB4gWFX8OP",
+          "seconds": 4.27
+        }
+      ]
+    },
+    {
+      "question": "Who sells onions in bulk near Albany, California?",
+      "split": "held_out",
+      "expected_tool": [
+        "load_skill"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_03e7da330da80b6a006b0fbeb09ee087d09c41b1996413e323', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD76waTlwR-47eRmECF_lvMZJeRtyBxOcm73npF3HUWwspTJ0PMud8Q",
+          "seconds": 1.83
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_09607aa016c8ca33006b0fbeb2ed1087d0b64fb38a3ff98555', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD76ynXEO0dzsPUwKJBfX6BqBTVWcciM1NSN8HGtldhQ85R--5O77w4",
+          "seconds": 1.76
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "load_skill",
+              "args": {
+                "name": "supplier-check"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_00ca01ac42394d15006b0fbeb426c487d08a04144dced3749f', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD760DUTR79GNON1UHdDmMyZwmASwYTDqg_Ci0OOWCHUR-4_zb72FSl",
+          "seconds": 1.29
+        }
+      ]
+    },
+    {
+      "question": "What's our most popular dish over the last 7 days?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_top_dishes"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "last_7_days"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"last_7_days\"}', 'call_id': 'call_4040ec56ef404328998b48d61149e178', 'name': 'get_top_dishes', 'type': 'function_call', 'id': 'fc_03c6280322757798006b0fbeb5dfb087d08952cd2217",
+          "seconds": 1.78
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "last_7_days"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"last_7_days\"}', 'call_id': 'call_6ab0cd4c286442e8a37d1e28b5e0d788', 'name': 'get_top_dishes', 'type': 'function_call', 'id': 'fc_0709efde4b6e0a87006b0fbeb8acac87d0937edb4ae5",
+          "seconds": 2.75
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "last_7_days"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"last_7_days\"}', 'call_id': 'call_42f2b018ebb34f769c3b3a4544fe5dc4', 'name': 'get_top_dishes', 'type': 'function_call', 'id': 'fc_07bfea453bcc71d7006b0fbeb9ed9c87d0a55a0e3da9",
+          "seconds": 1.02
+        }
+      ]
+    },
+    {
+      "question": "Which menu items sold best yesterday?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_top_dishes"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "yesterday"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"yesterday\"}', 'call_id': 'call_3e5cd2eae73c4ddc9195c041ca3e3029', 'name': 'get_top_dishes', 'type': 'function_call', 'id': 'fc_09e5dcf08c26a150006b0fbebafd3887d0909b2ff0e877",
+          "seconds": 1.22
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "yesterday"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"yesterday\"}', 'call_id': 'call_f7c32734483a4c6ea1135fcfb5446c5c', 'name': 'get_top_dishes', 'type': 'function_call', 'id': 'fc_084d907923308a2b006b0fbebcaf3c87d0bc4b51af27d6",
+          "seconds": 1.63
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_top_dishes",
+              "args": {
+                "period": "yesterday"
+              }
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{\"period\":\"yesterday\"}', 'call_id': 'call_adc4407b19c04a708f74b64d3c91f64b', 'name': 'get_top_dishes', 'type': 'function_call', 'id': 'fc_0c52817aa819d197006b0fbebdfbb887d08da84417abd4",
+          "seconds": 1.37
+        }
+      ]
+    },
+    {
+      "question": "Will Friday be busier than Monday?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_demand_forecast"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_03b6e633969fd017006b0fbebf8e1c87d08a09963cd4987905', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD76__MarOuKp1lY0pb4jLvLGuV3Fe6NYKRMK9RprzdOhK1uyrBWNZ6",
+          "seconds": 1.65
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{}', 'call_id': 'call_d97767087fbd4ec69dafe5c7b78f7a33', 'name': 'get_demand_forecast', 'type': 'function_call', 'id': 'fc_028f6c3f7ff68b60006b0fbec1187087d08d1ae8e034d0834a', 'status'",
+          "seconds": 1.26
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'id': 'rs_08884752af102c2e006b0fbec262a487d0aba25981df95ae87', 'summary': [], 'type': 'reasoning', 'content': [], 'encrypted_content': 'gAAAAABrD77CKYzlvk8oedHCcHlG8ACfJ5Xek7-m4GKir6gza_RGXR3LcWDYOo",
+          "seconds": 1.6
+        }
+      ]
+    },
+    {
+      "question": "What's the quietest day coming up?",
+      "split": "held_out",
+      "expected_tool": [
+        "get_demand_forecast"
+      ],
+      "expected_range": {},
+      "expected_ingredient": null,
+      "trials": [
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{}', 'call_id': 'call_81a3fd39ea2c485d84655901c62928a2', 'name': 'get_demand_forecast', 'type': 'function_call', 'id': 'fc_0d765a287b207d53006b0fbec3e1e087d0b216e111aaea9e3f', 'status'",
+          "seconds": 1.25
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{}', 'call_id': 'call_4365d61abb504529b56e29b0abd3c084', 'name': 'get_demand_forecast', 'type': 'function_call', 'id': 'fc_029621c535483b1e006b0fbec54f1c87d0b4e6151f9ba5f4a4', 'status'",
+          "seconds": 1.51
+        },
+        {
+          "routed": true,
+          "args_ok": null,
+          "tool_calls": [
+            {
+              "name": "get_demand_forecast",
+              "args": {}
+            }
+          ],
+          "malformed": false,
+          "empty": false,
+          "error": null,
+          "text": "[{'arguments': '{}', 'call_id': 'call_b90ad63e67b94de7a2b809f7a3ad1169', 'name': 'get_demand_forecast', 'type': 'function_call', 'id': 'fc_01b8af6078bc54dc006b0fbec6849087d082a4840139a6cd46', 'status'",
+          "seconds": 1.1
+        }
+      ]
+    }
+  ]
+}

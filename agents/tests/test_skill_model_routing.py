@@ -100,3 +100,10 @@ def test_through_the_graph_the_9b_picks_the_skill_and_the_cloud_runs_it(monkeypa
     assert messages[-1].response_metadata[ANSWERED_BY]["reason"] == "skill"
     assert cloud.calls == 1
     assert "web_search" in {tool.name for tool in cloud.bound[0]}  # the skill's tools, on the cloud model
+
+
+def test_shipped_skills_use_the_cloud_only_where_the_eval_showed_it_helps():
+    # 2026-12-02 skill eval: review replies 3/6 on the 9B vs 6/6 on gpt-6.1-terra;
+    # briefing and supplier search already pass on the 9B.
+    models = {name: skill.model for name, skill in shipped_skills().items()}
+    assert models == {"review-watch": "cloud", "daily-briefing": "local", "supplier-check": "local"}
