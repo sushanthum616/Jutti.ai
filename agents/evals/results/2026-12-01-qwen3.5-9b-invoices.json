@@ -1,0 +1,2012 @@
+{
+  "eval": "invoice_reading",
+  "run_date": "2026-12-01",
+  "model": "qwen3.5:9b",
+  "think": "off",
+  "repeats": 3,
+  "only": null,
+  "summary": {
+    "readings": 30,
+    "perfect": 30,
+    "no_reading": 0,
+    "numbers_correct": 30,
+    "dates_correct": 30,
+    "totals_correct": 30,
+    "lines_expected": 162,
+    "lines_correct": 162,
+    "line_accuracy": 1.0,
+    "lines_missed": 0,
+    "lines_invented": 0,
+    "imperfect_flagged_by_check": "0/0",
+    "median_seconds": 4.9,
+    "go": true
+  },
+  "results": [
+    {
+      "invoice_id": "inv01",
+      "style": "clean",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 5,
+      "lines_correct": 5,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [],
+      "seconds": 4.19,
+      "error": null,
+      "reading": {
+        "supplier": "Eastbay Fresh Produce",
+        "invoice_number": "EFP-10482",
+        "invoice_date": "2026-11-23",
+        "lines": [
+          {
+            "description": "Yellow onions",
+            "quantity": "10",
+            "unit": "kg",
+            "unit_price": "1.1",
+            "line_total": "11"
+          },
+          {
+            "description": "Russet potatoes",
+            "quantity": "15",
+            "unit": "kg",
+            "unit_price": "0.95",
+            "line_total": "14.25"
+          },
+          {
+            "description": "Garlic, peeled",
+            "quantity": "2",
+            "unit": "kg",
+            "unit_price": "4.8",
+            "line_total": "9.6"
+          },
+          {
+            "description": "Fresh ginger root",
+            "quantity": "1.5",
+            "unit": "kg",
+            "unit_price": "5.2",
+            "line_total": "7.8"
+          },
+          {
+            "description": "Fresh mint",
+            "quantity": "0.5",
+            "unit": "kg",
+            "unit_price": "9",
+            "line_total": "4.5"
+          }
+        ],
+        "subtotal": null,
+        "tax": null,
+        "total": "47.15"
+      },
+      "perfect": true,
+      "flagged": false
+    },
+    {
+      "invoice_id": "inv02",
+      "style": "packs",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 6,
+      "lines_correct": 6,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [
+        "lines add up to 294.1, amount due says 306.1"
+      ],
+      "seconds": 6.81,
+      "error": null,
+      "reading": {
+        "supplier": "Delta Dry Goods Co.",
+        "invoice_number": "DDG-26-0917",
+        "invoice_date": "2026-11-24",
+        "lines": [
+          {
+            "description": "Basmati Rice Extra Long Grain",
+            "quantity": "3",
+            "unit": "bag 10 kg",
+            "unit_price": "18.5",
+            "line_total": "55.5"
+          },
+          {
+            "description": "Atta Wholemeal Chapati Flour",
+            "quantity": "2",
+            "unit": "bag 10 kg",
+            "unit_price": "14.75",
+            "line_total": "29.5"
+          },
+          {
+            "description": "Gram Flour (Besan)",
+            "quantity": "4",
+            "unit": "bag 2 kg",
+            "unit_price": "6.4",
+            "line_total": "25.6"
+          },
+          {
+            "description": "Sultanas Seedless",
+            "quantity": "2",
+            "unit": "case (6 x 1 kg)",
+            "unit_price": "41.7",
+            "line_total": "83.4"
+          },
+          {
+            "description": "Desiccated Coconut Fine",
+            "quantity": "1",
+            "unit": "bag 5 kg",
+            "unit_price": "22.9",
+            "line_total": "22.9"
+          },
+          {
+            "description": "Vegetable Oil",
+            "quantity": "2",
+            "unit": "jug 20 L",
+            "unit_price": "38.6",
+            "line_total": "77.2"
+          }
+        ],
+        "subtotal": null,
+        "tax": null,
+        "total": "306.1"
+      },
+      "perfect": true,
+      "flagged": true
+    },
+    {
+      "invoice_id": "inv03",
+      "style": "short_ship",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 4,
+      "lines_correct": 4,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [],
+      "seconds": 5.14,
+      "error": null,
+      "reading": {
+        "supplier": "Mission Dairy Supply",
+        "invoice_number": "MDS-55120",
+        "invoice_date": "2026-11-25",
+        "lines": [
+          {
+            "description": "Unsalted butter, 1 lb block",
+            "quantity": "24",
+            "unit": "lb",
+            "unit_price": "4.15",
+            "line_total": "99.6"
+          },
+          {
+            "description": "Heavy (double) cream, 1 qt",
+            "quantity": "8",
+            "unit": "qt",
+            "unit_price": "5.6",
+            "line_total": "44.8"
+          },
+          {
+            "description": "Plain whole-milk yogurt, 32 oz",
+            "quantity": "10",
+            "unit": "tub",
+            "unit_price": "3.85",
+            "line_total": "38.5"
+          },
+          {
+            "description": "Ghee, 32 oz jar",
+            "quantity": "4",
+            "unit": "jar",
+            "unit_price": "11.2",
+            "line_total": "44.8"
+          }
+        ],
+        "subtotal": null,
+        "tax": null,
+        "total": "227.7"
+      },
+      "perfect": true,
+      "flagged": false
+    },
+    {
+      "invoice_id": "inv04",
+      "style": "photo",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 3,
+      "lines_correct": 3,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [],
+      "seconds": 4.81,
+      "error": null,
+      "reading": {
+        "supplier": "Harbor Meats Wholesale",
+        "invoice_number": "HMW-77341",
+        "invoice_date": "2026-11-26",
+        "lines": [
+          {
+            "description": "Chicken breast, boneless skinless",
+            "quantity": "18.5",
+            "unit": "lb",
+            "unit_price": "3.4",
+            "line_total": "62.9"
+          },
+          {
+            "description": "Lamb mince 80/20",
+            "quantity": "12",
+            "unit": "lb",
+            "unit_price": "6.25",
+            "line_total": "75.0"
+          },
+          {
+            "description": "Chicken bones for stock",
+            "quantity": "10",
+            "unit": "lb",
+            "unit_price": "0.8",
+            "line_total": "8.0"
+          }
+        ],
+        "subtotal": null,
+        "tax": null,
+        "total": "145.9"
+      },
+      "perfect": true,
+      "flagged": false
+    },
+    {
+      "invoice_id": "inv05",
+      "style": "faded",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 6,
+      "lines_correct": 6,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [],
+      "seconds": 6.35,
+      "error": null,
+      "reading": {
+        "supplier": "Golden Gate Spice Traders",
+        "invoice_number": "GGS-3308",
+        "invoice_date": "2026-11-20",
+        "lines": [
+          {
+            "description": "Garam masala blend",
+            "quantity": "2",
+            "unit": "kg",
+            "unit_price": "16.8",
+            "line_total": "33.6"
+          },
+          {
+            "description": "Turmeric, ground",
+            "quantity": "1",
+            "unit": "kg",
+            "unit_price": "9.4",
+            "line_total": "9.4"
+          },
+          {
+            "description": "Kashmiri chilli powder",
+            "quantity": "1",
+            "unit": "kg",
+            "unit_price": "12.6",
+            "line_total": "12.6"
+          },
+          {
+            "description": "Ground almonds",
+            "quantity": "2",
+            "unit": "kg",
+            "unit_price": "15.25",
+            "line_total": "30.5"
+          },
+          {
+            "description": "Mango chutney, 2.2 lb jar",
+            "quantity": "6",
+            "unit": "jar",
+            "unit_price": "7.35",
+            "line_total": "44.1"
+          },
+          {
+            "description": "Papadums, plain, 400 g",
+            "quantity": "10",
+            "unit": "pack",
+            "unit_price": "3.1",
+            "line_total": "31"
+          }
+        ],
+        "subtotal": null,
+        "tax": null,
+        "total": "161.2"
+      },
+      "perfect": true,
+      "flagged": false
+    },
+    {
+      "invoice_id": "inv06",
+      "style": "handwritten",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 3,
+      "lines_correct": 3,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [],
+      "seconds": 3.63,
+      "error": null,
+      "reading": {
+        "supplier": "Sunny Acres Farm",
+        "invoice_number": "SAF-118",
+        "invoice_date": "2026-11-27",
+        "lines": [
+          {
+            "description": "Spinach",
+            "quantity": "4",
+            "unit": "kg",
+            "unit_price": "3.5",
+            "line_total": "14"
+          },
+          {
+            "description": "Button mushrooms",
+            "quantity": "3",
+            "unit": "kg",
+            "unit_price": "5.8",
+            "line_total": "17.4"
+          },
+          {
+            "description": "Mint",
+            "quantity": "12",
+            "unit": "bunch",
+            "unit_price": "0.75",
+            "line_total": "9"
+          }
+        ],
+        "subtotal": null,
+        "tax": null,
+        "total": "40.4"
+      },
+      "perfect": true,
+      "flagged": false
+    },
+    {
+      "invoice_id": "inv07",
+      "style": "codes",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 4,
+      "lines_correct": 4,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [],
+      "seconds": 6.33,
+      "error": null,
+      "reading": {
+        "supplier": "Pacific Restaurant Supply",
+        "invoice_number": "PRS-INV-204417",
+        "invoice_date": "2026-11-23",
+        "lines": [
+          {
+            "description": "Chopped tomatoes in juice, #10 can, 6 cans per case, product of Italy",
+            "quantity": "3",
+            "unit": "CASE",
+            "unit_price": "24.9",
+            "line_total": "74.7"
+          },
+          {
+            "description": "Granulated cane sugar, extra fine, 25 lb bag",
+            "quantity": "1",
+            "unit": "BAG",
+            "unit_price": "17.45",
+            "line_total": "17.45"
+          },
+          {
+            "description": "All-purpose plain flour, unbleached, 50 lb bag",
+            "quantity": "1",
+            "unit": "BAG",
+            "unit_price": "21.3",
+            "line_total": "21.3"
+          },
+          {
+            "description": "Takeout container 16 oz, black base, 150 per case",
+            "quantity": "2",
+            "unit": "CASE",
+            "unit_price": "32.5",
+            "line_total": "65"
+          }
+        ],
+        "subtotal": "178.45",
+        "tax": "5.69",
+        "total": "184.14"
+      },
+      "perfect": true,
+      "flagged": false
+    },
+    {
+      "invoice_id": "inv08",
+      "style": "long",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 14,
+      "lines_correct": 14,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [],
+      "seconds": 13.36,
+      "error": null,
+      "reading": {
+        "supplier": "Bay Area Food Distributors",
+        "invoice_number": "BAFD-889210",
+        "invoice_date": "2026-11-28",
+        "lines": [
+          {
+            "description": "Basmati rice, 20 kg bag",
+            "quantity": "2",
+            "unit": "bag",
+            "unit_price": "34.8",
+            "line_total": "69.6"
+          },
+          {
+            "description": "Onions, yellow, 50 lb sack",
+            "quantity": "2",
+            "unit": "sack",
+            "unit_price": "22.5",
+            "line_total": "45"
+          },
+          {
+            "description": "Potatoes, russet, 50 lb sack",
+            "quantity": "1",
+            "unit": "sack",
+            "unit_price": "19.75",
+            "line_total": "19.75"
+          },
+          {
+            "description": "Chicken breast, fresh",
+            "quantity": "40",
+            "unit": "lb",
+            "unit_price": "3.35",
+            "line_total": "134"
+          },
+          {
+            "description": "Lamb mince",
+            "quantity": "20",
+            "unit": "lb",
+            "unit_price": "6.1",
+            "line_total": "122"
+          },
+          {
+            "description": "Butter, unsalted",
+            "quantity": "10",
+            "unit": "lb",
+            "unit_price": "4.05",
+            "line_total": "40.5"
+          },
+          {
+            "description": "Heavy cream, 1 qt",
+            "quantity": "6",
+            "unit": "qt",
+            "unit_price": "5.45",
+            "line_total": "32.7"
+          },
+          {
+            "description": "Plain yogurt, 32 oz",
+            "quantity": "8",
+            "unit": "tub",
+            "unit_price": "3.8",
+            "line_total": "30.4"
+          },
+          {
+            "description": "Chopped tomatoes, #10 can",
+            "quantity": "6",
+            "unit": "can",
+            "unit_price": "4.2",
+            "line_total": "25.2"
+          },
+          {
+            "description": "Vegetable oil, 35 lb jug",
+            "quantity": "1",
+            "unit": "jug",
+            "unit_price": "41.9",
+            "line_total": "41.9"
+          },
+          {
+            "description": "Garlic, peeled, 5 lb jar",
+            "quantity": "2",
+            "unit": "jar",
+            "unit_price": "13.6",
+            "line_total": "27.2"
+          },
+          {
+            "description": "Ginger root, fresh",
+            "quantity": "5",
+            "unit": "lb",
+            "unit_price": "2.7",
+            "line_total": "13.5"
+          },
+          {
+            "description": "Baby spinach, 4 lb case",
+            "quantity": "2",
+            "unit": "case",
+            "unit_price": "11.25",
+            "line_total": "22.5"
+          },
+          {
+            "description": "Sugar, granulated, 10 lb",
+            "quantity": "1",
+            "unit": "bag",
+            "unit_price": "7.95",
+            "line_total": "7.95"
+          }
+        ],
+        "subtotal": "632.2",
+        "tax": null,
+        "total": "647.2"
+      },
+      "perfect": true,
+      "flagged": false
+    },
+    {
+      "invoice_id": "inv09",
+      "style": "discount",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 4,
+      "lines_correct": 4,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [
+        "lines add up to 121.55, amount due says 111.55"
+      ],
+      "seconds": 5.02,
+      "error": null,
+      "reading": {
+        "supplier": "Valley Wholesale Club",
+        "invoice_number": "VWC-4471-26",
+        "invoice_date": "2026-11-29",
+        "lines": [
+          {
+            "description": "Ghee, 1.6 kg tin",
+            "quantity": "3",
+            "unit": "tin",
+            "unit_price": "19.95",
+            "line_total": "59.85"
+          },
+          {
+            "description": "Double cream, 1 L carton",
+            "quantity": "6",
+            "unit": "carton",
+            "unit_price": "4.6",
+            "line_total": "27.6"
+          },
+          {
+            "description": "Ground almonds, 1 kg",
+            "quantity": "1",
+            "unit": "bag",
+            "unit_price": "14.5",
+            "line_total": "14.5"
+          },
+          {
+            "description": "Mushrooms, 2 kg box",
+            "quantity": "2",
+            "unit": "box",
+            "unit_price": "9.8",
+            "line_total": "19.6"
+          }
+        ],
+        "subtotal": null,
+        "tax": null,
+        "total": "111.55"
+      },
+      "perfect": true,
+      "flagged": true
+    },
+    {
+      "invoice_id": "inv10",
+      "style": "receipt",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 5,
+      "lines_correct": 5,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [],
+      "seconds": 5.49,
+      "error": null,
+      "reading": {
+        "supplier": "LOTUS CASH & CARRY",
+        "invoice_number": "R-0045871",
+        "invoice_date": "2026-11-30",
+        "lines": [
+          {
+            "description": "PAPADUM PLAIN 200G",
+            "quantity": "5",
+            "unit": "",
+            "unit_price": "2.49",
+            "line_total": "12.45"
+          },
+          {
+            "description": "MANGO CHUTNEY 340G",
+            "quantity": "4",
+            "unit": "",
+            "unit_price": "3.29",
+            "line_total": "13.16"
+          },
+          {
+            "description": "CURRY POWDER 400G",
+            "quantity": "2",
+            "unit": "",
+            "unit_price": "4.99",
+            "line_total": "9.98"
+          },
+          {
+            "description": "MINT FRESH BUNCH",
+            "quantity": "6",
+            "unit": "",
+            "unit_price": "0.99",
+            "line_total": "5.94"
+          },
+          {
+            "description": "COCONUT DESICCATED 500G",
+            "quantity": "2",
+            "unit": "",
+            "unit_price": "3.49",
+            "line_total": "6.98"
+          }
+        ],
+        "subtotal": null,
+        "tax": null,
+        "total": "48.51"
+      },
+      "perfect": true,
+      "flagged": false
+    },
+    {
+      "invoice_id": "inv01",
+      "style": "clean",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 5,
+      "lines_correct": 5,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [],
+      "seconds": 4.04,
+      "error": null,
+      "reading": {
+        "supplier": "Eastbay Fresh Produce",
+        "invoice_number": "EFP-10482",
+        "invoice_date": "2026-11-23",
+        "lines": [
+          {
+            "description": "Yellow onions",
+            "quantity": "10",
+            "unit": "kg",
+            "unit_price": "1.1",
+            "line_total": "11"
+          },
+          {
+            "description": "Russet potatoes",
+            "quantity": "15",
+            "unit": "kg",
+            "unit_price": "0.95",
+            "line_total": "14.25"
+          },
+          {
+            "description": "Garlic, peeled",
+            "quantity": "2",
+            "unit": "kg",
+            "unit_price": "4.8",
+            "line_total": "9.6"
+          },
+          {
+            "description": "Fresh ginger root",
+            "quantity": "1.5",
+            "unit": "kg",
+            "unit_price": "5.2",
+            "line_total": "7.8"
+          },
+          {
+            "description": "Fresh mint",
+            "quantity": "0.5",
+            "unit": "kg",
+            "unit_price": "9",
+            "line_total": "4.5"
+          }
+        ],
+        "subtotal": null,
+        "tax": null,
+        "total": "47.15"
+      },
+      "perfect": true,
+      "flagged": false
+    },
+    {
+      "invoice_id": "inv02",
+      "style": "packs",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 6,
+      "lines_correct": 6,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [
+        "lines add up to 294.1, amount due says 306.1"
+      ],
+      "seconds": 5.58,
+      "error": null,
+      "reading": {
+        "supplier": "Delta Dry Goods Co.",
+        "invoice_number": "DDG-26-0917",
+        "invoice_date": "2026-11-24",
+        "lines": [
+          {
+            "description": "Basmati Rice Extra Long Grain",
+            "quantity": "3",
+            "unit": "bag 10 kg",
+            "unit_price": "18.5",
+            "line_total": "55.5"
+          },
+          {
+            "description": "Atta Wholemeal Chapati Flour",
+            "quantity": "2",
+            "unit": "bag 10 kg",
+            "unit_price": "14.75",
+            "line_total": "29.5"
+          },
+          {
+            "description": "Gram Flour (Besan)",
+            "quantity": "4",
+            "unit": "bag 2 kg",
+            "unit_price": "6.4",
+            "line_total": "25.6"
+          },
+          {
+            "description": "Sultanas Seedless",
+            "quantity": "2",
+            "unit": "case (6 x 1 kg)",
+            "unit_price": "41.7",
+            "line_total": "83.4"
+          },
+          {
+            "description": "Desiccated Coconut Fine",
+            "quantity": "1",
+            "unit": "bag 5 kg",
+            "unit_price": "22.9",
+            "line_total": "22.9"
+          },
+          {
+            "description": "Vegetable Oil",
+            "quantity": "2",
+            "unit": "jug 20 L",
+            "unit_price": "38.6",
+            "line_total": "77.2"
+          }
+        ],
+        "subtotal": null,
+        "tax": null,
+        "total": "306.1"
+      },
+      "perfect": true,
+      "flagged": true
+    },
+    {
+      "invoice_id": "inv03",
+      "style": "short_ship",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 4,
+      "lines_correct": 4,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [],
+      "seconds": 4.03,
+      "error": null,
+      "reading": {
+        "supplier": "Mission Dairy Supply",
+        "invoice_number": "MDS-55120",
+        "invoice_date": "2026-11-25",
+        "lines": [
+          {
+            "description": "Unsalted butter, 1 lb block",
+            "quantity": "24",
+            "unit": "lb",
+            "unit_price": "4.15",
+            "line_total": "99.6"
+          },
+          {
+            "description": "Heavy (double) cream, 1 qt",
+            "quantity": "8",
+            "unit": "qt",
+            "unit_price": "5.6",
+            "line_total": "44.8"
+          },
+          {
+            "description": "Plain whole-milk yogurt, 32 oz",
+            "quantity": "10",
+            "unit": "tub",
+            "unit_price": "3.85",
+            "line_total": "38.5"
+          },
+          {
+            "description": "Ghee, 32 oz jar",
+            "quantity": "4",
+            "unit": "jar",
+            "unit_price": "11.2",
+            "line_total": "44.8"
+          }
+        ],
+        "subtotal": null,
+        "tax": null,
+        "total": "227.7"
+      },
+      "perfect": true,
+      "flagged": false
+    },
+    {
+      "invoice_id": "inv04",
+      "style": "photo",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 3,
+      "lines_correct": 3,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [],
+      "seconds": 3.26,
+      "error": null,
+      "reading": {
+        "supplier": "Harbor Meats Wholesale",
+        "invoice_number": "HMW-77341",
+        "invoice_date": "2026-11-26",
+        "lines": [
+          {
+            "description": "Chicken breast, boneless skinless",
+            "quantity": "18.5",
+            "unit": "lb",
+            "unit_price": "3.4",
+            "line_total": "62.9"
+          },
+          {
+            "description": "Lamb mince 80/20",
+            "quantity": "12",
+            "unit": "lb",
+            "unit_price": "6.25",
+            "line_total": "75.0"
+          },
+          {
+            "description": "Chicken bones for stock",
+            "quantity": "10",
+            "unit": "lb",
+            "unit_price": "0.8",
+            "line_total": "8.0"
+          }
+        ],
+        "subtotal": null,
+        "tax": null,
+        "total": "145.9"
+      },
+      "perfect": true,
+      "flagged": false
+    },
+    {
+      "invoice_id": "inv05",
+      "style": "faded",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 6,
+      "lines_correct": 6,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [],
+      "seconds": 5.24,
+      "error": null,
+      "reading": {
+        "supplier": "Golden Gate Spice Traders",
+        "invoice_number": "GGS-3308",
+        "invoice_date": "2026-11-20",
+        "lines": [
+          {
+            "description": "Garam masala blend",
+            "quantity": "2",
+            "unit": "kg",
+            "unit_price": "16.8",
+            "line_total": "33.6"
+          },
+          {
+            "description": "Turmeric, ground",
+            "quantity": "1",
+            "unit": "kg",
+            "unit_price": "9.4",
+            "line_total": "9.4"
+          },
+          {
+            "description": "Kashmiri chilli powder",
+            "quantity": "1",
+            "unit": "kg",
+            "unit_price": "12.6",
+            "line_total": "12.6"
+          },
+          {
+            "description": "Ground almonds",
+            "quantity": "2",
+            "unit": "kg",
+            "unit_price": "15.25",
+            "line_total": "30.5"
+          },
+          {
+            "description": "Mango chutney, 2.2 lb jar",
+            "quantity": "6",
+            "unit": "jar",
+            "unit_price": "7.35",
+            "line_total": "44.1"
+          },
+          {
+            "description": "Papadums, plain, 400 g",
+            "quantity": "10",
+            "unit": "pack",
+            "unit_price": "3.1",
+            "line_total": "31"
+          }
+        ],
+        "subtotal": null,
+        "tax": null,
+        "total": "161.2"
+      },
+      "perfect": true,
+      "flagged": false
+    },
+    {
+      "invoice_id": "inv06",
+      "style": "handwritten",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 3,
+      "lines_correct": 3,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [],
+      "seconds": 2.68,
+      "error": null,
+      "reading": {
+        "supplier": "Sunny Acres Farm",
+        "invoice_number": "SAF-118",
+        "invoice_date": "2026-11-27",
+        "lines": [
+          {
+            "description": "Spinach",
+            "quantity": "4",
+            "unit": "kg",
+            "unit_price": "3.5",
+            "line_total": "14"
+          },
+          {
+            "description": "Button mushrooms",
+            "quantity": "3",
+            "unit": "kg",
+            "unit_price": "5.8",
+            "line_total": "17.4"
+          },
+          {
+            "description": "Mint",
+            "quantity": "12",
+            "unit": "bunch",
+            "unit_price": "0.75",
+            "line_total": "9"
+          }
+        ],
+        "subtotal": null,
+        "tax": null,
+        "total": "40.4"
+      },
+      "perfect": true,
+      "flagged": false
+    },
+    {
+      "invoice_id": "inv07",
+      "style": "codes",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 4,
+      "lines_correct": 4,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [],
+      "seconds": 5.0,
+      "error": null,
+      "reading": {
+        "supplier": "Pacific Restaurant Supply",
+        "invoice_number": "PRS-INV-204417",
+        "invoice_date": "2026-11-23",
+        "lines": [
+          {
+            "description": "Chopped tomatoes in juice, #10 can, 6 cans per case, product of Italy",
+            "quantity": "3",
+            "unit": "CASE",
+            "unit_price": "24.9",
+            "line_total": "74.7"
+          },
+          {
+            "description": "Granulated cane sugar, extra fine, 25 lb bag",
+            "quantity": "1",
+            "unit": "BAG",
+            "unit_price": "17.45",
+            "line_total": "17.45"
+          },
+          {
+            "description": "All-purpose plain flour, unbleached, 50 lb bag",
+            "quantity": "1",
+            "unit": "BAG",
+            "unit_price": "21.3",
+            "line_total": "21.3"
+          },
+          {
+            "description": "Takeout container 16 oz, black base, 150 per case",
+            "quantity": "2",
+            "unit": "CASE",
+            "unit_price": "32.5",
+            "line_total": "65"
+          }
+        ],
+        "subtotal": "178.45",
+        "tax": "5.69",
+        "total": "184.14"
+      },
+      "perfect": true,
+      "flagged": false
+    },
+    {
+      "invoice_id": "inv08",
+      "style": "long",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 14,
+      "lines_correct": 14,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [],
+      "seconds": 12.01,
+      "error": null,
+      "reading": {
+        "supplier": "Bay Area Food Distributors",
+        "invoice_number": "BAFD-889210",
+        "invoice_date": "2026-11-28",
+        "lines": [
+          {
+            "description": "Basmati rice, 20 kg bag",
+            "quantity": "2",
+            "unit": "bag",
+            "unit_price": "34.8",
+            "line_total": "69.6"
+          },
+          {
+            "description": "Onions, yellow, 50 lb sack",
+            "quantity": "2",
+            "unit": "sack",
+            "unit_price": "22.5",
+            "line_total": "45"
+          },
+          {
+            "description": "Potatoes, russet, 50 lb sack",
+            "quantity": "1",
+            "unit": "sack",
+            "unit_price": "19.75",
+            "line_total": "19.75"
+          },
+          {
+            "description": "Chicken breast, fresh",
+            "quantity": "40",
+            "unit": "lb",
+            "unit_price": "3.35",
+            "line_total": "134"
+          },
+          {
+            "description": "Lamb mince",
+            "quantity": "20",
+            "unit": "lb",
+            "unit_price": "6.1",
+            "line_total": "122"
+          },
+          {
+            "description": "Butter, unsalted",
+            "quantity": "10",
+            "unit": "lb",
+            "unit_price": "4.05",
+            "line_total": "40.5"
+          },
+          {
+            "description": "Heavy cream, 1 qt",
+            "quantity": "6",
+            "unit": "qt",
+            "unit_price": "5.45",
+            "line_total": "32.7"
+          },
+          {
+            "description": "Plain yogurt, 32 oz",
+            "quantity": "8",
+            "unit": "tub",
+            "unit_price": "3.8",
+            "line_total": "30.4"
+          },
+          {
+            "description": "Chopped tomatoes, #10 can",
+            "quantity": "6",
+            "unit": "can",
+            "unit_price": "4.2",
+            "line_total": "25.2"
+          },
+          {
+            "description": "Vegetable oil, 35 lb jug",
+            "quantity": "1",
+            "unit": "jug",
+            "unit_price": "41.9",
+            "line_total": "41.9"
+          },
+          {
+            "description": "Garlic, peeled, 5 lb jar",
+            "quantity": "2",
+            "unit": "jar",
+            "unit_price": "13.6",
+            "line_total": "27.2"
+          },
+          {
+            "description": "Ginger root, fresh",
+            "quantity": "5",
+            "unit": "lb",
+            "unit_price": "2.7",
+            "line_total": "13.5"
+          },
+          {
+            "description": "Baby spinach, 4 lb case",
+            "quantity": "2",
+            "unit": "case",
+            "unit_price": "11.25",
+            "line_total": "22.5"
+          },
+          {
+            "description": "Sugar, granulated, 10 lb",
+            "quantity": "1",
+            "unit": "bag",
+            "unit_price": "7.95",
+            "line_total": "7.95"
+          }
+        ],
+        "subtotal": "632.2",
+        "tax": null,
+        "total": "647.2"
+      },
+      "perfect": true,
+      "flagged": false
+    },
+    {
+      "invoice_id": "inv09",
+      "style": "discount",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 4,
+      "lines_correct": 4,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [
+        "lines add up to 121.55, amount due says 111.55"
+      ],
+      "seconds": 3.97,
+      "error": null,
+      "reading": {
+        "supplier": "Valley Wholesale Club",
+        "invoice_number": "VWC-4471-26",
+        "invoice_date": "2026-11-29",
+        "lines": [
+          {
+            "description": "Ghee, 1.6 kg tin",
+            "quantity": "3",
+            "unit": "tin",
+            "unit_price": "19.95",
+            "line_total": "59.85"
+          },
+          {
+            "description": "Double cream, 1 L carton",
+            "quantity": "6",
+            "unit": "carton",
+            "unit_price": "4.6",
+            "line_total": "27.6"
+          },
+          {
+            "description": "Ground almonds, 1 kg",
+            "quantity": "1",
+            "unit": "bag",
+            "unit_price": "14.5",
+            "line_total": "14.5"
+          },
+          {
+            "description": "Mushrooms, 2 kg box",
+            "quantity": "2",
+            "unit": "box",
+            "unit_price": "9.8",
+            "line_total": "19.6"
+          }
+        ],
+        "subtotal": null,
+        "tax": null,
+        "total": "111.55"
+      },
+      "perfect": true,
+      "flagged": true
+    },
+    {
+      "invoice_id": "inv10",
+      "style": "receipt",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 5,
+      "lines_correct": 5,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [],
+      "seconds": 4.7,
+      "error": null,
+      "reading": {
+        "supplier": "LOTUS CASH & CARRY",
+        "invoice_number": "R-0045871",
+        "invoice_date": "2026-11-30",
+        "lines": [
+          {
+            "description": "PAPADUM PLAIN 200G",
+            "quantity": "5",
+            "unit": "",
+            "unit_price": "2.49",
+            "line_total": "12.45"
+          },
+          {
+            "description": "MANGO CHUTNEY 340G",
+            "quantity": "4",
+            "unit": "",
+            "unit_price": "3.29",
+            "line_total": "13.16"
+          },
+          {
+            "description": "CURRY POWDER 400G",
+            "quantity": "2",
+            "unit": "",
+            "unit_price": "4.99",
+            "line_total": "9.98"
+          },
+          {
+            "description": "MINT FRESH BUNCH",
+            "quantity": "6",
+            "unit": "",
+            "unit_price": "0.99",
+            "line_total": "5.94"
+          },
+          {
+            "description": "COCONUT DESICCATED 500G",
+            "quantity": "2",
+            "unit": "",
+            "unit_price": "3.49",
+            "line_total": "6.98"
+          }
+        ],
+        "subtotal": null,
+        "tax": null,
+        "total": "48.51"
+      },
+      "perfect": true,
+      "flagged": false
+    },
+    {
+      "invoice_id": "inv01",
+      "style": "clean",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 5,
+      "lines_correct": 5,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [],
+      "seconds": 4.11,
+      "error": null,
+      "reading": {
+        "supplier": "Eastbay Fresh Produce",
+        "invoice_number": "EFP-10482",
+        "invoice_date": "2026-11-23",
+        "lines": [
+          {
+            "description": "Yellow onions",
+            "quantity": "10",
+            "unit": "kg",
+            "unit_price": "1.1",
+            "line_total": "11"
+          },
+          {
+            "description": "Russet potatoes",
+            "quantity": "15",
+            "unit": "kg",
+            "unit_price": "0.95",
+            "line_total": "14.25"
+          },
+          {
+            "description": "Garlic, peeled",
+            "quantity": "2",
+            "unit": "kg",
+            "unit_price": "4.8",
+            "line_total": "9.6"
+          },
+          {
+            "description": "Fresh ginger root",
+            "quantity": "1.5",
+            "unit": "kg",
+            "unit_price": "5.2",
+            "line_total": "7.8"
+          },
+          {
+            "description": "Fresh mint",
+            "quantity": "0.5",
+            "unit": "kg",
+            "unit_price": "9",
+            "line_total": "4.5"
+          }
+        ],
+        "subtotal": null,
+        "tax": null,
+        "total": "47.15"
+      },
+      "perfect": true,
+      "flagged": false
+    },
+    {
+      "invoice_id": "inv02",
+      "style": "packs",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 6,
+      "lines_correct": 6,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [
+        "lines add up to 294.1, amount due says 306.1"
+      ],
+      "seconds": 5.61,
+      "error": null,
+      "reading": {
+        "supplier": "Delta Dry Goods Co.",
+        "invoice_number": "DDG-26-0917",
+        "invoice_date": "2026-11-24",
+        "lines": [
+          {
+            "description": "Basmati Rice Extra Long Grain",
+            "quantity": "3",
+            "unit": "bag 10 kg",
+            "unit_price": "18.5",
+            "line_total": "55.5"
+          },
+          {
+            "description": "Atta Wholemeal Chapati Flour",
+            "quantity": "2",
+            "unit": "bag 10 kg",
+            "unit_price": "14.75",
+            "line_total": "29.5"
+          },
+          {
+            "description": "Gram Flour (Besan)",
+            "quantity": "4",
+            "unit": "bag 2 kg",
+            "unit_price": "6.4",
+            "line_total": "25.6"
+          },
+          {
+            "description": "Sultanas Seedless",
+            "quantity": "2",
+            "unit": "case (6 x 1 kg)",
+            "unit_price": "41.7",
+            "line_total": "83.4"
+          },
+          {
+            "description": "Desiccated Coconut Fine",
+            "quantity": "1",
+            "unit": "bag 5 kg",
+            "unit_price": "22.9",
+            "line_total": "22.9"
+          },
+          {
+            "description": "Vegetable Oil",
+            "quantity": "2",
+            "unit": "jug 20 L",
+            "unit_price": "38.6",
+            "line_total": "77.2"
+          }
+        ],
+        "subtotal": null,
+        "tax": null,
+        "total": "306.1"
+      },
+      "perfect": true,
+      "flagged": true
+    },
+    {
+      "invoice_id": "inv03",
+      "style": "short_ship",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 4,
+      "lines_correct": 4,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [],
+      "seconds": 4.06,
+      "error": null,
+      "reading": {
+        "supplier": "Mission Dairy Supply",
+        "invoice_number": "MDS-55120",
+        "invoice_date": "2026-11-25",
+        "lines": [
+          {
+            "description": "Unsalted butter, 1 lb block",
+            "quantity": "24",
+            "unit": "lb",
+            "unit_price": "4.15",
+            "line_total": "99.6"
+          },
+          {
+            "description": "Heavy (double) cream, 1 qt",
+            "quantity": "8",
+            "unit": "qt",
+            "unit_price": "5.6",
+            "line_total": "44.8"
+          },
+          {
+            "description": "Plain whole-milk yogurt, 32 oz",
+            "quantity": "10",
+            "unit": "tub",
+            "unit_price": "3.85",
+            "line_total": "38.5"
+          },
+          {
+            "description": "Ghee, 32 oz jar",
+            "quantity": "4",
+            "unit": "jar",
+            "unit_price": "11.2",
+            "line_total": "44.8"
+          }
+        ],
+        "subtotal": null,
+        "tax": null,
+        "total": "227.7"
+      },
+      "perfect": true,
+      "flagged": false
+    },
+    {
+      "invoice_id": "inv04",
+      "style": "photo",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 3,
+      "lines_correct": 3,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [],
+      "seconds": 3.21,
+      "error": null,
+      "reading": {
+        "supplier": "Harbor Meats Wholesale",
+        "invoice_number": "HMW-77341",
+        "invoice_date": "2026-11-26",
+        "lines": [
+          {
+            "description": "Chicken breast, boneless skinless",
+            "quantity": "18.5",
+            "unit": "lb",
+            "unit_price": "3.4",
+            "line_total": "62.9"
+          },
+          {
+            "description": "Lamb mince 80/20",
+            "quantity": "12",
+            "unit": "lb",
+            "unit_price": "6.25",
+            "line_total": "75.0"
+          },
+          {
+            "description": "Chicken bones for stock",
+            "quantity": "10",
+            "unit": "lb",
+            "unit_price": "0.8",
+            "line_total": "8.0"
+          }
+        ],
+        "subtotal": null,
+        "tax": null,
+        "total": "145.9"
+      },
+      "perfect": true,
+      "flagged": false
+    },
+    {
+      "invoice_id": "inv05",
+      "style": "faded",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 6,
+      "lines_correct": 6,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [],
+      "seconds": 5.49,
+      "error": null,
+      "reading": {
+        "supplier": "Golden Gate Spice Traders",
+        "invoice_number": "GGS-3308",
+        "invoice_date": "2026-11-20",
+        "lines": [
+          {
+            "description": "Garam masala blend",
+            "quantity": "2",
+            "unit": "kg",
+            "unit_price": "16.8",
+            "line_total": "33.6"
+          },
+          {
+            "description": "Turmeric, ground",
+            "quantity": "1",
+            "unit": "kg",
+            "unit_price": "9.4",
+            "line_total": "9.4"
+          },
+          {
+            "description": "Kashmiri chilli powder",
+            "quantity": "1",
+            "unit": "kg",
+            "unit_price": "12.6",
+            "line_total": "12.6"
+          },
+          {
+            "description": "Ground almonds",
+            "quantity": "2",
+            "unit": "kg",
+            "unit_price": "15.25",
+            "line_total": "30.5"
+          },
+          {
+            "description": "Mango chutney, 2.2 lb jar",
+            "quantity": "6",
+            "unit": "jar",
+            "unit_price": "7.35",
+            "line_total": "44.1"
+          },
+          {
+            "description": "Papadums, plain, 400 g",
+            "quantity": "10",
+            "unit": "pack",
+            "unit_price": "3.1",
+            "line_total": "31"
+          }
+        ],
+        "subtotal": null,
+        "tax": null,
+        "total": "161.2"
+      },
+      "perfect": true,
+      "flagged": false
+    },
+    {
+      "invoice_id": "inv06",
+      "style": "handwritten",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 3,
+      "lines_correct": 3,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [],
+      "seconds": 2.76,
+      "error": null,
+      "reading": {
+        "supplier": "Sunny Acres Farm",
+        "invoice_number": "SAF-118",
+        "invoice_date": "2026-11-27",
+        "lines": [
+          {
+            "description": "Spinach",
+            "quantity": "4",
+            "unit": "kg",
+            "unit_price": "3.5",
+            "line_total": "14"
+          },
+          {
+            "description": "Button mushrooms",
+            "quantity": "3",
+            "unit": "kg",
+            "unit_price": "5.8",
+            "line_total": "17.4"
+          },
+          {
+            "description": "Mint",
+            "quantity": "12",
+            "unit": "bunch",
+            "unit_price": "0.75",
+            "line_total": "9"
+          }
+        ],
+        "subtotal": null,
+        "tax": null,
+        "total": "40.4"
+      },
+      "perfect": true,
+      "flagged": false
+    },
+    {
+      "invoice_id": "inv07",
+      "style": "codes",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 4,
+      "lines_correct": 4,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [],
+      "seconds": 5.06,
+      "error": null,
+      "reading": {
+        "supplier": "Pacific Restaurant Supply",
+        "invoice_number": "PRS-INV-204417",
+        "invoice_date": "2026-11-23",
+        "lines": [
+          {
+            "description": "Chopped tomatoes in juice, #10 can, 6 cans per case, product of Italy",
+            "quantity": "3",
+            "unit": "CASE",
+            "unit_price": "24.9",
+            "line_total": "74.7"
+          },
+          {
+            "description": "Granulated cane sugar, extra fine, 25 lb bag",
+            "quantity": "1",
+            "unit": "BAG",
+            "unit_price": "17.45",
+            "line_total": "17.45"
+          },
+          {
+            "description": "All-purpose plain flour, unbleached, 50 lb bag",
+            "quantity": "1",
+            "unit": "BAG",
+            "unit_price": "21.3",
+            "line_total": "21.3"
+          },
+          {
+            "description": "Takeout container 16 oz, black base, 150 per case",
+            "quantity": "2",
+            "unit": "CASE",
+            "unit_price": "32.5",
+            "line_total": "65"
+          }
+        ],
+        "subtotal": "178.45",
+        "tax": "5.69",
+        "total": "184.14"
+      },
+      "perfect": true,
+      "flagged": false
+    },
+    {
+      "invoice_id": "inv08",
+      "style": "long",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 14,
+      "lines_correct": 14,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [],
+      "seconds": 11.39,
+      "error": null,
+      "reading": {
+        "supplier": "Bay Area Food Distributors",
+        "invoice_number": "BAFD-889210",
+        "invoice_date": "2026-11-28",
+        "lines": [
+          {
+            "description": "Basmati rice, 20 kg bag",
+            "quantity": "2",
+            "unit": "bag",
+            "unit_price": "34.8",
+            "line_total": "69.6"
+          },
+          {
+            "description": "Onions, yellow, 50 lb sack",
+            "quantity": "2",
+            "unit": "sack",
+            "unit_price": "22.5",
+            "line_total": "45"
+          },
+          {
+            "description": "Potatoes, russet, 50 lb sack",
+            "quantity": "1",
+            "unit": "sack",
+            "unit_price": "19.75",
+            "line_total": "19.75"
+          },
+          {
+            "description": "Chicken breast, fresh",
+            "quantity": "40",
+            "unit": "lb",
+            "unit_price": "3.35",
+            "line_total": "134"
+          },
+          {
+            "description": "Lamb mince",
+            "quantity": "20",
+            "unit": "lb",
+            "unit_price": "6.1",
+            "line_total": "122"
+          },
+          {
+            "description": "Butter, unsalted",
+            "quantity": "10",
+            "unit": "lb",
+            "unit_price": "4.05",
+            "line_total": "40.5"
+          },
+          {
+            "description": "Heavy cream, 1 qt",
+            "quantity": "6",
+            "unit": "qt",
+            "unit_price": "5.45",
+            "line_total": "32.7"
+          },
+          {
+            "description": "Plain yogurt, 32 oz",
+            "quantity": "8",
+            "unit": "tub",
+            "unit_price": "3.8",
+            "line_total": "30.4"
+          },
+          {
+            "description": "Chopped tomatoes, #10 can",
+            "quantity": "6",
+            "unit": "can",
+            "unit_price": "4.2",
+            "line_total": "25.2"
+          },
+          {
+            "description": "Vegetable oil, 35 lb jug",
+            "quantity": "1",
+            "unit": "jug",
+            "unit_price": "41.9",
+            "line_total": "41.9"
+          },
+          {
+            "description": "Garlic, peeled, 5 lb jar",
+            "quantity": "2",
+            "unit": "jar",
+            "unit_price": "13.6",
+            "line_total": "27.2"
+          },
+          {
+            "description": "Ginger root, fresh",
+            "quantity": "5",
+            "unit": "lb",
+            "unit_price": "2.7",
+            "line_total": "13.5"
+          },
+          {
+            "description": "Baby spinach, 4 lb case",
+            "quantity": "2",
+            "unit": "case",
+            "unit_price": "11.25",
+            "line_total": "22.5"
+          },
+          {
+            "description": "Sugar, granulated, 10 lb",
+            "quantity": "1",
+            "unit": "bag",
+            "unit_price": "7.95",
+            "line_total": "7.95"
+          }
+        ],
+        "subtotal": "632.2",
+        "tax": null,
+        "total": "647.2"
+      },
+      "perfect": true,
+      "flagged": false
+    },
+    {
+      "invoice_id": "inv09",
+      "style": "discount",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 4,
+      "lines_correct": 4,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [
+        "lines add up to 121.55, amount due says 111.55"
+      ],
+      "seconds": 3.96,
+      "error": null,
+      "reading": {
+        "supplier": "Valley Wholesale Club",
+        "invoice_number": "VWC-4471-26",
+        "invoice_date": "2026-11-29",
+        "lines": [
+          {
+            "description": "Ghee, 1.6 kg tin",
+            "quantity": "3",
+            "unit": "tin",
+            "unit_price": "19.95",
+            "line_total": "59.85"
+          },
+          {
+            "description": "Double cream, 1 L carton",
+            "quantity": "6",
+            "unit": "carton",
+            "unit_price": "4.6",
+            "line_total": "27.6"
+          },
+          {
+            "description": "Ground almonds, 1 kg",
+            "quantity": "1",
+            "unit": "bag",
+            "unit_price": "14.5",
+            "line_total": "14.5"
+          },
+          {
+            "description": "Mushrooms, 2 kg box",
+            "quantity": "2",
+            "unit": "box",
+            "unit_price": "9.8",
+            "line_total": "19.6"
+          }
+        ],
+        "subtotal": null,
+        "tax": null,
+        "total": "111.55"
+      },
+      "perfect": true,
+      "flagged": true
+    },
+    {
+      "invoice_id": "inv10",
+      "style": "receipt",
+      "reading_ok": true,
+      "number_correct": true,
+      "date_correct": true,
+      "total_correct": true,
+      "lines_expected": 5,
+      "lines_correct": 5,
+      "missed": [],
+      "extra": [],
+      "line_errors": [],
+      "problems": [],
+      "seconds": 4.69,
+      "error": null,
+      "reading": {
+        "supplier": "LOTUS CASH & CARRY",
+        "invoice_number": "R-0045871",
+        "invoice_date": "2026-11-30",
+        "lines": [
+          {
+            "description": "PAPADUM PLAIN 200G",
+            "quantity": "5",
+            "unit": "",
+            "unit_price": "2.49",
+            "line_total": "12.45"
+          },
+          {
+            "description": "MANGO CHUTNEY 340G",
+            "quantity": "4",
+            "unit": "",
+            "unit_price": "3.29",
+            "line_total": "13.16"
+          },
+          {
+            "description": "CURRY POWDER 400G",
+            "quantity": "2",
+            "unit": "",
+            "unit_price": "4.99",
+            "line_total": "9.98"
+          },
+          {
+            "description": "MINT FRESH BUNCH",
+            "quantity": "6",
+            "unit": "",
+            "unit_price": "0.99",
+            "line_total": "5.94"
+          },
+          {
+            "description": "COCONUT DESICCATED 500G",
+            "quantity": "2",
+            "unit": "",
+            "unit_price": "3.49",
+            "line_total": "6.98"
+          }
+        ],
+        "subtotal": null,
+        "tax": null,
+        "total": "48.51"
+      },
+      "perfect": true,
+      "flagged": false
+    }
+  ]
+}

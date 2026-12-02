@@ -459,3 +459,40 @@ Model comparison on the same 34 questions × 3 (5 tools, including policy search
 The 9B's two misses ("How busy will next Saturday be?", "What did we spend on
 ingredients last month?") ask for forecast and cost data the agent has no tool
 for yet. Run any model with `OLLAMA_BASE_URL` / `OLLAMA_MODEL`; nothing else changes.
+
+## Invoice reading test (go/no-go)
+
+Before building "record a delivery from an invoice photo", this test checks
+whether a vision model can copy supplier invoices correctly.
+
+- **Ten made-up invoices** (`agents/evals/invoice_cases.py`), one per difficulty:
+  clean, pack units, short-shipped (ordered vs shipped), phone photo, faded,
+  handwritten, item codes with tax, 14 lines, discount, narrow receipt. Items are
+  the Takeaway R2 ingredients. Totals are computed with Decimal in code, and the
+  images (`agents/evals/invoices/*.png`) are drawn from the same data with headless
+  Chrome (`python -m agents.evals.invoice_render`), so an image and its answer
+  can't disagree.
+- **The model returns `InvoiceExtraction`** (`agents/schemas/invoice.py`): printed
+  values only. Matching lines to ingredients and converting units are later steps,
+  in code.
+- **Graded in code**: invoice number, date, amount due, and each product line
+  (description matched loosely; quantity, unit price and line total exactly; unit
+  when printed). Also reported: whether an arithmetic check (quantity × price =
+  line total, lines = subtotal) would have flagged each imperfect reading for the
+  manager to correct.
+- **Go** if at least 90% of lines are fully correct and the amount due is right on
+  at least 9 of 10 invoices. Every reading would still be shown to the manager for
+  approval before anything is saved.
+
+```sh
+OLLAMA_BASE_URL=http://<m5-ip>:11434 OLLAMA_MODEL=qwen3.5:9b \
+  python -m agents.evals.invoice_eval --output agents/evals/results/<date>-qwen3.5-9b-invoices.json
+```
+
+Result on `qwen3.5:9b` (M5, thinking off, 2026-12-01, 10 invoices × 3): **30/30
+perfect**, 162/162 lines, all numbers, dates and totals right, median 4.9 s per
+invoice (14-line invoice about 12 s) → **go** on these samples
+(`agents/evals/results/2026-12-01-qwen3.5-9b-invoices.json`). Caveat: the images
+are clean renders, including the "photo" and "handwritten" ones. Real phone photos
+of paper invoices (glare, folds, real handwriting) are harder; add some before
+relying on this number.
