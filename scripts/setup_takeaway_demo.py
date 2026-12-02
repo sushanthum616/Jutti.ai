@@ -12,6 +12,8 @@ Steps (each one is skipped when its result is already there and current):
 2. Database: create it if missing, apply migrations, and load the takeaway history
    with app.seed_takeaway (history ends Sat 2026-12-05). The loader only fills
    empty tables. --recreate-db drops and recreates the local database first.
+   Then open the stock ledger (app.open_takeaway_ledger) so stock receipts and
+   ledger history work; ingredients that are already open are skipped.
 3. ML: v3 forecast, demo sales report, ingredient needs and readiness, then export
    the Forecasts page file. Out-of-date outputs are moved aside, never deleted.
 4. Check: the database's last-7-days totals must equal the ML sales report's.
@@ -360,6 +362,7 @@ def main(argv=None):
         ensure_clean_dataset(args.source)
         say(f"2/4 Database '{url.database}' on {url.host}:{url.port}")
         prepare_database(url, args.recreate_db)
+        run(["-B", "-m", "app.open_takeaway_ledger"], cwd=BACKEND)
         say("3/4 ML forecast, readiness and Forecasts page export")
         build_ml(args.rebuild_ml)
         say("4/4 Checking database totals against the ML report")
