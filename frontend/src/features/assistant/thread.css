@@ -400,6 +400,19 @@
 .jt-ask-sources--none {
     text-decoration: none;
 }
+/* Which model answered: muted for the local one, amber when it was the cloud fallback. */
+.jt-ask-model {
+    margin-left: 8px;
+    font-size: 12px;
+    color: var(--jt-muted);
+}
+.jt-ask-model--cloud {
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 1px 8px;
+    color: var(--jt-warn);
+    background: var(--jt-warn-bg);
+}
 .jt-ask-chips {
     display: none;
     flex-wrap: wrap;

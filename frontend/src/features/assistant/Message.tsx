@@ -3,11 +3,34 @@ import { Icon, JTile } from './icons';
 import { LiveProgress, StepsSummary } from './AgentProgress';
 import { RecommendationCard } from './RecommendationCard';
 import { isAgentDemo } from '../../services/apiClient';
-import type { Decision, Recommendation } from '../../types/contracts';
+import type {
+  AssistantResponse,
+  Decision,
+  Recommendation,
+} from '../../types/contracts';
+
+type AnsweredBy = AssistantResponse['answered_by'];
 import type { Entry, Pending } from './useAssistantChat';
 
 const WORD_STEP_S = 0.045;
 const MAX_WORD_DELAY_S = 2.5;
+
+/** Who wrote the reply: the local model normally, the cloud one only as a fallback. */
+function ModelNote({
+  answeredBy,
+}: {
+  answeredBy: AnsweredBy | null | undefined;
+}) {
+  if (!answeredBy) return null;
+  const cloud = answeredBy.location === 'cloud';
+  return (
+    <span className={`jt-ask-model${cloud ? ' jt-ask-model--cloud' : ''}`}>
+      {cloud
+        ? `Answered by ${answeredBy.model} in the cloud: the local model was unavailable`
+        : `Answered by ${answeredBy.model}, running locally`}
+    </span>
+  );
+}
 
 export function UserBubble({ text }: { text: string }) {
   return <div className="jt-ask-user">{text}</div>;
@@ -119,6 +142,7 @@ export function AssistantMessage({
               No evidence sources were returned with this answer.
             </span>
           )}
+          <ModelNote answeredBy={response.answered_by} />
         </div>
         {tools.length > 0 && (
           <div className="jt-ask-chips">

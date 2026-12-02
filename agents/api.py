@@ -33,6 +33,7 @@ from pydantic import AnyHttpUrl, TypeAdapter, ValidationError
 
 from .evidence import build_evidence
 from .invoices.routes import router as invoice_router
+from .llm.failover import answered_by
 from .llm.provider import get_vision_model
 from .manager_graph import EMPTY_RESPONSE_FALLBACK, build_manager_graph
 from .schemas.assistant import AssistantResponse, QueryRequest, Turn
@@ -115,6 +116,7 @@ def build_response(messages: list[BaseMessage], run_id: str) -> AssistantRespons
         answer=answer_text(messages),
         generated_at=datetime.now(timezone.utc).isoformat(),
         evidence=build_evidence(messages),
+        answered_by=answered_by(messages),
     )
 
 

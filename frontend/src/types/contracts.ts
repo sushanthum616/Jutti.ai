@@ -132,6 +132,12 @@ export const assistantSchema = z.object({
   generated_at: z.string(),
   evidence: z.array(evidenceSchema),
   recommendation: recommendationSchema.nullable(),
+  // Which model wrote the reply. "cloud" only when the local model couldn't be
+  // reached; missing from agents older than the cloud fallback.
+  answered_by: z
+    .object({ location: z.enum(['local', 'cloud']), model: z.string() })
+    .nullable()
+    .optional(),
 });
 export const decisionSchema = z.object({
   status: z.enum(['approved', 'modified', 'dismissed']),

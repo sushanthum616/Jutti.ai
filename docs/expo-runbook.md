@@ -166,7 +166,9 @@ starts Dec 6, so on Dec 4 don't ask about "Saturday" (Dec 5 isn't in it).
 | Invoice: "Not added (HTTP 404)" | Backend is the normal app, not the development app | Restart with the development-app command above |
 | Invoice: "Not added", stock ledger not open | Database loaded without the ledger step | From `backend/`: `.venv/bin/python -B -m app.open_takeaway_ledger` (safe to re-run) |
 | Invoice shows "Already in stock" when you want "Added" | Someone approved it earlier | Expected; reset from `~/expo-clean.dump` (section 3) |
-| M5 dies completely | — | **TBD**: M1 backup with the 3B (single-tool questions only, skills off) or cloud fallback once built; backup video |
+| Answers say "Answered by … in the cloud" | The 9B can't be reached, so the cloud fallback answered (needs internet) | Fine for the demo; check the Ollama app on the M5. Local is tried again after 60 s |
+| M5's model dies, internet available | — | With `CLOUD_FALLBACK=on`, chat keeps working through OpenAI (labelled). Invoice reading stays local, so skip the invoice demo |
+| M5 dies completely (the whole machine) | — | M1 backup with the same setup and `CLOUD_FALLBACK=on` (needs internet), or the 3B (single-tool questions only, skills off); backup video |
 
 **Wi-Fi-off rehearsal (Thu/Fri):** Wi-Fi off, start everything per section 3,
 run demo script #1–#9, then turn Wi-Fi on and run the supplier check.
@@ -178,5 +180,8 @@ Ctrl+C each tab, `brew services stop postgresql@16`, quit Ollama.
 ## TBD at the team meeting
 
 - Confirm the M5 runs everything (and is ours Fri + Sat), or the M1 + M5 over Wi-Fi.
-- Cloud fallback: provider and key (being built now).
+- Cloud fallback is built (OpenAI, chat only, off by default): on expo day set
+  `CLOUD_FALLBACK=on`, `OPENAI_API_KEY` (Ronish's capped key) and `OPENAI_MODEL`
+  in the M5's `.env`. Without internet it can't help; the answer is the usual
+  "Assistant unavailable".
 - Who presents which part; who holds the backup laptop and video.

@@ -54,7 +54,7 @@ it happens. Every event has `type` and `run_id`.
 | `run_started` | none | The run has begun. Always first. |
 | `step_started` | `step_id`, `tool`, `label` | The model chose a tool. `label` is display text, e.g. `"Checking sales for Jan 15, 2026"`. |
 | `step_finished` | `step_id`, `tool`, `status` | That tool returned. `status`: `done`, `unavailable` (backend/data down) or `invalid_request`. |
-| `answer` | `response` | The final answer. `response` has exactly the `/agent/query` shape: `run_id`, `answer`, `generated_at`, `evidence[]`, `recommendation`. Always last on success. |
+| `answer` | `response` | The final answer. `response` has exactly the `/agent/query` shape: `run_id`, `answer`, `generated_at`, `evidence[]`, `recommendation`, `answered_by`. Always last on success. |
 | `error` | `detail` | The run failed (model down, timeout, tool-call limit). Always last on failure; no `answer` follows. `detail` is a safe, fixed message. |
 
 Example (real run, qwen2.5:3b on an M1):
@@ -65,7 +65,7 @@ Example (real run, qwen2.5:3b on an M1):
 {"type": "step_started", "run_id": "8c1e…", "step_id": "5bd9…", "tool": "get_stock_levels", "label": "Checking tomato stock"}
 {"type": "step_finished", "run_id": "8c1e…", "step_id": "ed86…", "tool": "get_sales_for_dates", "status": "done"}
 {"type": "step_finished", "run_id": "8c1e…", "step_id": "5bd9…", "tool": "get_stock_levels", "status": "done"}
-{"type": "answer", "run_id": "8c1e…", "response": {"run_id": "8c1e…", "answer": "On January 15, 2026, …", "generated_at": "…", "evidence": [ … ], "recommendation": null}}
+{"type": "answer", "run_id": "8c1e…", "response": {"run_id": "8c1e…", "answer": "On January 15, 2026, …", "generated_at": "…", "evidence": [ … ], "recommendation": null, "answered_by": {"location": "local", "model": "qwen3.5:9b"}}}
 ```
 
 ## Rules the UI can rely on
@@ -122,3 +122,13 @@ for (;;) {
   tool call returns; the run is not continued in the background.
 - No authentication yet: the agent serves the one restaurant in its server
   configuration (see #88). Do not present answers as scoped to a signed-in account.
+
+## `answered_by`
+
+Which model wrote the reply: `{"location": "local" | "cloud", "model": "<name>"}`.
+`cloud` appears only when `CLOUD_FALLBACK=on` and the local model couldn't be
+reached (connection refused, unreachable, timeout, or an Ollama error such as a
+missing model); then the cloud model answers with the same tools and rules. After
+a local failure the local model is skipped for 60 seconds. `null` when no model
+ran (e.g. a code request refused before the model). Older agents omit the field.
+
