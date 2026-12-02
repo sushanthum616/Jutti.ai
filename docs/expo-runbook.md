@@ -36,7 +36,15 @@ never invent results.
    .venv-data/bin/python scripts/setup_takeaway_demo.py --source <takeaway CSV folder>
    ```
    This migrates, loads orders up to **2026-12-05**, builds the forecast for
-   **Dec 6–12** and writes `frontend/public/takeaway/summary.json` (not in Git).
+   **Dec 6–12**, opens the stock ledger (so invoice receipts work) and writes
+   `frontend/public/takeaway/summary.json` (not in Git). Re-running it on an
+   existing database is safe: open ingredients are skipped.
+
+   Then take a **clean backup** (the invoice demo really adds stock, so this is
+   how we reset it):
+   ```sh
+   pg_dump -Fc restropilot > ~/expo-clean.dump
+   ```
 4. Python environments:
    ```sh
    python3 -m venv .venv && .venv/bin/pip install -r agents/requirements.txt
@@ -57,6 +65,12 @@ never invent results.
    (section 6) before the freeze.
 
 ## 3. Expo-day start (60 minutes before doors)
+
+If anyone tried the invoice demo after the backup, reset the stock first
+(stop the backend if it's running):
+```sh
+pg_restore --clean --if-exists -d restropilot ~/expo-clean.dump
+```
 
 Machine prep: power adapter in, **Do Not Disturb on**, close other apps, turn off
 auto-updates, run `caffeinate -dims` in a spare Terminal tab, Wi-Fi off unless
@@ -115,6 +129,20 @@ number links to where it came from.
 | 7 | "Any bad reviews this week?" | Skill (review watch), drafted reply, never posted | Low ratings listed, a draft reply marked "not posted" |
 | 8 | "What's the weather?" | Stays in scope | Declines politely |
 | 9 | Failure drill: stop the backend tab (Ctrl+C), ask #1 again | Honest failure | "Sales data is unavailable", no numbers; restart the backend, ask again |
+| 10 | Camera button → pick `inv01-clean.png` → **Approve** | Model reads, code checks + converts, manager approves, backend writes | Approve card in about 5 s: 5 lines (onion 10,000 g, potato 15,000 g, garlic 2,000 g, ginger 1,500 g, fresh mint 500 g) → "Added to stock" |
+| 11 | Camera button → `inv02-packs.png` → **Approve**, then the same photo again → **Approve** | Duplicate protection | First: 5 of 6 lines ready (basmati rice 30,000 g, atta 20,000 g, …); vegetable oil "needs a quantity" because litres can't become grams without a density, so untick it or type grams. Second: "Already in stock", nothing added twice |
+
+**Invoice demo rules:**
+- Do #10–#11 **after** #3: they add onion and rice, so "what will run short"
+  changes afterwards. That's a good story too ("ask #3 again, onion is no
+  longer short"), but only once.
+- Copy `agents/evals/invoices/inv01-clean.png` and `inv02-packs.png` to the
+  Desktop beforehand. On the laptop the camera button opens a file picker.
+- After the first visitor, #10 shows **"Already in stock"**: that's the
+  duplicate protection working. To show "Added" again, reset with the backup
+  (section 3).
+- Don't type a chat question while an invoice is being read. The 9B on the
+  M5 does one thing at a time, so the question waits for the read.
 
 Online only: "Find suppliers for basmati rice" (supplier check: stock → web
 search → at most 2 pages → up to 3 suppliers with links, never orders).
@@ -133,7 +161,11 @@ starts Dec 6, so on Dec 4 don't ask about "Saturday" (Dec 5 isn't in it).
 | Forecast says "out of date" | Machine date after Dec 12 or old `summary.json` | Check the date; rerun the setup script's export |
 | Dashboard has no daily chart / top dishes | `VITE_DEMO_SALES_DETAIL` missing | Restart the frontend with the full command |
 | Supplier check says web search unavailable | No internet or no `TAVILY_API_KEY` | Expected offline; skip it or join Wi-Fi |
-| 429 "busy" | Two questions already running | Wait for the answer, ask again |
+| 429 "busy" | Two requests already running (chat and invoice reads share the limit) | Wait for the answer, ask again |
+| A chat answer takes ~15–20 s | It waited behind an invoice read (one model, one request at a time) | Normal; ask after the Approve card appears |
+| Invoice: "Not added (HTTP 404)" | Backend is the normal app, not the development app | Restart with the development-app command above |
+| Invoice: "Not added", stock ledger not open | Database loaded without the ledger step | From `backend/`: `.venv/bin/python -B -m app.open_takeaway_ledger` (safe to re-run) |
+| Invoice shows "Already in stock" when you want "Added" | Someone approved it earlier | Expected; reset from `~/expo-clean.dump` (section 3) |
 | M5 dies completely | — | **TBD**: M1 backup with the 3B (single-tool questions only, skills off) or cloud fallback once built; backup video |
 
 **Wi-Fi-off rehearsal (Thu/Fri):** Wi-Fi off, start everything per section 3,
@@ -147,8 +179,4 @@ Ctrl+C each tab, `brew services stop postgresql@16`, quit Ollama.
 
 - Confirm the M5 runs everything (and is ours Fri + Sat), or the M1 + M5 over Wi-Fi.
 - Cloud fallback: provider and key (being built now).
-- Invoice reading: the 9B passed the invoice test (30/30 on sample images, about
-  5 s each). The feature itself (photo upload → reading → manager approves → stock
-  updated) still needs building on all three layers; in the demo only if it's done
-  by the freeze.
 - Who presents which part; who holds the backup laptop and video.
