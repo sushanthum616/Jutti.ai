@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Icon, toolFamily, type IconName } from './icons';
 import { isAgentDemo } from '../../services/apiClient';
+import { highlightNumbers } from './highlightNumbers';
 import type { Entry } from './useAssistantChat';
 
 function evidenceIcon(tool: string): IconName {
@@ -34,7 +35,9 @@ export function EvidenceList({ entry }: { entry: Entry }) {
                   {item.tool} · {isAgentDemo ? 'Fixture' : 'Cited source'}
                 </span>
               </span>
-              <strong className="jt-ask-ev__value">{item.value}</strong>
+              <strong className="jt-ask-ev__value">
+                {highlightNumbers(item.value)}
+              </strong>
             </Link>
           </li>
         ))}

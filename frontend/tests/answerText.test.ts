@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   answerBlocks,
   boldSegments,
+  numberTokens,
   plainAnswer,
 } from '../src/features/assistant/answerText';
 
@@ -103,5 +104,53 @@ describe('answerBlocks', () => {
     ['a single pipe line', 'Choose a | b'],
   ])('leaves %s as text', (_, text) => {
     expect(answerBlocks(text)).toEqual([{ kind: 'text', text }]);
+  });
+});
+
+describe('numberTokens', () => {
+  const kinds = (text: string) =>
+    numberTokens(text)
+      .filter((t) => t.kind !== 'text')
+      .map((t) => [t.kind, t.text]);
+
+  it('marks money, percentages and counts with a unit', () => {
+    expect(
+      kinds('This week $1,050.60 from 30 orders, 13.7% of 10,100 grams.'),
+    ).toEqual([
+      ['number', '$1,050.60'],
+      ['number', '30 orders'],
+      ['number', '13.7%'],
+      ['number', '10,100 grams'],
+    ]);
+  });
+
+  it('colours signed changes: plus is up, minus is down', () => {
+    expect(
+      kinds('Up +$126.35 (+13.7%); today -$136.70 (−45.2%), (-3.7%).'),
+    ).toEqual([
+      ['up', '+$126.35'],
+      ['up', '+13.7%'],
+      ['down', '-$136.70'],
+      ['down', '−45.2%'],
+      ['down', '-3.7%'],
+    ]);
+  });
+
+  it('keeps the text around the numbers, so joining gives the original back', () => {
+    const text = 'Sales were $27.00 (+5%) on Nov 23, 2026.';
+    expect(
+      numberTokens(text)
+        .map((t) => t.text)
+        .join(''),
+    ).toBe(text);
+  });
+
+  it.each([
+    ['dates', 'Nov 23 – Nov 29, 2026'],
+    ['ISO dates', '2026-11-23 to 2026-11-29'],
+    ['links', 'https://example.com/rice-50%25-off?price=$31.99'],
+    ['bare numbers', 'Rank 1 and 2'],
+  ])('leaves %s alone', (_, text) => {
+    expect(kinds(text)).toEqual([]);
   });
 });
