@@ -115,8 +115,16 @@ Only the lines the manager approved, with the grams the manager confirmed:
 - 1–50 lines; `grams` > 0 and < 100,000,000 with at most 4 decimals; each
   ingredient must belong to the configured restaurant and use grams.
 - The agent sends one backend receipt per line, with an idempotency key derived
-  from `proposal_id`, line, ingredient and grams. **Pressing Approve twice never
-  adds stock twice**; editing a line's grams makes it a new receipt.
+  from the **invoice itself**: supplier + invoice number + line + ingredient
+  (case and spacing ignored), not from `proposal_id`. So pressing Approve twice,
+  retrying after a timeout, **or photographing the same invoice again** never
+  adds stock twice:
+  - same key, same grams → the backend replays the earlier receipt; the agent
+    reports the line as `already_recorded` (the receipt was created before this
+    request started);
+  - same key, different grams → the backend refuses (`idempotency_conflict`);
+    the line fails and nothing is added.
+  - Known limit: a re-read that numbers the lines differently gets new keys.
 - Reason recorded in the ledger: `Invoice DDG-26-0917 from Delta Dry Goods Co.
   (read by the assistant, approved by the manager)`.
 
@@ -125,6 +133,7 @@ Response `200` (also when some lines fail; each line says what happened):
 ```json
 {
   "recorded": 1,
+  "already_recorded": 0,
   "failed": 1,
   "results": [
     { "line": 1, "ingredient_name": "Basmati rice (dry)", "grams": "30000", "status": "recorded", "detail": null },
@@ -135,9 +144,11 @@ Response `200` (also when some lines fail; each line says what happened):
 }
 ```
 
-Lines are separate receipts, so one can succeed while another fails; retrying
-the same request only re-sends what's needed (recorded lines replay as
-recorded).
+`status` is `recorded`, `already_recorded` or `failed`. Lines are separate
+receipts, so one can succeed while another fails; retrying the same request is
+safe (lines recorded the first time come back as `already_recorded`, with the
+summary saying e.g. "1 was already added from this invoice earlier: Basmati
+rice (dry).").
 
 ## 3. Backend (Swagat): receipt route + open the demo ledger
 
