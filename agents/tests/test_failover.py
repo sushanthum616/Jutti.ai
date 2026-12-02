@@ -124,3 +124,29 @@ def test_through_the_real_graph_a_dead_m5_is_answered_by_the_cloud(monkeypatch):
     assert response.answer == "Here's what I can tell you."
     assert response.answered_by.model_dump() == {"location": "cloud", "model": "gpt-cloud", "reason": "fallback"}
     assert "search_restaurant_docs" in {tool.name for tool in cloud.bound[0]}  # same tools as local
+
+
+def test_block_list_replies_become_plain_text():
+    # OpenAI's Responses API returns the answer as content blocks, not a string.
+    blocks = [
+        {"type": "reasoning", "summary": []},
+        {"type": "text", "text": "You have 10,100 grams", "annotations": []},
+        {"type": "text", "text": " of basmati rice."},
+        {"type": "function_call", "name": "x", "arguments": "{}"},
+    ]
+    cloud = FakeModel("gpt-cloud", attr="model_name")
+    cloud.invoke = lambda messages: AIMessage(content=blocks)
+    response = ModelFailover(FakeModel("qwen3.5:9b", error=DOWN), cloud).invoke(QUESTION, [])
+
+    assert response.content == "You have 10,100 grams of basmati rice."
+
+
+def test_a_tool_call_reply_with_only_call_blocks_has_empty_text():
+    cloud = FakeModel("gpt-cloud", attr="model_name")
+    cloud.invoke = lambda messages: AIMessage(
+        content=[{"type": "function_call", "name": "get_stock_levels", "arguments": "{}"}],
+        tool_calls=[{"name": "get_stock_levels", "args": {}, "id": "c1"}])
+    response = ModelFailover(FakeModel("qwen3.5:9b"), cloud).invoke(QUESTION, [], prefer_cloud=True)
+
+    assert response.content == ""
+    assert response.tool_calls[0]["name"] == "get_stock_levels"

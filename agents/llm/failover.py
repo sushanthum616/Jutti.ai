@@ -37,7 +37,21 @@ def model_name(model: BaseChatModel) -> str:
     return str(getattr(model, "model_name", None) or getattr(model, "model", None) or "unknown")
 
 
+def _plain_text(content: str | list) -> str:
+    """OpenAI's Responses API returns content blocks (text, reasoning, function
+    calls); Ollama returns a string. Keep only the text so every model's reply has
+    one shape for the guards in manager_graph and for the answer."""
+    if isinstance(content, str):
+        return content
+    return "".join(
+        block if isinstance(block, str) else str(block.get("text", ""))
+        for block in content
+        if isinstance(block, str) or (isinstance(block, dict) and block.get("type") == "text")
+    )
+
+
 def _tagged(response: AIMessage, location: str, model: BaseChatModel, reason: str | None = None) -> AIMessage:
+    response.content = _plain_text(response.content)
     tag = {"location": location, "model": model_name(model)}
     if reason:
         tag["reason"] = reason  # "skill": a cloud skill asked for it; "fallback": local unreachable

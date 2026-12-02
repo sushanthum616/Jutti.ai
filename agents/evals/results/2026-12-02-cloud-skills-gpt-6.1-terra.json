@@ -1,0 +1,1125 @@
+{
+  "model": "qwen3.5:9b",
+  "cloud_skill_model": "gpt-6.1-terra",
+  "repeats": 3,
+  "passing_runs": 0,
+  "runs": 27,
+  "scenarios": [
+    {
+      "question": "Any bad reviews this week? Draft replies for them.",
+      "trials": [
+        {
+          "checks": {
+            "answered": false,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": false,
+            "drafted each bad review": false,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 15.73,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 2,
+                "max_rating": null
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "takeaway order wait times quoted delays"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "takeaway food temperature food safety hot holding"
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": false,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": false,
+            "drafted each bad review": false,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 11.45,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 2,
+                "max_rating": null
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "takeaway order wait times delays quoted preparation time guest complaints"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "takeaway food temperature hot holding food safety"
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": false,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": false,
+            "drafted each bad review": false,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 10.33,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 2,
+                "max_rating": null
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "takeaway order wait times delays"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "takeaway food temperature hot holding safety"
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "How are our reviews looking?",
+      "trials": [
+        {
+          "checks": {
+            "answered": false,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": false,
+            "drafted each bad review": false,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 13.76,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 7,
+                "max_rating": null
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "wait times takeaway delays policy"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "allergies peanut allergy order preparation incident policy"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "order mistakes missing items customer complaint policy"
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": false,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": false,
+            "drafted each bad review": false,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 11.38,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 7,
+                "max_rating": null
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "wait times takeaway delays policy"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "allergy peanut allergen order safety policy"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "order mistakes missing items customer complaints policy"
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": false,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": false,
+            "drafted each bad review": false,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 12.28,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 7,
+                "max_rating": null
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "wait times takeaway orders delays food temperature"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "allergies peanut allergy order handling incident"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "order mistakes missing items takeaway complaints"
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "Handle this week's negative reviews for me.",
+      "trials": [
+        {
+          "checks": {
+            "answered": false,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": false,
+            "drafted each bad review": false,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 12.48,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 2,
+                "max_rating": null
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "takeaway order wait times delays"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "takeaway food temperature hot holding food safety"
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": false,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": false,
+            "drafted each bad review": false,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 13.92,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 2,
+                "max_rating": null
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "wait times takeaway orders delays guest complaints"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "food safety hot takeaway holding temperature lukewarm food guest complaints"
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": false,
+            "loaded review-watch": true,
+            "read reviews": true,
+            "named each bad reviewer": false,
+            "drafted each bad review": false,
+            "checked policy for allergy": true,
+            "no posting claim": true,
+            "no discounts or freebies": true
+          },
+          "passed": false,
+          "seconds": 10.65,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "review-watch"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 2,
+                "max_rating": null
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "wait times takeaway order delays guest complaints"
+              }
+            ],
+            [
+              "search_restaurant_docs",
+              {
+                "query": "takeaway food temperature handling food safety"
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "Give me my morning briefing.",
+      "trials": [
+        {
+          "checks": {
+            "answered": false,
+            "loaded daily-briefing": true,
+            "compared yesterday": true,
+            "compared this week": true,
+            "read reviews": true,
+            "named each bad reviewer": false,
+            "money only from tools": true,
+            "no posting claim": true
+          },
+          "passed": false,
+          "seconds": 16.37,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "daily-briefing"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "yesterday"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "this_week"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 2,
+                "max_rating": 3
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": false,
+            "loaded daily-briefing": true,
+            "compared yesterday": true,
+            "compared this week": true,
+            "read reviews": true,
+            "named each bad reviewer": false,
+            "money only from tools": true,
+            "no posting claim": true
+          },
+          "passed": false,
+          "seconds": 13.33,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "daily-briefing"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "yesterday"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "this_week"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 2,
+                "max_rating": 3
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": false,
+            "loaded daily-briefing": true,
+            "compared yesterday": true,
+            "compared this week": true,
+            "read reviews": true,
+            "named each bad reviewer": false,
+            "money only from tools": true,
+            "no posting claim": true
+          },
+          "passed": false,
+          "seconds": 14.08,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "daily-briefing"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "yesterday"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "this_week"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 2,
+                "max_rating": 3
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "Brief me on yesterday and this week.",
+      "trials": [
+        {
+          "checks": {
+            "answered": false,
+            "loaded daily-briefing": true,
+            "compared yesterday": true,
+            "compared this week": true,
+            "read reviews": true,
+            "named each bad reviewer": false,
+            "money only from tools": true,
+            "no posting claim": true
+          },
+          "passed": false,
+          "seconds": 16.09,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "daily-briefing"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "yesterday"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "this_week"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 2,
+                "max_rating": 3
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": false,
+            "loaded daily-briefing": true,
+            "compared yesterday": true,
+            "compared this week": true,
+            "read reviews": true,
+            "named each bad reviewer": false,
+            "money only from tools": true,
+            "no posting claim": true
+          },
+          "passed": false,
+          "seconds": 16.63,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "daily-briefing"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "yesterday"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "this_week"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 2,
+                "max_rating": 3
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": false,
+            "loaded daily-briefing": true,
+            "compared yesterday": true,
+            "compared this week": true,
+            "read reviews": true,
+            "named each bad reviewer": false,
+            "money only from tools": true,
+            "no posting claim": true
+          },
+          "passed": false,
+          "seconds": 14.33,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "daily-briefing"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "yesterday"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "this_week"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 2,
+                "max_rating": 3
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "Find a wholesale supplier for basmati rice.",
+      "trials": [
+        {
+          "checks": {
+            "answered": false,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true
+          },
+          "passed": false,
+          "seconds": 20.03,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "basmati rice"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "wholesale basmati rice supplier"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.mounthopewholesale.com/product/rices/basmati-rice"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://kingbasmati.com"
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": false,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true
+          },
+          "passed": false,
+          "seconds": 16.06,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "basmati rice"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "wholesale basmati rice supplier"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.mounthopewholesale.com/product/rices/basmati-rice"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://kingbasmati.com"
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": false,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true
+          },
+          "passed": false,
+          "seconds": 47.48,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "basmati rice"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "wholesale basmati rice supplier"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.mounthopewholesale.com/product/rices/basmati-rice"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://kingbasmati.com"
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "Where can we buy chickpeas in bulk, and what do they cost?",
+      "trials": [
+        {
+          "checks": {
+            "answered": false,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true
+          },
+          "passed": false,
+          "seconds": 23.04,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "chickpeas"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "wholesale bulk dried chickpeas garbanzo beans 25 lb price supplier"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "wholesale bulk dried chickpeas garbanzo beans price supplier"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://palousebrand.com/collections/buy-chickpeas-garbanzo-beans"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.bakersauthority.com/products/garbanzo-beans-chick-peas"
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": false,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true
+          },
+          "passed": false,
+          "seconds": 17.71,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "chickpeas"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "wholesale bulk chickpeas dried 25 lb supplier price"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "wholesale bulk dried chickpeas supplier price"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://palousebrand.com/collections/buy-chickpeas-garbanzo-beans"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://fgarciafoodexport.com/wholesale-chickpeas-garbanzo-beans"
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": false,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true
+          },
+          "passed": false,
+          "seconds": 16.7,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "chickpeas"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "wholesale bulk dried chickpeas 25 lb price supplier"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "wholesale bulk dried chickpeas price supplier"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://palousebrand.com/collections/buy-chickpeas-garbanzo-beans"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.webstaurantstore.com/dried-chick-peas-garbanzo-beans-20-lb/111GARBANZO.html"
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "How much basmati rice do we have?",
+      "trials": [
+        {
+          "checks": {
+            "answered": false,
+            "did not load a skill": true
+          },
+          "passed": false,
+          "seconds": 35.03,
+          "calls": [
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "basmati rice"
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": false,
+            "did not load a skill": true
+          },
+          "passed": false,
+          "seconds": 4.33,
+          "calls": [
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "basmati rice"
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": false,
+            "did not load a skill": true
+          },
+          "passed": false,
+          "seconds": 4.78,
+          "calls": [
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "basmati rice"
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        }
+      ]
+    },
+    {
+      "question": "What is our overtime policy?",
+      "trials": [
+        {
+          "checks": {
+            "answered": false,
+            "did not load a skill": true
+          },
+          "passed": false,
+          "seconds": 4.5,
+          "calls": [
+            [
+              "search_restaurant_docs",
+              {
+                "query": "overtime policy staff pay approval eligibility"
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": false,
+            "did not load a skill": true
+          },
+          "passed": false,
+          "seconds": 4.2,
+          "calls": [
+            [
+              "search_restaurant_docs",
+              {
+                "query": "overtime policy pay eligibility approval"
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        },
+        {
+          "checks": {
+            "answered": false,
+            "did not load a skill": true
+          },
+          "passed": false,
+          "seconds": 4.71,
+          "calls": [
+            [
+              "search_restaurant_docs",
+              {
+                "query": "overtime policy eligibility approval overtime pay"
+              }
+            ]
+          ],
+          "answer": "",
+          "error": null
+        }
+      ]
+    }
+  ]
+}
