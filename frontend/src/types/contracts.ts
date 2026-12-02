@@ -114,7 +114,8 @@ export const evidenceSchema = z.object({
   tool: z.string(),
   label: z.string(),
   value: z.string(),
-  href: internalHref,
+  // Empty for facts with no page to open (figures from an attached spreadsheet).
+  href: internalHref.or(z.literal('')),
 });
 export const recommendationSchema = z.object({
   id: z.string(),
@@ -125,6 +126,23 @@ export const recommendationSchema = z.object({
   estimated_cost: money,
   status: z.enum(['pending', 'approved', 'modified', 'dismissed']),
   decision_note: z.string().optional(),
+});
+// A supplier's public web page. Links open in a new tab; photos load only over https.
+const webLink = z
+  .string()
+  .max(2048)
+  .refine((value) => /^https?:\/\//i.test(value), 'Must be a web link');
+export const productSchema = z.object({
+  supplier: z.string().max(200),
+  title: z.string().max(200),
+  url: webLink,
+  // Only a price the page itself shows; null means "not listed".
+  price: z.string().max(40).nullable(),
+  image_url: z
+    .string()
+    .max(1000)
+    .refine((value) => value.startsWith('https://'), 'Photos must use https')
+    .nullable(),
 });
 export const assistantSchema = z.object({
   run_id: z.string(),
@@ -143,6 +161,8 @@ export const assistantSchema = z.object({
     })
     .nullable()
     .optional(),
+  // Supplier product cards (supplier search only); missing from older agents.
+  products: z.array(productSchema).max(5).optional(),
 });
 export const decisionSchema = z.object({
   status: z.enum(['approved', 'modified', 'dismissed']),
@@ -156,4 +176,5 @@ export type Order = z.infer<typeof orderSchema>;
 export type Finance = z.infer<typeof financeSchema>;
 export type AssistantResponse = z.infer<typeof assistantSchema>;
 export type Recommendation = z.infer<typeof recommendationSchema>;
+export type Product = z.infer<typeof productSchema>;
 export type Decision = z.infer<typeof decisionSchema>;

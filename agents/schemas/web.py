@@ -19,11 +19,14 @@ class TavilyResult(BaseModel):
 
 class TavilySearchReply(BaseModel):
     results: list[Any]
+    # Asked for with include_images: product photos for the query (url, description).
+    images: list[Any] = []
 
 
 class TavilyExtracted(BaseModel):
     url: str
     raw_content: str | None = None
+    images: list[Any] = []
 
 
 class TavilyExtractReply(BaseModel):

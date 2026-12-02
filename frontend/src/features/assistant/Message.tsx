@@ -4,6 +4,7 @@ import { highlightNumbers } from './highlightNumbers';
 import { Icon, JTile } from './icons';
 import { LiveProgress, StepsSummary } from './AgentProgress';
 import { RecommendationCard } from './RecommendationCard';
+import { SupplierCards } from './SupplierCards';
 import { isAgentDemo } from '../../services/apiClient';
 import type {
   AssistantResponse,
@@ -183,6 +184,7 @@ export function AssistantMessage({
       <div className="jt-ask-turn__body">
         <StepsSummary steps={entry.steps} elapsedMs={entry.elapsedMs} />
         <AnswerText text={response.answer} animate={animate} />
+        <SupplierCards products={response.products ?? []} />
         {response.recommendation && (
           <RecommendationCard
             recommendation={response.recommendation}

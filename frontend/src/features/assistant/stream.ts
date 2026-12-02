@@ -88,6 +88,8 @@ function httpErrorMessage(status: number) {
     return 'The assistant is unavailable right now (503). Please try again.';
   if (status === 429)
     return 'The assistant is busy (429). Please try again in a moment.';
+  if (status === 410)
+    return 'The attached file has expired. Please attach it again.';
   if (status === 404)
     return 'The requested resource or endpoint was not found (404).';
   if (status === 401)
@@ -170,12 +172,19 @@ export interface StreamOptions {
   onEvent?: (event: StreamEvent) => void;
   /** Earlier turns of this chat (see chatHistory); empty for a new chat. */
   history?: HistoryTurn[];
+  /** The chat's attached spreadsheet (POST /agent/files), if any. */
+  fileId?: string | null;
 }
 
 /** Ask the agent and report its live steps. Resolves with the /agent/query-shaped answer. */
 export async function streamAssistant(
   question: string,
-  { signal, onEvent = () => undefined, history = [] }: StreamOptions = {},
+  {
+    signal,
+    onEvent = () => undefined,
+    history = [],
+    fileId = null,
+  }: StreamOptions = {},
 ): Promise<AssistantResponse> {
   if (isAgentDemo) return askAssistant(question, signal);
   const controller = new AbortController();
@@ -188,7 +197,9 @@ export async function streamAssistant(
       method: 'POST',
       credentials: 'omit',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question, history }),
+      body: JSON.stringify(
+        fileId ? { question, history, file_id: fileId } : { question, history },
+      ),
       signal: controller.signal,
     });
     if (!response.ok) {

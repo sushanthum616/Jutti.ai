@@ -89,6 +89,8 @@ def step_label(tool: str, args: dict) -> str:
         return f'Searching the web for "{_short(query)}"' if query else "Searching the web"
     if tool == "fetch_page":
         return _page_label(args.get("url"))
+    if tool == "analyze_file":
+        return "Calculating from the attached file"
     return GENERIC_LABEL
 
 
@@ -147,11 +149,14 @@ def message_events(run_id: str, message: BaseMessage) -> list[dict]:
 
 
 def run_steps(
-    graph: StreamingGraph, question: str, run_id: str, config: dict, transcript: list[BaseMessage]
+    graph: StreamingGraph, question: str, run_id: str, config: dict, transcript: list[BaseMessage],
+    extra_state: dict | None = None,
 ) -> Iterator[dict]:
-    """Step events as each graph node finishes; every message is also added to `transcript`."""
+    """Step events as each graph node finishes; every message is also added to `transcript`.
+    `extra_state` adds graph state other than messages, such as the attached file."""
     transcript.append(HumanMessage(content=question))
-    updates = graph.stream({"messages": list(transcript)}, config=config, stream_mode="updates")
+    state = {"messages": list(transcript), **(extra_state or {})}
+    updates = graph.stream(state, config=config, stream_mode="updates")
     for update in updates:
         for node_output in update.values():
             for message in (node_output or {}).get("messages", []):

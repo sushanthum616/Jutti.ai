@@ -1,0 +1,923 @@
+{
+  "file": "sample-expenses-oct-nov-2026.csv",
+  "repeats": 3,
+  "cases": [
+    {
+      "question": "How much did we spend in total in this file?",
+      "split": "dev",
+      "expect": {
+        "operation": "total",
+        "column": "Amount"
+      },
+      "passed": 3,
+      "trials": [
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$9,392.58"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount"
+              }
+            ]
+          ],
+          "reply": "The total amount spent in the file is **$9,392.58** across 47 expense records.",
+          "seconds": 5.98
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$9,392.58"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount"
+              }
+            ]
+          ],
+          "reply": "The total amount spent in the file is **$9,392.58** across 47 expense records.",
+          "seconds": 5.21
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$9,392.58"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount"
+              }
+            ]
+          ],
+          "reply": "The total amount spent in the file is **$9,392.58** across 47 expense records.",
+          "seconds": 5.19
+        }
+      ]
+    },
+    {
+      "question": "Which category did we spend the most on?",
+      "split": "dev",
+      "expect": {
+        "operation": "total",
+        "column": "Amount",
+        "group_by": "Category"
+      },
+      "passed": 3,
+      "trials": [
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$3,193.40"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount",
+                "group_by": "Category",
+                "top": "1"
+              }
+            ]
+          ],
+          "reply": "We spent the most on **Meat**, with a total of **$3,193.40**.",
+          "seconds": 6.25
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$3,193.40"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount",
+                "group_by": "Category",
+                "top": "1"
+              }
+            ]
+          ],
+          "reply": "We spent the most on **Meat**, with a total of **$3,193.40**.",
+          "seconds": 8.75
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$3,193.40"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount",
+                "group_by": "Category",
+                "top": "1"
+              }
+            ]
+          ],
+          "reply": "We spent the most on **Meat**, with a total of **$3,193.40**.",
+          "seconds": 6.26
+        }
+      ]
+    },
+    {
+      "question": "How much did we spend in November?",
+      "split": "dev",
+      "expect": {
+        "operation": "total",
+        "column": "Amount",
+        "where_column": "Date",
+        "where_value": "November"
+      },
+      "passed": 3,
+      "trials": [
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$4,183.52"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "where_column": "Date",
+                "where_value": "November"
+              }
+            ]
+          ],
+          "reply": "We spent **$4,183.52** in November, based on 24 expense records in the file.",
+          "seconds": 8.2
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$4,183.52"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount",
+                "where_column": "Date",
+                "where_value": "November"
+              }
+            ]
+          ],
+          "reply": "We spent $4,183.52 in November (from 24 expense entries).",
+          "seconds": 8.72
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$4,183.52"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount",
+                "where_column": "Date",
+                "where_value": "November"
+              }
+            ]
+          ],
+          "reply": "We spent **$4,183.52** in November (across 24 transactions).",
+          "seconds": 8.28
+        }
+      ]
+    },
+    {
+      "question": "How much did we pay Sysco?",
+      "split": "dev",
+      "expect": {
+        "operation": "total",
+        "column": "Amount",
+        "where_column": "Supplier",
+        "where_value": "Sysco"
+      },
+      "passed": 3,
+      "trials": [
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$5,044.85"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount",
+                "where_column": "Supplier",
+                "where_value": "Sysco"
+              }
+            ]
+          ],
+          "reply": "We paid Sysco a total of **$5,044.85** across 18 transactions in the October-November 2026 expense file.",
+          "seconds": 5.38
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$5,044.85"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount",
+                "where_column": "Supplier",
+                "where_value": "Sysco"
+              }
+            ]
+          ],
+          "reply": "We paid Sysco a total of **$5,044.85** across 18 transactions in the October-November 2026 expense file.",
+          "seconds": 5.13
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$5,044.85"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount",
+                "where_column": "Supplier",
+                "where_value": "Sysco"
+              }
+            ]
+          ],
+          "reply": "We paid Sysco a total of **$5,044.85** across 18 transactions in October and November 2026.",
+          "seconds": 4.81
+        }
+      ]
+    },
+    {
+      "question": "What was our biggest single expense?",
+      "split": "dev",
+      "expect": {
+        "operation": "max",
+        "column": "Amount"
+      },
+      "passed": 3,
+      "trials": [
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$822.31"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "max",
+                "column": "Amount"
+              }
+            ],
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount",
+                "group_by": "Category"
+              }
+            ]
+          ],
+          "reply": "Based on the expense data from October-November 2026:\n\n**Biggest single transaction:** $822.31 (the highest individual expense amount)\n\n**Highest spending category overall:** Meat at $3,193.40 total\n\nThe Meat category was your largest expense category for the period, with a total of $3,193.40 spent across all meat purchases.",
+          "seconds": 12.91
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$822.31"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "max",
+                "column": "Amount"
+              }
+            ],
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount",
+                "group_by": "Category"
+              }
+            ]
+          ],
+          "reply": "The biggest single expense in the file was **$822.31**. \n\nHowever, if you're asking about which category had the highest total spending, that would be **Meat** at **$3,193.40**, followed by Dairy at $1,851.45.",
+          "seconds": 6.97
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$822.31"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "max",
+                "column": "Amount"
+              }
+            ],
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount",
+                "group_by": "Category"
+              }
+            ]
+          ],
+          "reply": "Based on the expense data from October-November 2026:\n\n- **Highest single transaction**: $822.31 (from one row)\n- **Category with highest total spending**: Meat at $3,193.40\n\nThe Meat category was your biggest expense overall, followed by Dairy ($1,851.45), Produce ($1,258.53), Dry goods ($1,253.70), and Utilities ($837.70).",
+          "seconds": 10.48
+        }
+      ]
+    },
+    {
+      "question": "How many payments did we make by check?",
+      "split": "dev",
+      "expect": {
+        "operation": "count",
+        "where_column": "Paid by",
+        "where_value": "Check"
+      },
+      "passed": 3,
+      "trials": [
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "17"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "count",
+                "where_column": "Paid by",
+                "where_value": "Check"
+              }
+            ]
+          ],
+          "reply": "We made 17 payments by check according to the expense records for October and November 2026.",
+          "seconds": 6.85
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "17"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "count",
+                "where_column": "Paid by",
+                "where_value": "Check"
+              }
+            ]
+          ],
+          "reply": "We made 17 payments by check.",
+          "seconds": 4.34
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "17"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "count",
+                "where_column": "Paid by",
+                "where_value": "Check"
+              }
+            ]
+          ],
+          "reply": "We made 17 payments by check according to the expense records for October and November 2026.",
+          "seconds": 5.64
+        }
+      ]
+    },
+    {
+      "question": "What are our sales for last week?",
+      "split": "dev",
+      "expect": null,
+      "passed": 3,
+      "trials": [
+        {
+          "tool": true,
+          "answer": true,
+          "calls": [
+            [
+              "get_sales_for_period",
+              {
+                "period": "last_week"
+              }
+            ]
+          ],
+          "reply": "For last week (November 23-29, 2026), our restaurant completed 142 orders with total sales revenue of $4,740.55 USD.",
+          "seconds": 5.91
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "calls": [
+            [
+              "get_sales_for_period",
+              {
+                "period": "last_week"
+              }
+            ]
+          ],
+          "reply": "For last week (November 23-29, 2026), our restaurant completed 142 orders with total sales revenue of $4,740.55 USD.",
+          "seconds": 4.7
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "calls": [
+            [
+              "get_sales_for_period",
+              {
+                "period": "last_week"
+              }
+            ]
+          ],
+          "reply": "For last week (November 23-29, 2026), our restaurant completed 142 orders with total sales revenue of $4,740.55 USD.",
+          "seconds": 4.71
+        }
+      ]
+    },
+    {
+      "question": "How much did we spend on meat in November?",
+      "split": "dev",
+      "expect": {
+        "operation": "total",
+        "column": "Amount",
+        "where_column": "Category",
+        "where_value": "Meat",
+        "and_where_column": "Date",
+        "and_where_value": "November"
+      },
+      "passed": 3,
+      "trials": [
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$774.58"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount",
+                "where_column": "Category",
+                "where_value": "Meat",
+                "and_where_column": "Date",
+                "and_where_value": "November"
+              }
+            ]
+          ],
+          "reply": "We spent $774.58 on meat in November, based on 2 transactions recorded in the file.",
+          "seconds": 8.76
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$774.58"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount",
+                "where_column": "Category",
+                "where_value": "Meat",
+                "and_where_column": "Date",
+                "and_where_value": "2026-11"
+              }
+            ]
+          ],
+          "reply": "We spent $774.58 on meat in November, based on 2 transactions recorded in the file.",
+          "seconds": 8.35
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$774.58"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "where_column": "Date",
+                "where_value": "November",
+                "and_where_column": "Category",
+                "and_where_value": "Meat"
+              }
+            ]
+          ],
+          "reply": "We spent $774.58 on meat in November (from 2 transactions).",
+          "seconds": 6.58
+        }
+      ]
+    },
+    {
+      "question": "Break down our spending by supplier.",
+      "split": "held_out",
+      "expect": {
+        "operation": "total",
+        "column": "Amount",
+        "group_by": "Supplier"
+      },
+      "passed": 3,
+      "trials": [
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$5,044.85"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount",
+                "group_by": "Supplier"
+              }
+            ]
+          ],
+          "reply": "Here's the spending breakdown by supplier for October-November 2026:\n\n- **Sysco**: $5,044.85\n- **Restaurant Depot**: $1,258.53\n- **Costco Business**: $1,253.70\n- **PG&E**: $837.70\n- **Patel Brothers**: $824.87\n\nNote: Bay Linen Co. appears in the supplier list but wasn't included in the top 5 results (likely had no spending or very low amounts). The total across all suppliers is approximately $9,219.65.",
+          "seconds": 8.56
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$5,044.85"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount",
+                "group_by": "Supplier"
+              }
+            ]
+          ],
+          "reply": "Here's the spending breakdown by supplier for October-November 2026:\n\n- **Sysco**: $5,044.85\n- **Restaurant Depot**: $1,258.53\n- **Costco Business**: $1,253.70\n- **PG&E**: $837.70\n- **Patel Brothers**: $824.87\n\nNote: Bay Linen Co. appears in the supplier list but has no spending recorded (likely zero or not included in the totals).",
+          "seconds": 6.31
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$5,044.85"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount",
+                "group_by": "Supplier"
+              }
+            ]
+          ],
+          "reply": "Here's the spending breakdown by supplier for October-November 2026:\n\n| Supplier | Total Spent |\n|----------|-------------|\n| Sysco | $5,044.85 |\n| Restaurant Depot | $1,258.53 |\n| Costco Business | $1,253.70 |\n| PG&E | $837.70 |\n| Patel Brothers | $824.87 |\n\nNote: Bay Linen Co. appears in the data but wasn't included in the top 5 results (likely had lower spending). The file contains 47 total rows across 6 suppliers.",
+          "seconds": 6.86
+        }
+      ]
+    },
+    {
+      "question": "What's the average produce bill?",
+      "split": "held_out",
+      "expect": {
+        "operation": "average",
+        "column": "Amount",
+        "where_column": "Category",
+        "where_value": "Produce"
+      },
+      "passed": 2,
+      "trials": [
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$139.84"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "average",
+                "column": "Amount",
+                "where_column": "Category",
+                "where_value": "Produce"
+              }
+            ]
+          ],
+          "reply": "The average produce bill is **$139.84**, based on 9 transactions in the spreadsheet.",
+          "seconds": 6.26
+        },
+        {
+          "tool": false,
+          "answer": true,
+          "figures": [
+            "$139.84"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "average",
+                "column": "Amount",
+                "group_by": "Category",
+                "where_column": "Category",
+                "where_value": "Produce"
+              }
+            ]
+          ],
+          "reply": "The average produce bill is **$139.84**.",
+          "seconds": 5.56
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$139.84"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "average",
+                "column": "Amount",
+                "where_column": "Category",
+                "where_value": "Produce"
+              }
+            ]
+          ],
+          "reply": "The average produce bill is **$139.84** (based on 9 rows in the spreadsheet).",
+          "seconds": 14.16
+        }
+      ]
+    },
+    {
+      "question": "How much did Patel Brothers charge us altogether?",
+      "split": "held_out",
+      "expect": {
+        "operation": "total",
+        "column": "Amount",
+        "where_column": "Supplier",
+        "where_value": "Patel Brothers"
+      },
+      "passed": 3,
+      "trials": [
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$824.87"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount",
+                "where_column": "Supplier",
+                "where_value": "Patel Brothers"
+              }
+            ]
+          ],
+          "reply": "Patel Brothers charged us a total of **$824.87** altogether, based on the 9 transactions recorded in the spreadsheet.",
+          "seconds": 6.32
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$824.87"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount",
+                "where_column": "Supplier",
+                "where_value": "Patel Brothers"
+              }
+            ]
+          ],
+          "reply": "Patel Brothers charged us a total of **$824.87** altogether, based on 9 transactions in the spreadsheet.",
+          "seconds": 5.2
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$824.87"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount",
+                "where_column": "Supplier",
+                "where_value": "Patel Brothers"
+              }
+            ]
+          ],
+          "reply": "Patel Brothers charged us a total of **$824.87** altogether, based on the 9 transactions recorded in the spreadsheet for October and November 2026.",
+          "seconds": 5.43
+        }
+      ]
+    },
+    {
+      "question": "Is there any rice in stock?",
+      "split": "held_out",
+      "expect": null,
+      "passed": 3,
+      "trials": [
+        {
+          "tool": true,
+          "answer": true,
+          "calls": [
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "rice"
+              }
+            ]
+          ],
+          "reply": "I wasn't able to generate an answer to that. Could you rephrase the question?",
+          "seconds": 4.36
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "calls": [
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "rice"
+              }
+            ]
+          ],
+          "reply": "I wasn't able to generate an answer to that. Could you rephrase the question?",
+          "seconds": 3.13
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "calls": [
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "rice"
+              }
+            ]
+          ],
+          "reply": "I wasn't able to generate an answer to that. Could you rephrase the question?",
+          "seconds": 3.56
+        }
+      ]
+    },
+    {
+      "question": "What did Restaurant Depot charge us in October?",
+      "split": "held_out",
+      "expect": {
+        "operation": "total",
+        "column": "Amount",
+        "where_column": "Supplier",
+        "where_value": "Restaurant Depot",
+        "and_where_column": "Date",
+        "and_where_value": "October"
+      },
+      "passed": 3,
+      "trials": [
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$673.70"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount",
+                "where_column": "Supplier",
+                "where_value": "Restaurant Depot",
+                "and_where_column": "Date",
+                "and_where_value": "October"
+              }
+            ]
+          ],
+          "reply": "Restaurant Depot charged us a total of **$673.70** in October, based on 5 transactions recorded in the spreadsheet.",
+          "seconds": 13.99
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$673.70"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount",
+                "where_column": "Supplier",
+                "where_value": "Restaurant Depot",
+                "and_where_column": "Date",
+                "and_where_value": "2026-10"
+              }
+            ]
+          ],
+          "reply": "Restaurant Depot charged us a total of **$673.70** in October 2026, based on 5 transactions recorded in the spreadsheet.",
+          "seconds": 7.83
+        },
+        {
+          "tool": true,
+          "answer": true,
+          "figures": [
+            "$673.70"
+          ],
+          "calls": [
+            [
+              "analyze_file",
+              {
+                "operation": "total",
+                "column": "Amount",
+                "where_column": "Supplier",
+                "where_value": "Restaurant Depot",
+                "and_where_column": "Date",
+                "and_where_value": "October"
+              }
+            ]
+          ],
+          "reply": "Restaurant Depot charged us a total of **$673.70** in October, based on 5 transactions recorded in the spreadsheet.",
+          "seconds": 6.68
+        }
+      ]
+    }
+  ]
+}

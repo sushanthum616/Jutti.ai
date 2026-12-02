@@ -166,3 +166,46 @@ def test_query_numbers_must_come_from_the_question():
     assert query_problem("wholesale basmati rice", "Find rice") is None
     assert query_problem("rice 25 lb", "Find 25 lb rice bags") is None
     assert query_problem("rice 4593", "Find rice")
+
+
+def test_links_lose_markdown_emphasis_and_brackets_around_them():
+    from agents.tools.web_safety import links_in_text
+
+    text = ("**1. SOL (https://solstores.com/en/chickpeas/85)**\n"
+            "_see https://a.com/x_, or `https://b.com/y`. Wiki: https://en.wikipedia.org/wiki/Rice_(food).")
+
+    assert links_in_text(text) == ["https://solstores.com/en/chickpeas/85", "https://a.com/x", "https://b.com/y",
+                                   "https://en.wikipedia.org/wiki/Rice_(food)"]
+
+
+def test_long_pages_keep_their_start_and_the_text_around_each_price():
+    from agents.tools.web_safety import PAGE_GAP, PAGE_HEAD_CHARS, clean_page_text
+
+    menu = "Menu link\n" * 1000  # 10,000 characters of navigation
+    raw = menu + "Royal Basmati Rice, 20 lb\n\n$53.98\n\nAdd to cart" + "\nfooter" * 500
+
+    text, truncated = clean_page_text(raw, 5000)
+
+    assert truncated is True
+    assert len(text) <= 5000
+    assert text.startswith(menu[:PAGE_HEAD_CHARS].strip()[:50])
+    assert f"{PAGE_GAP}" in text and "Royal Basmati Rice, 20 lb" in text and "$53.98" in text
+
+
+def test_long_pages_without_prices_are_cut_as_before():
+    from agents.tools.web_safety import clean_page_text
+
+    text, truncated = clean_page_text("word " * 3000, 5000)
+
+    assert truncated is True and len(text) <= 5000 and "…" not in text
+
+
+def test_many_prices_stay_within_the_limit():
+    from agents.tools.web_safety import clean_page_text
+
+    raw = "x" * 2000 + "".join(f"\nItem {i} costs ${i}.99 per bag" + "y" * 500 for i in range(40))
+
+    text, _ = clean_page_text(raw, 5000)
+
+    assert len(text) <= 5000
+    assert "$0.99" in text

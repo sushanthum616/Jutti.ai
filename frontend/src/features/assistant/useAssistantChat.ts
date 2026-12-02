@@ -11,6 +11,11 @@ import {
   type AgentStep,
 } from './stream';
 import type { AssistantResponse, Recommendation } from '../../types/contracts';
+import { ApiError } from '../../services/apiClient';
+import { uploadSpreadsheet, type UploadedFile } from './attachment/fileApi';
+
+/** The agent forgot the file (expired or restarted): POST answered 410. */
+const FILE_GONE = 410;
 
 export interface Entry {
   question: string;
@@ -36,6 +41,12 @@ export function useAssistantChat(initialQuestion: string) {
   const [pending, setPending] = useState<Pending | null>(null);
   const [error, setError] = useState('');
   const [arrivedRunId, setArrivedRunId] = useState<string | null>(null);
+  // One spreadsheet per chat, sent with every question in that chat.
+  const [attachments, setAttachments] = useState<Record<number, UploadedFile>>(
+    {},
+  );
+  const [attaching, setAttaching] = useState(false);
+  const attachment = attachments[activeChat] ?? null;
   const nextChat = useRef(2);
   const abortRef = useRef<AbortController | null>(null);
   const mounted = useRef(true);
@@ -86,6 +97,7 @@ export function useAssistantChat(initialQuestion: string) {
         signal: controller.signal,
         // This chat's earlier turns, so follow-ups ("and how much of it…") have context.
         history: chatHistory(entries),
+        fileId: attachment?.file_id ?? null,
         onEvent: (event) => {
           steps = applyStepEvent(steps, event);
           if (mounted.current) setPending({ question: q, steps, startedAt });
@@ -99,6 +111,8 @@ export function useAssistantChat(initialQuestion: string) {
       setArrivedRunId(response.run_id);
     } catch (err) {
       if (!mounted.current) return;
+      if (err instanceof ApiError && err.status === FILE_GONE)
+        removeAttachment();
       setError(
         err instanceof Error ? err.message : 'The assistant could not respond.',
       );
@@ -111,6 +125,35 @@ export function useAssistantChat(initialQuestion: string) {
 
   function cancel() {
     abortRef.current?.abort();
+  }
+
+  /** Uploads a CSV/Excel file and attaches it to the active chat. */
+  async function attach(file: File) {
+    if (attaching) return;
+    const chatId = activeChat;
+    setAttaching(true);
+    setError('');
+    try {
+      const uploaded = await uploadSpreadsheet(file);
+      if (mounted.current)
+        setAttachments((previous) => ({ ...previous, [chatId]: uploaded }));
+    } catch (err) {
+      if (mounted.current)
+        setError(
+          err instanceof Error ? err.message : 'The file could not be read.',
+        );
+    } finally {
+      if (mounted.current) setAttaching(false);
+    }
+  }
+
+  function removeAttachment() {
+    const chatId = activeChat;
+    setAttachments((previous) => {
+      const rest = { ...previous };
+      delete rest[chatId];
+      return rest;
+    });
   }
 
   /** Replace a recommendation after the service (or demo) records a decision. */
@@ -139,6 +182,10 @@ export function useAssistantChat(initialQuestion: string) {
     arrivedRunId,
     submit,
     cancel,
+    attachment,
+    attaching,
+    attach,
+    removeAttachment,
     changeChat,
     updateRecommendation,
   };

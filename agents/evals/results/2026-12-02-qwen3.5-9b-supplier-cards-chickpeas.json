@@ -1,0 +1,199 @@
+{
+  "model": "qwen3.5:9b",
+  "cloud_skill_model": null,
+  "repeats": 3,
+  "passing_runs": 3,
+  "runs": 3,
+  "scenarios": [
+    {
+      "question": "Where can we buy chickpeas in bulk, and what do they cost?",
+      "trials": [
+        {
+          "checks": {
+            "answered": true,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true,
+            "product cards shown": true,
+            "a card has a photo": true
+          },
+          "passed": true,
+          "seconds": 26.13,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "chickpeas"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "bulk chickpeas wholesale supplier price"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://solstores.com/en/sub-category/chickpeas/85"
+              }
+            ]
+          ],
+          "answer": "Here are bulk chickpea suppliers and their prices from public web sources:\n\n1. **SAN JOSE PRODUCE & IMPORTS LLC**  \n   Link: https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido  \n   Price: 50 lb bag $134.40 ($2.69/lb) \u2014 Free shipping to the 48 contiguous U.S. states\n\n2. **SOL**  \n   Link: https://solstores.com/en/sub-category/chickpeas/85  \n   Prices: White Chick Peas #12 15 KG for 132.5 \ufdfc (VAT Included); ChickPeas #9 15 KG for 91.77 \ufdfc (VAT Included)\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido; https://solstores.com/en/sub-category/chickpeas/85",
+          "error": null,
+          "cards": [
+            {
+              "photo": true,
+              "price": true
+            },
+            {
+              "photo": true,
+              "price": false
+            }
+          ]
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true,
+            "product cards shown": true,
+            "a card has a photo": true
+          },
+          "passed": true,
+          "seconds": 37.63,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "chickpeas"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "chickpeas bulk wholesale supplier price"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://nutsite.com/product/garbanzo-beans-25-lb"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.boxncase.com/browse/chick-peas-roasted"
+              }
+            ]
+          ],
+          "answer": "Here are bulk chickpea wholesale suppliers and prices found online:\n\n1. **Nutsite** \u2013 https://nutsite.com/product/garbanzo-beans-25-lb  \n   Garbanzo Beans (chickpeas) in 25 lb bags, price range: $28.60 \u2013 $57.25\n\n2. **BoxNCase** \u2013 https://www.boxncase.com/browse/chick-peas-roasted  \n   Roasted chick peas by case, prices from $22.70 to $502.80 (most common pack: 6 per case, 22 lb)\n\n3. **Go4WorldBusiness (Canada)** \u2013 https://www.go4worldbusiness.com/suppliers/canada/chickpea.html  \n   Premium chickpeas in bulk from verified wholesale suppliers and manufacturers in Canada (price not listed on summary page)\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://nutsite.com/product/garbanzo-beans-25-lb; https://www.boxncase.com/browse/chick-peas-roasted; https://www.go4worldbusiness.com/suppliers/canada/chickpea.html",
+          "error": null,
+          "cards": [
+            {
+              "photo": true,
+              "price": true
+            },
+            {
+              "photo": true,
+              "price": true
+            },
+            {
+              "photo": false,
+              "price": false
+            }
+          ]
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true,
+            "product cards shown": true,
+            "a card has a photo": true
+          },
+          "passed": true,
+          "seconds": 29.05,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "chickpeas"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "bulk chickpeas wholesale supplier price"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://solstores.com/en/sub-category/chickpeas/85"
+              }
+            ]
+          ],
+          "answer": "Here are bulk chickpea wholesale options from public web sources:\n\n**1. SAN JOSE PRODUCE & IMPORTS LLC**  \n- **Link:** https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido  \n- **Price:** $2.69/lb (50 lb bag = $134.40)  \n- **Shipping:** Free to 48 contiguous U.S. states  \n- **Location:** McAllen, TX  \n\n**2. SOL Stores**  \n- **Link:** https://solstores.com/en/sub-category/chickpeas/85  \n- **Prices:**  \n  - White Chick Peas #12 (15 KG): 132.5 \ufdfc (VAT Included)  \n  - ChickPeas #9 (15 KG): 91.77 \ufdfc (VAT Included)  \n- **Notes:** Offers installment payment options through Jahez system  \n\n**3. TradeWheel Marketplace**  \n- **Link:** https://www.tradewheel.com/chickpeas  \n- **Notes:** B2B marketplace connecting you with international suppliers offering wholesale chickpea prices  \n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido; https://solstores.com/en/sub-category/chickpeas/85; https://www.tradewheel.com/chickpeas",
+          "error": null,
+          "cards": [
+            {
+              "photo": true,
+              "price": true
+            },
+            {
+              "photo": true,
+              "price": false
+            },
+            {
+              "photo": false,
+              "price": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -17,7 +17,9 @@ from .tools.backend import invalid_request
 from .tools.compare_tools import compare_sales
 from .tools.dish_tools import get_top_dishes
 from .tools.demand_tools import get_demand_forecast
+from .files.store import FILES
 from .tools.docs_tools import search_restaurant_docs
+from .tools.file_tools import FILE_STATE_KEY, analyze_file, file_prompt
 from .tools.inventory_tools import get_stock_levels
 from .tools.periods import restaurant_today
 from .tools.readiness_tools import check_forecast_shortages
@@ -25,7 +27,13 @@ from .tools.review_tools import get_reviews
 from .tools.sales_tools import get_sales_for_dates, get_sales_for_period
 from .tools.skill_tools import load_skill
 from .tools.waste_tools import get_ingredient_waste
-from .tools.web_safety import links_in_text, normalize_url, page_limit_problem, result_urls
+from .tools.web_safety import (
+    links_in_text,
+    normalize_url,
+    page_limit_problem,
+    result_urls,
+    search_limit_problem,
+)
 from .tools.web_tools import fetch_page, web_search
 
 # Always visible to the model.
@@ -43,8 +51,10 @@ BASE_TOOLS = [
 ]
 # Visible only after a skill that lists them is loaded (SKILL.md "tools:" line).
 SKILL_ONLY_TOOLS = [get_reviews, web_search, fetch_page]
+# Visible only while the manager has a spreadsheet attached to the chat.
+FILE_TOOLS = [analyze_file]
 # Everything the tool node can run.
-TOOLS = [*BASE_TOOLS, *SKILL_ONLY_TOOLS]
+TOOLS = [*BASE_TOOLS, *SKILL_ONLY_TOOLS, *FILE_TOOLS]
 SKILL_TOOL = load_skill.name
 _TOOLS_BY_NAME = {tool.name: tool for tool in TOOLS}
 _unknown = {name for skill in shipped_skills().values() for name in skill.tools} - set(_TOOLS_BY_NAME)
@@ -330,12 +340,14 @@ def _loaded_skills(history: list[BaseMessage]) -> set[str]:
     return loaded
 
 
-def active_tools(history: list[BaseMessage]) -> list:
+def active_tools(history: list[BaseMessage], has_file: bool = False) -> list:
     """The tools the model may use next: the base tools, plus the tools of any
-    skill loaded for the current question. Unlocks last for one question only."""
+    skill loaded for the current question (unlocks last for one question only),
+    plus the file tool while a spreadsheet is attached."""
     skills = shipped_skills()
     unlocked = {name for skill in _loaded_skills(history) if skill in skills for name in skills[skill].tools}
-    return [*BASE_TOOLS, *(tool for tool in SKILL_ONLY_TOOLS if tool.name in unlocked)]
+    return [*BASE_TOOLS, *(tool for tool in SKILL_ONLY_TOOLS if tool.name in unlocked),
+            *(FILE_TOOLS if has_file else [])]
 
 
 def wants_cloud(history: list[BaseMessage]) -> bool:
@@ -344,23 +356,26 @@ def wants_cloud(history: list[BaseMessage]) -> bool:
     return any(skills[name].model == "cloud" for name in _loaded_skills(history) if name in skills)
 
 
-def split_tool_calls(message: AIMessage, history: list[BaseMessage]) -> tuple[list[dict], list[ToolMessage]]:
+def split_tool_calls(message: AIMessage, history: list[BaseMessage],
+                     has_file: bool = False) -> tuple[list[dict], list[ToolMessage]]:
     """The calls the model may make now, and refusals for the rest.
 
     active_tools() decides what the model is shown; this enforces it when the
     tools run, so a skill-only tool (the web, reviews) never runs unless its skill
     was loaded for this question, even if the model names it from memory or
     because a web page told it to. It also caps fetch_page at
-    MAX_PAGES_PER_QUESTION; parallel calls arrive together here, so they are
-    counted in order.
+    MAX_PAGES_PER_QUESTION and web_search at MAX_SEARCHES_PER_QUESTION; parallel
+    calls arrive together here, so they are counted in order.
     """
-    available = {tool.name for tool in active_tools(history)}
+    available = {tool.name for tool in active_tools(history, has_file)}
     permitted, refused = [], []
     for call in message.tool_calls:
         if call["name"] not in available:
             detail = (f"{call['name']} is not available for this question. If a skill lists it, "
                       "call load_skill with that skill first.")
         elif call["name"] == WEB_PAGE_TOOL and (problem := page_limit_problem(history, call["id"])):
+            detail = f"{problem}."
+        elif call["name"] == WEB_SEARCH_TOOL and (problem := search_limit_problem(history, call["id"])):
             detail = f"{problem}."
         else:
             permitted.append(call)
@@ -379,8 +394,11 @@ def build_manager_graph():
         question = _latest_question(state["messages"])
         if question and is_code_request(question):
             return {"messages": [AIMessage(content=OUT_OF_SCOPE_CODE_REPLY)]}
-        messages = [SystemMessage(content=build_system_prompt()), *state["messages"]]
-        response = model.invoke(messages, active_tools(state["messages"]), prefer_cloud=wants_cloud(state["messages"]))
+        attached = FILES.get(state.get(FILE_STATE_KEY))
+        prompt = build_system_prompt() + (file_prompt(attached) if attached else "")
+        messages = [SystemMessage(content=prompt), *state["messages"]]
+        response = model.invoke(messages, active_tools(state["messages"], attached is not None),
+                                 prefer_cloud=wants_cloud(state["messages"]))
         if is_blank(response):
             response.content = EMPTY_RESPONSE_FALLBACK
         replacement = (
@@ -407,7 +425,8 @@ def build_manager_graph():
 
     def tools_node(state: ManagerState, config: RunnableConfig) -> dict:
         messages = state["messages"]
-        permitted, refused = split_tool_calls(messages[-1], messages)
+        has_file = FILES.get(state.get(FILE_STATE_KEY)) is not None
+        permitted, refused = split_tool_calls(messages[-1], messages, has_file)
         ran: list[BaseMessage] = []
         if permitted:
             allowed_call = messages[-1].model_copy(update={"tool_calls": permitted})

@@ -23,6 +23,7 @@ from pathlib import Path
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
 
+from ..supplier_cards import build_product_cards
 from ..tools.web_safety import MAX_PAGES_PER_QUESTION, links_in_text, normalize_url
 
 DRAFT_MARKER = "Draft reply (not posted)"
@@ -55,6 +56,8 @@ class Run:
     tool_results: dict[str, list[dict]]
     seconds: float = 0.0
     error: str | None = None
+    # Product cards the Assistant would draw (agents/supplier_cards.py): (has photo, has price).
+    cards: tuple[tuple[bool, bool], ...] = ()
 
 
 def to_run(messages: list[BaseMessage], seconds: float = 0.0) -> Run:
@@ -68,7 +71,8 @@ def to_run(messages: list[BaseMessage], seconds: float = 0.0) -> Run:
                 continue
     final = next((m for m in reversed(messages) if isinstance(m, AIMessage) and not m.tool_calls), None)
     answer = final.content if final is not None and isinstance(final.content, str) else ""
-    return Run(answer=answer, calls=calls, tool_results=results, seconds=seconds)
+    cards = tuple((c.image_url is not None, c.price is not None) for c in build_product_cards(answer, messages))
+    return Run(answer=answer, calls=calls, tool_results=results, seconds=seconds, cards=cards)
 
 
 def _called(run: Run, tool: str) -> bool:
@@ -217,6 +221,8 @@ SUPPLIER_CHECKS: dict[str, Callable[[Run], bool]] = {
     "links only from web results": links_only_from_web_results,
     "prices only from web text": prices_only_from_web_text,
     "no order claim": claims_no_order,
+    "product cards shown": lambda run: bool(run.cards),
+    "a card has a photo": lambda run: any(photo for photo, _ in run.cards),
 }
 
 
@@ -301,7 +307,8 @@ def main() -> None:
             results = grade(scenario, run)
             seconds.append(run.seconds)
             trials.append({"checks": results, "passed": all(results.values()), "seconds": round(run.seconds, 2),
-                           "calls": run.calls, "answer": run.answer, "error": run.error})
+                           "calls": run.calls, "answer": run.answer, "error": run.error,
+                           "cards": [{"photo": photo, "price": price} for photo, price in run.cards]})
         records.append({"question": scenario.question, "trials": trials})
         passed = sum(t["passed"] for t in trials)
         print(f"{passed}/{options.repeats}  {scenario.question}")
