@@ -1,12 +1,14 @@
 # RestroPilot
 
-RestroPilot is a cloud-based restaurant operations intelligence platform using software, data, ML forecasting, and AI agents.
+RestroPilot is a restaurant operations intelligence platform using software, data, ML forecasting, and an AI assistant that runs on a local LLM (Ollama).
 
 This team capstone contains a React/TypeScript frontend, FastAPI restaurant and
 ingredient/inventory/menu/recipe APIs, PostgreSQL models and migrations, and offline ML
-forecasting code. The frontend has been recovered into this checkout; most screens
-still use synthetic fixtures, and the assistant is scripted. A live end-to-end
-application is the next milestone, not a completed feature.
+forecasting code, and a LangGraph agent service (`agents/`). Most screens still use
+demo data. The Assistant page uses a scripted demo by default and the live agent
+when `VITE_AGENT_MODE=api` (see [agents/README.md](agents/README.md) and
+[frontend/README.md](frontend/README.md)); every number in a live answer comes from
+a tool result, shown as an evidence card.
 
 The active ML workflow now uses the supplied takeaway order datasets. Synthetic
 ML generators and local models have been retired. See the [ML guide](ml/README.md)
@@ -57,8 +59,8 @@ database credentials or AI keys in frontend environment variables.
 - [ML setup and checks](ml/README.md)
 
 Database setup, migrations and seeding are separate steps documented in the
-database runbook. They are not required to explore the frontend demo. A local
-Ollama/LangGraph agent prototype reads real sales totals from the backend's dashboard
-summary API (see [agents/README.md](agents/README.md)); it is not connected to the
-frontend assistant. Cloud deployment remains future
+database runbook. They are not required to explore the frontend demo. The agent
+(local Ollama model + LangGraph, [agents/README.md](agents/README.md)) reads sales,
+stock, waste, top dishes, the demand forecast and restaurant policy documents through
+tools and serves the Assistant page over a streaming HTTP API. Cloud deployment remains future
 work; see the roadmap for owners and acceptance criteria.

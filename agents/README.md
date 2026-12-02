@@ -1,7 +1,13 @@
 # Manager agent (Ollama + LangGraph)
 
-A command-line manager assistant. A local LLM decides which tool to call; tools
-fetch facts from the backend API; the answer uses only what the tools return.
+The manager assistant behind the frontend's Assistant page. A local LLM
+(`qwen3.5:9b` on the team's M5, through Ollama) decides which tool to call; tools
+fetch facts from the backend API, the forecast export or the policy documents;
+the answer uses only what the tools return, and evidence cards are built in code.
+
+It runs as an HTTP service (`agents/api.py`, with a streaming endpoint the
+Assistant page uses) and as a command-line runner for quick testing
+(`agents/main.py`). See [Choosing a model](#choosing-a-model) for the 3B vs 9B setup.
 
 ## Tools
 
@@ -10,10 +16,12 @@ fetch facts from the backend API; the answer uses only what the tools return.
 | `get_sales_for_period(period)` | Relative ranges: `today`, `yesterday`, `this_week`, `last_week`, `last_7_days`, `this_month`, `last_month` | `GET /api/v1/restaurants/{id}/dashboard/summary` ([contract](../docs/dashboard-summary-api-contract.md)) |
 | `get_sales_for_dates(first_day, last_day)` | Specific calendar dates (`YYYY-MM-DD`, both days included) | same |
 | `compare_sales(period)` | A period vs its like-for-like earlier period (yesterday vs the same weekday last week, this week so far vs the same days last week, …), with order, revenue and % change computed in Python | same, called twice |
+| `get_top_dishes(period)` | Best-selling dishes for a named period, top 5 by units sold (see [Top dishes](#top-dishes)) | `GET /api/v1/restaurants/{id}/sales/items` (development app only, [contract](../docs/demo-item-sales-contract.md)) |
 | `get_stock_levels(ingredient=None)` | Stock on hand, for one ingredient (forgiving match: "tomatoes" finds "Tomato") or all | `GET /api/v1/restaurants/{id}/ingredients` + `GET .../inventory` ([ingredients](../docs/ingredient-api-contract.md), [inventory](../docs/inventory-api-contract.md)) |
 | `get_ingredient_waste(ingredient, first_day, last_day)` | Recorded waste for one ingredient on specific dates (gross, before corrections) | `GET .../ingredients` to resolve the ID, then `GET /api/v1/restaurants/{id}/ingredients/{ingredient_id}/inventory/waste` ([contract](../docs/inventory-waste-report-api-contract.md), [handoff](../docs/inventory-audit-handoff.md)) |
 | `search_restaurant_docs(query)` | Restaurant rules and procedures: overtime, breaks, opening/closing, food safety, cash, stock receiving, guest feedback | None: local policy documents in `agents/knowledge/` (see [Policy search (RAG)](#policy-search-rag)) |
 | `get_reviews(days=7, max_rating=None)` | Recent guest reviews, newest first, with average and low-rating count | None: **sample** reviews in `agents/data/sample_reviews.json`, labelled as sample in every result |
+| `check_forecast_shortages(last_day=None)` | What will run short if the demand forecast comes true, through a day (default: end of the forecast) (see [Forecast shortages](#forecast-shortages)) | The exported v3 forecast, then `POST /api/v1/restaurants/{id}/inventory/shortages/preview` |
 | `get_demand_forecast()` | How busy each coming day will be: predicted portions of the forecast dishes per day vs the same weekday a week earlier, busiest/quietest day (see [Demand forecast](#demand-forecast)) | None: the exported v3 forecast (`frontend/public/takeaway/summary.json`); the restaurant record via `GET /api/v1/restaurants/{id}` |
 | `web_search(query)` | Skill-only (supplier-check): public web search, 5 results with title, link and a short snippet, labelled untrusted | None: Tavily `POST /search` (see [Web tools](#web-tools-supplier-check)) |
 | `fetch_page(url)` | Skill-only (supplier-check): the text of one page from this question's search results or a link the manager gave, cut to 5,000 characters | None: Tavily `POST /extract` |
@@ -54,9 +62,29 @@ source .venv/bin/activate
 python -m pip install -r agents/requirements-dev.txt
 ```
 
-Requires Ollama running with the configured model (`ollama pull qwen2.5:3b`) and
-the backend API running against a migrated, seeded database. Copy the agent
-settings from `.env.example` into your root `.env`.
+Requires Ollama running with the configured model and the backend API running
+against a migrated, seeded database (the takeaway demo history,
+backend/SEEDING.md). The agent's sales, stock and waste reads use routes that
+only the backend's development app serves:
+
+```sh
+cd backend
+.venv/bin/python -m uvicorn --factory app.main:create_legacy_development_app --host 127.0.0.1 --port 8000
+```
+
+Copy the agent settings from `.env.example` into your root `.env`.
+
+### Choosing a model
+
+| Setup | `OLLAMA_BASE_URL` | `OLLAMA_MODEL` | `AGENT_SKILLS` | Use for |
+| --- | --- | --- | --- | --- |
+| Demo / evaluation | the M5, e.g. `http://192.168.12.174:11434` | `qwen3.5:9b` | `on` | Everything, including skills (daily briefing, review watch, supplier check) |
+| Low-RAM laptop (8 GB) | `http://localhost:11434` | `qwen2.5:3b` | `off` | Single-tool questions only; the 3B cannot follow skills and listing them hurts its routing |
+
+To share the M5's Ollama on the local network: quit the Ollama app, run
+`OLLAMA_HOST=0.0.0.0:11434 ollama serve` (plus `caffeinate -d` so it stays
+awake), and check `curl http://<m5-ip>:11434/api/version` from the other
+machine. Trusted Wi-Fi only: it has no authentication.
 
 ## Run
 
