@@ -128,7 +128,7 @@
 .jt-inv-result--failed {
     color: var(--jt-bad);
 }
-.jt-inv-foot {
+.jt-invoice-foot {
     margin: 0;
     font-size: 12px;
     color: var(--jt-muted);

@@ -2,7 +2,7 @@
  * DaylightGlass "Ask JUTTI.AI" aside: frost panel (.55, shadow 0 30px 70px -30px),
  * agent chips, sample exchange (demo), composer. Values copied from the design markup.
  */
-.jt-ask {
+.jt-askpanel {
     position: relative;
     overflow: hidden;
     flex: 1 1 330px;
@@ -24,24 +24,24 @@
     gap: 14px;
     animation: mg-frost-panel 0.8s var(--jt-ease-out) 0.3s both;
 }
-.jt-ask__head {
+.jt-askpanel__head {
     position: relative;
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
-.jt-ask__title {
+.jt-askpanel__title {
     margin: 0;
     font-family: var(--jt-font-display);
     font-size: 17px;
     font-weight: 600;
 }
-.jt-ask__head-actions {
+.jt-askpanel__head-actions {
     display: flex;
     gap: 6px;
 }
-.jt-ask__history,
-.jt-ask__new {
+.jt-askpanel__history,
+.jt-askpanel__new {
     display: inline-flex;
     align-items: center;
     box-sizing: border-box;
@@ -51,19 +51,19 @@
     font-size: 13px;
     text-decoration: none;
 }
-.jt-ask__history {
+.jt-askpanel__history {
     background: rgba(255, 255, 255, 0.22);
     color: var(--jt-ink);
     border: 1px solid rgba(255, 255, 255, 0.65);
 }
-.jt-root .jt-ask__new {
+.jt-root .jt-askpanel__new {
     background: var(--jt-gloss-bg);
     box-shadow: var(--jt-gloss-shadow);
     color: #ffffff;
     border: 0;
     font-weight: 600;
 }
-.jt-ask__agents {
+.jt-askpanel__agents {
     position: relative;
     margin: 0;
     padding: 0;
@@ -72,7 +72,7 @@
     flex-wrap: wrap;
     gap: 6px;
 }
-.jt-ask__agent-chip {
+.jt-askpanel__agent-chip {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -87,14 +87,14 @@
     border: 1px solid #ffffff;
     box-shadow: 0 2px 6px -2px rgba(17, 17, 20, 0.15);
 }
-.jt-ask__agent-icon {
+.jt-askpanel__agent-icon {
     width: 18px;
     height: 18px;
     border-radius: 50%;
     display: grid;
     place-items: center;
 }
-.jt-ask__intro {
+.jt-askpanel__intro {
     margin: 0;
     font-size: 14px;
     line-height: 1.6;
@@ -102,7 +102,7 @@
 }
 
 /* Sample exchange (demo only) */
-.jt-ask__bubble {
+.jt-askpanel__bubble {
     position: relative;
     align-self: flex-end;
     max-width: 85%;
@@ -115,7 +115,7 @@
     box-shadow: 0 10px 24px -12px rgba(17, 17, 20, 0.7);
     animation: mg-in 0.4s var(--jt-ease-out) 0.45s both;
 }
-.jt-ask__steps {
+.jt-askpanel__steps {
     position: relative;
     margin: 0;
     list-style: none;
@@ -133,7 +133,7 @@
     gap: 14px;
     animation: mg-fade 0.3s ease 0.6s both;
 }
-.jt-ask__rail {
+.jt-askpanel__rail {
     position: absolute;
     left: 22px;
     top: 24px;
@@ -141,19 +141,19 @@
     width: 2px;
     background: rgba(17, 17, 20, 0.12);
 }
-.jt-ask__rail--fill {
+.jt-askpanel__rail--fill {
     background: var(--jt-ink);
     transform-origin: top;
     animation: mg-grow 2.6s cubic-bezier(0.4, 0, 0.2, 1) 0.7s both;
 }
-.jt-ask__step {
+.jt-askpanel__step {
     position: relative;
     display: flex;
     gap: 12px;
     align-items: flex-start;
     animation: mg-in 0.5s var(--jt-ease-out) both;
 }
-.jt-ask__check {
+.jt-askpanel__check {
     flex: none;
     width: 26px;
     height: 26px;
@@ -165,14 +165,14 @@
     box-sizing: border-box;
     animation: mg-fill 0.35s ease both;
 }
-.jt-ask__step-text {
+.jt-askpanel__step-text {
     flex: 1;
     min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 2px;
 }
-.jt-ask__agent {
+.jt-askpanel__agent {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -180,45 +180,45 @@
     font-weight: 600;
     color: var(--jt-ink);
 }
-.jt-ask__agent-dot {
+.jt-askpanel__agent-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
 }
-.jt-ask__step-title {
+.jt-askpanel__step-title {
     font-size: 13px;
     color: var(--jt-ink);
     line-height: 1.4;
 }
-.jt-ask__tool {
+.jt-askpanel__tool {
     font-size: 11px;
     color: var(--jt-ink-2);
     font-family: var(--jt-font-mono);
 }
-.jt-ask__answer {
+.jt-askpanel__answer {
     position: relative;
     display: flex;
     flex-direction: column;
     gap: 12px;
 }
-.jt-ask__p {
+.jt-askpanel__p {
     margin: 0;
     font-size: 14px;
     line-height: 1.6;
     color: var(--jt-ink);
     animation: mg-in 0.5s var(--jt-ease-out) 3.5s both;
 }
-.jt-ask__p strong,
-.jt-ask__list strong {
+.jt-askpanel__p strong,
+.jt-askpanel__list strong {
     font-weight: 700;
 }
-.jt-ask__bad {
+.jt-askpanel__bad {
     color: var(--jt-bad);
     background: var(--jt-bad-bg);
     border-radius: 5px;
     padding: 0 4px;
 }
-.jt-ask__list {
+.jt-askpanel__list {
     margin: 0;
     padding-left: 20px;
     font-size: 14px;
@@ -226,25 +226,25 @@
     color: var(--jt-ink);
     animation: mg-in 0.5s var(--jt-ease-out) 3.7s both;
 }
-.jt-ask__rec {
+.jt-askpanel__rec {
     animation: mg-in 0.5s var(--jt-ease-out) 4s both;
 }
-.jt-ask__bar-row {
+.jt-askpanel__bar-row {
     display: flex;
     align-items: center;
     gap: 8px;
 }
-.jt-ask__bar-name {
+.jt-askpanel__bar-name {
     width: 92px;
 }
-.jt-ask__bar-track {
+.jt-askpanel__bar-track {
     flex: 1;
     height: 8px;
     border-radius: 4px;
     background: #ececef;
     overflow: hidden;
 }
-.jt-ask__bar {
+.jt-askpanel__bar {
     display: block;
     height: 100%;
     border-radius: 4px;
@@ -252,18 +252,18 @@
     transform-origin: left;
     animation: mg-bar 0.7s var(--jt-ease-out) 4.4s both;
 }
-.jt-ask__bar--good {
+.jt-askpanel__bar--good {
     background: var(--jt-good);
     animation-delay: 4.3s;
 }
-.jt-ask__bar-price {
+.jt-askpanel__bar-price {
     font-family: var(--jt-font-mono);
     width: 56px;
     text-align: right;
 }
 
 /* Composer */
-.jt-ask__composer {
+.jt-askpanel__composer {
     position: relative;
     margin-top: 6px;
     display: flex;
@@ -277,10 +277,10 @@
     border: 1px solid rgba(255, 255, 255, 0.95);
     box-shadow: 0 10px 28px -16px rgba(20, 20, 30, 0.4);
 }
-.jt-ask__field {
+.jt-askpanel__field {
     display: flex;
 }
-.jt-ask__input {
+.jt-askpanel__input {
     flex: 1;
     min-width: 0;
     min-height: 40px;
@@ -291,17 +291,17 @@
     font: inherit;
     font-size: 14px;
 }
-.jt-ask__tools {
+.jt-askpanel__tools {
     display: flex;
     align-items: center;
     gap: 6px;
 }
-.jt-ask__hint {
+.jt-askpanel__hint {
     font-size: 12px;
     color: var(--jt-ink-2);
     margin-left: 4px;
 }
-.jt-ask__send {
+.jt-askpanel__send {
     margin-left: auto;
     width: 40px;
     height: 40px;
@@ -317,14 +317,14 @@
 }
 
 @media (max-width: 600px) {
-    .jt-ask {
+    .jt-askpanel {
         border-radius: 28px;
     }
-    .jt-ask__history,
-    .jt-ask__new {
+    .jt-askpanel__history,
+    .jt-askpanel__new {
         min-height: 44px;
     }
-    .jt-ask__send {
+    .jt-askpanel__send {
         width: 44px;
         height: 44px;
     }

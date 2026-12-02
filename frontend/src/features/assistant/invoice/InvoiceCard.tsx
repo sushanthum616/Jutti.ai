@@ -174,7 +174,7 @@ function ReviewCard({
           Discard
         </button>
       </div>
-      <p className="jt-inv-foot">
+      <p className="jt-invoice-foot">
         Read by {proposal.model} in {proposal.seconds.toFixed(1)} s. Ingredients
         and grams are worked out in code; check them before adding.
       </p>
@@ -314,7 +314,7 @@ function ResultCard({
           >
             Try again
           </button>
-          <span className="jt-inv-foot">
+          <span className="jt-invoice-foot">
             Lines already added won&rsquo;t be added twice.
           </span>
         </div>

@@ -9,14 +9,14 @@
 }
 
 /* ---- header search (DaylightGlass #mg-search) ---- */
-.jt-ask {
+.jt-hsearch {
     display: flex;
     flex: 1 1 180px;
     min-width: 0;
     max-width: 280px;
     margin: 0;
 }
-.jt-ask__input {
+.jt-hsearch__input {
     width: 100%;
     min-width: 0;
     min-height: 40px;
@@ -34,7 +34,7 @@
     font: inherit;
     font-size: 13px;
 }
-.jt-ask__input::placeholder {
+.jt-hsearch__input::placeholder {
     color: var(--jt-muted);
 }
 
@@ -452,7 +452,7 @@
     .jt-pbtn {
         min-height: 44px;
     }
-    .jt-ask {
+    .jt-hsearch {
         flex: 1 1 100%;
         max-width: none;
     }
