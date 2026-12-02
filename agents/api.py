@@ -2,6 +2,8 @@
 
 POST /api/v1/agent/query          one JSON answer when the run is finished
 POST /api/v1/agent/query/stream   the same run as live NDJSON events (agents/streaming.py)
+POST /api/v1/agent/invoices/read   invoice photo -> proposal (agents/invoices/routes.py)
+POST /api/v1/agent/invoices/apply  approved lines -> stock receipts
 
 Run from the repository root:
     python -m uvicorn agents.api:build_app --factory --host 127.0.0.1 --port 8001
@@ -19,15 +21,19 @@ from datetime import datetime, timezone
 from typing import Protocol
 from uuid import uuid4
 
+import httpx
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
+from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from langgraph.errors import GraphRecursionError
 from pydantic import AnyHttpUrl, TypeAdapter, ValidationError
 
 from .evidence import build_evidence
+from .invoices.routes import router as invoice_router
+from .llm.provider import get_vision_model
 from .manager_graph import EMPTY_RESPONSE_FALLBACK, build_manager_graph
 from .schemas.assistant import AssistantResponse, QueryRequest, Turn
 from .streaming import StreamingGraph, run_steps
@@ -180,11 +186,16 @@ def create_app(
     graph: Graph | None = None,
     allowed_origins: list[str] | None = None,
     max_concurrent_queries: int = MAX_CONCURRENT_QUERIES,
+    vision_model: BaseChatModel | None = None,
+    http_client: httpx.Client | None = None,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.graph = graph if graph is not None else build_manager_graph()
         app.state.query_slots = threading.BoundedSemaphore(max_concurrent_queries)
+        app.state.vision_model = vision_model if vision_model is not None else get_vision_model()
+        # None = each backend call opens its own client (agents/tools/backend.py).
+        app.state.http_client = http_client
         yield
 
     app = FastAPI(title="RestroPilot Agent API", version="0.1.0", lifespan=lifespan)
@@ -195,6 +206,7 @@ def create_app(
         allow_headers=["Content-Type"],
         allow_credentials=False,
     )
+    app.include_router(invoice_router)
 
     # A sync endpoint on purpose: graph.invoke blocks on the model, and FastAPI
     # runs sync endpoints in a worker thread so the event loop stays free.

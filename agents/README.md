@@ -460,6 +460,40 @@ The 9B's two misses ("How busy will next Saturday be?", "What did we spend on
 ingredients last month?") ask for forecast and cost data the agent has no tool
 for yet. Run any model with `OLLAMA_BASE_URL` / `OLLAMA_MODEL`; nothing else changes.
 
+## Invoice delivery (read, approve, add to stock)
+
+The manager photographs a supplier invoice; the agent proposes what to add to
+stock; nothing is saved until the manager approves. Contract:
+[`docs/invoice-delivery-contract.md`](../docs/invoice-delivery-contract.md).
+
+| Step | Who | Code |
+| --- | --- | --- |
+| Copy the printed values | Vision model (`get_vision_model()`, thinking off, 90 s timeout), JSON-schema constrained | `invoices/reader.py` |
+| Check the invoice's own maths (quantity × price = line total, lines = printed subtotal) | Code | `invoices/checks.py` |
+| Match each line to an ingredient: all name words on the line, most specific wins | Code | `invoices/matching.py` |
+| Match lines code can't place (yogurt / yoghurt) | Model, may only answer a listed name or "none"; shown as a suggestion | `invoices/matching.py` |
+| Convert to grams (kg, lb, oz, pack sizes like "bag 10 kg", "case (6 x 1 kg)"); volumes and counts go to the manager | Code | `invoices/units.py` |
+| Approve, edit or remove each line | Manager, on the Approve card | frontend |
+| One stock receipt per approved line, idempotency key from supplier + invoice number + line + ingredient (Approve twice or photograph the same invoice again = no double stock) | Code → backend receipt service | `invoices/receipts.py` |
+
+- `POST /api/v1/agent/invoices/read`: base64 PNG/JPEG up to 8 MB, checked
+  (size, base64, file signature) before the model runs; ingredients are fetched
+  first so a down backend fails fast. Shares the chat's 2 query slots (`429`).
+  Unreadable photo → `422` with advice; model failure → generic `503`.
+- `POST /api/v1/agent/invoices/apply`: no model involved. Each line must be one of
+  the restaurant's gram-stocked ingredients; each result says recorded or why not
+  (e.g. stock not opened). Only the backend's exact `Ingredient not found.` 404 is
+  reported as a missing ingredient.
+- Live on the 10 sample invoices (qwen3.5:9b, R2 ingredients, 2026-12-01): every
+  invoice read; **51/54 lines matched to the right ingredient**, 41/54 ready with
+  no edits (the rest are volumes/counts the manager fills in, or non-stock items).
+  Misses: garam masala, turmeric and chilli powder were left unmatched instead of
+  "Curry spice mix", a judgement call the manager makes on the card. About 5–7 s
+  per invoice (14 lines: about 15 s).
+- Found live: the model sometimes leaves a printed subtotal out. Lines were then
+  compared with the amount due, which includes delivery and discounts, raising a
+  false warning; the check now only uses a printed subtotal.
+
 ## Invoice reading test (go/no-go)
 
 Before building "record a delivery from an invoice photo", this test checks

@@ -12,6 +12,7 @@ import { Composer } from './Composer';
 import { DecisionDialog } from './DecisionDialog';
 import { EvidenceList } from './EvidencePanel';
 import { HistoryList, HistorySidebar } from './HistorySidebar';
+import { useInvoices } from './invoice/useInvoices';
 import { Icon, JTile } from './icons';
 import { PhoneSheet } from './PhoneSheet';
 import { Thread } from './Thread';
@@ -26,6 +27,8 @@ export default function AssistantPage() {
   const [params] = useSearchParams();
   const chat = useAssistantChat(params.get('question') ?? '');
   const decision = useDecision(chat.updateRecommendation);
+  const invoices = useInvoices();
+  const chatInvoices = invoices.forChat(chat.activeChat);
   // The newest answer is selected by default; a run the user picks stays selected
   // until the next answer arrives (derived, so no effect has to sync state).
   const [pick, setPick] = useState<{
@@ -44,7 +47,8 @@ export default function AssistantPage() {
   const [evidenceHidden, setEvidenceHidden] = useState(false);
   const [sheet, setSheet] = useState<Sheet>(null);
   const { entries, pending, busy } = chat;
-  const inThread = entries.length > 0 || pending !== null;
+  const inThread =
+    entries.length > 0 || pending !== null || chatInvoices.length > 0;
 
   const withEvidence = entries.filter((e) => e.response.evidence.length);
   const evidenceEntry: Entry | null =
@@ -77,6 +81,10 @@ export default function AssistantPage() {
       onChange={chat.setInput}
       onSubmit={() => void chat.submit()}
       onCancel={chat.cancel}
+      onReceipt={(file) =>
+        void invoices.start(file, chat.activeChat, entries.length)
+      }
+      receiptBusy={invoices.reading}
     />
   );
   const errorBox = chat.error ? (
@@ -112,7 +120,9 @@ export default function AssistantPage() {
               </button>
               <span className="jt-ask-phead__text">
                 <span className="jt-ask-phead__title">
-                  {entries[0]?.question ?? pending?.question}
+                  {entries[0]?.question ??
+                    pending?.question ??
+                    'Supplier invoice'}
                 </span>
                 <span className="jt-ask-phead__sub">
                   {busy ? 'JUTTI.AI is working…' : 'JUTTI.AI agent'}
@@ -161,6 +171,9 @@ export default function AssistantPage() {
               onShowEvidence={showEvidence}
               onNewChat={() => changeChat()}
               onDecide={decision.open}
+              invoices={chatInvoices}
+              onApproveInvoice={(id, lines) => void invoices.approve(id, lines)}
+              onDismissInvoice={invoices.dismiss}
             />
           ) : (
             <ChatStart

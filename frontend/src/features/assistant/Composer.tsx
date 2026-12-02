@@ -11,6 +11,7 @@ import { isAgentDemo } from '../../services/apiClient';
 import './composer.css';
 
 const NOT_YET = 'Attachments are not supported yet';
+const RECEIPT_DEMO = 'Reading invoices needs the live agent';
 const AUTO_ONLY = 'The agent picks the right checks automatically for now';
 /** The box starts one line tall and grows with the text up to this, then scrolls. */
 const MAX_INPUT_HEIGHT_PX = 200;
@@ -90,6 +91,9 @@ interface ComposerProps {
   onChange: (value: string) => void;
   onSubmit: () => void;
   onCancel: () => void;
+  /** A supplier invoice photo was chosen (live agent only). */
+  onReceipt?: (file: File) => void;
+  receiptBusy?: boolean;
 }
 
 export function Composer({
@@ -99,8 +103,12 @@ export function Composer({
   onChange,
   onSubmit,
   onCancel,
+  onReceipt,
+  receiptBusy = false,
 }: ComposerProps) {
   const start = variant === 'start';
+  const fileRef = useRef<HTMLInputElement>(null);
+  const canReceipt = Boolean(onReceipt) && !isAgentDemo && !receiptBusy;
   const inputRef = useFocusWhenFree(busy);
   useAutoGrow(inputRef, value);
   function handleSubmit(event: FormEvent) {
@@ -149,12 +157,32 @@ export function Composer({
         <button
           type="button"
           className="jt-ask-round jt-ask-composer__extra"
-          aria-label="Take photo of a receipt"
-          aria-disabled="true"
-          title={NOT_YET}
+          aria-label="Add a supplier invoice photo"
+          aria-disabled={!canReceipt}
+          title={
+            isAgentDemo
+              ? RECEIPT_DEMO
+              : receiptBusy
+                ? 'Reading an invoice…'
+                : 'Photo of a supplier invoice: I’ll propose what to add to stock'
+          }
+          onClick={() => canReceipt && fileRef.current?.click()}
         >
           <Icon name="camera" size={17} strokeWidth={1.7} />
         </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          style={{ display: 'none' }}
+          data-testid="invoice-file"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (file && onReceipt) onReceipt(file);
+          }}
+        />
         {!start && <AgentSwitch />}
         <span
           className={`jt-ask-scope ${start ? 'jt-ask-scope--pill' : 'jt-ask-scope--plain'}`}

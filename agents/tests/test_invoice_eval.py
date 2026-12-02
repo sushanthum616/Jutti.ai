@@ -156,3 +156,9 @@ def test_summary_applies_the_go_thresholds():
 
     flawed = [grade(invoice, None) for invoice in INVOICES]
     assert summarize(flawed)["go"] is False
+
+
+def test_without_a_subtotal_the_amount_due_is_not_compared():
+    # Delivery, discounts and tax aren't lines, so lines vs amount due proves nothing.
+    reading = with_changes(truth("inv02"), subtotal=None)  # 294.10 of lines, 306.10 due
+    assert arithmetic_problems(reading) == []

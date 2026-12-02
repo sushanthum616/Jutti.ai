@@ -26,7 +26,13 @@ def context_window() -> int:
     return value
 
 
-def build_ollama_chat_model(temperature: float = 0.1) -> ChatOllama:
+def build_ollama_chat_model(
+    temperature: float = 0.1,
+    timeout: float = MODEL_TIMEOUT_SECONDS,
+    reasoning: bool | None = None,
+) -> ChatOllama:
+    """reasoning=None leaves thinking to the model's default; False turns it off
+    (faster, and reading an invoice needs no reasoning)."""
     base_url = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
     model = os.environ.get("OLLAMA_MODEL", "qwen2.5:3b")
     return ChatOllama(
@@ -34,5 +40,6 @@ def build_ollama_chat_model(temperature: float = 0.1) -> ChatOllama:
         model=model,
         temperature=temperature,
         num_ctx=context_window(),
-        client_kwargs={"timeout": MODEL_TIMEOUT_SECONDS},
+        reasoning=reasoning,
+        client_kwargs={"timeout": timeout},
     )
