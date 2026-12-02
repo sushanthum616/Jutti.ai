@@ -64,6 +64,17 @@ class ProposalInvoice(BaseModel):
     total: str
 
 
+class PriceCheck(BaseModel):
+    """This line's price per kg against the ingredient's cost on file (agents/invoices/prices.py)."""
+
+    invoice_per_kg: str
+    on_file_per_kg: str
+    change_percent: str  # signed, one decimal: "145.8", "-33.9", "0.0"
+    direction: Literal["up", "down", "same"]
+    alert: bool  # change of at least PRICE_ALERT_PERCENT either way
+    text: str
+
+
 class ProposalLine(BaseModel):
     line: int
     description: str
@@ -77,6 +88,7 @@ class ProposalLine(BaseModel):
     grams: str | None
     conversion: str
     status: Literal["ready", "needs_quantity", "skip"]
+    price: PriceCheck | None = None  # None: no cost on file, or the weight is unknown
 
 
 class InvoiceProposal(BaseModel):

@@ -21,6 +21,19 @@ export const proposalLineSchema = z.object({
   grams: decimalText.nullable(),
   conversion: z.string(),
   status: z.enum(['ready', 'needs_quantity', 'skip']),
+  // This line's price per kg vs the ingredient's cost on file. Null when there
+  // is no cost on file or no weight; missing from agents older than the check.
+  price: z
+    .object({
+      invoice_per_kg: decimalText,
+      on_file_per_kg: decimalText,
+      change_percent: decimalText,
+      direction: z.enum(['up', 'down', 'same']),
+      alert: z.boolean(),
+      text: z.string(),
+    })
+    .nullable()
+    .optional(),
 });
 
 export const proposalSchema = z.object({

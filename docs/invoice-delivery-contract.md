@@ -60,7 +60,15 @@ Response `200`:
       "ingredient_name": "Basmati rice (dry)",
       "grams": "30000",
       "conversion": "3 × 10 kg = 30,000 g",
-      "status": "ready"
+      "status": "ready",
+      "price": {
+        "invoice_per_kg": "1.85",
+        "on_file_per_kg": "2.80",
+        "change_percent": "-33.9",
+        "direction": "down",
+        "alert": true,
+        "text": "Price down 33.9%: $1.85/kg on this invoice vs $2.80/kg on file."
+      }
     },
     {
       "line": 6,
@@ -74,11 +82,12 @@ Response `200`:
       "ingredient_name": "Vegetable oil",
       "grams": null,
       "conversion": "Volume (20 L) can't be converted to grams; enter the weight.",
-      "status": "needs_quantity"
+      "status": "needs_quantity",
+      "price": null
     }
   ],
   "checks": [],
-  "summary": "Read 6 lines from Delta Dry Goods Co. invoice DDG-26-0917 ($306.10): 5 ready, 1 needs a quantity.",
+  "summary": "Read 6 lines from Delta Dry Goods Co. invoice DDG-26-0917 ($306.10): 5 ready, 1 needs a quantity. Prices: 1 up, 1 down vs the cost on file.",
   "model": "qwen3.5:9b",
   "seconds": 6.8
 }
@@ -91,6 +100,14 @@ Response `200`:
 - `status`: `ready` (ingredient and grams known), `needs_quantity` (ingredient
   known, weight not: volume or count units), `skip` (no ingredient). The Approve
   card pre-selects only `ready` lines.
+- `price`: this line's price per kg against the ingredient's **cost on file**
+  (the backend's `unit_cost`, dollars per gram), computed in code from
+  `line_total / grams`. `alert` is true for a change of **10% or more** either way;
+  `change_percent` is signed with one decimal. `null` when there is no cost on
+  file (`unit_cost` 0), no weight (volume/count units) or a free/credit line.
+  Computed from the read grams, not grams the manager edits on the card. Nothing
+  is saved: the cost on file is not updated. The summary ends with
+  "Prices: N up, M down vs the cost on file." when there are alerts.
 - `checks`: arithmetic problems code found (a line's quantity × price ≠ its
   total, lines ≠ subtotal). Show them as a warning above the lines.
 - `422` `{"detail": "..."}` when no invoice can be read from the image;
