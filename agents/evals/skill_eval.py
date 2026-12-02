@@ -270,6 +270,9 @@ def main() -> None:
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--output")
     parser.add_argument("--only", help="run only scenarios whose question contains this text")
+    parser.add_argument("--cloud-skills", action="store_true",
+                        help="run every skill's steps on the cloud model (CLOUD_FALLBACK=on, OPENAI_MODEL); "
+                             "the local model still picks the skill")
     options = parser.parse_args()
     if options.repeats < 1:
         parser.error("--repeats must be at least 1")
@@ -277,6 +280,18 @@ def main() -> None:
     if not scenarios:
         parser.error(f"no scenario question contains {options.only!r}")
 
+    cloud_model = None
+    if options.cloud_skills:
+        from dataclasses import replace
+
+        from .. import manager_graph
+        from ..llm.provider import get_fallback_chat_model
+
+        if get_fallback_chat_model() is None:
+            parser.error("--cloud-skills needs CLOUD_FALLBACK=on with OPENAI_API_KEY and OPENAI_MODEL in .env")
+        cloud_model = os.environ.get("OPENAI_MODEL")
+        as_cloud = {name: replace(skill, model="cloud") for name, skill in manager_graph.shipped_skills().items()}
+        manager_graph.shipped_skills = lambda: as_cloud  # this process only; SKILL.md files are unchanged
     graph = build_manager_graph()
     records, seconds = [], []
     for scenario in scenarios:
@@ -297,10 +312,12 @@ def main() -> None:
 
     total = sum(t["passed"] for r in records for t in r["trials"])
     count = sum(len(r["trials"]) for r in records)
-    print(f"\nModel: {os.environ.get('OLLAMA_MODEL', 'qwen2.5:3b')}")
+    print(f"\nModel: {os.environ.get('OLLAMA_MODEL', 'qwen2.5:3b')}"
+          + (f" (picks the skill), {cloud_model} in the cloud (runs it)" if cloud_model else ""))
     print(f"Runs fully passing: {total}/{count}   median {statistics.median(seconds):.1f}s per run")
     if options.output:
-        Path(options.output).write_text(json.dumps({"model": os.environ.get("OLLAMA_MODEL"), "repeats": options.repeats,
+        Path(options.output).write_text(json.dumps({"model": os.environ.get("OLLAMA_MODEL"), "cloud_skill_model": cloud_model,
+                                                    "repeats": options.repeats,
                                                     "passing_runs": total, "runs": count, "scenarios": records},
                                                    indent=2, default=str), encoding="utf-8")
         print(f"Saved results to {options.output}")

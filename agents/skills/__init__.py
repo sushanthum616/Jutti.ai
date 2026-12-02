@@ -14,6 +14,9 @@ steps are fetched with the load_skill tool when a request matches, so the prompt
 stays short no matter how many skills exist ("progressive disclosure").
 The optional `tools` line names tools the model only sees after loading the
 skill, so the skill's steps can't be skipped and each decision has fewer tools.
+The optional `model` line is `local` (default) or `cloud`: once a `cloud` skill
+is loaded, the rest of that question runs on the cloud model when one is
+configured (agents/llm/failover.py). The skill eval decides which skills need it.
 Malformed skill files raise at load time instead of half-working.
 """
 
@@ -27,6 +30,7 @@ SKILL_FILE = "SKILL.md"
 # The description sits in every prompt; keep it to one short line.
 MAX_DESCRIPTION_CHARS = 200
 FENCE = "---"
+SKILL_MODELS = ("local", "cloud")
 # AGENT_SKILLS=off removes the skill index from the prompt. Small models cannot follow
 # skills (qwen2.5:3b scored 0/12) and the index pulled their policy questions away from
 # search_restaurant_docs, so local 3B runs turn it off. The tool list is unchanged.
@@ -42,6 +46,8 @@ class Skill:
     instructions: str
     # Tools that become available only after this skill is loaded.
     tools: tuple[str, ...] = ()
+    # "cloud": the steps after loading run on the cloud model (if configured).
+    model: str = "local"
 
 
 def _parse(folder: str, text: str) -> Skill:
@@ -63,7 +69,10 @@ def _parse(folder: str, text: str) -> Skill:
     if not instructions:
         raise ValueError(f"{folder}/{SKILL_FILE}: has no steps")
     tools = tuple(t.strip() for t in fields.get("tools", "").split(",") if t.strip())
-    return Skill(name=name, description=description, instructions=instructions, tools=tools)
+    model = fields.get("model", "local").casefold()
+    if model not in SKILL_MODELS:
+        raise ValueError(f"{folder}/{SKILL_FILE}: model must be one of {', '.join(SKILL_MODELS)}")
+    return Skill(name=name, description=description, instructions=instructions, tools=tools, model=model)
 
 
 def load_skills(directory: Path = SKILLS_DIR) -> dict[str, Skill]:

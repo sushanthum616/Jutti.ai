@@ -84,12 +84,26 @@ def test_query_returns_answer_and_evidence_from_tool_results():
 
     assert response.status_code == 200
     body = response.json()
-    assert set(body) == {"run_id", "answer", "generated_at", "evidence", "recommendation"}
+    assert set(body) == {"run_id", "answer", "generated_at", "evidence", "recommendation", "answered_by"}
     assert body["answer"] == "On January 15, 2026 there was 1 completed order totaling $27.00."
     assert [item["value"] for item in body["evidence"]] == ["1", "$27.00"]
     assert body["recommendation"] is None
     UUID(body["run_id"])
     assert datetime.fromisoformat(body["generated_at"]).tzinfo is not None
+
+
+def test_query_says_which_model_answered():
+    cloud = AIMessage("Sales were $27.00.",
+                      response_metadata={"answered_by": {"location": "cloud", "model": "gpt-cloud"}})
+    with client_for(FakeGraph([cloud])) as client:
+        body = client.post(QUERY_PATH, json={"question": "Sales?"}).json()
+    assert body["answered_by"] == {"location": "cloud", "model": "gpt-cloud", "reason": None}
+
+
+def test_query_without_a_model_reply_has_no_answered_by():
+    with client_for(FakeGraph(grounded_answer())) as client:  # untagged fake replies
+        body = client.post(QUERY_PATH, json={"question": "Sales?"}).json()
+    assert body["answered_by"] is None
 
 
 def test_each_query_starts_a_fresh_conversation():

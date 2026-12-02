@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
@@ -54,6 +54,13 @@ class Evidence(BaseModel):
     href: str
 
 
+class AnsweredBy(BaseModel):
+    location: Literal["local", "cloud"]
+    model: str
+    # Why the cloud: "skill" (a skill marked model: cloud) or "fallback" (local unreachable).
+    reason: Literal["skill", "fallback"] | None = None
+
+
 class AssistantResponse(BaseModel):
     run_id: str
     answer: str
@@ -61,3 +68,5 @@ class AssistantResponse(BaseModel):
     evidence: list[Evidence]
     # The agent makes no recommendations yet; the frontend accepts null.
     recommendation: None = None
+    # Which model wrote the reply; None when no model ran (e.g. refused up front).
+    answered_by: AnsweredBy | None = None

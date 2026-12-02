@@ -6,6 +6,8 @@ python-dotenv==1.2.3
 langgraph==1.2.12
 langchain-ollama==1.1.0
 langchain-core==1.6.4
+# Cloud fallback when the local model is unreachable (off unless CLOUD_FALLBACK=on).
+langchain-openai==1.6.6
 
 # Agent tools call the backend HTTP API.
 httpx==0.28.1

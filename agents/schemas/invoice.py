@@ -9,17 +9,22 @@ from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, WithJsonSchema, field_validator
+
+
+# Parsed as an exact Decimal, but shown to the model as a plain JSON number:
+# Pydantic's default Decimal schema adds a regex that OpenAI rejects.
+Amount = Annotated[Decimal, WithJsonSchema({"type": "number"})]
 
 
 class InvoiceLine(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     description: str = Field(description="Item description exactly as printed")
-    quantity: Decimal = Field(description="Quantity delivered (shipped), not quantity ordered")
+    quantity: Amount = Field(description="Quantity delivered (shipped), not quantity ordered")
     unit: str = Field(description="Unit as printed, e.g. kg, L, bag 10 kg, case (6 x 1 kg)")
-    unit_price: Decimal = Field(description="Price per unit, a number without the currency sign")
-    line_total: Decimal = Field(description="Line amount, a number without the currency sign")
+    unit_price: Amount = Field(description="Price per unit, a number without the currency sign")
+    line_total: Amount = Field(description="Line amount, a number without the currency sign")
 
 
 class InvoiceExtraction(BaseModel):
@@ -29,9 +34,9 @@ class InvoiceExtraction(BaseModel):
     invoice_number: str
     invoice_date: str = Field(description="Invoice date as YYYY-MM-DD")
     lines: list[InvoiceLine] = Field(description="Product lines only; fees, discounts and taxes go in the totals")
-    subtotal: Decimal | None = None
-    tax: Decimal | None = None
-    total: Decimal = Field(description="Amount due")
+    subtotal: Amount | None = None
+    tax: Amount | None = None
+    total: Amount = Field(description="Amount due")
 
 
 # --- Agent API: POST /api/v1/agent/invoices/read and /apply --------------------

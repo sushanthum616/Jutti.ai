@@ -339,13 +339,15 @@ def _trial_record(case: Case, outcome: dict) -> dict:
     }
 
 
-def run(repeats: int) -> list[dict]:
+def run(repeats: int, cloud: bool = False) -> list[dict]:
     from langchain_core.messages import SystemMessage
 
+    from ..llm.openai_provider import build_openai_chat_model
     from ..llm.provider import get_chat_model
     from ..manager_graph import active_tools, build_system_prompt
 
-    llm = get_chat_model().bind_tools(active_tools([]))  # what the model sees on a new question
+    model = build_openai_chat_model() if cloud else get_chat_model()
+    llm = model.bind_tools(active_tools([]))  # what the model sees on a new question
     system = SystemMessage(content=build_system_prompt(EVAL_NOW, EVAL_TIMEZONE))
     results = []
     for case in CASES:
@@ -438,11 +440,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate the manager agent's tool routing.")
     parser.add_argument("--repeats", type=positive_int, default=3, help="times to ask each question")
     parser.add_argument("--output", help="optional path to save full results as JSON")
+    parser.add_argument("--cloud", action="store_true",
+                        help="evaluate the cloud model (OPENAI_MODEL) instead of the local one")
     args = parser.parse_args()
+    if args.cloud:
+        os.environ["OLLAMA_MODEL"] = f"{os.environ.get('OPENAI_MODEL', '?')} (cloud)"  # for the report only
 
     print(f"Running {len(CASES)} questions x {args.repeats} repeats "
           f"(eval date {EVAL_NOW.date()} {EVAL_TIMEZONE})...", flush=True)
-    results = run(args.repeats)
+    results = run(args.repeats, cloud=args.cloud)
     summary = summarize(results)
     report(results, summary, args.repeats)
 

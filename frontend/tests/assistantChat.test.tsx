@@ -317,6 +317,77 @@ describe('Ask JUTTI.AI live page', () => {
     ).toBeInTheDocument();
   });
 
+  it.each([
+    [
+      { location: 'local', model: 'qwen3.5:9b' },
+      'Answered by qwen3.5:9b, running locally',
+      false,
+    ],
+    [
+      { location: 'cloud', model: 'gpt-cloud', reason: 'fallback' },
+      'Answered by gpt-cloud in the cloud: the local model was unavailable',
+      true,
+    ],
+    [
+      { location: 'cloud', model: 'gpt-cloud', reason: 'skill' },
+      'Answered by gpt-cloud in the cloud for this multi-step task',
+      true,
+    ],
+  ])('says which model answered (%o)', async (answeredBy, label, isCloud) => {
+    const reply = { ...answer, answered_by: answeredBy };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((url: string) =>
+        Promise.resolve(
+          url.includes('/agent/query/stream')
+            ? new Response(
+                lines([
+                  { type: 'run_started', run_id: 'sales-run' },
+                  { type: 'answer', run_id: 'sales-run', response: reply },
+                ]),
+              )
+            : Response.json([]),
+        ),
+      ),
+    );
+    const user = userEvent.setup();
+    await mountLivePage();
+    await user.type(
+      screen.getByRole('textbox', { name: 'Message JUTTI.AI' }),
+      'Sales on January 16?',
+    );
+    await user.click(screen.getByRole('button', { name: 'Send question' }));
+    const note = await screen.findByText(label);
+    expect(note.classList.contains('jt-ask-model--cloud')).toBe(isCloud);
+  });
+
+  it('shows no model note for answers from an agent without answered_by', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((url: string) =>
+        Promise.resolve(
+          url.includes('/agent/query/stream')
+            ? new Response(
+                lines([
+                  { type: 'run_started', run_id: 'sales-run' },
+                  { type: 'answer', run_id: 'sales-run', response: answer },
+                ]),
+              )
+            : Response.json([]),
+        ),
+      ),
+    );
+    const user = userEvent.setup();
+    await mountLivePage();
+    await user.type(
+      screen.getByRole('textbox', { name: 'Message JUTTI.AI' }),
+      'Sales on January 16?',
+    );
+    await user.click(screen.getByRole('button', { name: 'Send question' }));
+    await screen.findByText(answer.answer);
+    expect(screen.queryByText(/^Answered by/)).not.toBeInTheDocument();
+  });
+
   it('sends the chat so far with a follow-up, and nothing after New chat', async () => {
     const bodies: Array<{ question: string; history: unknown[] }> = [];
     vi.stubGlobal(

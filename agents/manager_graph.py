@@ -8,7 +8,8 @@ from langgraph.graph import END, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 from pydantic import ValidationError
 
-from .llm.provider import get_chat_model
+from .llm.failover import ModelFailover
+from .llm.provider import get_chat_model, get_fallback_chat_model
 from .schemas.docs import PolicySearch
 from .skills import shipped_skills, skill_index, skills_enabled
 from .state import ManagerState
@@ -335,6 +336,12 @@ def active_tools(history: list[BaseMessage]) -> list:
     return [*BASE_TOOLS, *(tool for tool in SKILL_ONLY_TOOLS if tool.name in unlocked)]
 
 
+def wants_cloud(history: list[BaseMessage]) -> bool:
+    """Whether a skill loaded for the current question is marked `model: cloud`."""
+    skills = shipped_skills()
+    return any(skills[name].model == "cloud" for name in _loaded_skills(history) if name in skills)
+
+
 def split_tool_calls(message: AIMessage, history: list[BaseMessage]) -> tuple[list[dict], list[ToolMessage]]:
     """The calls the model may make now, and refusals for the rest.
 
@@ -362,14 +369,16 @@ def split_tool_calls(message: AIMessage, history: list[BaseMessage]) -> tuple[li
 
 
 def build_manager_graph():
-    model = get_chat_model()
+    # The local model answers; the cloud one only when the local one can't be
+    # reached and CLOUD_FALLBACK=on (agents/llm/failover.py).
+    model = ModelFailover(get_chat_model(), get_fallback_chat_model())
 
     def manager_node(state: ManagerState) -> dict:
         question = _latest_question(state["messages"])
         if question and is_code_request(question):
             return {"messages": [AIMessage(content=OUT_OF_SCOPE_CODE_REPLY)]}
         messages = [SystemMessage(content=build_system_prompt()), *state["messages"]]
-        response = model.bind_tools(active_tools(state["messages"])).invoke(messages)
+        response = model.invoke(messages, active_tools(state["messages"]), prefer_cloud=wants_cloud(state["messages"]))
         if is_blank(response):
             response.content = EMPTY_RESPONSE_FALLBACK
         replacement = (
