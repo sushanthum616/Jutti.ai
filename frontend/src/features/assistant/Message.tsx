@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
+import { boldSegments, plainAnswer } from './answerText';
 import { Icon, JTile } from './icons';
 import { LiveProgress, StepsSummary } from './AgentProgress';
 import { RecommendationCard } from './RecommendationCard';
@@ -44,26 +45,48 @@ export function UserBubble({ text }: { text: string }) {
   return <div className="jt-ask-user">{text}</div>;
 }
 
-/** The final text arrives whole; new answers fade in word by word (ch-word). */
+/** The final text arrives whole; new answers fade in word by word (ch-word).
+ * **bold** markers become real bold text (answerText.ts), never raw asterisks. */
 function AnswerText({ text, animate }: { text: string; animate: boolean }) {
-  if (!animate) return <p className="jt-ask-answer">{text}</p>;
-  const words = text.split(' ');
+  const segments = boldSegments(text);
+  if (!animate)
+    return (
+      <p className="jt-ask-answer">
+        {segments.map((segment, i) =>
+          segment.bold ? (
+            <strong key={i}>{segment.text}</strong>
+          ) : (
+            <Fragment key={i}>{segment.text}</Fragment>
+          ),
+        )}
+      </p>
+    );
+  let index = 0; // word position across segments, for the fade-in delay
   return (
     <p className="jt-ask-answer">
-      <span className="jt-sr-only">{text}</span>
+      <span className="jt-sr-only">{plainAnswer(text)}</span>
       <span aria-hidden="true">
-        {words.map((word, i) => (
-          <span
-            key={i}
-            className="jt-ask-word"
-            style={{
-              animationDelay: `${Math.min(i * WORD_STEP_S, MAX_WORD_DELAY_S).toFixed(3)}s`,
-            }}
-          >
-            {word}
-            {i < words.length - 1 ? ' ' : ''}
-          </span>
-        ))}
+        {segments.map((segment, si) => {
+          const words = segment.text.split(' ');
+          const spans = words.map((word, wi) => {
+            const delay = Math.min(index++ * WORD_STEP_S, MAX_WORD_DELAY_S);
+            return (
+              <span
+                key={wi}
+                className="jt-ask-word"
+                style={{ animationDelay: `${delay.toFixed(3)}s` }}
+              >
+                {word}
+                {wi < words.length - 1 ? ' ' : ''}
+              </span>
+            );
+          });
+          return segment.bold ? (
+            <strong key={si}>{spans}</strong>
+          ) : (
+            <Fragment key={si}>{spans}</Fragment>
+          );
+        })}
       </span>
     </p>
   );
@@ -96,7 +119,7 @@ export function AssistantMessage({
   const tools = Array.from(new Set(response.evidence.map((e) => e.tool)));
   async function copy() {
     try {
-      await navigator.clipboard.writeText(response.answer);
+      await navigator.clipboard.writeText(plainAnswer(response.answer));
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
