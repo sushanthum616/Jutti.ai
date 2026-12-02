@@ -87,8 +87,9 @@ class FakeBackend:
     returns the original receipt, and with another quantity is refused.
     """
 
-    def __init__(self, receipt_status=201, receipt_body=None, ingredients=None, down=False):
+    def __init__(self, receipt_status=201, receipt_body=None, ingredients=None, down=False, says_replayed=False):
         self.receipt_status, self.receipt_body = receipt_status, receipt_body
+        self.says_replayed = says_replayed  # newer backends report "replayed" themselves
         self.ingredients = ingredients if ingredients is not None else ingredient_rows()
         self.down = down
         self.receipts: list[dict] = []
@@ -96,7 +97,8 @@ class FakeBackend:
 
     def remember(self, key, quantity, created_at="2026-11-30T09:00:00Z"):
         """A receipt approved earlier (e.g. from a previous photo of the invoice)."""
-        self.stored[str(key)] = {"quantity": quantity, "created_at": created_at}
+        reason = "Invoice DDG-26-0917 from Delta Dry Goods Co. (read by the assistant, approved by the manager)"
+        self.stored[str(key)] = {"quantity": quantity, "reason": reason, "created_at": created_at}
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         if self.down:
@@ -112,12 +114,20 @@ class FakeBackend:
                 earlier = self.stored.get(body["idempotency_key"])
                 if earlier and earlier["quantity"] != body["quantity"]:
                     return httpx.Response(409, json={"detail": {"code": "idempotency_conflict"}})
-                stored = earlier or {"quantity": body["quantity"], "created_at": datetime.now(timezone.utc).isoformat()}
+                if earlier and earlier["reason"] != body["reason"]:
+                    return httpx.Response(409, json={"detail": {"code": "idempotency_conflict"}})
+                stored = earlier or {
+                    "quantity": body["quantity"], "reason": body["reason"],
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                }
                 self.stored[body["idempotency_key"]] = stored
-                return httpx.Response(201, json={
+                receipt = {
                     "restaurant_id": 2, "ingredient_id": ingredient_id, "operation_id": 9, "movement_id": 9,
                     "quantity_received": body["quantity"], "unit": "grams", "created_at": stored["created_at"],
-                })
+                }
+                if self.says_replayed:
+                    receipt["replayed"] = earlier is not None
+                return httpx.Response(201, json=receipt)
             return httpx.Response(self.receipt_status, json=self.receipt_body or {})
         return httpx.Response(404, json={"detail": "Not Found"})
 
@@ -324,6 +334,39 @@ def test_a_repeat_with_different_grams_is_refused_not_added():
     assert first["status"] == "failed"
     assert first["detail"].startswith("This invoice line was already added to stock with a different quantity")
     assert result["recorded"] == 1
+
+
+def test_the_backends_replayed_flag_wins_over_timestamps():
+    backend = FakeBackend(says_replayed=True)
+    client, _, _ = client_for(backend=backend)
+    with client:
+        first = client.post(APPLY_PATH, json=apply_body()).json()
+        again = client.post(APPLY_PATH, json=apply_body()).json()  # within a second: timestamps can't tell
+    assert (first["recorded"], first["already_recorded"]) == (2, 0)
+    assert (again["recorded"], again["already_recorded"]) == (0, 2)
+
+
+def test_a_replayed_false_receipt_is_new_even_with_an_old_timestamp():
+    backend = FakeBackend(receipt_body={
+        "ingredient_id": 1, "quantity_received": "30000.0000", "created_at": "2020-01-01T00:00:00Z", "replayed": False,
+    })
+    client, _, _ = client_for(backend=backend)
+    with client:
+        result = client.post(APPLY_PATH, json=apply_body(lines=[{"line": 1, "ingredient_id": 1, "grams": "30000"}])).json()
+    assert result["results"][0]["status"] == "recorded"
+
+
+def test_a_reread_with_different_casing_replays_instead_of_conflicting():
+    backend = FakeBackend(says_replayed=True)
+    client, _, _ = client_for(backend=backend)
+    with client:
+        client.post(APPLY_PATH, json=apply_body())
+        again = client.post(
+            APPLY_PATH, json=apply_body(supplier="DELTA DRY GOODS  CO.", invoice_number="ddg-26-0917")
+        ).json()
+    assert (again["already_recorded"], again["failed"]) == (2, 0)
+    reasons = {receipt["reason"] for receipt in backend.receipts}
+    assert reasons == {"Invoice DDG-26-0917 from Delta Dry Goods Co. (read by the assistant, approved by the manager)"}
 
 
 def test_a_receipt_without_a_usable_timestamp_counts_as_new():

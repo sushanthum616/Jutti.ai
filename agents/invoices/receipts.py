@@ -9,6 +9,9 @@ Safety:
   retrying after a timeout, or photographing the same invoice again all send the
   same keys, so a delivery is added once. The backend replays a repeated key
   (reported here as "already added") and refuses one with different grams.
+- The reason is built from the same normalized text as the key, because the
+  backend fingerprints it: a re-read that only differs in casing or spacing must
+  replay, not be refused.
   Known limit: if a re-read numbers the lines differently, the keys differ.
 - The ingredient must belong to the configured restaurant and be stocked in
   grams; the backend checks again inside its own transaction.
@@ -38,8 +41,9 @@ SERVICE = "inventory service"
 RECEIPT_KEY_NAMESPACE = uuid.UUID("6c0f4f0e-3c55-4b47-9b8e-5e1d2f9a7c31")
 MAX_REASON_CHARS = 500
 FOUR_PLACES = Decimal("0.0001")
-# A receipt the backend says was created before this request started (allowing
-# for clock jitter) is a replay of an earlier approval, not a new delivery.
+# The backend's own "replayed" flag decides when present. Without it (an older
+# backend), a receipt created before this request started, allowing for clock
+# jitter, is taken as a replay of an earlier approval.
 REPLAY_TOLERANCE = timedelta(seconds=1)
 ALREADY_ADDED = "Already added from this invoice earlier, so not added again."
 _DATETIME = TypeAdapter(datetime)
@@ -71,7 +75,9 @@ def receipt_key(supplier: str, invoice_number: str, line: int, ingredient_id: in
 
 
 def receipt_reason(supplier: str, invoice_number: str) -> str:
-    reason = f"Invoice {invoice_number} from {supplier} (read by the assistant, approved by the manager)"
+    """Readable, and identical for every reading that gets the same key."""
+    invoice, seller = _normalized(invoice_number).upper(), _normalized(supplier).title()
+    reason = f"Invoice {invoice} from {seller} (read by the assistant, approved by the manager)"
     return reason[:MAX_REASON_CHARS]
 
 
@@ -94,7 +100,14 @@ def _refusal(response: httpx.Response) -> str:
     return f"The inventory service returned HTTP {response.status_code}."
 
 
-def _is_replay(created_at: object, started: datetime) -> bool:
+def _is_replay(result: dict, started: datetime) -> bool:
+    replayed = result.get("replayed")
+    if isinstance(replayed, bool):
+        return replayed
+    return _created_before(result.get("created_at"), started)
+
+
+def _created_before(created_at: object, started: datetime) -> bool:
     try:
         created = _DATETIME.validate_python(created_at)
     except ValidationError:
@@ -123,7 +136,7 @@ def _record(scope: int, body: dict, ingredient_id: int, client: httpx.Client | N
     if not confirmed:
         logger.warning("Stock receipt response did not match the request")
         return "failed", "The inventory service's answer didn't match this delivery; check the stock before retrying."
-    if _is_replay(result.get("created_at"), started):
+    if _is_replay(result, started):
         return "already_recorded", ALREADY_ADDED
     return "recorded", None
 
