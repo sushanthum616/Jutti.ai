@@ -1,7 +1,8 @@
 """Turn a reading into the proposal the manager approves: nothing is saved here.
 
-Each line gets an ingredient (code match, else a model suggestion, else none)
-and grams (units.py). A line is "ready" only when both are known.
+Each line gets an ingredient (code match, else a model suggestion, else none),
+grams (units.py) and a price check against the cost on file (prices.py). A line
+is "ready" only when ingredient and grams are known.
 """
 
 from collections.abc import Callable
@@ -10,6 +11,7 @@ from ..schemas.inventory import Ingredient, plain_decimal
 from ..schemas.invoice import InvoiceExtraction, InvoiceLine, InvoiceProposal, ProposalInvoice, ProposalLine
 from .checks import arithmetic_problems
 from .matching import code_match
+from .prices import price_check, price_summary
 from .units import to_grams
 
 # The backend receipt service needs the ingredient's exact stock unit.
@@ -24,12 +26,14 @@ def _text(value) -> str | None:
 
 def _proposal_line(number: int, line: InvoiceLine, ingredient: Ingredient | None, suggested: bool) -> ProposalLine:
     grams, conversion, status = None, "Not one of this restaurant's ingredients; not added to stock.", "skip"
+    price = None
     if ingredient is not None and ingredient.unit != STOCK_UNIT:
         conversion, status = f"{ingredient.name} is stocked in {ingredient.unit}, not grams; enter it by hand.", "needs_quantity"
     elif ingredient is not None:
         result = to_grams(line.quantity, line.unit, line.description)
         grams, conversion = _text(result.grams), result.text
         status = "ready" if result.grams is not None else "needs_quantity"
+        price = price_check(line.line_total, result.grams, ingredient.unit_cost)
     return ProposalLine(
         line=number,
         description=line.description,
@@ -43,6 +47,7 @@ def _proposal_line(number: int, line: InvoiceLine, ingredient: Ingredient | None
         grams=grams,
         conversion=conversion,
         status=status,
+        price=price,
     )
 
 
@@ -59,7 +64,8 @@ def _summary(reading: InvoiceExtraction, lines: list[ProposalLine], checks: list
     )
     if checks:
         text += " The invoice's numbers don't all add up; check the warnings."
-    return text
+    prices = price_summary(line.price for line in lines)
+    return f"{text} {prices}" if prices else text
 
 
 def build_proposal(

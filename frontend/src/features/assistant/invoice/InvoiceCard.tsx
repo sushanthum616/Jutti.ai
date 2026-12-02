@@ -220,6 +220,13 @@ function LineRow({
           )}
         </span>
         <span className="jt-inv-line__note">{line.conversion}</span>
+        {line.price && (
+          <span
+            className={`jt-inv-price jt-inv-price--${line.price.direction}${line.price.alert ? ' jt-inv-price--alert' : ''}`}
+          >
+            {line.price.text}
+          </span>
+        )}
       </div>
       {stockable && (
         <label className="jt-inv-line__grams">

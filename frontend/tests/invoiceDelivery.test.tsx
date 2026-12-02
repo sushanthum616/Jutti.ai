@@ -234,6 +234,57 @@ describe('invoice delivery in the Assistant', () => {
     ).toBeInTheDocument();
   });
 
+  it('shows price changes against the cost on file', async () => {
+    const rice = {
+      ...proposal.lines[0],
+      price: {
+        invoice_per_kg: '1.85',
+        on_file_per_kg: '2.80',
+        change_percent: '-33.9',
+        direction: 'down',
+        alert: true,
+        text: 'Price down 33.9%: $1.85/kg on this invoice vs $2.80/kg on file.',
+      },
+    };
+    const yoghurt = {
+      ...proposal.lines[2],
+      price: {
+        invoice_per_kg: '4.24',
+        on_file_per_kg: '4.20',
+        change_percent: '1.0',
+        direction: 'up',
+        alert: false,
+        text: 'Price up 1.0%: $4.24/kg on this invoice vs $4.20/kg on file.',
+      },
+    };
+    const priced = {
+      ...proposal,
+      lines: [rice, proposal.lines[1], yoghurt, proposal.lines[3]],
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockImplementation((url: string) =>
+          Promise.resolve(Response.json(url.endsWith('/read') ? priced : [])),
+        ),
+    );
+    const user = userEvent.setup();
+    await mountPage();
+    await user.upload(screen.getByTestId('invoice-file'), photo());
+
+    const card = await screen.findByRole('region', {
+      name: 'Delivery to approve',
+    });
+    const alert = within(card).getByText(/Price down 33\.9%/);
+    expect(alert).toHaveClass('jt-inv-price--down');
+    expect(alert).toHaveClass('jt-inv-price--alert');
+    const small = within(card).getByText(/Price up 1\.0%/);
+    expect(small).not.toHaveClass('jt-inv-price--alert');
+    // Lines without a price check (older agent, or no cost on file) show none.
+    expect(within(card).getAllByText(/on file/)).toHaveLength(2);
+  });
+
   it('an unticked or invalid line is never sent', async () => {
     const calls = stubAgent();
     const user = userEvent.setup();

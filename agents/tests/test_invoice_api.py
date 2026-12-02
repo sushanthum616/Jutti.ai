@@ -180,6 +180,33 @@ def test_read_returns_a_proposal_and_saves_nothing():
     assert model.calls == ["InvoiceExtraction", "Suggestions"]
 
 
+def test_read_compares_prices_with_the_cost_on_file():
+    rows = ingredient_rows()
+    rows[0]["unit_cost"] = "0.0028"  # basmati $2.80/kg on file; the invoice is $1.85/kg
+    rows[2]["unit_cost"] = "0.0042"  # yoghurt $4.20/kg; invoice $38.50 / 9.07 kg = $4.24/kg (+1%)
+    client, _, _ = client_for(backend=FakeBackend(ingredients=rows))
+    with client:
+        proposal = client.post(READ_PATH, json=read_body()).json()
+    lines = {line["line"]: line for line in proposal["lines"]}
+    assert lines[1]["price"] == {
+        "invoice_per_kg": "1.85", "on_file_per_kg": "2.80", "change_percent": "-33.9",
+        "direction": "down", "alert": True,
+        "text": "Price down 33.9%: $1.85/kg on this invoice vs $2.80/kg on file.",
+    }
+    assert (lines[3]["price"]["direction"], lines[3]["price"]["alert"]) == ("up", False)
+    assert lines[2]["price"] is None  # litres: no weight, no comparison
+    assert lines[4]["price"] is None  # not a stock item
+    assert proposal["summary"].endswith("Prices: 1 down vs the cost on file.")
+
+
+def test_read_without_costs_on_file_has_no_price_checks():
+    client, _, _ = client_for()
+    with client:
+        proposal = client.post(READ_PATH, json=read_body()).json()
+    assert all(line["price"] is None for line in proposal["lines"])
+    assert "Prices:" not in proposal["summary"]
+
+
 def test_read_flags_numbers_that_dont_add_up():
     wrong = READING.model_copy(update={"subtotal": Decimal("999.00")})
     client, _, _ = client_for(model=FakeVisionModel(reading=wrong))
