@@ -1,6 +1,6 @@
 """Internal atomic receipts; no public endpoint or implicit initialization."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Context, Decimal, Inexact, localcontext
 import hashlib
@@ -42,6 +42,9 @@ class InventoryReceiptResult:
     quantity_received: Decimal
     unit: str
     created_at: datetime
+    # True when this call returned an earlier receipt for the same key and added
+    # nothing. Describes the call, not the receipt, so it is left out of equality.
+    replayed: bool = field(default=False, compare=False)
 
 
 def _validated_request(request) -> InventoryReceiptRequest:
@@ -184,6 +187,6 @@ def record_inventory_receipt(
             restaurant_id=restaurant_id, ingredient_id=request.ingredient_id,
             operation_id=operation["id"], movement_id=movement_id,
             quantity_received=request.quantity, unit=request.unit,
-            created_at=operation["created_at"],
+            created_at=operation["created_at"], replayed=replay,
         )
     return result

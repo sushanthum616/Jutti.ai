@@ -146,6 +146,7 @@ def test_receipt_updates_exactly_one_balance_and_commits_once(initialized):
     assert saved["updated_at"] > stock["updated_at"]
     assert result.quantity_received == Decimal("1.25")
     assert result.created_at.utcoffset() is not None
+    assert result.replayed is False
     with db["engine"].connect() as conn:
         op = conn.execute(select(InventoryOperation.__table__).where(
             InventoryOperation.id == result.operation_id,
@@ -167,7 +168,9 @@ def test_retry_after_later_receipt_returns_original_without_writes(initialized):
     first = receive(db)
     receive(db, receipt_input(db, idempotency_key=uuid4(), quantity=Decimal("2")))
     before = snapshot(db)
-    assert receive(db) == first
+    retry = receive(db)
+    assert retry == first
+    assert (first.replayed, retry.replayed) == (False, True)
     assert snapshot(db) == before
 
 
@@ -433,6 +436,7 @@ def test_concurrent_receipts_preserve_exact_stock_and_retry_semantics(initialize
     failures = [r for r in outcomes if isinstance(r, str)]
     if race == "same_key":
         assert len(successes) == 2 and successes[0] == successes[1] and not failures
+        assert sorted(r.replayed for r in successes) == [False, True]
     elif race == "different_keys":
         assert len(successes) == 2 and not failures
     else:

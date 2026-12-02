@@ -25,7 +25,8 @@ BODY = {
 
 @pytest.fixture
 def http(monkeypatch):
-    state = SimpleNamespace(actor=7, restaurant=True, calls=[], outcome=None, rollbacks=0)
+    state = SimpleNamespace(actor=7, restaurant=True, calls=[], outcome=None, rollbacks=0,
+                            replayed=False)
 
     class FakeSession:
         def scalar(self, statement):
@@ -48,6 +49,7 @@ def http(monkeypatch):
             restaurant_id=restaurant_id, ingredient_id=request.ingredient_id,
             operation_id=11, movement_id=12, quantity_received=request.quantity,
             unit=request.unit, created_at=datetime(2026, 12, 1, 18, tzinfo=timezone.utc),
+            replayed=state.replayed,
         )
 
     monkeypatch.setattr(route, "record_inventory_receipt", fake_service)
@@ -65,12 +67,20 @@ def test_records_receipt_for_the_path_ingredient_by_the_manager(http):
     assert response.json() == {
         "restaurant_id": 2, "ingredient_id": 40, "operation_id": 11, "movement_id": 12,
         "quantity_received": "30000.0000", "unit": "grams",
-        "created_at": "2026-12-01T18:00:00Z",
+        "created_at": "2026-12-01T18:00:00Z", "replayed": False,
     }
     (restaurant_id, actor_id, request), = state.calls
     assert (restaurant_id, actor_id, request.ingredient_id) == (2, 7, 40)
     assert request.quantity == Decimal("30000.0000") and request.reason == BODY["reason"]
     assert state.rollbacks == 1  # the service gets a fresh session
+
+
+def test_replay_is_reported_as_201_with_replayed_true(http):
+    client, state = http
+    state.replayed = True
+    response = client.post(PATH, json=BODY)
+    assert response.status_code == 201
+    assert response.json()["replayed"] is True
 
 
 @pytest.mark.parametrize("change", [
