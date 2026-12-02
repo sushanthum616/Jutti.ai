@@ -111,6 +111,32 @@ def post_json(
                          client=client, invalid_detail=invalid_detail, not_found=not_found)
 
 
+def send(
+    method: str,
+    path: str,
+    body: Any = None,
+    *,
+    data_name: str,
+    service: str,
+    params: dict | None = None,
+    client: httpx.Client | None = None,
+) -> httpx.Response:
+    """Send one request and return the response whatever its status, for callers
+    that handle statuses themselves (such as stock receipts). Raises BackendFailure
+    only when the backend can't be reached or the configuration is unusable."""
+    try:
+        return _send(method, f"{api_base_url()}{path}", params, body, client)
+    except httpx.HTTPError as exc:
+        logger.warning("%s request failed (%s)", service, type(exc).__name__)
+        raise BackendFailure(unavailable(data_name, f"the {service} could not be reached")) from None
+    except (httpx.InvalidURL, ValueError) as exc:
+        # Raised while building the request, e.g. a malformed URL or port in config.
+        logger.error("RESTROPILOT_API_BASE_URL is not usable (%s)", type(exc).__name__)
+        raise BackendFailure(
+            unavailable(data_name, "the agent's backend configuration is invalid")
+        ) from None
+
+
 def _request_json(
     method: str,
     path: str,
@@ -123,17 +149,7 @@ def _request_json(
     invalid_detail: str | None,
     not_found: dict[str, str] | None,
 ) -> Any:
-    try:
-        response = _send(method, f"{api_base_url()}{path}", params, body, client)
-    except httpx.HTTPError as exc:
-        logger.warning("%s request failed (%s)", service, type(exc).__name__)
-        raise BackendFailure(unavailable(data_name, f"the {service} could not be reached")) from None
-    except (httpx.InvalidURL, ValueError) as exc:
-        # Raised while building the request, e.g. a malformed URL or port in config.
-        logger.error("RESTROPILOT_API_BASE_URL is not usable (%s)", type(exc).__name__)
-        raise BackendFailure(
-            unavailable(data_name, "the agent's backend configuration is invalid")
-        ) from None
+    response = send(method, path, body, data_name=data_name, service=service, params=params, client=client)
 
     if response.status_code != 200:
         logger.warning("%s request returned HTTP %s", service, response.status_code)

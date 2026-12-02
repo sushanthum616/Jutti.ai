@@ -18,7 +18,6 @@ model) would have flagged each imperfect reading for the manager to fix.
 """
 
 import argparse
-import base64
 import difflib
 import json
 import os
@@ -27,12 +26,12 @@ import statistics
 import time
 from dataclasses import asdict, dataclass, field
 from datetime import date
-from decimal import Decimal
 from pathlib import Path
 
-from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_ollama import ChatOllama
 
+from ..invoices.checks import arithmetic_problems
+from ..invoices.reader import InvoiceReadError, read_invoice
 from ..llm.ollama_provider import context_window
 from ..schemas.invoice import InvoiceExtraction, InvoiceLine
 from .invoice_cases import INVOICES, Invoice
@@ -45,18 +44,7 @@ MATCH_THRESHOLD = 0.6
 # for approval before anything is saved, so the bar is "mostly right", not perfect.
 GO_LINE_ACCURACY = 0.9
 GO_TOTALS_SHARE = 0.9
-# Arithmetic tolerance: invoices round each line to the cent.
-CENT = Decimal("0.01")
 DEFAULT_TIMEOUT_SECONDS = 180.0
-
-SYSTEM_PROMPT = """You read photos of supplier invoices for a restaurant. Copy what is printed; never guess.
-- lines: one entry per product line, in printed order. Delivery charges, discounts and taxes are not lines.
-- quantity: the quantity delivered or shipped, not the quantity ordered.
-- unit: as printed (for example kg, lb, case, bag 10 kg); "" if no unit is printed.
-- unit_price, line_total, subtotal, tax, total: plain numbers, no $ sign or commas.
-- invoice_date: YYYY-MM-DD.
-- subtotal, tax: null if not printed."""
-
 
 def normalize(text: str) -> str:
     return " ".join(re.sub(r"[^a-z0-9]+", " ", text.lower()).split())
@@ -104,26 +92,6 @@ def line_errors(truth: InvoiceLine, reading: InvoiceLine) -> list[str]:
     if not unit_matches(truth.unit, reading.unit):
         errors.append(f"{truth.description}: unit {reading.unit!r} (expected {truth.unit!r})")
     return errors
-
-
-def arithmetic_problems(reading: InvoiceExtraction) -> list[str]:
-    """What code can check without knowing the truth: lines and totals must add up.
-
-    This is the check the real feature would run before showing a reading to
-    the manager; anything it finds is flagged for a human to correct.
-    """
-    problems = [
-        f"{line.description}: {line.quantity} x {line.unit_price} != {line.line_total}"
-        for line in reading.lines
-        if abs(line.quantity * line.unit_price - line.line_total) > CENT
-    ]
-    line_sum = sum((line.line_total for line in reading.lines), Decimal("0"))
-    if reading.subtotal is not None:
-        if abs(line_sum - reading.subtotal) > CENT:
-            problems.append(f"lines add up to {line_sum}, subtotal says {reading.subtotal}")
-    elif abs(line_sum + (reading.tax or 0) - reading.total) > CENT:
-        problems.append(f"lines add up to {line_sum}, amount due says {reading.total}")
-    return problems
 
 
 def same_number(a: str, b: str) -> bool:
@@ -234,27 +202,16 @@ def build_model(timeout: float, think: bool) -> ChatOllama:
     )
 
 
-def image_message(path: Path) -> HumanMessage:
-    data = base64.b64encode(path.read_bytes()).decode("ascii")
-    return HumanMessage(
-        content=[
-            {"type": "text", "text": "Read this invoice."},
-            {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{data}"}},
-        ]
-    )
-
-
-def read_invoice(model: ChatOllama, path: Path) -> tuple[InvoiceExtraction | None, float, str | None]:
-    structured = model.with_structured_output(InvoiceExtraction, method="json_schema", include_raw=True)
+def read_from_file(model: ChatOllama, path: Path) -> tuple[InvoiceExtraction | None, float, str | None]:
+    """The product's reader on one image; a failure is a graded miss, not a crashed run."""
     started = time.perf_counter()
     try:
-        result = structured.invoke([SystemMessage(SYSTEM_PROMPT), image_message(path)])
-    except Exception as exc:  # noqa: BLE001 - one failed call is a graded miss, not a crashed run
+        reading = read_invoice(model, path.read_bytes(), "image/png")
+    except InvoiceReadError:
+        return None, time.perf_counter() - started, "unparseable reading"
+    except Exception as exc:  # noqa: BLE001
         return None, time.perf_counter() - started, type(exc).__name__
-    seconds = time.perf_counter() - started
-    if result.get("parsing_error") is not None or result.get("parsed") is None:
-        return None, seconds, f"unparseable reading: {type(result.get('parsing_error')).__name__}"
-    return result["parsed"], seconds, None
+    return reading, time.perf_counter() - started, None
 
 
 def selected(only: str | None) -> list[Invoice]:
@@ -293,7 +250,7 @@ def main() -> None:
     for _ in range(args.repeats):
         for invoice in selected(args.only):
             path = IMAGES_DIR / f"{invoice.id}-{invoice.style}.png"
-            reading, seconds, error = read_invoice(model, path)
+            reading, seconds, error = read_from_file(model, path)
             result = grade(invoice, reading, round(seconds, 2), error)
             print_result(result)
             results.append(result)

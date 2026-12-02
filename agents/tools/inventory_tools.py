@@ -21,7 +21,7 @@ _INGREDIENTS = TypeAdapter(list[Ingredient])
 _BALANCES = TypeAdapter(list[InventoryBalance])
 
 
-def _stem(text: str) -> str:
+def stem(text: str) -> str:
     """Casefolded, trimmed, and roughly singular: "Tomatoes" -> "tomato", "Chickpeas" -> "chickpea"."""
     text = " ".join(text.casefold().split())
     if text.endswith("es") and len(text) > 3:
@@ -39,14 +39,14 @@ def matches_ingredient(query: str, name: str) -> bool:
     name is never matched for being inside the query, so "rice" doesn't find
     "Ice" and "boil" doesn't find "Oil".
     """
-    query_stem, name_stem = _stem(query), _stem(name)
+    query_stem, name_stem = stem(query), stem(name)
     return bool(query_stem) and bool(name_stem) and f" {query_stem}" in f" {name_stem}"
 
 
 def matching_ingredients(query: str | None, ingredients: list[Ingredient]) -> list[Ingredient]:
     if query is None:
         return ingredients
-    exact = [i for i in ingredients if _stem(i.name) == _stem(query)]
+    exact = [i for i in ingredients if stem(i.name) == stem(query)]
     # An exact name wins: "rice" means Rice, not Rice flour too.
     return exact or [i for i in ingredients if matches_ingredient(query, i.name)]
 
@@ -103,8 +103,8 @@ def _note(query: str | None, ingredients: list[Ingredient], matched: list[Ingred
         return "No ingredients are recorded for this restaurant."
     if query and not matched:
         return f"No ingredient matching '{query}' is recorded for this restaurant, so its stock is not recorded."
-    names = [_stem(i.name) for i in matched]
-    duplicates = sorted({i.name for i in matched if names.count(_stem(i.name)) > 1})
+    names = [stem(i.name) for i in matched]
+    duplicates = sorted({i.name for i in matched if names.count(stem(i.name)) > 1})
     if duplicates:
         # The backend allows repeated names; say so rather than let them look like one item.
         return (
