@@ -42,13 +42,14 @@ export const proposalSchema = z.object({
 
 export const applyResultSchema = z.object({
   recorded: z.number().int(),
+  already_recorded: z.number().int(),
   failed: z.number().int(),
   results: z.array(
     z.object({
       line: z.number().int(),
       ingredient_name: z.string().nullable(),
       grams: z.string(),
-      status: z.enum(['recorded', 'failed']),
+      status: z.enum(['recorded', 'already_recorded', 'failed']),
       detail: z.string().nullable(),
     }),
   ),

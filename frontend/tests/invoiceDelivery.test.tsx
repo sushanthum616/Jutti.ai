@@ -82,6 +82,7 @@ const proposal = {
 
 const applied = {
   recorded: 2,
+  already_recorded: 0,
   failed: 1,
   results: [
     {
@@ -324,6 +325,7 @@ describe('invoice delivery in the Assistant', () => {
   it('Try again resends the same approved lines after a failed delivery', async () => {
     const notAdded = {
       recorded: 0,
+      already_recorded: 0,
       failed: 2,
       results: [1, 3].map((line) => ({
         line,
@@ -362,6 +364,54 @@ describe('invoice delivery in the Assistant', () => {
     const applies = calls.filter((call) => call.url.endsWith('/apply'));
     expect(applies).toHaveLength(2);
     expect(applies[1].body).toEqual(applies[0].body);
+  });
+
+  it('says when an invoice was already added from an earlier photo', async () => {
+    stubAgent(
+      Response.json({
+        recorded: 0,
+        already_recorded: 2,
+        failed: 0,
+        results: [
+          {
+            line: 1,
+            ingredient_name: 'Basmati rice (dry)',
+            grams: '30000',
+            status: 'already_recorded',
+            detail:
+              'Already added from this invoice earlier, so not added again.',
+          },
+          {
+            line: 3,
+            ingredient_name: 'Plain yoghurt',
+            grams: '9071.8474',
+            status: 'already_recorded',
+            detail:
+              'Already added from this invoice earlier, so not added again.',
+          },
+        ],
+        summary:
+          'Added 0 of 2 lines to stock. 2 were already added from this invoice earlier: Basmati rice (dry), Plain yoghurt.',
+      }),
+    );
+    const user = userEvent.setup();
+    await mountPage();
+    await user.upload(screen.getByTestId('invoice-file'), photo());
+    await user.click(
+      await screen.findByRole('button', { name: 'Add 2 lines to stock' }),
+    );
+    const result = await screen.findByRole('region', {
+      name: 'Delivery result',
+    });
+    expect(within(result).getByText('Already in stock')).toBeInTheDocument();
+    expect(
+      within(result).getByText(
+        /Basmati rice \(dry\) 30,000 g already added from this invoice earlier/,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(result).queryByRole('button', { name: 'Try again' }),
+    ).not.toBeInTheDocument();
   });
 
   it('rejects a file that is not an image without calling the agent', async () => {

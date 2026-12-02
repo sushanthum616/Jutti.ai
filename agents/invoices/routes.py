@@ -111,6 +111,7 @@ def apply(body: InvoiceApplyRequest, request: Request) -> InvoiceApplyResponse:
     scope, ingredients = _ingredients(request)
     response = apply_lines(body, scope, ingredients, request.app.state.http_client)
     logger.info(
-        "Invoice %s applied: %d recorded, %d failed", body.proposal_id, response.recorded, response.failed
+        "Invoice %s applied: %d recorded, %d already recorded, %d failed",
+        body.proposal_id, response.recorded, response.already_recorded, response.failed
     )
     return response

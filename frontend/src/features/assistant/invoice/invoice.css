@@ -103,6 +103,9 @@
 .jt-inv-result--recorded {
     color: var(--jt-good);
 }
+.jt-inv-result--already_recorded {
+    color: var(--jt-muted);
+}
 .jt-inv-result--failed {
     color: var(--jt-bad);
 }

@@ -474,7 +474,7 @@ stock; nothing is saved until the manager approves. Contract:
 | Match lines code can't place (yogurt / yoghurt) | Model, may only answer a listed name or "none"; shown as a suggestion | `invoices/matching.py` |
 | Convert to grams (kg, lb, oz, pack sizes like "bag 10 kg", "case (6 x 1 kg)"); volumes and counts go to the manager | Code | `invoices/units.py` |
 | Approve, edit or remove each line | Manager, on the Approve card | frontend |
-| One stock receipt per approved line, idempotency key from proposal + line + ingredient + grams (Approve twice = no double stock) | Code → backend receipt service | `invoices/receipts.py` |
+| One stock receipt per approved line, idempotency key from supplier + invoice number + line + ingredient (Approve twice or photograph the same invoice again = no double stock) | Code → backend receipt service | `invoices/receipts.py` |
 
 - `POST /api/v1/agent/invoices/read`: base64 PNG/JPEG up to 8 MB, checked
   (size, base64, file signature) before the model runs; ingredients are fetched

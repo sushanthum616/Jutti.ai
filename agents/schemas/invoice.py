@@ -118,12 +118,13 @@ class ApplyLineResult(BaseModel):
     line: int
     ingredient_name: str | None
     grams: str
-    status: Literal["recorded", "failed"]
+    status: Literal["recorded", "already_recorded", "failed"]
     detail: str | None
 
 
 class InvoiceApplyResponse(BaseModel):
     recorded: int
+    already_recorded: int
     failed: int
     results: list[ApplyLineResult]
     summary: str

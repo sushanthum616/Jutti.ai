@@ -16,6 +16,12 @@ const formatGrams = (grams: string) =>
 const money = (amount: string) =>
   `$${Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+const RESULT_ICON = {
+  recorded: '✓',
+  already_recorded: '↺',
+  failed: '✕',
+} as const;
+
 interface Draft {
   include: boolean;
   grams: string;
@@ -254,18 +260,22 @@ function ResultCard({
   if (!proposal || !result) return null;
   const allAdded = result.failed === 0;
   const noneAdded = result.recorded === 0;
+  const allAlready = allAdded && noneAdded && result.already_recorded > 0;
+  const statusText = allAlready
+    ? 'Already in stock'
+    : allAdded
+      ? 'Added to stock'
+      : noneAdded && result.already_recorded === 0
+        ? 'Not added'
+        : 'Partly added';
   return (
     <section className="jt-ask-rec jt-inv" aria-label="Delivery result">
       <div className="jt-ask-rec__head">
         <span className="jt-ask-rec__eyebrow">Delivery</span>
         <span
-          className={`jt-ask-rec__status ${allAdded ? 'jt-ask-rec__status--approved' : noneAdded ? 'jt-inv-status--none' : ''}`}
+          className={`jt-ask-rec__status ${allAdded ? 'jt-ask-rec__status--approved' : statusText === 'Not added' ? 'jt-inv-status--none' : ''}`}
         >
-          {allAdded
-            ? 'Added to stock'
-            : noneAdded
-              ? 'Not added'
-              : 'Partly added'}
+          {statusText}
         </span>
       </div>
       <h3 className="jt-ask-rec__title">
@@ -278,13 +288,13 @@ function ResultCard({
             key={row.line}
             className={`jt-inv-result jt-inv-result--${row.status}`}
           >
-            <span aria-hidden="true">
-              {row.status === 'recorded' ? '✓' : '✕'}
-            </span>{' '}
+            <span aria-hidden="true">{RESULT_ICON[row.status]}</span>{' '}
             {row.ingredient_name ?? `Line ${row.line}`}{' '}
             {row.status === 'recorded'
               ? `+${formatGrams(row.grams)}`
-              : `not added: ${row.detail}`}
+              : row.status === 'already_recorded'
+                ? `${formatGrams(row.grams)} already added from this invoice earlier; not added again`
+                : `not added: ${row.detail}`}
           </li>
         ))}
       </ul>

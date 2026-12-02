@@ -1,5 +1,6 @@
 import base64
 import json
+from datetime import datetime, timezone
 from decimal import Decimal
 
 import httpx
@@ -80,13 +81,22 @@ class FakeVisionModel:
 
 
 class FakeBackend:
-    """Ingredients read + receipt writes, recording every receipt request."""
+    """Ingredients read + receipt writes, recording every receipt request.
+
+    Receipts behave like the backend's: a repeated key with the same quantity
+    returns the original receipt, and with another quantity is refused.
+    """
 
     def __init__(self, receipt_status=201, receipt_body=None, ingredients=None, down=False):
         self.receipt_status, self.receipt_body = receipt_status, receipt_body
         self.ingredients = ingredients if ingredients is not None else ingredient_rows()
         self.down = down
         self.receipts: list[dict] = []
+        self.stored: dict[str, dict] = {}
+
+    def remember(self, key, quantity, created_at="2026-11-30T09:00:00Z"):
+        """A receipt approved earlier (e.g. from a previous photo of the invoice)."""
+        self.stored[str(key)] = {"quantity": quantity, "created_at": created_at}
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         if self.down:
@@ -99,9 +109,14 @@ class FakeBackend:
             self.receipts.append({"path": path, **body})
             ingredient_id = int(path.split("/")[-3])
             if self.receipt_status in (200, 201) and self.receipt_body is None:
+                earlier = self.stored.get(body["idempotency_key"])
+                if earlier and earlier["quantity"] != body["quantity"]:
+                    return httpx.Response(409, json={"detail": {"code": "idempotency_conflict"}})
+                stored = earlier or {"quantity": body["quantity"], "created_at": datetime.now(timezone.utc).isoformat()}
+                self.stored[body["idempotency_key"]] = stored
                 return httpx.Response(201, json={
                     "restaurant_id": 2, "ingredient_id": ingredient_id, "operation_id": 9, "movement_id": 9,
-                    "quantity_received": body["quantity"], "unit": "grams", "created_at": "2026-12-05T10:00:00Z",
+                    "quantity_received": body["quantity"], "unit": "grams", "created_at": stored["created_at"],
                 })
             return httpx.Response(self.receipt_status, json=self.receipt_body or {})
         return httpx.Response(404, json={"detail": "Not Found"})
@@ -265,12 +280,59 @@ def test_approving_twice_sends_the_same_keys():
         client.post(APPLY_PATH, json=apply_body())
     keys = [receipt["idempotency_key"] for receipt in backend.receipts]
     assert keys[:2] == keys[2:]
-    assert keys[0] == str(receipt_key(PROPOSAL_ID, 1, 1, Decimal("30000.0000")))
+    assert keys[0] == str(receipt_key("Delta Dry Goods Co.", "DDG-26-0917", 1, 1))
 
 
-def test_editing_the_grams_makes_a_new_receipt():
-    assert receipt_key(PROPOSAL_ID, 1, 1, Decimal("30000")) != receipt_key(PROPOSAL_ID, 1, 1, Decimal("30001"))
-    assert receipt_key(PROPOSAL_ID, 1, 1, Decimal("30000")) == receipt_key(PROPOSAL_ID, 1, 1, Decimal("30000.0000"))
+def test_a_new_photo_of_the_same_invoice_sends_the_same_keys():
+    client, _, backend = client_for()
+    other_reading = "0b6f1d0e-2b9c-4c1e-9f43-1d2a7e6b5c10"
+    with client:
+        client.post(APPLY_PATH, json=apply_body())
+        client.post(APPLY_PATH, json=apply_body(proposal_id=other_reading, supplier="DELTA DRY GOODS  CO."))
+    keys = [receipt["idempotency_key"] for receipt in backend.receipts]
+    assert keys[:2] == keys[2:]
+
+
+def test_the_key_depends_on_the_invoice_line_and_ingredient_not_the_grams():
+    key = receipt_key("Delta", "DDG-1", 1, 1)
+    assert key == receipt_key(" delta ", "ddg-1", 1, 1)
+    assert len({key, receipt_key("Delta", "DDG-2", 1, 1), receipt_key("Delta", "DDG-1", 2, 1),
+                receipt_key("Delta", "DDG-1", 1, 2), receipt_key("Echo", "DDG-1", 1, 1)}) == 5
+
+
+def test_lines_approved_before_are_reported_as_already_added():
+    backend = FakeBackend()
+    backend.remember(receipt_key("Delta Dry Goods Co.", "DDG-26-0917", 1, 1), "30000.0000")
+    client, _, _ = client_for(backend=backend)
+    with client:
+        result = client.post(APPLY_PATH, json=apply_body()).json()
+    assert (result["recorded"], result["already_recorded"], result["failed"]) == (1, 1, 0)
+    assert result["results"][0]["status"] == "already_recorded"
+    assert result["results"][0]["detail"] == "Already added from this invoice earlier, so not added again."
+    assert result["summary"] == (
+        "Added 1 of 2 lines to stock. 1 was already added from this invoice earlier: Basmati rice (dry)."
+    )
+
+
+def test_a_repeat_with_different_grams_is_refused_not_added():
+    backend = FakeBackend()
+    backend.remember(receipt_key("Delta Dry Goods Co.", "DDG-26-0917", 1, 1), "25000.0000")
+    client, _, _ = client_for(backend=backend)
+    with client:
+        result = client.post(APPLY_PATH, json=apply_body()).json()
+    first = result["results"][0]
+    assert first["status"] == "failed"
+    assert first["detail"].startswith("This invoice line was already added to stock with a different quantity")
+    assert result["recorded"] == 1
+
+
+def test_a_receipt_without_a_usable_timestamp_counts_as_new():
+    backend = FakeBackend()
+    backend.remember(receipt_key("Delta Dry Goods Co.", "DDG-26-0917", 1, 1), "30000.0000", created_at="not a date")
+    client, _, _ = client_for(backend=backend)
+    with client:
+        result = client.post(APPLY_PATH, json=apply_body()).json()
+    assert result["results"][0]["status"] == "recorded"
 
 
 def test_a_refused_line_fails_with_a_plain_reason():
