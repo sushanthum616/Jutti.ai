@@ -29,3 +29,18 @@ def test_model_is_built_with_the_context_window(monkeypatch):
     model = build_ollama_chat_model()
 
     assert model.num_ctx == 8192
+
+
+def test_model_stays_loaded_by_default(monkeypatch):
+    # The rehearsal found the 9B unloading after 5 idle minutes: the next visitor
+    # waited ~20 s for a reload. -1 asks Ollama to keep it loaded, however the
+    # server was started.
+    monkeypatch.delenv("OLLAMA_KEEP_ALIVE", raising=False)
+
+    assert build_ollama_chat_model().keep_alive == -1
+
+
+def test_keep_alive_can_be_overridden(monkeypatch):
+    monkeypatch.setenv("OLLAMA_KEEP_ALIVE", "5m")  # e.g. an 8 GB laptop that needs its memory back
+
+    assert build_ollama_chat_model().keep_alive == "5m"

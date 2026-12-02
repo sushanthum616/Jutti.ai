@@ -21,8 +21,9 @@ export function EvidenceList({ entry }: { entry: Entry }) {
         </p>
       )}
       <ul className="jt-ask-ev__list">
-        {response.evidence.map((item) => (
-          <li key={`${item.tool}-${item.label}`}>
+        {response.evidence.map((item, index) => (
+          // Position in the key: two items can share a tool and label.
+          <li key={`${index}-${item.tool}-${item.label}`}>
             <Link to={item.href} className="jt-ask-ev__item">
               <span className="jt-ask-ev__icon">
                 <Icon name={evidenceIcon(item.tool)} size={16} />

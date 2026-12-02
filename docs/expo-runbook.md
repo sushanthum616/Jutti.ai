@@ -109,7 +109,9 @@ agent only accepts that origin). The backend must be the **development app**
 
 **Warm-up:** ask "What were sales last week?" once and wait. The first answer
 loads the model (20–30 s); later ones take about 3–10 s, skills about 30 s.
-Expect **$4,740.55 from 142 orders, Nov 23 – Nov 29**.
+Expect **$4,740.55 from 142 orders, Nov 23 – Nov 29**. After that the model stays
+loaded: the agent asks Ollama to keep it (`OLLAMA_KEEP_ALIVE`, default -1), so a
+quiet spot at the booth doesn't cost the next visitor a 20 s reload.
 
 ## 5. Demo script
 
@@ -117,6 +119,11 @@ Expected answers are for **Saturday Dec 5** (the agent uses the real date in
 California). Numbers come from the loaded data; if they differ, the database
 isn't the freshly loaded one. Point at the **evidence cards** every time: every
 number links to where it came from.
+
+**Click New chat before #6 (the briefing) and before handing over to a new
+visitor.** The app sends the last 4 turns as context; in the Dec 2 rehearsal a
+briefing asked after the forecast answers borrowed their "vs last year" wording
+(the numbers were right). In a fresh chat it said "vs last week" 3/3.
 
 | # | Ask | Shows | Expect (Dec 5) |
 | --- | --- | --- | --- |
@@ -149,7 +156,16 @@ search → at most 2 pages → up to 3 suppliers with links, never orders).
 
 On Friday's rehearsal (Dec 4) the numbers differ: #1 is $2,396.25 / 72 vs
 $2,587.45 / 77 (−7.4%); #6 is $841.05 / 25 vs $977.70 / 28 (−14.0%). The forecast
-starts Dec 6, so on Dec 4 don't ask about "Saturday" (Dec 5 isn't in it).
+starts Dec 6, so before Dec 5 ask #3 as "What will run short **next week**?". In the
+Dec 2 rehearsal "by Saturday" was answered for Saturday Dec 12 (the forecast
+week), which is right but can confuse a visitor.
+
+**Dec 2 rehearsal (all servers on the M1, 9B on the M5):** #1–#11 passed with
+numbers checked against the database; the invoice story worked (shortages 4 → 2
+after #10–#11); backend-down and M5-down drills passed (cloud fallback answered in
+~5 s, labelled; invoices refused instead of going to the cloud). Fixed after it:
+markdown tables drawn as tables, two "Revenue change" cards labelled by period,
+model kept loaded.
 
 ## 6. If something breaks
 

@@ -78,3 +78,7 @@ def test_prompt_asks_for_replies_in_the_managers_language():
     prompt = build_system_prompt()
     assert "same language as the manager's question" in prompt
     assert "tool arguments in English" in prompt  # ingredient names must still match the backend
+    # English by default, no example languages: naming Hindi/Nepali made the 9B
+    # answer an English question in Nepali (2/10 on Indian dish names, Dec 2).
+    assert "Reply in English unless" in prompt
+    assert "Hindi" not in prompt and "Nepali" not in prompt

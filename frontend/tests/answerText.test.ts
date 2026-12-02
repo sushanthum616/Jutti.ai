@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  answerBlocks,
   boldSegments,
   plainAnswer,
 } from '../src/features/assistant/answerText';
@@ -44,5 +45,63 @@ describe('plainAnswer', () => {
     expect(plainAnswer('**Maya, 2 stars:** slow order')).toBe(
       'Maya, 2 stars: slow order',
     );
+  });
+});
+
+describe('answerBlocks', () => {
+  const table = [
+    '| Ingredient | Short by |',
+    '|------------|----------|',
+    '| **Papadum** | 500 grams |',
+    '| Onion | 2,330 grams |',
+  ].join('\n');
+
+  it('keeps an answer without a table as one text block', () => {
+    expect(answerBlocks('Sales were $27.00.')).toEqual([
+      { kind: 'text', text: 'Sales were $27.00.' },
+    ]);
+  });
+
+  it('turns a markdown table into header and rows, keeping the text around it', () => {
+    expect(
+      answerBlocks(`4 items run short:\n\n${table}\n\nOrder soon.`),
+    ).toEqual([
+      { kind: 'text', text: '4 items run short:\n\n' },
+      {
+        kind: 'table',
+        header: ['Ingredient', 'Short by'],
+        rows: [
+          ['**Papadum**', '500 grams'],
+          ['Onion', '2,330 grams'],
+        ],
+      },
+      { kind: 'text', text: '\n\nOrder soon.' },
+    ]);
+  });
+
+  it('accepts alignment colons and missing outer pipes', () => {
+    const blocks = answerBlocks('A | B\n:--|--:\n1 | 2');
+    expect(blocks).toEqual([
+      { kind: 'table', header: ['A', 'B'], rows: [['1', '2']] },
+    ]);
+  });
+
+  it('pads short rows and trims long ones to the header', () => {
+    const blocks = answerBlocks('| A | B |\n|---|---|\n| 1 |\n| 1 | 2 | 3 |');
+    expect(blocks[0]).toEqual({
+      kind: 'table',
+      header: ['A', 'B'],
+      rows: [
+        ['1', ''],
+        ['1', '2'],
+      ],
+    });
+  });
+
+  it.each([
+    ['pipes without a separator line', '| not | a table |\n| just | text |'],
+    ['a single pipe line', 'Choose a | b'],
+  ])('leaves %s as text', (_, text) => {
+    expect(answerBlocks(text)).toEqual([{ kind: 'text', text }]);
   });
 });

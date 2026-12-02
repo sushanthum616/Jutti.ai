@@ -13,6 +13,11 @@ MODEL_TIMEOUT_SECONDS = 30.0
 DEFAULT_NUM_CTX = 16384
 MIN_NUM_CTX = 2048
 MAX_NUM_CTX = 262144
+# Keep the model loaded between questions (-1 = until Ollama stops). Ollama's own
+# default unloads after 5 idle minutes, and the next question then waits for a
+# ~20 s reload. Sent with every request, so it holds however the server was
+# started. Override with OLLAMA_KEEP_ALIVE (e.g. "5m") to free memory.
+DEFAULT_KEEP_ALIVE = -1
 
 
 def context_window() -> int:
@@ -24,6 +29,13 @@ def context_window() -> int:
     if not MIN_NUM_CTX <= value <= MAX_NUM_CTX:
         raise ValueError(f"OLLAMA_NUM_CTX must be a whole number from {MIN_NUM_CTX} to {MAX_NUM_CTX}")
     return value
+
+
+def keep_alive() -> int | str:
+    raw = os.environ.get("OLLAMA_KEEP_ALIVE", "").strip()
+    if not raw:
+        return DEFAULT_KEEP_ALIVE
+    return int(raw) if raw.lstrip("-").isdigit() else raw
 
 
 def build_ollama_chat_model(
@@ -41,5 +53,6 @@ def build_ollama_chat_model(
         temperature=temperature,
         num_ctx=context_window(),
         reasoning=reasoning,
+        keep_alive=keep_alive(),
         client_kwargs={"timeout": timeout},
     )
