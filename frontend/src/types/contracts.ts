@@ -135,7 +135,12 @@ export const assistantSchema = z.object({
   // Which model wrote the reply. "cloud" only when the local model couldn't be
   // reached; missing from agents older than the cloud fallback.
   answered_by: z
-    .object({ location: z.enum(['local', 'cloud']), model: z.string() })
+    .object({
+      location: z.enum(['local', 'cloud']),
+      model: z.string(),
+      // "skill": a skill that needs the cloud model; "fallback": local unreachable.
+      reason: z.enum(['skill', 'fallback']).nullable().optional(),
+    })
     .nullable()
     .optional(),
 });

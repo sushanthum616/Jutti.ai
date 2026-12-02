@@ -97,7 +97,7 @@ def test_query_says_which_model_answered():
                       response_metadata={"answered_by": {"location": "cloud", "model": "gpt-cloud"}})
     with client_for(FakeGraph([cloud])) as client:
         body = client.post(QUERY_PATH, json={"question": "Sales?"}).json()
-    assert body["answered_by"] == {"location": "cloud", "model": "gpt-cloud"}
+    assert body["answered_by"] == {"location": "cloud", "model": "gpt-cloud", "reason": None}
 
 
 def test_query_without_a_model_reply_has_no_answered_by():

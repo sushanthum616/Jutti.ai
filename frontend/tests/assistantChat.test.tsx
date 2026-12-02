@@ -324,8 +324,13 @@ describe('Ask JUTTI.AI live page', () => {
       false,
     ],
     [
-      { location: 'cloud', model: 'gpt-cloud' },
+      { location: 'cloud', model: 'gpt-cloud', reason: 'fallback' },
       'Answered by gpt-cloud in the cloud: the local model was unavailable',
+      true,
+    ],
+    [
+      { location: 'cloud', model: 'gpt-cloud', reason: 'skill' },
+      'Answered by gpt-cloud in the cloud for this multi-step task',
       true,
     ],
   ])('says which model answered (%o)', async (answeredBy, label, isCloud) => {

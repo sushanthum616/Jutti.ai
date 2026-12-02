@@ -336,6 +336,12 @@ def active_tools(history: list[BaseMessage]) -> list:
     return [*BASE_TOOLS, *(tool for tool in SKILL_ONLY_TOOLS if tool.name in unlocked)]
 
 
+def wants_cloud(history: list[BaseMessage]) -> bool:
+    """Whether a skill loaded for the current question is marked `model: cloud`."""
+    skills = shipped_skills()
+    return any(skills[name].model == "cloud" for name in _loaded_skills(history) if name in skills)
+
+
 def split_tool_calls(message: AIMessage, history: list[BaseMessage]) -> tuple[list[dict], list[ToolMessage]]:
     """The calls the model may make now, and refusals for the rest.
 
@@ -372,7 +378,7 @@ def build_manager_graph():
         if question and is_code_request(question):
             return {"messages": [AIMessage(content=OUT_OF_SCOPE_CODE_REPLY)]}
         messages = [SystemMessage(content=build_system_prompt()), *state["messages"]]
-        response = model.invoke(messages, active_tools(state["messages"]))
+        response = model.invoke(messages, active_tools(state["messages"]), prefer_cloud=wants_cloud(state["messages"]))
         if is_blank(response):
             response.content = EMPTY_RESPONSE_FALLBACK
         replacement = (

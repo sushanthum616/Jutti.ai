@@ -125,10 +125,15 @@ for (;;) {
 
 ## `answered_by`
 
-Which model wrote the reply: `{"location": "local" | "cloud", "model": "<name>"}`.
-`cloud` appears only when `CLOUD_FALLBACK=on` and the local model couldn't be
-reached (connection refused, unreachable, timeout, or an Ollama error such as a
-missing model); then the cloud model answers with the same tools and rules. After
+Which model wrote the reply: `{"location": "local" | "cloud", "model": "<name>", "reason": "skill" | "fallback" | null}`.
+`cloud` appears only when `CLOUD_FALLBACK=on` and either:
+- `reason: "skill"`: the question loaded a skill marked `model: cloud` in its
+  SKILL.md (multi-step work the local model struggles with). The local model still
+  makes the first decision (which skill to load); the cloud model runs the steps.
+- `reason: "fallback"`: the local model couldn't be reached (connection refused,
+  unreachable, timeout, or an Ollama error such as a missing model).
+
+Either way the cloud model gets the same tools and rules. After
 a local failure the local model is skipped for 60 seconds. `null` when no model
 ran (e.g. a code request refused before the model). Older agents omit the field.
 

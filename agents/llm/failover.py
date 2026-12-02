@@ -1,4 +1,4 @@
-"""Local first, cloud only when the local model can't be reached.
+"""Local first; cloud when the local model can't be reached or a skill asks for it.
 
 The 9B on the M5 answers every question. If Ollama is down, unreachable, hung
 or missing the model, the same messages and the same tools go to the cloud
@@ -37,8 +37,11 @@ def model_name(model: BaseChatModel) -> str:
     return str(getattr(model, "model_name", None) or getattr(model, "model", None) or "unknown")
 
 
-def _tagged(response: AIMessage, location: str, model: BaseChatModel) -> AIMessage:
-    response.response_metadata[ANSWERED_BY] = {"location": location, "model": model_name(model)}
+def _tagged(response: AIMessage, location: str, model: BaseChatModel, reason: str | None = None) -> AIMessage:
+    tag = {"location": location, "model": model_name(model)}
+    if reason:
+        tag["reason"] = reason  # "skill": a cloud skill asked for it; "fallback": local unreachable
+    response.response_metadata[ANSWERED_BY] = tag
     return response
 
 
@@ -54,9 +57,13 @@ class ModelFailover:
         self.cooldown, self.clock = cooldown, clock
         self._local_down_until = 0.0
 
-    def invoke(self, messages: Sequence[BaseMessage], tools: Sequence) -> AIMessage:
+    def invoke(self, messages: Sequence[BaseMessage], tools: Sequence, prefer_cloud: bool = False) -> AIMessage:
+        """prefer_cloud: a loaded skill asked for the cloud model (skills `model: cloud`).
+        Without a cloud model configured it still runs locally."""
         if self.cloud is None:
             return _tagged(self.local.bind_tools(tools).invoke(messages), LOCAL, self.local)
+        if prefer_cloud:
+            return _tagged(self.cloud.bind_tools(tools).invoke(messages), CLOUD, self.cloud, "skill")
         if self.clock() >= self._local_down_until:
             try:
                 return _tagged(self.local.bind_tools(tools).invoke(messages), LOCAL, self.local)
@@ -64,7 +71,7 @@ class ModelFailover:
                 # Class name only: the message can include the host.
                 logger.warning("Local model unavailable (%s); using the cloud model", type(exc).__name__)
                 self._local_down_until = self.clock() + self.cooldown
-        return _tagged(self.cloud.bind_tools(tools).invoke(messages), CLOUD, self.cloud)
+        return _tagged(self.cloud.bind_tools(tools).invoke(messages), CLOUD, self.cloud, "fallback")
 
 
 def answered_by(messages: Sequence[BaseMessage]) -> dict | None:

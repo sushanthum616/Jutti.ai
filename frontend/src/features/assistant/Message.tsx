@@ -22,12 +22,20 @@ function ModelNote({
   answeredBy: AnsweredBy | null | undefined;
 }) {
   if (!answeredBy) return null;
-  const cloud = answeredBy.location === 'cloud';
+  const { location, model, reason } = answeredBy;
+  if (location === 'local')
+    return (
+      <span className="jt-ask-model">Answered by {model}, running locally</span>
+    );
+  const why =
+    reason === 'skill'
+      ? ' for this multi-step task'
+      : reason === 'fallback'
+        ? ': the local model was unavailable'
+        : '';
   return (
-    <span className={`jt-ask-model${cloud ? ' jt-ask-model--cloud' : ''}`}>
-      {cloud
-        ? `Answered by ${answeredBy.model} in the cloud: the local model was unavailable`
-        : `Answered by ${answeredBy.model}, running locally`}
+    <span className="jt-ask-model jt-ask-model--cloud">
+      Answered by {model} in the cloud{why}
     </span>
   );
 }

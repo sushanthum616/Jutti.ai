@@ -64,7 +64,7 @@ def test_the_cloud_model_answers_when_the_local_one_fails(error):
     response = ModelFailover(local, cloud).invoke(QUESTION, ["tool"])
 
     assert response.content == "cloud answer"
-    assert response.response_metadata[ANSWERED_BY] == {"location": "cloud", "model": "gpt-cloud"}
+    assert response.response_metadata[ANSWERED_BY] == {"location": "cloud", "model": "gpt-cloud", "reason": "fallback"}
     assert cloud.bound == [["tool"]]  # same tools, same rules
 
 
@@ -122,5 +122,5 @@ def test_through_the_real_graph_a_dead_m5_is_answered_by_the_cloud(monkeypatch):
 
     response = build_response(messages, "run-1")
     assert response.answer == "Here's what I can tell you."
-    assert response.answered_by.model_dump() == {"location": "cloud", "model": "gpt-cloud"}
+    assert response.answered_by.model_dump() == {"location": "cloud", "model": "gpt-cloud", "reason": "fallback"}
     assert "search_restaurant_docs" in {tool.name for tool in cloud.bound[0]}  # same tools as local

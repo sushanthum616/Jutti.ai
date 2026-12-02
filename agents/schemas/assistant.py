@@ -55,8 +55,10 @@ class Evidence(BaseModel):
 
 
 class AnsweredBy(BaseModel):
-    location: Literal["local", "cloud"]  # cloud only when the local model couldn't be reached
+    location: Literal["local", "cloud"]
     model: str
+    # Why the cloud: "skill" (a skill marked model: cloud) or "fallback" (local unreachable).
+    reason: Literal["skill", "fallback"] | None = None
 
 
 class AssistantResponse(BaseModel):
