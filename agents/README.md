@@ -460,3 +460,11 @@ whether a vision model can copy supplier invoices correctly.
 OLLAMA_BASE_URL=http://<m5-ip>:11434 OLLAMA_MODEL=qwen3.5:9b \
   python -m agents.evals.invoice_eval --output agents/evals/results/<date>-qwen3.5-9b-invoices.json
 ```
+
+Result on `qwen3.5:9b` (M5, thinking off, 2026-12-01, 10 invoices × 3): **30/30
+perfect**, 162/162 lines, all numbers, dates and totals right, median 4.9 s per
+invoice (14-line invoice about 12 s) → **go** on these samples
+(`agents/evals/results/2026-12-01-qwen3.5-9b-invoices.json`). Caveat: the images
+are clean renders, including the "photo" and "handwritten" ones. Real phone photos
+of paper invoices (glare, folds, real handwriting) are harder; add some before
+relying on this number.
