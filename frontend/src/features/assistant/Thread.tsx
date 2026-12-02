@@ -1,7 +1,10 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, type ReactNode } from 'react';
 import { Icon } from './icons';
 import { AssistantMessage, PendingMessage, UserBubble } from './Message';
 import { EvidencePanel } from './EvidencePanel';
+import { InvoiceCard } from './invoice/InvoiceCard';
+import type { ApprovedLine } from './invoice/invoiceApi';
+import type { InvoiceItem } from './invoice/useInvoices';
 import { isAgentDemo } from '../../services/apiClient';
 import type { Decision, Recommendation } from '../../types/contracts';
 import type { AssistantChat, Entry } from './useAssistantChat';
@@ -19,6 +22,9 @@ interface ThreadProps {
     recommendation: Recommendation,
     status: Decision['status'],
   ) => void;
+  invoices: InvoiceItem[];
+  onApproveInvoice: (id: string, lines: ApprovedLine[]) => void;
+  onDismissInvoice: (id: string) => void;
 }
 
 function prefersReducedMotion() {
@@ -38,10 +44,28 @@ export function Thread({
   onShowEvidence,
   onNewChat,
   onDecide,
+  invoices,
+  onApproveInvoice,
+  onDismissInvoice,
 }: ThreadProps) {
   const endRef = useRef<HTMLDivElement>(null);
   const { entries, pending } = chat;
-  const title = entries[0]?.question ?? pending?.question ?? 'New chat';
+  const title =
+    entries[0]?.question ??
+    pending?.question ??
+    (invoices.length ? 'Supplier invoice' : 'New chat');
+  // Invoices sit after the answers that existed when the photo was taken.
+  const invoicesAfter = (count: number) =>
+    invoices
+      .filter((item) => item.afterEntries === count)
+      .map((item) => (
+        <InvoiceCard
+          key={item.id}
+          item={item}
+          onApprove={(lines) => onApproveInvoice(item.id, lines)}
+          onDismiss={() => onDismissInvoice(item.id)}
+        />
+      ));
 
   // Follow the newest message. The marker sits after the composer and footnote, so
   // scrolling to it shows the latest text above the pinned box, not hidden under it.
@@ -50,7 +74,7 @@ export function Thread({
       behavior: prefersReducedMotion() ? 'auto' : 'smooth',
       block: 'end',
     });
-  }, [entries, pending]);
+  }, [entries, pending, invoices]);
 
   return (
     <>
@@ -84,19 +108,23 @@ export function Thread({
       <div className="jt-ask-thread">
         <section aria-label="Conversation" className="jt-ask-conv">
           <div className="jt-ask-conv__list">
-            {entries.map((entry) => (
-              <div key={entry.response.run_id} className="jt-ask-conv__pair">
-                <UserBubble text={entry.question} />
-                <AssistantMessage
-                  entry={entry}
-                  animate={entry.response.run_id === chat.arrivedRunId}
-                  busy={chat.busy}
-                  onDecide={onDecide}
-                  onAskMore={chat.setInput}
-                  onRegenerate={(question) => void chat.submit(question)}
-                  onShowEvidence={() => onShowEvidence(entry)}
-                />
-              </div>
+            {invoicesAfter(0)}
+            {entries.map((entry, index) => (
+              <Fragment key={entry.response.run_id}>
+                <div className="jt-ask-conv__pair">
+                  <UserBubble text={entry.question} />
+                  <AssistantMessage
+                    entry={entry}
+                    animate={entry.response.run_id === chat.arrivedRunId}
+                    busy={chat.busy}
+                    onDecide={onDecide}
+                    onAskMore={chat.setInput}
+                    onRegenerate={(question) => void chat.submit(question)}
+                    onShowEvidence={() => onShowEvidence(entry)}
+                  />
+                </div>
+                {invoicesAfter(index + 1)}
+              </Fragment>
             ))}
             {pending && <PendingMessage pending={pending} />}
             {errorBox}

@@ -1,0 +1,126 @@
+/* Invoice Approve card: builds on .jt-ask-rec (thread.css). */
+.jt-inv-status {
+    margin: 0;
+    font-size: 14px;
+    color: var(--jt-ink-2);
+}
+.jt-inv-checks {
+    padding: 10px 12px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--jt-warn);
+    background: var(--jt-warn-bg);
+}
+.jt-inv-checks ul {
+    margin: 4px 0 0;
+    padding-left: 18px;
+}
+.jt-inv-lines,
+.jt-inv-results {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid #ffffff;
+}
+.jt-inv-line {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 10px;
+    padding: 10px 12px;
+}
+.jt-inv-line + .jt-inv-line,
+.jt-inv-result + .jt-inv-result {
+    border-top: 1px solid rgba(17, 17, 20, 0.07);
+}
+.jt-inv-line--skip {
+    opacity: 0.6;
+}
+.jt-inv-line__tick {
+    margin-top: 3px;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--jt-good);
+}
+.jt-inv-line__what {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+.jt-inv-line__invoice {
+    font-size: 13px;
+    color: var(--jt-muted);
+}
+.jt-inv-line__ingredient {
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+.jt-inv-line__note {
+    font-family: var(--jt-font-mono);
+    font-size: 12px;
+    color: var(--jt-ink-2);
+}
+.jt-inv-tag {
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 1px 8px;
+    color: var(--jt-info);
+    background: var(--jt-info-bg);
+}
+.jt-inv-line__grams {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    color: var(--jt-muted);
+}
+.jt-inv-line__grams input {
+    width: 96px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    border: 1px solid rgba(17, 17, 20, 0.15);
+    font-family: var(--jt-font-mono);
+    font-size: 13px;
+    text-align: right;
+    background: #ffffff;
+}
+.jt-inv-line__grams input[aria-invalid='true'] {
+    border-color: var(--jt-bad);
+}
+.jt-inv-result {
+    padding: 8px 12px;
+    font-size: 14px;
+}
+.jt-inv-result--recorded {
+    color: var(--jt-good);
+}
+.jt-inv-result--failed {
+    color: var(--jt-bad);
+}
+.jt-inv-foot {
+    margin: 0;
+    font-size: 12px;
+    color: var(--jt-muted);
+}
+
+@media (max-width: 600px) {
+    .jt-inv-line {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+    .jt-inv-line__grams {
+        grid-column: 2;
+    }
+}
+.jt-ask-rec__status.jt-inv-status--none {
+    color: var(--jt-bad);
+    background: var(--jt-bad-bg);
+}
