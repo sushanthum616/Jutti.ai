@@ -63,6 +63,7 @@ class DemoInventoryReceiptRead(BaseModel):
     quantity_received: Quantity
     unit: str
     created_at: datetime
+    replayed: bool  # true: an earlier receipt with this key, nothing added now
 
 
 def _actor_id(session: Session, restaurant_id: int) -> int:
@@ -87,7 +88,8 @@ def _actor_id(session: Session, restaurant_id: int) -> int:
     summary="Record a stock receipt (development-data demo)",
     description=(
         "Adds a positive quantity in the ingredient's own unit. A retry with the "
-        "same idempotency_key and body returns the original receipt and adds nothing. "
+        "same idempotency_key and body returns the original receipt with replayed=true "
+        "and adds nothing. "
         "No sign-in: development app only."
     ),
     responses={
@@ -132,5 +134,5 @@ def create_demo_inventory_receipt(
         restaurant_id=result.restaurant_id, ingredient_id=result.ingredient_id,
         operation_id=result.operation_id, movement_id=result.movement_id,
         quantity_received=result.quantity_received, unit=result.unit,
-        created_at=result.created_at,
+        created_at=result.created_at, replayed=result.replayed,
     )

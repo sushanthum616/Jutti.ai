@@ -130,7 +130,9 @@ single-opening service's lighter retry path.
 
 The immutable `InventoryReceiptResult` contains restaurant/ingredient IDs,
 operation/movement IDs, `quantity_received`, unit and original operation
-`created_at`. It does not report a current balance or claim that stock still
+`created_at`, plus `replayed`: true when this call returned an earlier receipt
+for the same key and added nothing (excluded from result equality, since it
+describes the call rather than the receipt). It does not report a current balance or claim that stock still
 equals the value immediately after that receipt.
 
 Safe rejection codes include `actor_not_eligible`, `ingredient_not_found`,

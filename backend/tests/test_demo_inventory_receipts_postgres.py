@@ -57,10 +57,12 @@ def test_receipt_adds_stock_once_and_retry_returns_the_original(dashboard_db):  
     first = db.client.post(path, json=request)
     assert first.status_code == 201
     assert first.json()["quantity_received"] == "30000.0000"
+    assert first.json()["replayed"] is False
     assert on_hand(db, stock.ingredient_id) == stock.quantity_on_hand + 30000
 
     again = db.client.post(path, json=request)
-    assert again.status_code == 201 and again.json() == first.json()
+    assert again.status_code == 201
+    assert again.json() == {**first.json(), "replayed": True}
     assert on_hand(db, stock.ingredient_id) == stock.quantity_on_hand + 30000
 
     changed = db.client.post(path, json={**request, "quantity": "1.0000"})
