@@ -6,9 +6,11 @@ team meeting; items marked **TBD** need a team decision.
 
 ## 1. What runs where
 
-**Plan: one machine, the M5, runs everything.** Expo Wi-Fi is unknown, so
-nothing on the main demo path depends on the network. The M1 is the backup
-laptop and slide machine.
+**Main plan (decided Dec 2): one machine, the M5, runs everything.** Expo Wi-Fi is
+unknown, so nothing on the main demo path depends on the network. It uses separate
+**expo API keys** (OpenAI project with a spending cap, second Tavily key) in the M5's
+`.env`, revoked after the expo. **Backup plan: the M1 runs the app with the M5's model
+over a phone hotspot** (section 6a). The M1 is also the slide machine.
 
 | Process | Port | Start from | Needs internet |
 | --- | --- | --- | --- |
@@ -193,6 +195,24 @@ eval 190/192. It found the Webstaurant question failing (empty replies) and the 
 inventing a supplier price when retried; both fixed in #219 (retry with tools off,
 unconfirmed prices replaced). Database restored afterwards.
 
+## 6a. Backup plan: M1 runs the app, M5 runs only the model
+
+Use this if the M5 setup misbehaves on the day. This is how the Dec 2 rehearsal and
+smoke test ran, and the M1 keeps Ronish's own keys in its `.env`.
+
+1. Put **both Macs on Ronish's phone hotspot**, not the venue Wi-Fi: venue networks
+   often block devices from reaching each other ("client isolation"). The hotspot also
+   gives supplier search and the cloud model their internet.
+2. On the M5: quit the Ollama menu-bar app, then in Terminal
+   `OLLAMA_HOST=0.0.0.0:11434 ollama serve` (leave it open) and `caffeinate -dims` in a
+   second tab. Get its address: `ipconfig getifaddr en0`.
+3. On the M1: `curl -s http://<M5 address>:11434/api/version` must print a version
+   (if not: macOS firewall on the M5, or not on the same hotspot).
+4. On the M1, start everything as in section 3, but start the agent with
+   `OLLAMA_BASE_URL=http://<M5 address>:11434` (the address changes on every network).
+5. Same demo script and checks. If the M5 drops off, answers come from the cloud model
+   (labelled) and invoices are refused.
+
 ## 6. If something breaks
 
 | Symptom | Likely cause | Fix |
@@ -223,6 +243,10 @@ run #13.
 ## 7. After the expo
 
 Ctrl+C each tab, `brew services stop postgresql@16`, quit Ollama.
+
+On the M5 (a friend's Mac): delete `~/Desktop/jutti-m5-transfer`, the repo's `.env` and
+`~/expo-clean.dump`. **Revoke the two expo keys** (OpenAI "jutti-expo" project key,
+Tavily "expo" key) on Dec 6.
 
 ## TBD at the team meeting
 
