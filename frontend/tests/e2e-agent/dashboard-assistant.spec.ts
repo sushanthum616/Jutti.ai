@@ -210,8 +210,8 @@ test('live agent steps render and stay with the answer', async ({ page }) => {
   await page.goto('/assistant');
   await ask(page);
   await expectAnswer(page, answer.answer);
-  // A finished answer keeps its steps behind a summary ("1 agent · 1 step · 0.4 s").
-  const summary = page.getByRole('button', { name: /1 agent · 1 step/ });
+  // A finished answer keeps its steps behind a summary ("Analyst · 1 step · 0.4 s").
+  const summary = page.getByRole('button', { name: /Analyst · 1 step/ });
   await expect(summary).toHaveAttribute('aria-expanded', 'false');
   await summary.click();
   const steps = page.getByRole('list', { name: 'Agent steps' });

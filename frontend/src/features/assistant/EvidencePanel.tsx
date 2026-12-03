@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Icon, toolFamily, type IconName } from './icons';
+import { Icon, type IconName } from './icons';
+import { toolFamily } from './specialists';
 import { isAgentDemo } from '../../services/apiClient';
 import { highlightNumbers } from './highlightNumbers';
 import type { Entry } from './useAssistantChat';

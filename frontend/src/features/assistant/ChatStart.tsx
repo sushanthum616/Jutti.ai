@@ -78,7 +78,7 @@ export function ChatStart({ busy, onAsk, composer }: ChatStartProps) {
           </span>
           <span className="jt-ask-brief__body">
             <span className="jt-ask-brief__meta">
-              <strong>Inventory agent</strong>
+              <strong>Inventory</strong>
               <span className="jt-ask-only-desk">started a thread</span>
               <span className="jt-ask-brief__tag">Sample data</span>
             </span>

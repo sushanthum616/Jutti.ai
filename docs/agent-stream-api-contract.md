@@ -54,7 +54,7 @@ it happens. Every event has `type` and `run_id`.
 | `type` | Extra fields | Meaning |
 | --- | --- | --- |
 | `run_started` | none | The run has begun. Always first. |
-| `step_started` | `step_id`, `tool`, `label` | The model chose a tool. `label` is display text, e.g. `"Checking sales for Jan 15, 2026"`. |
+| `step_started` | `step_id`, `tool`, `label`, `role` | The model chose a tool. `label` is display text, e.g. `"Checking sales for Jan 15, 2026"`. `role` is `orchestrator`, `inventory` or `analyst`: the specialist toolkit the tool belongs to (`agents/streaming.py::TOOL_ROLES`). |
 | `step_finished` | `step_id`, `tool`, `status` | That tool returned. `status`: `done`, `unavailable` (backend/data down) or `invalid_request`. |
 | `answer` | `response` | The final answer. `response` has exactly the `/agent/query` shape: `run_id`, `answer`, `generated_at`, `evidence[]`, `recommendation`, `answered_by`, `products`. Always last on success. |
 | `error` | `detail` | The run failed (model down, timeout, tool-call limit). Always last on failure; no `answer` follows. `detail` is a safe, fixed message. |
@@ -63,8 +63,8 @@ Example (real run, qwen2.5:3b on an M1):
 
 ```json
 {"type": "run_started", "run_id": "8c1e…"}
-{"type": "step_started", "run_id": "8c1e…", "step_id": "ed86…", "tool": "get_sales_for_dates", "label": "Checking sales for Jan 15, 2026"}
-{"type": "step_started", "run_id": "8c1e…", "step_id": "5bd9…", "tool": "get_stock_levels", "label": "Checking tomato stock"}
+{"type": "step_started", "run_id": "8c1e…", "step_id": "ed86…", "tool": "get_sales_for_dates", "label": "Checking sales for Jan 15, 2026", "role": "analyst"}
+{"type": "step_started", "run_id": "8c1e…", "step_id": "5bd9…", "tool": "get_stock_levels", "label": "Checking tomato stock", "role": "inventory"}
 {"type": "step_finished", "run_id": "8c1e…", "step_id": "ed86…", "tool": "get_sales_for_dates", "status": "done"}
 {"type": "step_finished", "run_id": "8c1e…", "step_id": "5bd9…", "tool": "get_stock_levels", "status": "done"}
 {"type": "answer", "run_id": "8c1e…", "response": {"run_id": "8c1e…", "answer": "On January 15, 2026, …", "generated_at": "…", "evidence": [ … ], "recommendation": null, "answered_by": {"location": "local", "model": "qwen3.5:9b"}}}
@@ -75,8 +75,9 @@ Example (real run, qwen2.5:3b on an M1):
 - Order: `run_started`, then zero or more steps, then exactly one `answer` **or** one `error`.
 - One question can start several steps at once (two `step_started` before any
   `step_finished`). Match `step_finished` to its step by `step_id`.
-- Labels are written by agent code from the tool and its arguments, never by the
-  model. They describe what is being checked, not results: never show a label as a fact.
+- Labels and roles are written by agent code from the tool and its arguments, never by the
+  model. Roles are presentation of one agent's toolkits (one model loop), not separate
+  agents; an unknown tool is `orchestrator`. They describe what is being checked, not results: never show a label as a fact.
 - There is no event while the model is thinking (before the first step, and
   between the last `step_finished` and `answer`). Show a neutral "Thinking…" state
   whenever no step is running.

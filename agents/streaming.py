@@ -2,13 +2,16 @@
 
 Events, in order (each is one JSON object):
     run_started    the run has begun
-    step_started   the model chose a tool; `label` says what is being checked
+    step_started   the model chose a tool; `label` says what is being checked and
+                   `role` which specialist's toolkit it belongs to
     step_finished  that tool returned; `status` is done, unavailable or invalid_request
     answer         the final answer and evidence, same shape as POST /query
     error          the run failed; nothing after it
 
-Step labels are written here from the tool name and its arguments, never by the
-model. The answer is sent once, after the manager's guards have checked it
+Step labels and roles are written here from the tool name and its arguments,
+never by the model. The roles (orchestrator, inventory, analyst) are how the
+Assistant presents one agent's toolkits: there is one model loop, and each tool
+belongs to exactly one specialist role. The answer is sent once, after the manager's guards have checked it
 (citations added, raw JSON or code replaced), so the page never shows text that
 is later taken back.
 """
@@ -36,6 +39,33 @@ PERIOD_TEXT = {
     "this_month": "this month",
     "last_month": "last month",
 }
+
+
+ROLES = ("orchestrator", "inventory", "analyst")
+TOOL_ROLES = {
+    # Analyst: why numbers moved and what comes next.
+    "get_sales_for_period": "analyst",
+    "get_sales_for_dates": "analyst",
+    "compare_sales": "analyst",
+    "get_top_dishes": "analyst",
+    "get_demand_forecast": "analyst",
+    "analyze_file": "analyst",
+    # Inventory: stock, waste, shortages and supplier prices.
+    "get_stock_levels": "inventory",
+    "get_ingredient_waste": "inventory",
+    "check_forecast_shortages": "inventory",
+    "web_search": "inventory",
+    "fetch_page": "inventory",
+    # Orchestrator: plans the work, policies and guest feedback.
+    "load_skill": "orchestrator",
+    "search_restaurant_docs": "orchestrator",
+    "get_reviews": "orchestrator",
+}
+
+
+def step_role(tool: str) -> str:
+    """The specialist a tool belongs to; anything unlisted is the orchestrator's."""
+    return TOOL_ROLES.get(tool, "orchestrator")
 
 
 class StreamingGraph(Protocol):
@@ -132,6 +162,7 @@ def message_events(run_id: str, message: BaseMessage) -> list[dict]:
                 "step_id": call["id"],
                 "tool": call["name"],
                 "label": step_label(call["name"], call.get("args") or {}),
+                "role": step_role(call["name"]),
             }
             for call in message.tool_calls
         ]

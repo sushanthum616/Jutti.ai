@@ -102,6 +102,8 @@ describe('agent stream client', () => {
         id: 's1',
         tool: 'get_sales_for_dates',
         label: 'Checking sales for Jan 16, 2026',
+        // No role in the event: an older agent, so the tool decides it.
+        role: 'analyst',
         status: 'done',
       },
     ]);
@@ -283,7 +285,7 @@ describe('Ask JUTTI.AI live page', () => {
       within(steps).getByText('Checking sales for Jan 16, 2026'),
     ).toBeVisible();
     expect(
-      screen.getByRole('status', { name: 'Agents at work…' }),
+      screen.getByRole('status', { name: 'Analyst at work…' }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Cancel request' }),
@@ -303,7 +305,7 @@ describe('Ask JUTTI.AI live page', () => {
       }),
     ).toHaveAttribute('href', '/dashboard/live');
     expect(
-      screen.getByRole('button', { name: /1 agent · 1 step/ }),
+      screen.getByRole('button', { name: /Analyst · 1 step/ }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Approve' }),

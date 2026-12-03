@@ -145,7 +145,7 @@ describe('ThinkingDots', () => {
   it('announces an accessible status with three agent dots', () => {
     const { container } = render(<ThinkingDots />);
     const status = screen.getByRole('status', {
-      name: 'JUTTI.AI is thinking across 3 agents…',
+      name: 'JUTTI.AI is thinking…',
     });
     expect(status).toHaveAttribute('aria-live', 'polite');
     const dots = container.querySelectorAll('.jt-thinking__dot');

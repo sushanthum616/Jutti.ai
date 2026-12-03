@@ -96,7 +96,7 @@ const STEPS = [
   { t: 'Act', d: 'M5 12.5l4.5 4.5L19 7' },
 ];
 const FACTS: ReadonlyArray<readonly [string, string]> = [
-  ['3', 'AI agents, one answer'],
+  ['3', 'Specialists, one answer'],
   ['POS', 'Works with the POS you already use'],
   ['1', 'Chat for every location'],
   ['100%', 'Answers that show their source'],

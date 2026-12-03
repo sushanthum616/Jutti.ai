@@ -9,9 +9,9 @@ export interface ThinkingDotsProps {
   className?: string;
 }
 
-/** Agent relay: Orchestrator (gold), Inventory (sage), Analyst (amber). */
+/** Relay of the agent's specialist roles: Orchestrator (gold), Inventory (sage), Analyst (amber). */
 export function ThinkingDots({
-  label = 'JUTTI.AI is thinking across 3 agents…',
+  label = 'JUTTI.AI is thinking…',
   hideLabel = false,
   className,
 }: ThinkingDotsProps) {

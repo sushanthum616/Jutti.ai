@@ -41,7 +41,7 @@ export function CtaBand() {
               </span>
               <span className="jtl-phone__agent">
                 <span />
-                Inventory agent
+                Inventory
               </span>
               <span className="jtl-phone__a">
                 Chicken thigh runs out Friday around 7 PM.

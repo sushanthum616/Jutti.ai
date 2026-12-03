@@ -5,6 +5,7 @@
  */
 import { z } from 'zod';
 import { askAssistant } from './api';
+import { roleForTool, type Role } from './specialists';
 import {
   AGENT_TIMEOUT_MS,
   ApiError,
@@ -26,6 +27,8 @@ export const streamEventSchema = z.discriminatedUnion('type', [
     step_id: z.string(),
     tool: z.string(),
     label: z.string(),
+    // Added after #177; optional so an older agent still streams.
+    role: z.enum(['orchestrator', 'inventory', 'analyst']).optional(),
   }),
   z.object({
     type: z.literal('step_finished'),
@@ -52,6 +55,7 @@ export interface AgentStep {
   id: string;
   tool: string;
   label: string;
+  role: Role;
   status: StepStatus;
 }
 
@@ -67,6 +71,7 @@ export function applyStepEvent(
         id: event.step_id,
         tool: event.tool,
         label: event.label,
+        role: event.role ?? roleForTool(event.tool),
         status: 'running',
       },
     ];

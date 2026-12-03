@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ThinkingDots } from '../../jutti';
-import { Icon, toolFamily } from './icons';
+import { Icon } from './icons';
+import { SPECIALISTS, type Role } from './specialists';
 import type { AgentStep } from './stream';
 
 const STATUS_TEXT: Record<AgentStep['status'], string> = {
@@ -26,20 +27,55 @@ function StepMark({ status }: { status: AgentStep['status'] }) {
   return <span className="jt-ask-step__mark jt-ask-step__mark--failed">!</span>;
 }
 
-/** Chat.dc.html live timeline: one row per agent step, line on the left. */
+/** A specialist's chip: its colour and icon; it pulses while that step runs. */
+function RoleChip({ role, working }: { role: Role; working: boolean }) {
+  const specialist = SPECIALISTS[role];
+  return (
+    <span
+      className={`jt-ask-role jt-ask-role--${specialist.tone}${working ? ' is-working' : ''}`}
+    >
+      <Icon
+        name={specialist.icon}
+        size={11}
+        stroke={specialist.tone === 'gold' ? '#F3C969' : '#FFFFFF'}
+        strokeWidth={2.6}
+      />
+      {specialist.name}
+    </span>
+  );
+}
+
+/**
+ * Chat.dc.html live timeline: one row per agent step, line on the left. When
+ * the work moves to another specialist, the row shows the handoff from the
+ * Orchestrator ("Orchestrator → Inventory").
+ */
 export function StepTimeline({ steps }: { steps: readonly AgentStep[] }) {
   return (
     <ol className="jt-ask-steps" aria-label="Agent steps">
       <span className="jt-ask-steps__rail" aria-hidden="true" />
-      {steps.map((step) => {
-        const family = toolFamily(step.tool);
+      {steps.map((step, index) => {
+        const handoff =
+          step.role !== 'orchestrator' &&
+          (index === 0 || steps[index - 1].role !== step.role);
         return (
           <li key={step.id} className="jt-ask-step">
             <StepMark status={step.status} />
             <span className="jt-ask-step__body">
               <span className="jt-ask-step__agent">
-                <span className={`jt-ask-dot jt-ask-dot--${family.tone}`} />
-                {family.name}
+                {handoff && (
+                  <span className="jt-ask-handoff">
+                    <span className="jt-ask-handoff__from">Orchestrator</span>
+                    <span className="jt-ask-handoff__arrow" aria-hidden="true">
+                      →
+                    </span>
+                    <span className="jt-sr-only"> hands off to </span>
+                  </span>
+                )}
+                <RoleChip
+                  role={step.role}
+                  working={step.status === 'running'}
+                />
               </span>
               <span className="jt-ask-step__title">{step.label}</span>
               <span className="jt-ask-step__tool">
@@ -61,6 +97,18 @@ export function StepTimeline({ steps }: { steps: readonly AgentStep[] }) {
   );
 }
 
+/** The specialists these steps belong to, in the order they first worked. */
+function rolesInOrder(steps: readonly AgentStep[]): Role[] {
+  return Array.from(new Set(steps.map((step) => step.role)));
+}
+
+/** "Analyst + Inventory"; empty when there are no steps. */
+function roleNames(steps: readonly AgentStep[]): string {
+  return rolesInOrder(steps)
+    .map((role) => SPECIALISTS[role].name)
+    .join(' + ');
+}
+
 /** While the agent works: live steps, then the T1 relay dots. */
 export function LiveProgress({
   steps,
@@ -69,14 +117,14 @@ export function LiveProgress({
   steps: readonly AgentStep[];
   demo: boolean;
 }) {
-  const running = steps.some((step) => step.status === 'running');
+  const working = roleNames(steps.filter((step) => step.status === 'running'));
   const label = demo
     ? 'Loading a sample response…'
-    : running
-      ? 'Agents at work…'
+    : working
+      ? `${working} at work…`
       : steps.length
-        ? 'Thinking about the results…'
-        : 'Thinking…';
+        ? 'Orchestrator is writing the answer…'
+        : 'Orchestrator is reading your question…';
   return (
     <>
       {steps.length > 0 && <StepTimeline steps={steps} />}
@@ -95,11 +143,7 @@ export function StepsSummary({
 }) {
   const [open, setOpen] = useState(false);
   if (!steps.length) return null;
-  const families = Array.from(
-    new Map(
-      steps.map((s) => [toolFamily(s.tool).tone, toolFamily(s.tool)]),
-    ).values(),
-  );
+  const families = rolesInOrder(steps).map((role) => SPECIALISTS[role]);
   return (
     <>
       <button
@@ -125,7 +169,8 @@ export function StepsSummary({
         </span>
         <span className="jt-ask-summary__text">
           <strong>
-            1 agent · {steps.length} {steps.length === 1 ? 'step' : 'steps'}
+            {roleNames(steps)} · {steps.length}{' '}
+            {steps.length === 1 ? 'step' : 'steps'}
           </strong>{' '}
           · {(elapsedMs / 1000).toFixed(1)} s
         </span>

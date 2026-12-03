@@ -93,16 +93,3 @@ export function JTile({ variant }: { variant: keyof typeof TILE }) {
     </span>
   );
 }
-
-/** Which family of checks a tool belongs to, for the agent dot colour and name. */
-export function toolFamily(tool: string): {
-  name: string;
-  tone: 'gold' | 'sage' | 'amber';
-  icon: IconName;
-} {
-  if (/stock|inventory|waste|ingredient/.test(tool))
-    return { name: 'Inventory check', tone: 'sage', icon: 'box' };
-  if (/sales|compare|revenue|finance/.test(tool))
-    return { name: 'Sales check', tone: 'amber', icon: 'trend' };
-  return { name: 'JUTTI.AI agent', tone: 'gold', icon: 'logo' };
-}

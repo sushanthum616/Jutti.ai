@@ -75,22 +75,21 @@ const CREW: Crew[] = [
   {
     name: 'Orchestrator',
     key: 'orch',
-    job: 'Reads your question and sends it to the right agent.',
-    tools: ['plan()', 'route()', 'summarize()'],
+    job: 'Reads your question, picks the specialists, and writes one sourced answer.',
+    tools: ['load_skill()', 'search_restaurant_docs()', 'get_reviews()'],
   },
   {
     name: 'Inventory',
-    full: 'Inventory agent',
     key: 'inv',
     job: 'Watches stock, invoices and supplier prices.',
-    tools: ['stock_vs_par()', 'get_invoices()', 'compare_prices()'],
+    tools: ['get_stock_levels()', 'check_forecast_shortages()', 'web_search()'],
     rec: ['Order 120 lb of chicken thigh by Thursday', 'avoids a stockout'],
   },
   {
     name: 'Analyst',
     key: 'ana',
     job: 'Finds why numbers moved and what to change.',
-    tools: ['sales_mix()', 'food_cost_by_item()', 'forecast()'],
+    tools: ['compare_sales()', 'get_top_dishes()', 'get_demand_forecast()'],
     rec: ['Raise the salmon bowl by $1', '~+$310/wk margin'],
   },
 ];
@@ -120,7 +119,7 @@ function OrchestratorPreview() {
           <Mark size={12} />
         </span>
         Routed to
-        <span className="jtl-route-chip is-inv">Inventory agent</span>
+        <span className="jtl-route-chip is-inv">Inventory</span>
         <span className="jtl-route-chip is-ana">Analyst</span>
       </div>
       <div className="jtl-crew__answer jtl-tile">
@@ -189,7 +188,7 @@ function AnalystPreview() {
   );
 }
 
-/** "Three agents. One answer." switcher with a sliding glossy indicator. */
+/** "Three specialists. One answer." switcher with a sliding glossy indicator. */
 export function AgentCrew() {
   const [ag, setAg] = useState(0);
   const [approved, setApproved] = useState<Record<number, boolean>>({});
@@ -203,11 +202,11 @@ export function AgentCrew() {
       className="jt-reveal jtl-section"
     >
       <h2 id="jt-crew" className="jt-pophead jtl-h2">
-        Three agents. One answer.
+        Three specialists. One answer.
       </h2>
       <div
         role="group"
-        aria-label="Choose an agent"
+        aria-label="Choose a specialist"
         className="jtl-agents jtl-frost"
       >
         <span

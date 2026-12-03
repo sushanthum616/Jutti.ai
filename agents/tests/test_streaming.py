@@ -7,7 +7,7 @@ from langgraph.errors import GraphRecursionError
 
 from agents.api import BUSY_DETAIL, STREAM_PATH, UNAVAILABLE_DETAIL, create_app, stream_question
 from agents.manager_graph import EMPTY_RESPONSE_FALLBACK
-from agents.streaming import step_label, step_status
+from agents.streaming import ROLES, TOOL_ROLES, step_label, step_role, step_status
 
 SALES_RESULT = {
     "restaurant_id": 1,
@@ -87,6 +87,7 @@ def test_stream_reports_each_step_then_the_grounded_answer():
         "step_id": "1",
         "tool": "get_sales_for_dates",
         "label": "Checking sales for Jan 15, 2026",
+        "role": "analyst",
     }
     assert events[2]["step_id"] == "1" and events[2]["status"] == "done"
     answer = events[3]["response"]
@@ -276,3 +277,37 @@ def test_step_status_reflects_the_tool_result(content, status):
 )
 def test_compare_sales_labels(args, label):
     assert step_label("compare_sales", args) == label
+
+
+# --- specialist roles: written in code from the tool name, never by the model ----
+
+
+@pytest.mark.parametrize(
+    ("tool", "role"),
+    [
+        ("get_sales_for_period", "analyst"),
+        ("compare_sales", "analyst"),
+        ("get_demand_forecast", "analyst"),
+        ("analyze_file", "analyst"),
+        ("get_stock_levels", "inventory"),
+        ("check_forecast_shortages", "inventory"),
+        ("web_search", "inventory"),
+        ("search_restaurant_docs", "orchestrator"),
+        ("load_skill", "orchestrator"),
+        ("get_reviews", "orchestrator"),
+    ],
+)
+def test_each_tool_belongs_to_one_specialist(tool, role):
+    assert step_role(tool) == role
+
+
+def test_every_registered_tool_has_a_role():
+    from agents.manager_graph import BASE_TOOLS, FILE_TOOLS, SKILL_ONLY_TOOLS
+
+    names = {t.name for t in [*BASE_TOOLS, *SKILL_ONLY_TOOLS, *FILE_TOOLS]}
+    assert names <= set(TOOL_ROLES)
+    assert set(TOOL_ROLES.values()) == set(ROLES)
+
+
+def test_an_unknown_tool_is_shown_as_the_orchestrator():
+    assert step_role("made_up_tool") == "orchestrator"
