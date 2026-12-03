@@ -60,6 +60,12 @@ RECURSION_LIMIT = 16
 # instead of piling up behind it.
 MAX_CONCURRENT_QUERIES = 2
 UNAVAILABLE_DETAIL = "The assistant is unavailable right now. Please try again."
+# Hit when a question makes the model look things up again and again (live QA
+# 2026-12-03: "How much did we waste this month?" checked ingredients one by one).
+TOO_MANY_STEPS_DETAIL = (
+    "That question needed too many lookups at once. Try one item or a shorter period, "
+    "for example: How much rice did we waste this month?"
+)
 BUSY_DETAIL = "The assistant is busy with other questions. Please try again in a moment."
 FILE_GONE_DETAIL = "The attached file has expired. Please attach it again."
 CORS_ERROR = "CORS_ALLOWED_ORIGINS must be a JSON array of explicit http(s) origins"
@@ -158,6 +164,10 @@ def _line(event: dict) -> str:
     return json.dumps(event, ensure_ascii=False) + "\n"
 
 
+def _failure_detail(exc: Exception) -> str:
+    return TOO_MANY_STEPS_DETAIL if isinstance(exc, GraphRecursionError) else UNAVAILABLE_DETAIL
+
+
 def _log_failure(run_id: str, exc: Exception) -> None:
     if isinstance(exc, GraphRecursionError):
         logger.warning("Agent run %s hit the tool-call limit", run_id)
@@ -188,7 +198,7 @@ def stream_question(
             response = build_response(transcript, run_id)
         except Exception as exc:  # model or graph failure; never leak internals
             _log_failure(run_id, exc)
-            yield _line({"type": "error", "run_id": run_id, "detail": UNAVAILABLE_DETAIL})
+            yield _line({"type": "error", "run_id": run_id, "detail": _failure_detail(exc)})
             return
         logger.info(
             "Agent run %s streamed in %.2fs with %d evidence items",
@@ -246,7 +256,7 @@ def create_app(
             response = answer_question(agent, body.question, run_id, body.history, extra_state)
         except Exception as exc:  # model or graph failure; never leak internals
             _log_failure(run_id, exc)
-            raise HTTPException(status_code=503, detail=UNAVAILABLE_DETAIL) from exc
+            raise HTTPException(status_code=503, detail=_failure_detail(exc)) from exc
         finally:
             slots.release()
         logger.info(

@@ -5,7 +5,14 @@ from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessage, ToolMessage
 from langgraph.errors import GraphRecursionError
 
-from agents.api import BUSY_DETAIL, STREAM_PATH, UNAVAILABLE_DETAIL, create_app, stream_question
+from agents.api import (
+    BUSY_DETAIL,
+    STREAM_PATH,
+    TOO_MANY_STEPS_DETAIL,
+    UNAVAILABLE_DETAIL,
+    create_app,
+    stream_question,
+)
 from agents.manager_graph import EMPTY_RESPONSE_FALLBACK
 from agents.streaming import step_label, step_status
 
@@ -150,12 +157,15 @@ def test_blank_final_answer_becomes_the_fallback():
     assert events[-1]["response"]["answer"] == EMPTY_RESPONSE_FALLBACK
 
 
-@pytest.mark.parametrize("error", [RuntimeError("model down"), GraphRecursionError("loop")])
-def test_failure_before_any_step_ends_with_an_error_event(error):
+@pytest.mark.parametrize(
+    ("error", "detail"),
+    [(RuntimeError("model down"), UNAVAILABLE_DETAIL), (GraphRecursionError("loop"), TOO_MANY_STEPS_DETAIL)],
+)
+def test_failure_before_any_step_ends_with_an_error_event(error, detail):
     events = stream_events(FakeStreamingGraph(error=error))
 
     assert [e["type"] for e in events] == ["run_started", "error"]
-    assert events[-1]["detail"] == UNAVAILABLE_DETAIL
+    assert events[-1]["detail"] == detail
 
 
 def test_failure_mid_run_keeps_earlier_steps_and_never_sends_an_answer():

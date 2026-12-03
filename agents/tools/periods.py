@@ -47,6 +47,20 @@ def resolve_period(period: str, today: date) -> tuple[date, date]:
     return ranges[period]
 
 
+def _refuse_future(first_day: str, today: date) -> None:
+    """A range that starts after today has no sales yet; answering $0 would read as a fact.
+    Unparseable dates are left to the backend's own check."""
+    try:
+        start = date.fromisoformat(first_day)
+    except ValueError:
+        return
+    if start > today:
+        raise RangeError(
+            f"Those dates are after today ({today.isoformat()}), so no sales are recorded yet. "
+            "Tell the manager that, and for expected business on future days use get_demand_forecast."
+        )
+
+
 def resolve_request(
     period: str | None, first_day: str | None, last_day: str | None, today: date
 ) -> tuple[str, str]:
@@ -59,6 +73,7 @@ def resolve_request(
         start, end = resolve_period(period, today)
         return start.isoformat(), end.isoformat()
     if first_day and last_day:
+        _refuse_future(first_day, today)
         return first_day, last_day
     if first_day or last_day:
         raise RangeError(

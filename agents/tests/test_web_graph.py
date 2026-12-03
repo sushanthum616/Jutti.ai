@@ -129,3 +129,18 @@ def test_prices_are_not_checked_when_no_web_tool_ran():
                         tool_call_id="t1")
 
     assert manager_graph.remove_unverified_prices(AI("Revenue was $4,593.15."), [HumanMessage("q"), sales]) is None
+
+
+def test_after_the_per_tool_cap_refuses_a_call_the_model_must_answer_without_tools(monkeypatch, web_calls):
+    # Live QA 2026-12-03: "How much did we waste this month?" kept calling the waste
+    # tool step after step (134-200 s). After a cap refusal, the next pass writes text only.
+    many = AIMessage(content="", tool_calls=[
+        {"name": "load_skill", "args": {"name": "supplier-check"}, "id": f"s{i}"}
+        for i in range(manager_graph.MAX_CALLS_PER_TOOL + 1)
+    ])
+    replies = [many, AIMessage("Here is what I found so far; which items do you want?")]
+
+    messages, model = run(monkeypatch, replies, "Check everything")
+
+    assert model.bound[-1] == set()
+    assert messages[-1].content.startswith("Here is what I found")

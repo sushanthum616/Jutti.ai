@@ -13,7 +13,10 @@ import httpx
 logger = logging.getLogger(__name__)
 
 DEFAULT_API_BASE_URL = "http://127.0.0.1:8000/api/v1"
-REQUEST_TIMEOUT_SECONDS = 10.0
+# The development backend's sales summary reads every saved order on each request
+# (~20,000 orders for Takeaway R2): about 2 s alone, and over 10 s when a question
+# asks for several days at once (live QA 2026-12-03: 7 parallel days, 3-4 timed out).
+REQUEST_TIMEOUT_SECONDS = 30.0
 
 
 class BackendFailure(Exception):
