@@ -1,6 +1,8 @@
 import json
+import logging
 import re
 from datetime import datetime
+from decimal import Decimal
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
@@ -35,6 +37,8 @@ from .tools.web_safety import (
     search_limit_problem,
 )
 from .tools.web_tools import fetch_page, web_search
+
+logger = logging.getLogger(__name__)
 
 # Always visible to the model.
 BASE_TOOLS = [
@@ -142,6 +146,16 @@ def _skills_section() -> str:
         "first, then follow its steps.\n"
         f"{skill_index(shipped_skills())}"
     )
+
+
+ANSWER_NOW = (
+    "Write your answer to the manager now, in plain text, using only the tool results above. "
+    "Do not call any tools."
+)
+
+
+def _has_tool_results(history: list[BaseMessage]) -> bool:
+    return any(isinstance(message, ToolMessage) for message in _this_turn(history))
 
 
 def is_blank(response: AIMessage) -> bool:
@@ -308,6 +322,47 @@ def cite_web_sources(response: AIMessage, history: list[BaseMessage]) -> str | N
     return f"{response.content.rstrip()}\n\nWeb sources (public pages, not verified): {'; '.join(sources)}"
 
 
+# "$1.85", "$1,234.50/kg", "$1–3/kg": one stated price, with an optional range and unit.
+STATED_PRICE = re.compile(r"\$\s?\d[\d,]*(?:\.\d{1,2})?(?:\s?[–-]\s?\$?\d[\d,]*(?:\.\d{1,2})?)?(?:\s?/\s?[A-Za-z]{1,12})?")
+NUMBER_IN_PRICE = re.compile(r"\d[\d,]*(?:\.\d{1,2})?")
+UNVERIFIED_PRICE = "(price not confirmed on the pages read)"
+WEB_TOOLS = frozenset({WEB_SEARCH_TOOL, WEB_PAGE_TOOL})
+
+
+def _amounts(text: str) -> set[Decimal]:
+    return {Decimal(n.replace(",", "")) for n in NUMBER_IN_PRICE.findall(text)}
+
+
+def remove_unverified_prices(response: AIMessage, history: list[BaseMessage]) -> str | None:
+    """The answer with every dollar amount the tools never returned replaced, or None.
+
+    Only for answers that used the web tools: the 9B, asked to answer from pages it had
+    read, sometimes added a price from memory ("$1.85/kg" for a supplier it never read,
+    in 3 of 3 runs once). Every number in a stated price must appear as a price in this
+    question's tool results, or the price is replaced with a note.
+    """
+    if response.tool_calls or not isinstance(response.content, str):
+        return None
+    turn = [m for m in _this_turn(history) if isinstance(m, ToolMessage)]
+    if not any(m.name in WEB_TOOLS for m in turn):
+        return None
+    # Amounts the tools showed as prices ("$1.85"), not any number: the skill's own step
+    # numbers ("1.", "3.") or a pack size must not vouch for a price.
+    known = {amount for m in turn if m.name != SKILL_TOOL
+             for price in STATED_PRICE.findall(str(m.content)) for amount in _amounts(price)}
+    changed = False
+
+    def check(match: re.Match) -> str:
+        nonlocal changed
+        if _amounts(match.group(0)) <= known:
+            return match.group(0)
+        changed = True
+        return UNVERIFIED_PRICE
+
+    text = STATED_PRICE.sub(check, response.content)
+    return text if changed else None
+
+
 def note_forecast_limits(response: AIMessage, history: list[BaseMessage]) -> str | None:
     """The answer with the forecast's limits appended when this turn used the demand
     forecast, else None. Appended in code like policy sources, so a small model can't
@@ -399,6 +454,13 @@ def build_manager_graph():
         messages = [SystemMessage(content=prompt), *state["messages"]]
         response = model.invoke(messages, active_tools(state["messages"], attached is not None),
                                  prefer_cloud=wants_cloud(state["messages"]))
+        if is_blank(response) and _has_tool_results(state["messages"]):
+            logger.info("Blank reply after tool results; asking once more with tools off")
+            # Ollama drops a tool call it can't parse and returns nothing (seen on the 9B
+            # after reading web pages: 225 tokens generated, empty reply). With tools off,
+            # the model can only write its answer from the results it already has.
+            response = model.invoke([*messages, HumanMessage(content=ANSWER_NOW)], [],
+                                    prefer_cloud=wants_cloud(state["messages"]))
         if is_blank(response):
             response.content = EMPTY_RESPONSE_FALLBACK
         replacement = (
@@ -414,6 +476,9 @@ def build_manager_graph():
         noted = note_forecast_limits(response, state["messages"])
         if noted:
             response.content = noted
+        checked = remove_unverified_prices(response, state["messages"])
+        if checked:
+            response.content = checked
         web_cited = cite_web_sources(response, state["messages"])
         if web_cited:
             response.content = web_cited

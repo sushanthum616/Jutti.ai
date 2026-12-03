@@ -1,0 +1,189 @@
+{
+  "model": "qwen3.5:9b",
+  "cloud_skill_model": null,
+  "repeats": 3,
+  "passing_runs": 3,
+  "runs": 3,
+  "scenarios": [
+    {
+      "question": "Where can we buy chickpeas in bulk, and what do they cost?",
+      "trials": [
+        {
+          "checks": {
+            "answered": true,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true,
+            "product cards shown": true,
+            "a card has a photo": true
+          },
+          "passed": true,
+          "seconds": 30.77,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "chickpeas"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "bulk chickpeas wholesale supplier price"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://solstores.com/en/sub-category/chickpeas/85"
+              }
+            ]
+          ],
+          "answer": "Chickpeas are not currently recorded in our restaurant's inventory system. Here are bulk suppliers found online:\n\n**SAN JOSE PRODUCE & IMPORTS LLC**\n- Link: https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido\n- Price: $134.40 for a 50 lb bag ($2.69/lb)\n- Free shipping to the 48 contiguous U.S. states\n- Location: McAllen, TX\n\n**SOL**\n- Link: https://solstores.com/en/sub-category/chickpeas/85\n- White Chick Peas #12: 132.5 \ufdfc (VAT Included) for 15 KG\n- ChickPeas #9: 91.77 \ufdfc (VAT Included) for 15 KG\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido; https://solstores.com/en/sub-category/chickpeas/85",
+          "error": null,
+          "cards": [
+            {
+              "photo": true,
+              "price": true
+            },
+            {
+              "photo": true,
+              "price": false
+            }
+          ]
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true,
+            "product cards shown": true,
+            "a card has a photo": true
+          },
+          "passed": true,
+          "seconds": 30.46,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "chickpeas"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "chickpeas bulk wholesale supplier price"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://m.alibaba.com/countrysearch/CN/bulk-beans-chickpeas.html"
+              }
+            ]
+          ],
+          "answer": "Here are bulk chickpea suppliers and their prices from public web sources:\n\n1. **SAN JOSE PRODUCE & IMPORTS LLC**  \n   Link: https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido  \n   Price: $2.69/lb (50 lb bag = $134.40)  \n   Free shipping to 48 contiguous U.S. states\n\n2. **SHUBHALAXMII FOOD INDUSTRY** (via Alibaba)  \n   Link: https://m.alibaba.com/countrysearch/CN/bulk-beans-chickpeas.html  \n   Price: (price not confirmed on the pages read) for roasted chickpeas, MOQ 30 kg\n\n3. **Jilin Jinsheng Import And Export Trading Co., Ltd.** (via Alibaba)  \n   Link: https://m.alibaba.com/countrysearch/CN/bulk-beans-chickpeas.html  \n   Price: $1-3/kg for 9mm chickpeas, MOQ 1 kg\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido; https://m.alibaba.com/countrysearch/CN/bulk-beans-chickpeas.html",
+          "error": null,
+          "cards": [
+            {
+              "photo": true,
+              "price": true
+            },
+            {
+              "photo": true,
+              "price": true
+            }
+          ]
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true,
+            "product cards shown": true,
+            "a card has a photo": true
+          },
+          "passed": true,
+          "seconds": 22.28,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "chickpeas"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "chickpeas bulk wholesale supplier price"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido"
+              }
+            ]
+          ],
+          "answer": "Here are three wholesale suppliers for bulk chickpeas with their prices:\n\n1. **SAN JOSE PRODUCE & IMPORTS LLC**  \n   Link: https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido  \n   Price: $2.69/lb (50 lb bag = $134.40) \u2014 Free shipping to the 48 contiguous U.S. states\n\n2. **SHUBHALAXMII FOOD INDUSTRY** (via Alibaba)  \n   Link: https://m.alibaba.com/countrysearch/CN/bulk-beans-chickpeas.html  \n   Price: (price not confirmed on the pages read), MOQ: 30 kilograms\n\n3. **BRF GLOBAL HOLDINGS LLC** (via Tradewheel)  \n   Link: https://www.tradewheel.com/chickpeas/usa  \n   Price: FOB (price not confirmed on the pages read) USD/Tons, Minimum Order: 25 tons\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://www.sanjosefarms.us/products/chickpeas-large-50-lb-bulk-bag-garbanzo-for-hummus-curries-cocido; https://m.alibaba.com/countrysearch/CN/bulk-beans-chickpeas.html; https://www.tradewheel.com/chickpeas/usa",
+          "error": null,
+          "cards": [
+            {
+              "photo": true,
+              "price": true
+            },
+            {
+              "photo": false,
+              "price": false
+            },
+            {
+              "photo": false,
+              "price": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

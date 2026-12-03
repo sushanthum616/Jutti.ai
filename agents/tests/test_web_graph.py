@@ -80,3 +80,52 @@ def test_supplier_skill_runs_search_then_page_with_this_questions_links(monkeypa
     assert web_calls["search"] == [("wholesale basmati rice", "Find a basmati rice supplier")]
     assert web_calls["page"] == [(SUPPLIER_URL, {normalize_url(SUPPLIER_URL): SUPPLIER_URL})]
     assert messages[-1].content.endswith(f"Web sources (public pages, not verified): {SUPPLIER_URL}")
+
+
+def test_a_blank_reply_after_tool_results_is_retried_once_without_tools(monkeypatch, web_calls):
+    replies = [
+        call("load_skill", {"name": "supplier-check"}, "s1"),
+        call("web_search", {"query": "wholesale basmati rice"}, "w1"),
+        call("fetch_page", {"url": SUPPLIER_URL}, "f1"),
+        AIMessage(""),  # Ollama dropped a malformed tool call: no text, no calls
+        AIMessage(f"Restaurant Depot: {SUPPLIER_URL}, $31.99 for 20 lb."),
+    ]
+
+    messages, model = run(monkeypatch, replies, "Find a basmati rice supplier")
+
+    assert "$31.99" in messages[-1].content
+    assert model.bound[-1] == set()  # the retry could only write text
+    assert manager_graph.EMPTY_RESPONSE_FALLBACK not in messages[-1].content
+
+
+def test_a_blank_reply_without_tool_results_is_not_retried(monkeypatch, web_calls):
+    messages, model = run(monkeypatch, [AIMessage("")], "Hello?")
+
+    assert messages[-1].content == manager_graph.EMPTY_RESPONSE_FALLBACK
+    assert len(model.bound) == 1
+
+
+def test_a_price_no_page_showed_is_replaced_in_the_answer(monkeypatch, web_calls):
+    replies = [
+        call("load_skill", {"name": "supplier-check"}, "s1"),
+        call("web_search", {"query": "wholesale basmati rice"}, "w1"),
+        call("fetch_page", {"url": SUPPLIER_URL}, "f1"),
+        AIMessage(f"1. Restaurant Depot ({SUPPLIER_URL}): $31.99 for 20 lb\n2. TradeWheel: $1.85/kg, MOQ 30 kg\n"
+                  "3. Range: $1–3/kg"),
+    ]
+
+    messages, _ = run(monkeypatch, replies, "Find a basmati rice supplier")
+
+    answer = messages[-1].content
+    assert "$31.99" in answer
+    assert "$1.85" not in answer and "$1–3" not in answer
+    assert answer.count(manager_graph.UNVERIFIED_PRICE) == 2
+
+
+def test_prices_are_not_checked_when_no_web_tool_ran():
+    from langchain_core.messages import AIMessage as AI
+
+    sales = ToolMessage(content=json.dumps({"sales_revenue": "4593.15"}), name="get_sales_for_period",
+                        tool_call_id="t1")
+
+    assert manager_graph.remove_unverified_prices(AI("Revenue was $4,593.15."), [HumanMessage("q"), sales]) is None

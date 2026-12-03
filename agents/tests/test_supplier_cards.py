@@ -217,3 +217,58 @@ def test_subscription_fees_are_not_product_prices():
     [card] = build_product_cards(f"- SupplyLeader {COSTCO}: $147/month", run(search))
 
     assert card.price is None
+
+
+def test_products_in_a_markdown_table_become_cards():
+    answer = ("**Royal Basmati Rice Options:**\n\n"
+              "| Product | Size | Price/Bag |\n|---------|------|-----------|\n"
+              "| Royal Basmati Rice | 40 lb | $61.62 |\n"
+              "| Royal Sella Basmati Rice | 20 lb | $27.11 |\n")
+
+    cards = build_product_cards(answer, run(listing_page()))
+
+    assert [(c.title, c.price, c.image_url.rsplit("/", 1)[-1]) for c in cards] == [
+        ("Royal Basmati Rice", "$61.62/Bag", "a.jpg"),
+        ("Royal Sella Basmati Rice", "$27.11/Bag", "b.jpg"),
+    ]
+
+
+def test_bullets_under_bold_headings_become_cards_named_from_the_heading():
+    answer = ("**Royal Basmati Rice (White)**\n"
+              "- 40 lb bag (Item #1): $61.62/Bag ($0.08/Ounce)\n"
+              "**Royal Sella Basmati Rice**\n"
+              "- Price: $27.11/Bag\n"
+              "**Current Restaurant Stock:** 40,100 grams of rice on hand.\n")
+
+    cards = build_product_cards(answer, run(listing_page()))
+
+    assert [(c.title, c.price) for c in cards] == [
+        ("Royal Basmati Rice (White), 40 lb bag (Item #1)", "$61.62/Bag"),
+        ("Royal Sella Basmati Rice", "$27.11/Bag"),
+    ]
+
+
+def test_the_same_product_stated_twice_gets_one_card():
+    answer = "- Royal Sella 20 lb: $27.11/Bag\n\nSummary: the Sella 20 lb is $27.11/Bag."
+
+    cards = build_product_cards(answer, run(listing_page()))
+
+    assert [c.price for c in cards] == ["$27.11/Bag"]
+
+
+def test_a_product_page_without_a_price_can_use_its_stores_listing_page():
+    product = "https://www.webstaurantstore.com/royal-sella-20-lb/112SELA20.html"
+    search = search_message([{"title": "Royal Sella 20 lb", "url": product, "snippet": "Royal Sella rice"}])
+    answer = f"- Royal Sella 20 lb ({product}): $27.11/Bag"
+
+    [card] = build_product_cards(answer, run(search, listing_page()))
+
+    assert (card.url, card.price) == (product, "$27.11/Bag")
+
+
+def test_another_stores_page_never_lends_its_price():
+    search = search_message([{"title": "Costco rice", "url": COSTCO, "snippet": "Royal rice"}])
+
+    [card] = build_product_cards(f"- Costco ({COSTCO}): $27.11", run(search, listing_page()))
+
+    assert card.price is None
