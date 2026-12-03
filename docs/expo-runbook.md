@@ -7,9 +7,8 @@ team meeting; items marked **TBD** need a team decision.
 ## 1. What runs where
 
 **Main plan (decided Dec 2): one machine, the M5, runs everything.** Expo Wi-Fi is
-unknown, so nothing on the main demo path depends on the network. It uses separate
-**expo API keys** (OpenAI project with a spending cap, second Tavily key) in the M5's
-`.env`, revoked after the expo. **Backup plan: the M1 runs the app with the M5's model
+unknown, so nothing on the main demo path depends on the network. The M5's `.env`
+holds Ronish's own OpenAI and Tavily keys, **rotated after the expo**. **Backup plan: the M1 runs the app with the M5's model
 over a phone hotspot** (section 6a). The M1 is also the slide machine.
 
 | Process | Port | Start from | Needs internet |
@@ -100,8 +99,12 @@ CORS_ALLOWED_ORIGINS='["http://localhost:5174"]' .venv/bin/python -m uvicorn age
 ```
 
 ```sh
-VITE_DATA_MODE=demo VITE_API_BASE_URL=http://localhost:8000/api/v1 VITE_AGENT_MODE=api VITE_AGENT_BASE_URL=http://localhost:8001/api/v1 VITE_DEMO_SALES_DETAIL=true npm --prefix frontend run dev -- --port 5174 --strictPort
+PATH=/opt/homebrew/opt/node@24/bin:$PATH VITE_DATA_MODE=demo VITE_API_BASE_URL=http://localhost:8000/api/v1 VITE_AGENT_MODE=api VITE_AGENT_BASE_URL=http://localhost:8001/api/v1 VITE_DEMO_SALES_DETAIL=true npm --prefix frontend run dev -- --port 5174 --strictPort
 ```
+
+The `PATH=…node@24…` prefix matters on the M5: Node 24 is installed there "keg-only",
+so the default `node` is 26. Check with `PATH=/opt/homebrew/opt/node@24/bin:$PATH node --version`
+(want v24). On a Mac where Node 24 is already the default the prefix does no harm.
 
 Open **http://localhost:5174** (exactly `localhost`, not `127.0.0.1`: the
 agent only accepts that origin). The backend must be the **development app**
@@ -195,6 +198,21 @@ eval 190/192. It found the Webstaurant question failing (empty replies) and the 
 inventing a supplier price when retried; both fixed in #219 (retry with tools off,
 unconfirmed prices replaced). Database restored afterwards.
 
+**Dec 2 test on the M5 itself (Swagat, from `M5_SETUP_BRIEF.md`):** 18/18 checks
+passed, including the Wi-Fi-off drill (sales, reviews and spreadsheets answered
+locally; supplier search said "unavailable"). The unit-test check needs
+`.venv/bin/pip install -r agents/requirements-dev.txt` first (pytest).
+
+**Questions visitors may ask (have the answer ready):**
+- *"+333% next Wednesday?"* (forecast, #2): last Wednesday (Nov 25) was unusually quiet
+  (8 orders), so a normal Wednesday looks like a big jump. The percentage is right.
+- *All supplier cards show the same photo:* WebstaurantStore uses the same Royal
+  Basmati bag image across its Royal rice listing; the cards link to that listing page,
+  where the prices come from.
+- *Reviews without internet:* the 9B drafts them instead of the cloud model; slower
+  (~30 s) and once misread "quoted at 20 [minutes]" as "$20". With internet (phone
+  hotspot) the cloud model answers.
+
 ## 6a. Backup plan: M1 runs the app, M5 runs only the model
 
 Use this if the M5 setup misbehaves on the day. This is how the Dec 2 rehearsal and
@@ -245,8 +263,8 @@ run #13.
 Ctrl+C each tab, `brew services stop postgresql@16`, quit Ollama.
 
 On the M5 (a friend's Mac): delete `~/Desktop/jutti-m5-transfer`, the repo's `.env` and
-`~/expo-clean.dump`. **Revoke the two expo keys** (OpenAI "jutti-expo" project key,
-Tavily "expo" key) on Dec 6.
+`~/expo-clean.dump` and `~/expo-before-test.dump`. **Rotate Ronish's OpenAI and Tavily
+keys** (create new ones, delete the ones used on the M5) on Dec 6.
 
 ## TBD at the team meeting
 
