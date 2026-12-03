@@ -6,10 +6,11 @@ is "ready" only when ingredient and grams are known.
 """
 
 from collections.abc import Callable
+from datetime import date
 
 from ..schemas.inventory import Ingredient, plain_decimal
 from ..schemas.invoice import InvoiceExtraction, InvoiceLine, InvoiceProposal, ProposalInvoice, ProposalLine
-from .checks import arithmetic_problems
+from .checks import reading_problems
 from .matching import code_match
 from .prices import price_check, price_summary
 from .units import to_grams
@@ -63,7 +64,7 @@ def _summary(reading: InvoiceExtraction, lines: list[ProposalLine], checks: list
         f"{reading.invoice_number} (${reading.total:,.2f}): {', '.join(parts)}."
     )
     if checks:
-        text += " The invoice's numbers don't all add up; check the warnings."
+        text += " Some of the reading looks wrong; check the warnings."
     prices = price_summary(line.price for line in lines)
     return f"{text} {prices}" if prices else text
 
@@ -76,6 +77,7 @@ def build_proposal(
     proposal_id: str,
     model_name: str,
     seconds: float,
+    today: date,
 ) -> InvoiceProposal:
     numbered = list(enumerate(reading.lines, start=1))
     matched = {number: code_match(line.description, ingredients) for number, line in numbered}
@@ -85,7 +87,7 @@ def build_proposal(
         _proposal_line(number, line, matched[number] or suggested.get(number), number in suggested)
         for number, line in numbered
     ]
-    checks = arithmetic_problems(reading)
+    checks = reading_problems(reading, today)
     return InvoiceProposal(
         proposal_id=proposal_id,
         invoice=ProposalInvoice(

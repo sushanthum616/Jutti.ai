@@ -26,6 +26,7 @@ from ..schemas.invoice import (
 )
 from ..tools.backend import BackendFailure, restaurant_id
 from ..tools.inventory_tools import fetch_ingredients
+from ..tools.periods import restaurant_today
 from .matching import suggest_ingredients
 from .proposal import build_proposal
 from .reader import InvoiceReadError, read_invoice
@@ -95,6 +96,7 @@ def read(body: InvoiceReadRequest, request: Request) -> InvoiceProposal:
             proposal_id=proposal_id,
             model_name=str(getattr(model, "model", "unknown")),
             seconds=time.perf_counter() - started,
+            today=restaurant_today(),
         )
     finally:
         slots.release()
