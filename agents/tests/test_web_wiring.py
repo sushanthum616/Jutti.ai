@@ -166,3 +166,42 @@ def test_a_third_page_in_one_question_is_refused_not_run():
     assert [c["id"] for c in permitted] == ["f0", "f1"]
     assert [m.tool_call_id for m in refused] == ["f2"]
     assert "answer" in json.loads(refused[0].content)["detail"]
+
+
+# Live QA 2026-12-03: "How much did we waste this month?" made the 9B call the waste
+# tool 28 times in one step (93.5 s, past the page's 90 s limit).
+def test_one_tool_called_too_many_times_at_once_is_capped():
+    from agents.manager_graph import MAX_CALLS_PER_TOOL
+
+    history = [HumanMessage("How much did we waste this month?")]
+    permitted, refused = split_tool_calls(calls(*["get_ingredient_waste"] * 28), history)
+
+    assert len(permitted) == MAX_CALLS_PER_TOOL
+    assert len(refused) == 28 - MAX_CALLS_PER_TOOL
+    detail = json.loads(refused[0].content)["detail"]
+    assert "at most 8" in detail and "ask which" in detail
+
+
+def test_a_week_of_daily_sales_still_fits_under_the_cap():
+    # "Which day last week had the highest sales?" needs 7 calls.
+    permitted, refused = split_tool_calls(calls(*["get_sales_for_dates"] * 7), [HumanMessage("Best day last week?")])
+    assert len(permitted) == 7 and refused == []
+
+
+def test_the_cap_counts_calls_already_made_for_this_question():
+    # The 9B also asked ingredient by ingredient over many steps, until the step limit.
+    earlier = [tool_message("get_ingredient_waste", {"ingredient": f"item {i}"}, f"w{i}") for i in range(7)]
+    history = [HumanMessage("How much did we waste this month?"), *earlier]
+
+    permitted, refused = split_tool_calls(calls("get_ingredient_waste", "get_ingredient_waste"), history)
+
+    assert len(permitted) == 1 and len(refused) == 1
+
+
+def test_a_new_question_starts_the_count_again():
+    earlier = [tool_message("get_ingredient_waste", {}, f"w{i}") for i in range(8)]
+    history = [HumanMessage("Waste this month?"), *earlier, AIMessage("..."), HumanMessage("And rice?")]
+
+    permitted, refused = split_tool_calls(calls("get_ingredient_waste"), history)
+
+    assert len(permitted) == 1 and refused == []

@@ -10,6 +10,7 @@ from langgraph.graph import END, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 from pydantic import ValidationError
 
+from .about import about_reply, is_about_question
 from .llm.failover import ModelFailover
 from .llm.provider import get_chat_model, get_fallback_chat_model
 from .schemas.docs import PolicySearch
@@ -411,6 +412,37 @@ def wants_cloud(history: list[BaseMessage]) -> bool:
     return any(skills[name].model == "cloud" for name in _loaded_skills(history) if name in skills)
 
 
+# One tool at most this many times for one question. Live QA 2026-12-03: "How much
+# did we waste this month?" called the waste tool 28 times in one step (93.5 s, past
+# the page's 90 s limit), or ingredient by ingredient until the step limit. Eight
+# still fits a week of daily sales (7 calls).
+MAX_CALLS_PER_TOOL = 8
+
+
+CAP_REFUSAL = "times at once. Answer from the results you have"
+
+
+def _cap_reached(history: list[BaseMessage]) -> bool:
+    """Whether a call was refused by MAX_CALLS_PER_TOOL for the current question."""
+    for message in reversed(history):
+        if isinstance(message, HumanMessage):
+            return False
+        if isinstance(message, ToolMessage) and CAP_REFUSAL in str(message.content):
+            return True
+    return False
+
+
+def _calls_this_question(history: list[BaseMessage]) -> dict[str, int]:
+    """How many times each tool has already run (or been refused) for the current question."""
+    counts: dict[str, int] = {}
+    for message in reversed(history):
+        if isinstance(message, HumanMessage):
+            break
+        if isinstance(message, ToolMessage) and message.name:
+            counts[message.name] = counts.get(message.name, 0) + 1
+    return counts
+
+
 def split_tool_calls(message: AIMessage, history: list[BaseMessage],
                      has_file: bool = False) -> tuple[list[dict], list[ToolMessage]]:
     """The calls the model may make now, and refusals for the rest.
@@ -419,12 +451,15 @@ def split_tool_calls(message: AIMessage, history: list[BaseMessage],
     tools run, so a skill-only tool (the web, reviews) never runs unless its skill
     was loaded for this question, even if the model names it from memory or
     because a web page told it to. It also caps fetch_page at
-    MAX_PAGES_PER_QUESTION and web_search at MAX_SEARCHES_PER_QUESTION; parallel
-    calls arrive together here, so they are counted in order.
+    MAX_PAGES_PER_QUESTION, web_search at MAX_SEARCHES_PER_QUESTION, and any one
+    tool at MAX_CALLS_PER_TOOL per question; parallel calls arrive together here, so
+    they are counted in order.
     """
     available = {tool.name for tool in active_tools(history, has_file)}
     permitted, refused = [], []
+    counts = _calls_this_question(history)
     for call in message.tool_calls:
+        counts[call["name"]] = counts.get(call["name"], 0) + 1
         if call["name"] not in available:
             detail = (f"{call['name']} is not available for this question. If a skill lists it, "
                       "call load_skill with that skill first.")
@@ -432,6 +467,9 @@ def split_tool_calls(message: AIMessage, history: list[BaseMessage],
             detail = f"{problem}."
         elif call["name"] == WEB_SEARCH_TOOL and (problem := search_limit_problem(history, call["id"])):
             detail = f"{problem}."
+        elif counts[call["name"]] > MAX_CALLS_PER_TOOL:
+            detail = (f"{call['name']} runs at most {MAX_CALLS_PER_TOOL} {CAP_REFUSAL}, say they are "
+                      "incomplete, and ask which items the manager wants.")
         else:
             permitted.append(call)
             continue
@@ -449,11 +487,18 @@ def build_manager_graph():
         question = _latest_question(state["messages"])
         if question and is_code_request(question):
             return {"messages": [AIMessage(content=OUT_OF_SCOPE_CODE_REPLY)]}
+        if question and is_about_question(question):
+            return {"messages": [AIMessage(content=about_reply())]}
         attached = FILES.get(state.get(FILE_STATE_KEY))
         prompt = build_system_prompt() + (file_prompt(attached) if attached else "")
         messages = [SystemMessage(content=prompt), *state["messages"]]
-        response = model.invoke(messages, active_tools(state["messages"], attached is not None),
-                                 prefer_cloud=wants_cloud(state["messages"]))
+        if _cap_reached(state["messages"]):
+            # The model kept asking for the same tool; with tools off it must answer now.
+            response = model.invoke([*messages, HumanMessage(content=ANSWER_NOW)], [],
+                                    prefer_cloud=wants_cloud(state["messages"]))
+        else:
+            response = model.invoke(messages, active_tools(state["messages"], attached is not None),
+                                     prefer_cloud=wants_cloud(state["messages"]))
         if is_blank(response) and _has_tool_results(state["messages"]):
             logger.info("Blank reply after tool results; asking once more with tools off")
             # Ollama drops a tool call it can't parse and returns nothing (seen on the 9B

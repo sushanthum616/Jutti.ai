@@ -79,3 +79,20 @@ def test_today_uses_the_restaurant_timezone():
     utc_night = datetime(2026, 9, 27, 3, 0, tzinfo=ZoneInfo("UTC"))
     assert restaurant_today(utc_night, "America/Los_Angeles") == SATURDAY
     assert restaurant_today(utc_night, "Asia/Kathmandu") == date(2026, 9, 27)
+
+
+# Live QA 2026-12-03: "What were sales on December 25, 2026?" answered "0 orders,
+# $0.00" as if that were a fact. Days after today have no sales yet.
+@pytest.mark.parametrize(("first_day", "last_day"), [("2026-12-25", "2026-12-25"), ("2026-12-04", "2026-12-10")])
+def test_dates_entirely_after_today_are_refused_with_a_pointer_to_the_forecast(first_day, last_day):
+    with pytest.raises(RangeError, match="after today .2026-12-03.* no sales are recorded yet.*get_demand_forecast"):
+        resolve_request(None, first_day, last_day, today=date(2026, 12, 3))
+
+
+@pytest.mark.parametrize(("first_day", "last_day"), [("2026-12-03", "2026-12-03"), ("2026-12-01", "2026-12-31")])
+def test_ranges_that_start_today_or_earlier_still_pass(first_day, last_day):
+    assert resolve_request(None, first_day, last_day, today=date(2026, 12, 3)) == (first_day, last_day)
+
+
+def test_unparseable_dates_are_left_to_the_backend_check():
+    assert resolve_request(None, "Dec 25", "Dec 25", today=date(2026, 12, 3)) == ("Dec 25", "Dec 25")

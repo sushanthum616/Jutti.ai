@@ -10,6 +10,7 @@ MODEL_TIMEOUT_SECONDS = 30.0
 # question), which left skill runs (skill steps + reviews + policy passages +
 # tool definitions) with an empty final answer. Set explicitly; override with
 # OLLAMA_NUM_CTX. Larger values use more memory on the machine running Ollama.
+DEFAULT_MODEL = "qwen2.5:3b"
 DEFAULT_NUM_CTX = 16384
 MIN_NUM_CTX = 2048
 MAX_NUM_CTX = 262144
@@ -46,7 +47,7 @@ def build_ollama_chat_model(
     """reasoning=None leaves thinking to the model's default; False turns it off
     (faster, and reading an invoice needs no reasoning)."""
     base_url = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
-    model = os.environ.get("OLLAMA_MODEL", "qwen2.5:3b")
+    model = os.environ.get("OLLAMA_MODEL", DEFAULT_MODEL)
     return ChatOllama(
         base_url=base_url,
         model=model,

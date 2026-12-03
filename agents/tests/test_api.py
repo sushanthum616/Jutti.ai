@@ -167,16 +167,21 @@ def test_invalid_requests_are_rejected_before_the_agent_runs(payload):
 
 
 @pytest.mark.parametrize(
-    "error", [ConnectionError("ollama down"), GraphRecursionError("too many steps")]
+    ("error", "detail"),
+    [
+        (ConnectionError("ollama down"), "The assistant is unavailable right now. Please try again."),
+        (GraphRecursionError("too many steps"), "That question needed too many lookups at once. Try one item "
+         "or a shorter period, for example: How much rice did we waste this month?"),
+    ],
 )
-def test_agent_failures_return_503_without_internal_details(error):
+def test_agent_failures_return_503_without_internal_details(error, detail):
     graph = FakeGraph(error=error)
 
     with client_for(graph) as client:
         response = client.post(QUERY_PATH, json={"question": "q"})
 
     assert response.status_code == 503
-    assert response.json() == {"detail": "The assistant is unavailable right now. Please try again."}
+    assert response.json() == {"detail": detail}
 
 
 def test_cors_allows_only_configured_origins():
