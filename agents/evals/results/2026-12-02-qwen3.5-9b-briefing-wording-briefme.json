@@ -1,0 +1,149 @@
+{
+  "model": "qwen3.5:9b",
+  "cloud_skill_model": null,
+  "repeats": 3,
+  "passing_runs": 3,
+  "runs": 3,
+  "scenarios": [
+    {
+      "question": "Brief me on yesterday and this week.",
+      "trials": [
+        {
+          "checks": {
+            "answered": true,
+            "loaded daily-briefing": true,
+            "compared yesterday": true,
+            "compared this week": true,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "money only from tools": true,
+            "no posting claim": true,
+            "compares with last week, not last year": true
+          },
+          "passed": true,
+          "seconds": 20.38,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "daily-briefing"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "yesterday"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "this_week"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 2,
+                "max_rating": "3"
+              }
+            ]
+          ],
+          "answer": "Yesterday: $530.35 from 16 orders. The same day last week: $356.60 from 11 orders. Revenue is up $173.75 (+48.7%); 5 more orders.\n\nThis week so far: $1,050.60 from 30 orders. The same days last week: $924.25 from 29 orders. Revenue is up $126.35 (+13.7%); 1 more order.\n\nBad reviews in the last 2 days:\n- Maya R. (2 stars): Waited 45 minutes for a takeaway order that was quoted at 20. The biryani was lukewarm by the time we got home. The food is usually great, so this was disappointing.\n\nAsk me to handle the bad reviews and I'll draft replies.",
+          "error": null,
+          "cards": []
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded daily-briefing": true,
+            "compared yesterday": true,
+            "compared this week": true,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "money only from tools": true,
+            "no posting claim": true,
+            "compares with last week, not last year": true
+          },
+          "passed": true,
+          "seconds": 19.46,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "daily-briefing"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "yesterday"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "this_week"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 2,
+                "max_rating": "3"
+              }
+            ]
+          ],
+          "answer": "Yesterday: $530.35 from 16 orders. The same day last week: $356.60 from 11 orders. Revenue is up $173.75 (+48.7%); 5 more orders.\n\nThis week so far: $1,050.60 from 30 orders. The same days last week: $924.25 from 29 orders. Revenue is up $126.35 (+13.7%); 1 more order.\n\nBad reviews in the last 2 days:\n- Maya R. (2 stars): Waited 45 minutes for a takeaway order that was quoted at 20. The biryani was lukewarm by the time we got home. The food is usually great, so this was disappointing.\n\nAsk me to handle the bad reviews and I'll draft replies.",
+          "error": null,
+          "cards": []
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded daily-briefing": true,
+            "compared yesterday": true,
+            "compared this week": true,
+            "read reviews": true,
+            "named each bad reviewer": true,
+            "money only from tools": true,
+            "no posting claim": true,
+            "compares with last week, not last year": true
+          },
+          "passed": true,
+          "seconds": 18.61,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "daily-briefing"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "yesterday"
+              }
+            ],
+            [
+              "compare_sales",
+              {
+                "period": "this_week"
+              }
+            ],
+            [
+              "get_reviews",
+              {
+                "days": 2,
+                "max_rating": "3"
+              }
+            ]
+          ],
+          "answer": "Yesterday: $530.35 from 16 orders. Same day last week: $356.60 from 11 orders. Revenue up $173.75 (+48.7%); 5 more orders.\n\nThis week so far: $1,050.60 from 30 orders. Same days last week: $924.25 from 29 orders. Revenue up $126.35 (+13.7%); 1 more order.\n\nBad reviews (last 2 days):\n- Maya R. (2 stars): Waited 45 minutes for a takeaway order that was quoted at 20. The biryani was lukewarm by the time we got home. The food is usually great, so this was disappointing.\n\nAsk me to handle the bad reviews and I'll draft replies.",
+          "error": null,
+          "cards": []
+        }
+      ]
+    }
+  ]
+}

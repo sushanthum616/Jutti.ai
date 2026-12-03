@@ -19,6 +19,7 @@ from collections.abc import Callable, Sequence
 
 import httpx
 from langchain_core.language_models.chat_models import BaseChatModel
+from openai import APIConnectionError
 from langchain_core.messages import AIMessage, BaseMessage
 from ollama import ResponseError
 
@@ -27,6 +28,8 @@ logger = logging.getLogger(__name__)
 # What a down/unreachable/hung Ollama raises (httpx), or an Ollama error reply
 # such as "model not found" (ResponseError).
 LOCAL_FAILURES = (httpx.TransportError, ResponseError)
+# What an unreachable cloud raises (no internet, DNS, timeout). APITimeoutError is a subclass.
+CLOUD_UNREACHABLE = (APIConnectionError, httpx.TransportError)
 COOLDOWN_SECONDS = 60.0
 ANSWERED_BY = "answered_by"
 LOCAL, CLOUD = "local", "cloud"
@@ -77,7 +80,11 @@ class ModelFailover:
         if self.cloud is None:
             return _tagged(self.local.bind_tools(tools).invoke(messages), LOCAL, self.local)
         if prefer_cloud:
-            return _tagged(self.cloud.bind_tools(tools).invoke(messages), CLOUD, self.cloud, "skill")
+            try:
+                return _tagged(self.cloud.bind_tools(tools).invoke(messages), CLOUD, self.cloud, "skill")
+            except CLOUD_UNREACHABLE as exc:
+                # No internet (e.g. at the expo): the skill still runs, on the local model.
+                logger.warning("Cloud model unreachable (%s); running the skill locally", type(exc).__name__)
         if self.clock() >= self._local_down_until:
             try:
                 return _tagged(self.local.bind_tools(tools).invoke(messages), LOCAL, self.local)

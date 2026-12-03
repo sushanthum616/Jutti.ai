@@ -199,6 +199,15 @@ description: Guest reviews. Summarize recent reviews, flag bad ones, and draft r
   and posts. Drafts never offer refunds, discounts or free food.
 - A skill run needs several tool rounds, so `RECURSION_LIMIT` is 16 (7 rounds; supplier-check can need 6 when it reads pages one at a time).
 
+**Expo-week notes (2026-12-02):**
+- *daily-briefing* now names both comparisons itself ("vs the same day last week",
+  "vs the same days last week"): the 9B once wrote "vs last year's same day" with the
+  right numbers. The skill eval checks for "last year" and includes the demo question
+  "Catch me up on today."; 9/9 runs pass (`2026-12-02-qwen3.5-9b-briefing-wording-*.json`).
+- A skill marked `model: cloud` (review-watch) **runs on the local model when the cloud
+  can't be reached** (`openai.APIConnectionError`, network errors) instead of failing:
+  the expo Wi-Fi is unknown. Other cloud errors still raise.
+
 ### Skill evaluation
 
 ```sh
