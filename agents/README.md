@@ -430,8 +430,33 @@ numbered products produced no cards (numbered items are checked against the page
 "$27.11/Bag ($0.08/Ounce)" matched $0.08 on another page (the first stated price wins);
 a link written as `**Name (https://…)**` was read with the `)**` attached
 (`links_in_text` now peels markdown, which also fixes the "Web sources" line).
-Watch item: the 9B sometimes returns an empty reply after reading pages (1 of 6 eval
-runs, 1 of 5 live); tool results are serialized exactly as before this change.
+**Smoke test after #218 (2026-12-02 evening)** found the demo question "What does basmati
+rice cost at WebstaurantStore?" failing: an empty reply 3 runs in a row. Captured raw: the
+9B generated 225 tokens on its last step and Ollama returned no text and no tool call (its
+parser drops a tool call it can't read). Two fixes:
+- **A blank reply after tool results is retried once with tools switched off**
+  (`manager_node`, `ANSWER_NOW`), so the model can only write its answer from what it
+  already has. 3/3 answered afterwards. A blank reply with no tool results still gets the
+  fallback message (no retry).
+- **Product cards from any line that states a price.** The 9B lists products as numbered
+  items, bullets under a bold heading, or a markdown table, and switches between them run
+  to run; cards are built from any price line (name = text before the price, or the
+  heading above when that text is only a size). A line that links somewhere the tools
+  never returned gets no card. A product page that doesn't show its price may use the
+  same store's listing page read this question, never another store's.
+
+- **Prices the tools never returned are removed from web answers** (`remove_unverified_prices`
+  in `manager_graph.py`). With the retry, the 9B sometimes filled in a price from memory
+  ("$1.85/kg, MOQ 30 kg" for a supplier it never read; no tool result contained "1.85"),
+  which failed the skill eval's "prices only from web text" check in 3/3 chickpea runs.
+  Now every dollar amount in an answer that used the web tools must appear as a price
+  in this question's tool results, or it becomes "(price not confirmed on the pages
+  read)". Re-run: basmati 3/3, chickpeas 3/3 (the guard replaced a price in 2 runs)
+  (`2026-12-02-qwen3.5-9b-supplier-price-guard-*.json`).
+
+Routing on merged main (`2026-12-02-qwen3.5-9b-after-218.json`): **190/192**, args 66/69,
+0 empty; misses are the known ones ("enough onions" without the ingredient 2/3, held-out
+"order more chicken breast" 1/3).
 
 ## Spreadsheet questions (file upload)
 

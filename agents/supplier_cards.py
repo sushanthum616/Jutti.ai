@@ -30,6 +30,7 @@ from langchain_core.messages import BaseMessage, HumanMessage, ToolMessage
 from .schemas.assistant import ProductCard
 from .tools.web_safety import (
     PAGE_TOOL,
+    URL_IN_TEXT,
     SEARCH_TOOL,
     links_in_text,
     normalize_url,
@@ -55,9 +56,10 @@ NOT_A_PHOTO = re.compile(r"\.svg(\?|$)|logo|icon|sprite|placeholder|badge|banner
 PREVIEW_IMAGE = re.compile(r"opengraph|og[-_]?image|og:image", re.IGNORECASE)
 WEB_SOURCES_PREFIX = "Web sources"
 SUBSCRIPTION_UNIT = re.compile(r"/(month|mo|year|yr|week|wk)", re.IGNORECASE)
-# "1. Royal Basmati Rice - 20 lb" / "2) ..." : the start of one listed product.
-NUMBERED_ITEM = re.compile(r"^\s*\d{1,2}[.)]\s+")
 MARKDOWN_MARKS = re.compile(r"[*_`]+|^#+")
+# "1. ", "2) ", "- ", "* ", "• " at the start of a line.
+BULLET = re.compile(r"^\s*(?:\d{1,2}[.)]|[-*•])\s+")
+PRICE_LABEL = re.compile(r"(?:plus member |bulk |wholesale |unit )?(?:price|cost)(?: per \w+)?", re.IGNORECASE)
 
 
 # --- collected while the tools run (stored as tool artifacts) ---------------
@@ -206,6 +208,10 @@ def _words(text: str) -> set[str]:
     return set(WORD.findall(text.lower()))
 
 
+def _host(url: str) -> str:
+    return (urlsplit(url).hostname or "").removeprefix("www.")
+
+
 def _store_key(url: str) -> str:
     """"webstaurantstore" for https://www.webstaurantstore.com/..."""
     host = (urlsplit(url).hostname or "").removeprefix("www.")
@@ -256,36 +262,70 @@ def _supplier_blocks(answer: str, sources: dict[str, _Source]) -> list[tuple[_So
     return [(source, "\n".join(lines)) for source, lines in blocks]
 
 
-def _numbered_items(answer: str) -> list[str]:
-    """The answer's numbered items ("1. …" and the lines under it), in order."""
-    items: list[list[str]] = []
+def _table_row(line: str) -> list[str] | None:
+    """A markdown table body row's cells, or None for other lines, the header row
+    ("Product | Size | Price", no price in it) and the |---| separator."""
+    cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+    if not line.strip().startswith("|") or len(cells) < 2 or all(set(c) <= set("-: ") for c in cells):
+        return None
+    return cells if any(PRICE.search(cell) for cell in cells) else None
+
+
+def _clean(text: str) -> str:
+    text = URL_IN_TEXT.sub("", BULLET.sub("", text)).replace("()", "")
+    return " ".join(MARKDOWN_MARKS.sub("", text).split()).strip(" -:–")
+
+
+def _is_weak_name(name: str) -> bool:
+    """A name that is only a size or a label ("20 lb bag", "Price", "Plus Member Price")."""
+    return not name or name[0].isdigit() or bool(PRICE_LABEL.fullmatch(name))
+
+
+def _product_lines(answer: str) -> list[tuple[str, str]]:
+    """(product name, its text) for each line of the answer that states a price, in order.
+    The 9B writes products as numbered items, bullets under a bold heading, or table rows,
+    so any line with a price counts. Its name is the text before the price, joined to the
+    nearest heading above when that text is only a size or a label."""
+    products: list[tuple[str, str]] = []
+    heading = ""
     for line in _answer_lines(answer):
-        if NUMBERED_ITEM.match(line):
-            items.append([line])
-        elif items and line.strip():
-            items[-1].append(line)
-    return ["\n".join(item) for item in items]
-
-
-def _item_title(item: str) -> str:
-    first = NUMBERED_ITEM.sub("", item.splitlines()[0])
-    first = PRICE.split(first)[0] if PRICE.search(first) else first
-    return " ".join(MARKDOWN_MARKS.sub("", first).split()).strip(" -:–")[:MAX_TITLE_CHARS]
+        stripped = line.strip()
+        if not stripped:
+            continue
+        cells = _table_row(stripped)
+        if cells is not None:
+            products.append((_clean(cells[0]), " ".join(cells)))
+            continue
+        if stripped.startswith("|"):
+            continue  # table header or separator
+        price = PRICE.search(stripped)
+        if price is None:
+            heading = _clean(stripped)
+            continue
+        name = _clean(stripped[: price.start()])
+        if _is_weak_name(name) and heading:
+            name = heading if PRICE_LABEL.fullmatch(name or "price") else f"{heading}, {name}"
+        products.append((name, stripped))
+    return products
 
 
 def _product_cards(answer: str, sources: dict[str, _Source], found_images: list[dict]) -> list[ProductCard]:
-    """Several products from one store's page ("What does rice cost at X?"): the answer
-    lists numbered items with no link of their own. An item becomes a card only if its
-    price appears in what the tools returned for a link (pages read first, then search
-    snippets, the same check as for supplier links); the photo is the one next to that price."""
+    """Several products from one store ("What does rice cost at X?"): the answer lists
+    products with no link of their own. A product becomes a card only if its price appears
+    in what the tools returned for a link (pages read first, then search snippets, the same
+    check as for supplier links); the photo is the one next to that price."""
     pages = sorted(sources.values(), key=lambda source: not source.read)
     cards: list[ProductCard] = []
-    for item in _numbered_items(answer):
-        found = _first_verified(item, pages)
+    for name, text in _product_lines(answer):
+        if any(normalize_url(link) not in sources for link in links_in_text(text)):
+            continue  # it points somewhere the tools never returned
+        found = _first_verified(text, pages)
         if found is None:
             continue
         source, price, amount = found
-        title = _item_title(item) or source.title or _store_key(source.url)
+        if any(card.price == price and card.url == source.url for card in cards):
+            continue  # the same product stated twice
+        title = (name or source.title or _store_key(source.url))[:MAX_TITLE_CHARS]
         cards.append(ProductCard(
             supplier=(urlsplit(source.url).hostname or "").removeprefix("www."),
             title=title,
@@ -310,7 +350,11 @@ def build_product_cards(answer: str, messages: list[BaseMessage]) -> list[Produc
         return _product_cards(answer, sources, found_images)
     cards: list[ProductCard] = []
     for source, text in blocks[:MAX_CARDS]:
-        price, amount = _verified_price(text, source)
+        # Its own page first; then other pages of the same store read this question (a
+        # product page often omits the price that the store's listing page shows).
+        same_store = [s for s in sources.values() if s is not source and _host(s.url) == _host(source.url)]
+        found = _first_verified(text, [source, *same_store])
+        price, amount = (found[1], found[2]) if found else (None, None)
         title = " ".join((source.title or _store_key(source.url)).split())[:MAX_TITLE_CHARS]
         cards.append(ProductCard(
             supplier=(urlsplit(source.url).hostname or "").removeprefix("www."),

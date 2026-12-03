@@ -1,0 +1,197 @@
+{
+  "model": "qwen3.5:9b",
+  "cloud_skill_model": null,
+  "repeats": 3,
+  "passing_runs": 3,
+  "runs": 3,
+  "scenarios": [
+    {
+      "question": "Find a wholesale supplier for basmati rice.",
+      "trials": [
+        {
+          "checks": {
+            "answered": true,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true,
+            "product cards shown": true,
+            "a card has a photo": true
+          },
+          "passed": true,
+          "seconds": 29.57,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "basmati rice"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "wholesale basmati rice supplier"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://supplyleader.com/basmati-rice"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice"
+              }
+            ]
+          ],
+          "answer": "Here are wholesale basmati rice suppliers found on the public web:\n\n1. **WebstaurantStore**  \n   Link: https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice  \n   Price: Royal Basmati Rice 40 lb bag $49.40/Bag ($0.08/Ounce) for Plus Members; 20 lb bag $25.72/Bag\n\n2. **SupplyLeader.com**  \n   Link: https://supplyleader.com/basmati-rice  \n   Price: Starting from $147/month (requires uploading product photo to find supply terms)\n\n3. **India Mart (Indian suppliers)**  \n   Link: https://dir.indiamart.com/impcat/basmati-rice.html?biz=30  \n   Prices: India Gate Classic Basmati Rice \u20b9216/kg; Daawat Super Basmati Rice \u20b9165/kg; India Gate Mogra Basmati Rice \u20b9380/kg (prices in Indian Rupees)\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://supplyleader.com/basmati-rice; https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice; https://dir.indiamart.com/impcat/basmati-rice.html?biz=30",
+          "error": null,
+          "cards": [
+            {
+              "photo": true,
+              "price": true
+            },
+            {
+              "photo": true,
+              "price": false
+            },
+            {
+              "photo": false,
+              "price": false
+            }
+          ]
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true,
+            "product cards shown": true,
+            "a card has a photo": true
+          },
+          "passed": true,
+          "seconds": 29.32,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "basmati rice"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "wholesale basmati rice supplier"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://supplyleader.com/basmati-rice"
+              }
+            ]
+          ],
+          "answer": "Here are wholesale basmati rice suppliers found:\n\n1. **WebstaurantStore** - https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice  \n   Royal Basmati Rice 40 lb bag: $49.40/bag ($0.08/ounce) | 20 lb bag: $25.72/bag\n\n2. **SupplyLeader.com** - https://supplyleader.com/basmati-rice  \n   Starting from $147/month (requires uploading product photo to find supply terms)\n\n3. **Tradewheel** - https://www.tradewheel.com/rice/usa  \n   FOB Price: 200-250 USD/Metric Ton, Minimum Order: 54 Metric Ton\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice; https://supplyleader.com/basmati-rice; https://www.tradewheel.com/rice/usa",
+          "error": null,
+          "cards": [
+            {
+              "photo": true,
+              "price": true
+            },
+            {
+              "photo": true,
+              "price": false
+            },
+            {
+              "photo": false,
+              "price": false
+            }
+          ]
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true,
+            "product cards shown": true,
+            "a card has a photo": true
+          },
+          "passed": true,
+          "seconds": 21.15,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "basmati rice"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "wholesale basmati rice supplier"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice"
+              }
+            ]
+          ],
+          "answer": "Here are wholesale basmati rice suppliers from public web pages:\n\n1. **WebstaurantStore**  \n   Link: https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice  \n   Price: Royal Basmati Rice - 40 lb bag at $49.40/Bag ($0.08/Ounce)\n\n2. **SupplyLeader.com**  \n   Link: https://supplyleader.com/basmati-rice  \n   Price: Starting from $147/month (pricing varies by product photo search)\n\n3. **Tradewheel USA**  \n   Link: https://www.tradewheel.com/rice/usa  \n   Price: FOB 200-250 USD/Metric Ton for Basmati Rice, Minimum Order: 54 Metric Ton\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice; https://supplyleader.com/basmati-rice; https://www.tradewheel.com/rice/usa",
+          "error": null,
+          "cards": [
+            {
+              "photo": true,
+              "price": true
+            },
+            {
+              "photo": false,
+              "price": false
+            },
+            {
+              "photo": false,
+              "price": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
