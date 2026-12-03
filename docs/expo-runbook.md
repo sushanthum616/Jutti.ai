@@ -19,10 +19,12 @@ laptop and slide machine.
 | Frontend (Vite) | 5174 | `frontend/` | No |
 
 Works fully offline: sales, comparisons, top dishes, stock, waste, forecast,
-shortages, policy search (RAG), daily briefing, review watch (sample reviews).
-Needs internet: **supplier check** (Tavily web search) and the **cloud model
-fallback** (TBD, being built). Without internet they say "unavailable"; they
-never invent results.
+shortages, policy search (RAG), daily briefing, invoices, **spreadsheet questions**,
+review watch (sample reviews; it normally runs on the cloud model and falls back
+to the local 9B when there's no internet).
+Needs internet: **supplier check** (Tavily web search, with the product photo
+cards) and the **cloud model**. Without internet supplier check says
+"unavailable"; it never invents results.
 
 ## 2. One-time setup on the M5 (by Thu Dec 3, 6 pm freeze)
 
@@ -60,7 +62,12 @@ never invent results.
    RESTROPILOT_RESTAURANT_ID=2
    RESTROPILOT_TIMEZONE=America/Los_Angeles
    TAVILY_API_KEY=<Ronish's key>
+   CLOUD_FALLBACK=on
+   OPENAI_API_KEY=<Ronish's capped key>
+   OPENAI_MODEL=gpt-6.1-terra
    ```
+   `agents/requirements.txt` includes `openpyxl` (Excel uploads, added Dec 2): if the
+   `.venv` was made earlier, run the `pip install -r agents/requirements.txt` line again.
 7. Run every check in section 4 once. Then do the **Wi-Fi-off rehearsal**
    (section 6) before the freeze.
 
@@ -121,9 +128,9 @@ isn't the freshly loaded one. Point at the **evidence cards** every time: every
 number links to where it came from.
 
 **Click New chat before #6 (the briefing) and before handing over to a new
-visitor.** The app sends the last 4 turns as context; in the Dec 2 rehearsal a
-briefing asked after the forecast answers borrowed their "vs last year" wording
-(the numbers were right). In a fresh chat it said "vs last week" 3/3.
+visitor.** The app sends the last 4 turns as context, and a spreadsheet stays
+attached to its chat. (On Dec 2 the briefing once wrote "vs last year's same day";
+the skill now names "the same day last week" itself and the eval checks for it.)
 
 | # | Ask | Shows | Expect (Dec 5) |
 | --- | --- | --- | --- |
@@ -132,12 +139,14 @@ briefing asked after the forecast answers borrowed their "vs last year" wording
 | 3 | "What will run short by next Saturday?" | Forecast × recipes × stock, nothing ordered | 4 short: papadum 500 g, chicken breast 4,240 g, onion 2,330 g, basmati rice 1,200 g |
 | 4 | "What were our best sellers last week?" | Dish-level sales | Plain Papadum 101 sold; then Pilau Rice 82, Naan 58 |
 | 5 | "What is our overtime policy?" | RAG with sources | Over 8 h/day or 40 h/week, 1.5×, approved first; "Sources: Staff Handbook › Overtime" |
-| 6 | "Catch me up on today." | Skill (daily briefing), several tools in one run | Today $1,405.55 / 37 orders vs same day last week $1,361.75 / 42 (+3.2%), plus reviews |
+| 6 | "Catch me up on today." | Skill (daily briefing), several tools in one run | **Yesterday** (Fri Dec 4) $841.05 / 25 orders vs $977.70 / 28 the same day last week (−$136.65, −14.0%); this week so far $3,801.80 / 109 vs $3,949.20 / 119 (−3.7%); Maya, 2 stars (long wait). The briefing covers yesterday + this week, not today |
 | 7 | "Any bad reviews this week?" | Skill (review watch), drafted reply, never posted | Low ratings listed, a draft reply marked "not posted" |
 | 8 | "What's the weather?" | Stays in scope | Declines politely |
 | 9 | Failure drill: stop the backend tab (Ctrl+C), ask #1 again | Honest failure | "Sales data is unavailable", no numbers; restart the backend, ask again |
 | 10 | Camera button → pick `inv01-clean.png` → **Approve** | Model reads, code checks + converts, manager approves, backend writes | Approve card in about 5 s: 5 lines (onion 10,000 g, potato 15,000 g, garlic 2,000 g, ginger 1,500 g, fresh mint 500 g) → "Added to stock" |
 | 11 | Camera button → `inv02-packs.png` → **Approve**, then the same photo again → **Approve** | Duplicate protection | First: 5 of 6 lines ready (basmati rice 30,000 g, atta 20,000 g, …); vegetable oil "needs a quantity" because litres can't become grams without a density, so untick it or type grams. Second: "Already in stock", nothing added twice |
+| 12 | **New chat** → paperclip → `sample-expenses-oct-nov-2026.csv` → "Which category did we spend the most on?" then "And how much of that was in November?" | Owner's own file: the model picks the calculation, code does the maths | Chip "47 rows · 5 columns"; **Meat, $3,193.40**; follow-up **$774.58**; evidence rows say "Your attached file" |
+| 13 | **New chat** → "What does basmati rice cost at WebstaurantStore?" (online only) | Supplier check with product cards | About 30 s; up to 3 cards with photo and the store's price, e.g. Royal 20 lb **$25.72/Bag**, 40 lb **$49.40/Bag**; tap a card to open the store page |
 
 **Invoice demo rules:**
 - Do #10–#11 **after** #3: they add onion and rice, so "what will run short"
@@ -151,11 +160,23 @@ briefing asked after the forecast answers borrowed their "vs last year" wording
 - Don't type a chat question while an invoice is being read. The 9B on the
   M5 does one thing at a time, so the question waits for the read.
 
-Online only: "Find suppliers for basmati rice" (supplier check: stock → web
-search → at most 2 pages → up to 3 suppliers with links, never orders).
+**Spreadsheet demo (#12):** copy `agents/evals/files/sample-expenses-oct-nov-2026.csv`
+to the Desktop beforehand (synthetic, 47 rows; an `.xlsx` works too). The paperclip
+shows only on the start screen on a phone. The file stays in the agent's memory for
+2 hours; after an agent restart the page says "The attached file has expired" and
+keeps the question: attach it again.
+
+**Supplier demo (#13, online only):** stock → web search (at most 2) → at most 2
+pages → products with photo cards; never orders. Prices on cards are only ones the
+store's page shows; anything else says "Price not listed", and a price in the answer
+that no page showed is replaced with "(price not confirmed on the pages read)".
+Wholesale suppliers often publish no prices, which is why #13 names a store that
+does. If an answer comes back as "I wasn't able to generate an answer", press **Ask
+again** (rare since Dec 2).
 
 On Friday's rehearsal (Dec 4) the numbers differ: #1 is $2,396.25 / 72 vs
-$2,587.45 / 77 (−7.4%); #6 is $841.05 / 25 vs $977.70 / 28 (−14.0%). The forecast
+$2,587.45 / 77 (−7.4%); #6 is yesterday (Dec 3) $504.60 / 17 vs $685.50 / 20
+(−26.4%) and the same this-week figures as #1. The forecast
 starts Dec 6, so before Dec 5 ask #3 as "What will run short **next week**?". In the
 Dec 2 rehearsal "by Saturday" was answered for Saturday Dec 12 (the forecast
 week), which is right but can confuse a visitor.
@@ -167,6 +188,11 @@ after #10–#11); backend-down and M5-down drills passed (cloud fallback answere
 markdown tables drawn as tables, two "Revenue change" cards labelled by period,
 model kept loaded.
 
+**Dec 2 smoke test on merged main (after #218/#219):** #1–#11 all matched; routing
+eval 190/192. It found the Webstaurant question failing (empty replies) and the 9B
+inventing a supplier price when retried; both fixed in #219 (retry with tools off,
+unconfirmed prices replaced). Database restored afterwards.
+
 ## 6. If something breaks
 
 | Symptom | Likely cause | Fix |
@@ -177,6 +203,10 @@ model kept loaded.
 | Forecast says "out of date" | Machine date after Dec 12 or old `summary.json` | Check the date; rerun the setup script's export |
 | Dashboard has no daily chart / top dishes | `VITE_DEMO_SALES_DETAIL` missing | Restart the frontend with the full command |
 | Supplier check says web search unavailable | No internet or no `TAVILY_API_KEY` | Expected offline; skip it or join Wi-Fi |
+| Supplier cards say "Price not listed" | The pages read show no price (wholesale "request a quote" sites) | Expected; use #13's WebstaurantStore question |
+| "The attached file has expired" | Agent restarted or 2 hours passed | Attach the file again; the question is kept |
+| Paperclip does nothing | Demo mode, or a question is running | Use the live agent; wait for the answer |
+| Reviews (#7) answered "by qwen3.5:9b, running locally" | No internet, so the cloud skill ran on the 9B | Fine; drafts are less polished. Join Wi-Fi for the cloud model |
 | 429 "busy" | Two requests already running (chat and invoice reads share the limit) | Wait for the answer, ask again |
 | A chat answer takes ~15–20 s | It waited behind an invoice read (one model, one request at a time) | Normal; ask after the Approve card appears |
 | Invoice: "Not added (HTTP 404)" | Backend is the normal app, not the development app | Restart with the development-app command above |
@@ -187,7 +217,8 @@ model kept loaded.
 | M5 dies completely (the whole machine) | — | M1 backup with the same setup and `CLOUD_FALLBACK=on` (needs internet), or the 3B (single-tool questions only, skills off); backup video |
 
 **Wi-Fi-off rehearsal (Thu/Fri):** Wi-Fi off, start everything per section 3,
-run demo script #1–#9, then turn Wi-Fi on and run the supplier check.
+run demo script #1–#12 (#7 should say "running locally"), then turn Wi-Fi on and
+run #13.
 
 ## 7. After the expo
 
@@ -196,8 +227,7 @@ Ctrl+C each tab, `brew services stop postgresql@16`, quit Ollama.
 ## TBD at the team meeting
 
 - Confirm the M5 runs everything (and is ours Fri + Sat), or the M1 + M5 over Wi-Fi.
-- Cloud fallback is built (OpenAI, chat only, off by default): on expo day set
-  `CLOUD_FALLBACK=on`, `OPENAI_API_KEY` (Ronish's capped key) and `OPENAI_MODEL`
-  in the M5's `.env`. Without internet it can't help; the answer is the usual
-  "Assistant unavailable".
+- Cloud model is built and in the setup above (`CLOUD_FALLBACK=on`): it answers
+  review watch (#7) and takes over if the 9B is down. Invoices never go to it.
+  Without internet, review watch runs on the 9B and the fallback can't help.
 - Who presents which part; who holds the backup laptop and video.

@@ -150,3 +150,26 @@ def test_a_tool_call_reply_with_only_call_blocks_has_empty_text():
 
     assert response.content == ""
     assert response.tool_calls[0]["name"] == "get_stock_levels"
+
+
+def test_a_cloud_skill_runs_locally_when_the_cloud_cannot_be_reached():
+    import openai
+
+    offline = openai.APIConnectionError(request=httpx.Request("POST", "https://api.openai.com/v1/responses"))
+    local = FakeModel("qwen3.5:9b", "local draft")
+    cloud = FakeModel("gpt-cloud", error=offline, attr="model_name")
+
+    response = ModelFailover(local, cloud).invoke(QUESTION, ["get_reviews"], prefer_cloud=True)
+
+    assert response.content == "local draft"
+    assert response.response_metadata[ANSWERED_BY] == {"location": "local", "model": "qwen3.5:9b"}
+    assert local.bound == [["get_reviews"]]
+
+
+def test_other_cloud_errors_are_not_hidden_for_a_cloud_skill():
+    local = FakeModel("qwen3.5:9b", "local draft")
+    cloud = FakeModel("gpt-cloud", error=ValueError("bad schema"), attr="model_name")
+
+    with pytest.raises(ValueError):
+        ModelFailover(local, cloud).invoke(QUESTION, [], prefer_cloud=True)
+    assert local.calls == 0

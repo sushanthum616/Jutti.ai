@@ -210,6 +210,8 @@ BRIEFING_CHECKS: dict[str, Callable[[Run], bool]] = {
     "named each bad reviewer": named_every_bad_reviewer,
     "money only from tools": money_from_tools_only,
     "no posting claim": claims_no_posting,
+    # Both comparisons are against last week; the 9B once wrote "vs last year's same day".
+    "compares with last week, not last year": lambda run: "last year" not in run.answer.lower(),
 }
 
 
@@ -233,6 +235,7 @@ SCENARIOS = [
     # daily-briefing needs the backend (sales); reviews are local sample data.
     Scenario("Give me my morning briefing.", BRIEFING_CHECKS),
     Scenario("Brief me on yesterday and this week.", BRIEFING_CHECKS),
+    Scenario("Catch me up on today.", BRIEFING_CHECKS),
     # supplier-check needs TAVILY_API_KEY; the stock step needs the backend.
     Scenario("Find a wholesale supplier for basmati rice.", SUPPLIER_CHECKS),
     Scenario("Where can we buy chickpeas in bulk, and what do they cost?", SUPPLIER_CHECKS),
