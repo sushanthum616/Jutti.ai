@@ -1,6 +1,6 @@
 import base64
 import json
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from decimal import Decimal
 
 import httpx
@@ -12,6 +12,7 @@ from agents.invoices.receipts import receipt_key
 from agents.invoices.routes import APPLY_PATH, READ_PATH
 from agents.schemas.invoice import InvoiceExtraction, InvoiceLine
 
+TODAY = date(2026, 12, 2)
 PNG = b"\x89PNG\r\n\x1a\n" + b"fake image body"
 JPEG = b"\xff\xd8\xff\xe0" + b"fake image body"
 PROPOSAL_ID = "7c1e2b0e-5d0a-4a43-9a51-3f1b8f0b9d1a"
@@ -136,6 +137,8 @@ class FakeBackend:
 def restaurant_env(monkeypatch):
     monkeypatch.setenv("RESTROPILOT_API_BASE_URL", "http://backend.test/api/v1")
     monkeypatch.setenv("RESTROPILOT_RESTAURANT_ID", "2")
+    # The date check compares with the restaurant's today; pin it so READING stays recent.
+    monkeypatch.setattr("agents.invoices.routes.restaurant_today", lambda: TODAY)
 
 
 def client_for(model=None, backend=None, slots=2) -> tuple[TestClient, FakeVisionModel, FakeBackend]:
@@ -214,6 +217,15 @@ def test_read_flags_numbers_that_dont_add_up():
         proposal = client.post(READ_PATH, json=read_body()).json()
     assert proposal["checks"] and "subtotal says 999" in proposal["checks"][0]
     assert proposal["summary"].endswith("check the warnings.")
+
+
+def test_read_flags_a_date_with_the_wrong_year():
+    wrong = READING.model_copy(update={"invoice_date": "2025-11-24"})
+    client, _, _ = client_for(model=FakeVisionModel(reading=wrong))
+    with client:
+        proposal = client.post(READ_PATH, json=read_body()).json()
+    assert proposal["checks"] == ["invoice date 2025-11-24 is 373 days ago; check the year"]
+    assert "Some of the reading looks wrong" in proposal["summary"]
 
 
 def test_read_accepts_jpeg():
