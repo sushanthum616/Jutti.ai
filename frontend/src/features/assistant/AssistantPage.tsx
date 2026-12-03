@@ -85,6 +85,10 @@ export default function AssistantPage() {
         void invoices.start(file, chat.activeChat, entries.length)
       }
       receiptBusy={invoices.reading}
+      onAttach={(file) => void chat.attach(file)}
+      attachment={chat.attachment}
+      attaching={chat.attaching}
+      onRemoveAttachment={chat.removeAttachment}
     />
   );
   const errorBox = chat.error ? (

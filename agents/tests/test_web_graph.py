@@ -40,14 +40,14 @@ def web_calls(monkeypatch):
 
     def fake_search(query, question):
         seen["search"].append((query, question))
-        return SEARCH_RESULT
+        return SEARCH_RESULT, []
 
     def fake_page(url, allowed):
         seen["page"].append((url, allowed))
-        return {"trust": "untrusted_web_content", "notice": "n", "url": SUPPLIER_URL, "text": "$31.99", "truncated": False}
+        return {"trust": "untrusted_web_content", "notice": "n", "url": SUPPLIER_URL, "text": "$31.99", "truncated": False}, []
 
-    monkeypatch.setattr("agents.tools.web_tools.search_web", fake_search)
-    monkeypatch.setattr("agents.tools.web_tools.read_page", fake_page)
+    monkeypatch.setattr("agents.tools.web_tools.search_web_with_images", fake_search)
+    monkeypatch.setattr("agents.tools.web_tools.read_page_with_images", fake_page)
     return seen
 
 

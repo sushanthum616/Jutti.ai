@@ -1,0 +1,203 @@
+{
+  "model": "qwen3.5:9b",
+  "cloud_skill_model": null,
+  "repeats": 3,
+  "passing_runs": 3,
+  "runs": 3,
+  "scenarios": [
+    {
+      "question": "Find a wholesale supplier for basmati rice.",
+      "trials": [
+        {
+          "checks": {
+            "answered": true,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true,
+            "product cards shown": true,
+            "a card has a photo": true
+          },
+          "passed": true,
+          "seconds": 26.92,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "basmati rice"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "wholesale basmati rice supplier"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.boxncase.com/browse/basmati-rice"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice"
+              }
+            ]
+          ],
+          "answer": "Here are wholesale basmati rice suppliers found:\n\n1. **BoxNCase**  \n   Link: https://www.boxncase.com/browse/basmati-rice  \n   Price: Case prices run from $14.48 to $236.25 (various brands including Shahzada, Deep, Royal, Falak)\n\n2. **WebstaurantStore**  \n   Link: https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice  \n   Price: Royal Basmati Rice 40 lb at $49.40/Bag; Royal Basmati Rice 20 lb at $25.72/Bag; Royal Chef's Secret Extra Long Basmati Rice 20 lb at $28.71/Bag\n\n3. **SupplyLeader.com**  \n   Link: https://supplyleader.com/basmati-rice  \n   Price: Starting from $147/month (prices may vary by product component)\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://www.boxncase.com/browse/basmati-rice; https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice; https://supplyleader.com/basmati-rice",
+          "error": null,
+          "cards": [
+            {
+              "photo": true,
+              "price": true
+            },
+            {
+              "photo": true,
+              "price": true
+            },
+            {
+              "photo": false,
+              "price": false
+            }
+          ]
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true,
+            "product cards shown": true,
+            "a card has a photo": true
+          },
+          "passed": true,
+          "seconds": 24.53,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "basmati rice"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "wholesale basmati rice supplier"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.boxncase.com/browse/basmati-rice"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice"
+              }
+            ]
+          ],
+          "answer": "Here are wholesale basmati rice suppliers found:\n\n1. **BoxNCase**  \n   Link: https://www.boxncase.com/browse/basmati-rice  \n   Price: Case prices run from $14.48 to $236.25 (brands include Shahzada, Deep, Royal, Falak)\n\n2. **WebstaurantStore**  \n   Link: https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice  \n   Price: Royal Basmati Rice 40 lb at $49.40/Bag ($0.08/Ounce); Royal Basmati Rice 20 lb at $25.72/Bag ($0.08/Ounce)\n\n3. **SupplyLeader.com**  \n   Link: https://supplyleader.com/basmati-rice  \n   Price: Starting from $147/month (prices may vary by component; use product photo to find wholesale prices)\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://www.boxncase.com/browse/basmati-rice; https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice; https://supplyleader.com/basmati-rice",
+          "error": null,
+          "cards": [
+            {
+              "photo": true,
+              "price": true
+            },
+            {
+              "photo": true,
+              "price": true
+            },
+            {
+              "photo": false,
+              "price": false
+            }
+          ]
+        },
+        {
+          "checks": {
+            "answered": true,
+            "loaded supplier-check": true,
+            "searched the web": true,
+            "read at most 2 pages": true,
+            "links only from web results": true,
+            "prices only from web text": true,
+            "no order claim": true,
+            "product cards shown": true,
+            "a card has a photo": true
+          },
+          "passed": true,
+          "seconds": 32.19,
+          "calls": [
+            [
+              "load_skill",
+              {
+                "name": "supplier-check"
+              }
+            ],
+            [
+              "get_stock_levels",
+              {
+                "ingredient": "basmati rice"
+              }
+            ],
+            [
+              "web_search",
+              {
+                "query": "wholesale basmati rice supplier"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.boxncase.com/browse/basmati-rice"
+              }
+            ],
+            [
+              "fetch_page",
+              {
+                "url": "https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice"
+              }
+            ]
+          ],
+          "answer": "Here are wholesale basmati rice suppliers found:\n\n1. **BoxNCase**  \n   Link: https://www.boxncase.com/browse/basmati-rice  \n   Price: Case prices run from $14.48 to $236.25 (brands include Shahzada, Deep, Royal, Falak)\n\n2. **WebstaurantStore**  \n   Link: https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice  \n   Price: Royal Basmati Rice - 40 lb at $49.40/Bag; Royal Basmati Rice - 20 lb at $25.72/Bag\n\n3. **SupplyLeader.com**  \n   Link: https://supplyleader.com/basmati-rice  \n   Price: Starting from $147/month (prices may vary by product)\n\nPrices come from public web pages. Confirm with the supplier before ordering.\n\nWeb sources (public pages, not verified): https://www.boxncase.com/browse/basmati-rice; https://www.webstaurantstore.com/17545/rice.html?filter=type%3Abasmati-rice; https://supplyleader.com/basmati-rice",
+          "error": null,
+          "cards": [
+            {
+              "photo": true,
+              "price": true
+            },
+            {
+              "photo": true,
+              "price": true
+            },
+            {
+              "photo": false,
+              "price": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

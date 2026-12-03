@@ -25,6 +25,7 @@ The request body is identical to `/agent/query`:
 | --- | --- | --- |
 | `question` | yes | 1–2,000 characters after trimming |
 | `history` | no (default `[]`) | Earlier turns of **this chat**, oldest first, at most **4**. Each turn is exactly `{question, answer}`: `question` 1–2,000 characters, `answer` 1–4,000 characters (trimmed). No other fields. |
+| `file_id` | no | The chat's attached spreadsheet: the id from `POST /agent/files` (a UUID). While it is set, the agent may calculate from that file (`analyze_file`). |
 
 The agent keeps no conversation state: `history` is what makes follow-ups such as
 "and how much of it…" work, and a new chat sends `[]`. Only text is sent back; earlier
@@ -43,6 +44,7 @@ These are ordinary HTTP errors, exactly like `/agent/query`:
 | --- | --- | --- |
 | 422 | Empty or too-long question, more than 4 history turns, a bad turn, or extra fields | FastAPI validation error |
 | 429 | The agent is already answering its maximum number of questions | `{"detail": "The assistant is busy with other questions. Please try again in a moment."}` |
+| 410 | `file_id` is not stored any more (2 hours passed, or the agent restarted) | `{"detail": "The attached file has expired. Please attach it again."}` The page removes the attachment. |
 
 ## Response: a stream of events
 
@@ -54,7 +56,7 @@ it happens. Every event has `type` and `run_id`.
 | `run_started` | none | The run has begun. Always first. |
 | `step_started` | `step_id`, `tool`, `label` | The model chose a tool. `label` is display text, e.g. `"Checking sales for Jan 15, 2026"`. |
 | `step_finished` | `step_id`, `tool`, `status` | That tool returned. `status`: `done`, `unavailable` (backend/data down) or `invalid_request`. |
-| `answer` | `response` | The final answer. `response` has exactly the `/agent/query` shape: `run_id`, `answer`, `generated_at`, `evidence[]`, `recommendation`, `answered_by`. Always last on success. |
+| `answer` | `response` | The final answer. `response` has exactly the `/agent/query` shape: `run_id`, `answer`, `generated_at`, `evidence[]`, `recommendation`, `answered_by`, `products`. Always last on success. |
 | `error` | `detail` | The run failed (model down, timeout, tool-call limit). Always last on failure; no `answer` follows. `detail` is a safe, fixed message. |
 
 Example (real run, qwen2.5:3b on an M1):
@@ -122,6 +124,33 @@ for (;;) {
   tool call returns; the run is not continued in the background.
 - No authentication yet: the agent serves the one restaurant in its server
   configuration (see #88). Do not present answers as scoped to a signed-in account.
+
+## `products` (supplier search)
+
+Optional list, at most 3, present when the answer used the web tools; older agents omit it.
+Each item: `{supplier, title, url, price, image_url}`. Built in code
+(`agents/supplier_cards.py`), never by the model:
+
+- a card exists only for a link this question's `web_search` or `fetch_page` returned;
+- `price` is the page's own wording (e.g. `"$27.11/Bag"`), and only when that amount
+  appears in the text the tools returned for that link; otherwise `null` ("Price not listed");
+- `image_url` (https only, or `null`) is chosen by code: the image next to that price on
+  the page, an image whose alt text names the product, the page's preview image, or a
+  search image hosted by the same store.
+
+The page opens `url` in a new tab and loads photos with `referrerpolicy="no-referrer"`.
+
+## Spreadsheet uploads: `POST /agent/files`
+
+Body: `{"name": "expenses.csv", "content": "<base64>"}`. CSV or Excel (`.xlsx`, first
+sheet, saved values only; formulas are never run), at most 2 MB, 20,000 rows, 50 columns,
+with a header row. Reply: `{"file_id", "name", "rows", "columns": [...]}`. A file it
+can't use is a 422 with a `detail` to show the manager ("Only CSV and Excel (.xlsx)
+files can be read.", "The file needs a header row and at least one row of data.").
+
+Files are kept in the agent's memory only (2 hours, newest 20), never written to disk or
+sent to the backend. Numbers from a file come back as evidence items with `href: ""`
+(no app page to open); the page shows them as "Your attached file".
 
 ## `answered_by`
 

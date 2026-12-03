@@ -33,7 +33,7 @@ from agents.evals.routing_eval import (
     summarize,
     trial_passed,
 )
-from agents.manager_graph import TOOLS, build_system_prompt
+from agents.manager_graph import FILE_TOOLS, TOOLS, build_system_prompt
 
 TODAY_RANGE = {"start_date": "2026-09-26", "end_date": "2026-09-26"}
 LAST_MONTH_RANGE = {"start_date": "2026-08-01", "end_date": "2026-08-31"}
@@ -59,7 +59,10 @@ def calls(*tool_calls: dict, text: str = "") -> Reply:
 
 
 def test_eval_knows_the_agents_real_tools():
-    assert SALES | STOCK | WASTE | DOCS | REVIEWS | COMPARE | FORECAST | DISHES | DEMAND | WEB == {tool.name for tool in TOOLS}
+    # The file tool is offered only with an attached spreadsheet; agents/evals/file_eval.py covers it.
+    file_tools = {tool.name for tool in FILE_TOOLS}
+    labelled = SALES | STOCK | WASTE | DOCS | REVIEWS | COMPARE | FORECAST | DISHES | DEMAND | WEB
+    assert labelled == {tool.name for tool in TOOLS} - file_tools
 
 
 # --- routing and dates -------------------------------------------------------

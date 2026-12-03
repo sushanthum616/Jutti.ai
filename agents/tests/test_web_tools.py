@@ -4,7 +4,13 @@ import httpx
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from agents.tools.web_safety import MAX_PAGES_PER_QUESTION, normalize_url, page_limit_problem
+from agents.tools.web_safety import (
+    MAX_PAGES_PER_QUESTION,
+    MAX_SEARCHES_PER_QUESTION,
+    normalize_url,
+    page_limit_problem,
+    search_limit_problem,
+)
 from agents.tools.web_tools import (
     API_KEY_SETTING,
     COUNTRY_SETTING,
@@ -59,7 +65,7 @@ def test_search_returns_titles_urls_and_short_snippets_labelled_untrusted():
 
     assert result["trust"] == "untrusted_web_content"
     assert result["notice"] == UNTRUSTED_NOTICE
-    assert result["query"] == "wholesale basmati rice"
+    assert result["query"] == "wholesale basmati rice price"
     assert [r["url"] for r in result["results"]] == [
         "https://www.restaurantdepot.com/rice",
         "https://www.webstaurantstore.com/basmati",
@@ -78,8 +84,9 @@ def test_search_sends_the_key_as_a_bearer_header_and_a_basic_request(monkeypatch
     body = json.loads(request.content)
     assert request.url == "https://api.tavily.com/search"
     assert request.headers["Authorization"] == f"Bearer {KEY}"
-    assert body == {"query": "rice", "search_depth": "basic", "max_results": SEARCH_RESULTS,
-                    "include_answer": False, "include_raw_content": False, "country": DEFAULT_COUNTRY}
+    assert body == {"query": "rice price", "search_depth": "basic", "max_results": SEARCH_RESULTS,
+                    "include_answer": False, "include_raw_content": False, "include_images": True,
+                    "include_image_descriptions": True, "country": DEFAULT_COUNTRY}
 
 
 def test_search_country_can_be_changed_or_turned_off(monkeypatch):
@@ -203,7 +210,8 @@ def test_numbers_the_manager_typed_may_be_searched():
 
 def test_web_search_tool_reads_the_managers_question_from_graph_state(monkeypatch):
     calls = []
-    monkeypatch.setattr("agents.tools.web_tools.search_web", lambda query, question: calls.append((query, question)) or {})
+    monkeypatch.setattr("agents.tools.web_tools.search_web_with_images",
+                        lambda query, question: calls.append((query, question)) or ({}, []))
     state = {"messages": [HumanMessage("Find rice near 94706")]}
 
     web_search.invoke({"query": "rice 94706", "state": state})
@@ -235,7 +243,8 @@ def test_read_page_asks_tavily_extract_for_one_url():
 
     assert seen[0].url == "https://api.tavily.com/extract"
     assert json.loads(seen[0].content) == {"urls": ["https://www.restaurantdepot.com/rice"],
-                                           "extract_depth": "basic", "format": "markdown"}
+                                           "extract_depth": "basic", "format": "markdown",
+                                           "include_images": True}
 
 
 def test_long_pages_are_cut_to_the_limit():
@@ -281,7 +290,8 @@ def test_a_page_tavily_could_not_read_is_unavailable():
 
 def test_fetch_page_reads_allowed_urls_from_graph_state(monkeypatch):
     calls = []
-    monkeypatch.setattr("agents.tools.web_tools.read_page", lambda url, allowed: calls.append((url, allowed)) or {})
+    monkeypatch.setattr("agents.tools.web_tools.read_page_with_images",
+                        lambda url, allowed: calls.append((url, allowed)) or ({}, []))
     state = {"messages": [HumanMessage("Check https://supplier.com/prices please")]}
 
     fetch_page.invoke({"url": "https://supplier.com/prices", "state": state})
@@ -345,3 +355,69 @@ def test_the_limit_resets_for_a_new_question():
                AIMessage("Done."), HumanMessage("Now onions"), page_calls("f3")]
 
     assert page_limit_problem(history, "f3") is None
+
+
+def search_done(call_id: str) -> ToolMessage:
+    return ToolMessage(content=json.dumps({"trust": "untrusted_web_content", "results": []}), name="web_search",
+                       tool_call_id=call_id)
+
+
+def search_calls(*ids: str) -> AIMessage:
+    return AIMessage(content="", tool_calls=[{"name": "web_search", "args": {"query": "q"}, "id": i} for i in ids])
+
+
+def test_a_third_search_for_one_question_is_refused():
+    assert MAX_SEARCHES_PER_QUESTION == 2
+    history = [HumanMessage("Find chickpeas"), search_calls("s1"), search_done("s1"), search_calls("s2"),
+               search_done("s2"), search_calls("s3")]
+
+    assert search_limit_problem(history, "s3") and "Do not search again" in search_limit_problem(history, "s3")
+    assert search_limit_problem(history[:4], "s2") is None
+
+
+def test_parallel_searches_count_in_order_and_failed_ones_do_not():
+    failed = ToolMessage(content=json.dumps({"error": "data_unavailable", "detail": "x"}), name="web_search",
+                         tool_call_id="s1")
+    history = [HumanMessage("Find chickpeas"), search_calls("s1"), failed, search_calls("s2", "s3", "s4")]
+
+    assert [search_limit_problem(history, i) is None for i in ("s2", "s3", "s4")] == [True, True, False]
+
+
+def test_the_graph_refuses_a_third_search_even_with_the_skill_loaded():
+    from agents.manager_graph import split_tool_calls
+
+    loaded = ToolMessage(content=json.dumps({"skill": "supplier-check", "description": "d", "instructions": "i"}),
+                         name="load_skill", tool_call_id="k1")
+    history = [HumanMessage("Find chickpeas"), loaded, search_calls("s1"), search_done("s1"), search_calls("s2"),
+               search_done("s2")]
+    third = search_calls("s3")
+
+    permitted, refused = split_tool_calls(third, [*history, third])
+
+    assert permitted == []
+    assert json.loads(refused[0].content)["error"] == "invalid_request"
+
+
+def test_results_that_show_a_price_come_first():
+    body = {**SEARCH_BODY, "results": [
+        {"title": "Quote only", "url": "https://b2b.example.com/rice", "content": "Request a quote."},
+        {"title": "Store", "url": "https://store.example.com/rice", "content": "Royal 20 lb $25.72"},
+    ]}
+
+    result = search_web("rice", client=client_returning(200, body), api_key=KEY)
+
+    assert [r["url"] for r in result["results"]] == ["https://store.example.com/rice", "https://b2b.example.com/rice"]
+
+
+@pytest.mark.parametrize("query, sent", [
+    ("wholesale basmati rice supplier", "wholesale basmati rice supplier price"),
+    ("basmati rice bulk price", "basmati rice bulk price"),
+    ("chickpeas cost per bag", "chickpeas cost per bag"),
+])
+def test_searches_ask_for_prices(query, sent):
+    seen: list[httpx.Request] = []
+
+    result = search_web(query, client=client_returning(200, SEARCH_BODY, seen), api_key=KEY)
+
+    assert json.loads(seen[0].content)["query"] == sent
+    assert result["query"] == sent

@@ -32,12 +32,15 @@ from langgraph.errors import GraphRecursionError
 from pydantic import AnyHttpUrl, TypeAdapter, ValidationError
 
 from .evidence import build_evidence
+from .files.routes import router as file_router
+from .files.store import FILES
 from .invoices.routes import router as invoice_router
 from .llm.failover import answered_by
 from .llm.provider import get_vision_model
 from .manager_graph import EMPTY_RESPONSE_FALLBACK, build_manager_graph
 from .schemas.assistant import AssistantResponse, QueryRequest, Turn
 from .streaming import StreamingGraph, run_steps
+from .supplier_cards import build_product_cards
 
 logger = logging.getLogger(__name__)
 
@@ -58,6 +61,7 @@ RECURSION_LIMIT = 16
 MAX_CONCURRENT_QUERIES = 2
 UNAVAILABLE_DETAIL = "The assistant is unavailable right now. Please try again."
 BUSY_DETAIL = "The assistant is busy with other questions. Please try again in a moment."
+FILE_GONE_DETAIL = "The attached file has expired. Please attach it again."
 CORS_ERROR = "CORS_ALLOWED_ORIGINS must be a JSON array of explicit http(s) origins"
 
 
@@ -111,12 +115,14 @@ def answer_text(messages: list[BaseMessage]) -> str:
 
 
 def build_response(messages: list[BaseMessage], run_id: str) -> AssistantResponse:
+    answer = answer_text(messages)
     return AssistantResponse(
         run_id=run_id,
-        answer=answer_text(messages),
+        answer=answer,
         generated_at=datetime.now(timezone.utc).isoformat(),
         evidence=build_evidence(messages),
         answered_by=answered_by(messages),
+        products=build_product_cards(answer, messages),
     )
 
 
@@ -129,11 +135,20 @@ def history_messages(history: Sequence[Turn]) -> list[BaseMessage]:
     return messages
 
 
+def file_state(file_id: str | None) -> dict:
+    """Graph state for an attached spreadsheet; 410 if it is no longer stored."""
+    if file_id is None:
+        return {}
+    if FILES.get(file_id) is None:
+        raise HTTPException(status_code=410, detail=FILE_GONE_DETAIL)
+    return {"attached_file": file_id}
+
+
 def answer_question(
-    graph: Graph, question: str, run_id: str, history: Sequence[Turn] = ()
+    graph: Graph, question: str, run_id: str, history: Sequence[Turn] = (), extra_state: dict | None = None
 ) -> AssistantResponse:
     result = graph.invoke(
-        {"messages": [*history_messages(history), HumanMessage(content=question)]},
+        {"messages": [*history_messages(history), HumanMessage(content=question)], **(extra_state or {})},
         config={"recursion_limit": RECURSION_LIMIT},
     )
     return build_response(result["messages"], run_id)
@@ -158,6 +173,7 @@ def stream_question(
     run_id: str,
     release: Callable[[], None],
     history: Sequence[Turn] = (),
+    extra_state: dict | None = None,
 ) -> Iterator[str]:
     """NDJSON lines for one run. Releases the query slot however the stream ends,
     including when the client disconnects and the generator is closed."""
@@ -166,7 +182,8 @@ def stream_question(
         yield _line({"type": "run_started", "run_id": run_id})
         transcript: list[BaseMessage] = history_messages(history)
         try:
-            for event in run_steps(graph, question, run_id, {"recursion_limit": RECURSION_LIMIT}, transcript):
+            for event in run_steps(graph, question, run_id, {"recursion_limit": RECURSION_LIMIT}, transcript,
+                                   extra_state):
                 yield _line(event)
             response = build_response(transcript, run_id)
         except Exception as exc:  # model or graph failure; never leak internals
@@ -209,6 +226,7 @@ def create_app(
         allow_credentials=False,
     )
     app.include_router(invoice_router)
+    app.include_router(file_router)
 
     # A sync endpoint on purpose: graph.invoke blocks on the model, and FastAPI
     # runs sync endpoints in a worker thread so the event loop stays free.
@@ -218,13 +236,14 @@ def create_app(
         agent: Graph = Depends(get_graph),
         slots: threading.BoundedSemaphore = Depends(get_query_slots),
     ) -> AssistantResponse:
+        extra_state = file_state(body.file_id)
         if not slots.acquire(blocking=False):
             logger.warning("Agent query rejected: all %d slots busy", max_concurrent_queries)
             raise HTTPException(status_code=429, detail=BUSY_DETAIL)
         run_id = str(uuid4())
         started = time.perf_counter()
         try:
-            response = answer_question(agent, body.question, run_id, body.history)
+            response = answer_question(agent, body.question, run_id, body.history, extra_state)
         except Exception as exc:  # model or graph failure; never leak internals
             _log_failure(run_id, exc)
             raise HTTPException(status_code=503, detail=UNAVAILABLE_DETAIL) from exc
@@ -245,10 +264,11 @@ def create_app(
         slots: threading.BoundedSemaphore = Depends(get_query_slots),
     ) -> StreamingResponse:
         # Busy is a real 429 before any event, so the page can treat it like /query.
+        extra_state = file_state(body.file_id)
         if not slots.acquire(blocking=False):
             logger.warning("Agent stream rejected: all %d slots busy", max_concurrent_queries)
             raise HTTPException(status_code=429, detail=BUSY_DETAIL)
-        lines = stream_question(agent, body.question, str(uuid4()), slots.release, body.history)
+        lines = stream_question(agent, body.question, str(uuid4()), slots.release, body.history, extra_state)
         # Start the generator now: once it is inside its try block, closing it
         # (normal end, error or disconnect) always runs the finally that frees the slot.
         first = next(lines)

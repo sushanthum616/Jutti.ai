@@ -6,6 +6,7 @@ from pydantic import ValidationError
 from .schemas.assistant import Evidence
 from .formatting import format_date_range, format_money, format_quantity
 from .schemas.dishes import TopDishes
+from .schemas.files import FileCalculation
 from .schemas.inventory import StockLevels
 from .schemas.readiness import DemandForecast, ForecastShortages
 from .schemas.sales import SalesComparison, SalesSummary
@@ -175,6 +176,23 @@ def _demand_evidence(tool: str, result: DemandForecast) -> list[Evidence]:
     ]
 
 
+# File figures come from the manager's own upload; there is no app page to open.
+FILE_EVIDENCE_HREF = ""
+
+
+def _file_evidence(tool: str, result: FileCalculation) -> list[Evidence]:
+    """The calculation's result (or each group's), labelled with the file and filter."""
+    scope = f" · {result.filter}" if result.filter else ""
+    if not result.groups:
+        return [Evidence(tool=tool, label=f"{result.file} · {result.calculation}{scope} ({result.rows_used:,} rows)",
+                         value=result.value or "No numbers", href=FILE_EVIDENCE_HREF)]
+    return [
+        Evidence(tool=tool, label=f"{result.file} · {result.calculation} · {result.group_by}: {g.group}{scope}",
+                 value=g.value, href=FILE_EVIDENCE_HREF)
+        for g in result.groups
+    ]
+
+
 def _evidence_for(message: ToolMessage) -> list[Evidence]:
     if not message.name:
         return []
@@ -210,6 +228,10 @@ def _evidence_for(message: ToolMessage) -> list[Evidence]:
         pass
     try:
         return _demand_evidence(message.name, DemandForecast.model_validate(result))
+    except ValidationError:
+        pass
+    try:
+        return _file_evidence(message.name, FileCalculation.model_validate(result))
     except ValidationError:
         return []
 

@@ -22,25 +22,41 @@ export function EvidenceList({ entry }: { entry: Entry }) {
         </p>
       )}
       <ul className="jt-ask-ev__list">
-        {response.evidence.map((item, index) => (
-          // Position in the key: two items can share a tool and label.
-          <li key={`${index}-${item.tool}-${item.label}`}>
-            <Link to={item.href} className="jt-ask-ev__item">
+        {response.evidence.map((item, index) => {
+          const body = (
+            <>
               <span className="jt-ask-ev__icon">
                 <Icon name={evidenceIcon(item.tool)} size={16} />
               </span>
               <span className="jt-ask-ev__text">
                 <span className="jt-ask-ev__title">{item.label}</span>
                 <span className="jt-ask-ev__meta">
-                  {item.tool} · {isAgentDemo ? 'Fixture' : 'Cited source'}
+                  {item.tool} ·{' '}
+                  {isAgentDemo
+                    ? 'Fixture'
+                    : item.href
+                      ? 'Cited source'
+                      : 'Your attached file'}
                 </span>
               </span>
               <strong className="jt-ask-ev__value">
                 {highlightNumbers(item.value)}
               </strong>
-            </Link>
-          </li>
-        ))}
+            </>
+          );
+          return (
+            // Position in the key: two items can share a tool and label.
+            <li key={`${index}-${item.tool}-${item.label}`}>
+              {item.href ? (
+                <Link to={item.href} className="jt-ask-ev__item">
+                  {body}
+                </Link>
+              ) : (
+                <div className="jt-ask-ev__item">{body}</div>
+              )}
+            </li>
+          );
+        })}
       </ul>
       <span className="jt-ask-ev__run">
         Run {response.run_id} ·{' '}

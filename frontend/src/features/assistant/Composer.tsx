@@ -8,9 +8,12 @@ import {
 } from 'react';
 import { Icon } from './icons';
 import { isAgentDemo } from '../../services/apiClient';
+import { ACCEPTED_FILES, type UploadedFile } from './attachment/fileApi';
 import './composer.css';
 
-const NOT_YET = 'Attachments are not supported yet';
+const ATTACH_DEMO = 'Reading spreadsheets needs the live agent';
+const ATTACH_HINT =
+  'Attach a CSV or Excel file: I’ll calculate totals, averages and top rows from it';
 const RECEIPT_DEMO = 'Reading invoices needs the live agent';
 const AUTO_ONLY = 'The agent picks the right checks automatically for now';
 /** The box starts one line tall and grows with the text up to this, then scrolls. */
@@ -94,6 +97,52 @@ interface ComposerProps {
   /** A supplier invoice photo was chosen (live agent only). */
   onReceipt?: (file: File) => void;
   receiptBusy?: boolean;
+  /** A CSV/Excel file was chosen (live agent only). */
+  onAttach?: (file: File) => void;
+  attachment?: UploadedFile | null;
+  attaching?: boolean;
+  onRemoveAttachment?: () => void;
+}
+
+/** The chat's attached spreadsheet, above the message box. */
+function AttachmentChip({
+  attachment,
+  attaching,
+  busy,
+  onRemove,
+}: {
+  attachment: UploadedFile | null;
+  attaching: boolean;
+  busy: boolean;
+  onRemove?: () => void;
+}) {
+  if (attaching)
+    return (
+      <div className="jt-ask-filechip" role="status">
+        <Icon name="doc" size={14} strokeWidth={1.8} />
+        Reading the file…
+      </div>
+    );
+  if (!attachment) return null;
+  return (
+    <div className="jt-ask-filechip">
+      <Icon name="doc" size={14} strokeWidth={1.8} />
+      <span className="jt-ask-filechip__name">{attachment.name}</span>
+      <span className="jt-ask-filechip__meta">
+        {attachment.rows.toLocaleString()} rows · {attachment.columns.length}{' '}
+        columns
+      </span>
+      <button
+        type="button"
+        className="jt-ask-filechip__remove"
+        aria-label={`Remove ${attachment.name}`}
+        disabled={busy}
+        onClick={onRemove}
+      >
+        <Icon name="close" size={12} strokeWidth={2.2} />
+      </button>
+    </div>
+  );
 }
 
 export function Composer({
@@ -105,9 +154,15 @@ export function Composer({
   onCancel,
   onReceipt,
   receiptBusy = false,
+  onAttach,
+  attachment = null,
+  attaching = false,
+  onRemoveAttachment,
 }: ComposerProps) {
   const start = variant === 'start';
   const fileRef = useRef<HTMLInputElement>(null);
+  const sheetRef = useRef<HTMLInputElement>(null);
+  const canAttach = Boolean(onAttach) && !isAgentDemo && !attaching && !busy;
   const canReceipt = Boolean(onReceipt) && !isAgentDemo && !receiptBusy;
   const inputRef = useFocusWhenFree(busy);
   useAutoGrow(inputRef, value);
@@ -126,6 +181,12 @@ export function Composer({
       className={`jt-ask-composer jt-ask-composer--${variant}`}
       onSubmit={handleSubmit}
     >
+      <AttachmentChip
+        attachment={attachment}
+        attaching={attaching}
+        busy={busy}
+        onRemove={onRemoveAttachment}
+      />
       <label htmlFor="jt-ask-message" className="jt-sr-only">
         Message JUTTI.AI
       </label>
@@ -136,9 +197,11 @@ export function Composer({
         rows={1}
         maxLength={2000}
         placeholder={
-          start
-            ? 'Ask about sales, stock, food cost, waste…'
-            : 'Ask a follow-up about sales or stock…'
+          attachment
+            ? `Ask about ${attachment.name}…`
+            : start
+              ? 'Ask about sales, stock, food cost, waste…'
+              : 'Ask a follow-up about sales or stock…'
         }
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -148,12 +211,25 @@ export function Composer({
         <button
           type="button"
           className="jt-ask-round jt-ask-composer__extra"
-          aria-label="Attach file or image"
-          aria-disabled="true"
-          title={NOT_YET}
+          aria-label="Attach a CSV or Excel file"
+          aria-disabled={!canAttach}
+          title={isAgentDemo ? ATTACH_DEMO : ATTACH_HINT}
+          onClick={() => canAttach && sheetRef.current?.click()}
         >
           <Icon name="attach" size={17} strokeWidth={1.7} />
         </button>
+        <input
+          ref={sheetRef}
+          type="file"
+          accept={ACCEPTED_FILES}
+          style={{ display: 'none' }}
+          data-testid="sheet-file"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (file && onAttach) onAttach(file);
+          }}
+        />
         <button
           type="button"
           className="jt-ask-round jt-ask-composer__extra"

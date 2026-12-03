@@ -247,3 +247,45 @@
         box-shadow: none;
     }
 }
+
+/* The chat's attached spreadsheet (Composer.tsx AttachmentChip). */
+.jt-ask-filechip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 100%;
+    margin: 0 0 6px;
+    padding: 5px 6px 5px 10px;
+    font-size: 12px;
+    color: var(--jt-ink);
+    background: var(--jt-inner-bg);
+    border: var(--jt-inner-border);
+    border-radius: 999px;
+}
+.jt-ask-filechip__name {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+.jt-ask-filechip__meta {
+    color: var(--jt-muted);
+    white-space: nowrap;
+}
+.jt-ask-filechip__remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--jt-muted);
+    cursor: pointer;
+}
+.jt-ask-filechip__remove:hover {
+    color: var(--jt-ink);
+    background: var(--jt-hairline);
+}

@@ -36,14 +36,26 @@ PAGE_TOOL = "fetch_page"
 # supplier-check reads at most this many pages per question; more adds latency and
 # Tavily credits without better answers (the 9B read 3-4 when only told "at most 2").
 MAX_PAGES_PER_QUESTION = 2
+# Searches per question. The 9B sometimes searched 4 times in a row for one supplier
+# question; with 2 page reads that ran past the agent's step limit (RECURSION_LIMIT).
+MAX_SEARCHES_PER_QUESTION = 2
 # A link in text ends at whitespace, quotes or a closing square bracket. Parentheses
 # are kept (wiki-style links) and an unbalanced closing one is trimmed afterwards.
 URL_IN_TEXT = re.compile(r"https?://[^\s<>\"'\]]+", re.IGNORECASE)
 TRAILING_PUNCTUATION = ".,;:!?"
+MARKDOWN_EMPHASIS = "*_`"
 NUMBER = re.compile(r"\d+")
 MARKDOWN_IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
 INLINE_SPACE = re.compile(r"[ \t]+")
 EXTRA_BLANK_LINES = re.compile(r"\n{3,}")
+PRICE_IN_TEXT = re.compile(r"\$\s?\d[\d,]*(?:\.\d{1,2})?")
+# A long page keeps its start, then the text around each price (a product's name and
+# size usually come just before its price), instead of only its first characters:
+# store pages often spend thousands of characters on menus before the first price.
+PAGE_HEAD_CHARS = 1500
+PRICE_BEFORE_CHARS = 300
+PRICE_AFTER_CHARS = 100
+PAGE_GAP = "\n…\n"
 
 
 def public_url_problem(url: str) -> str | None:
@@ -102,9 +114,14 @@ def links_in_text(text: str) -> list[str]:
     """http(s) links in free text, without trailing punctuation or an unbalanced ")"."""
     links = []
     for match in URL_IN_TEXT.findall(text):
-        link = match.rstrip(TRAILING_PUNCTUATION)
-        while link.endswith(")") and link.count(")") > link.count("("):
-            link = link[:-1].rstrip(TRAILING_PUNCTUATION)
+        link, previous = match, None
+        # Peel what can follow a link in a sentence or markdown, in any order:
+        # "(https://a.com/x)**" (bold around a bracketed link), "https://a.com.", "_https://a.com_".
+        while link != previous:
+            previous = link
+            link = link.rstrip(TRAILING_PUNCTUATION + MARKDOWN_EMPHASIS)
+            if link.endswith(")") and link.count(")") > link.count("("):
+                link = link[:-1]
         links.append(link)
     return links
 
@@ -149,8 +166,8 @@ def allowed_urls(messages: list[BaseMessage]) -> dict[str, str]:
     return allowed
 
 
-def _is_page_read(message: BaseMessage) -> bool:
-    if not isinstance(message, ToolMessage) or message.name != PAGE_TOOL:
+def _succeeded(message: BaseMessage, tool: str) -> bool:
+    if not isinstance(message, ToolMessage) or message.name != tool:
         return False
     try:
         result = json.loads(message.content)
@@ -159,21 +176,33 @@ def _is_page_read(message: BaseMessage) -> bool:
     return isinstance(result, dict) and "error" not in result
 
 
-def page_limit_problem(messages: list[BaseMessage], call_id: str) -> str | None:
-    """Why this fetch_page call must not run, or None. Pages already read for this
-    question, plus earlier fetch_page calls in the same model message (they run in
-    parallel), count toward MAX_PAGES_PER_QUESTION. Failed reads don't count."""
+def _calls_used(messages: list[BaseMessage], call_id: str, tool: str) -> int:
+    """Successful calls of `tool` for this question, plus earlier calls of it in the
+    same model message (they run in parallel). Failed calls don't count."""
     question = _this_question(messages)
-    used = sum(_is_page_read(m) for m in question)
+    used = sum(_succeeded(m, tool) for m in question)
     for message in question:
         calls = getattr(message, "tool_calls", None) or []
-        ids = [c["id"] for c in calls if c["name"] == PAGE_TOOL]
+        ids = [c["id"] for c in calls if c["name"] == tool]
         if call_id in ids:
             used += ids.index(call_id)
             break
-    if used >= MAX_PAGES_PER_QUESTION:
+    return used
+
+
+def page_limit_problem(messages: list[BaseMessage], call_id: str) -> str | None:
+    """Why this fetch_page call must not run (MAX_PAGES_PER_QUESTION reached), or None."""
+    if _calls_used(messages, call_id, PAGE_TOOL) >= MAX_PAGES_PER_QUESTION:
         return (f"{MAX_PAGES_PER_QUESTION} pages have already been read for this question. "
                 "Do not read more: answer now with what you have")
+    return None
+
+
+def search_limit_problem(messages: list[BaseMessage], call_id: str) -> str | None:
+    """Why this web_search call must not run (MAX_SEARCHES_PER_QUESTION reached), or None."""
+    if _calls_used(messages, call_id, SEARCH_TOOL) >= MAX_SEARCHES_PER_QUESTION:
+        return (f"{MAX_SEARCHES_PER_QUESTION} searches have already been run for this question. "
+                "Do not search again: read a page from the results, or answer now with what you have")
     return None
 
 
@@ -192,4 +221,30 @@ def clean_page_text(raw: str, max_chars: int) -> tuple[str, bool]:
     text = EXTRA_BLANK_LINES.sub("\n\n", "\n".join(lines)).strip()
     if len(text) <= max_chars:
         return text, False
-    return text[:max_chars].rstrip(), True
+    return _head_and_prices(text, max_chars), True
+
+
+def _head_and_prices(text: str, max_chars: int) -> str:
+    """The page's start, then each stretch of text around a price, in page order, within max_chars."""
+    head = text[:PAGE_HEAD_CHARS]
+    windows: list[list[int]] = []
+    for match in PRICE_IN_TEXT.finditer(text, PAGE_HEAD_CHARS):
+        start = max(PAGE_HEAD_CHARS, match.start() - PRICE_BEFORE_CHARS)
+        end = min(len(text), match.end() + PRICE_AFTER_CHARS)
+        if windows and start <= windows[-1][1]:
+            windows[-1][1] = max(windows[-1][1], end)
+        else:
+            windows.append([start, end])
+    if not windows:
+        return text[:max_chars].rstrip()
+    parts = [head.rstrip()]
+    used = len(parts[0])
+    for start, end in windows:
+        piece = text[start:end].strip()
+        room = max_chars - used - len(PAGE_GAP)
+        if room <= 0:
+            break
+        piece = piece[:room]
+        parts.append(piece)
+        used += len(PAGE_GAP) + len(piece)
+    return PAGE_GAP.join(parts)

@@ -84,7 +84,7 @@ def test_query_returns_answer_and_evidence_from_tool_results():
 
     assert response.status_code == 200
     body = response.json()
-    assert set(body) == {"run_id", "answer", "generated_at", "evidence", "recommendation", "answered_by"}
+    assert set(body) == {"run_id", "answer", "generated_at", "evidence", "recommendation", "answered_by", "products"}
     assert body["answer"] == "On January 15, 2026 there was 1 completed order totaling $27.00."
     assert [item["value"] for item in body["evidence"]] == ["1", "$27.00"]
     assert body["recommendation"] is None

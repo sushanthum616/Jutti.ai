@@ -1,0 +1,48 @@
+Date,Supplier,Category,Amount,Paid by
+2026-10-02,Sysco,Dairy,$93.91,ACH
+2026-10-02,Sysco,Meat,$361.50,Check
+2026-10-05,Patel Brothers,Spices,$51.13,Card
+2026-10-05,Sysco,Dairy,$114.45,ACH
+2026-10-07,Sysco,Dairy,$172.38,Check
+2026-10-07,Sysco,Meat,$797.64,Check
+2026-10-09,Costco Business,Dry goods,$151.40,Check
+2026-10-12,Patel Brothers,Spices,$65.32,Check
+2026-10-12,Restaurant Depot,Produce,$191.49,ACH
+2026-10-15,PG&E,Utilities,$386.60,Card
+2026-10-16,Patel Brothers,Spices,$159.53,Check
+2026-10-16,Restaurant Depot,Produce,$85.60,Check
+2026-10-16,Sysco,Dairy,$90.16,ACH
+2026-10-19,Sysco,Meat,$822.31,ACH
+2026-10-21,Sysco,Dairy,$220.60,ACH
+2026-10-23,Patel Brothers,Spices,$144.69,ACH
+2026-10-23,Restaurant Depot,Produce,$136.05,Check
+2026-10-26,Patel Brothers,Spices,$101.70,ACH
+2026-10-26,Restaurant Depot,Produce,$71.36,Check
+2026-10-26,Sysco,Meat,$437.37,Card
+2026-10-28,Costco Business,Dry goods,$171.49,ACH
+2026-10-28,Restaurant Depot,Produce,$189.20,Card
+2026-10-30,Costco Business,Dry goods,$193.18,ACH
+2026-11-02,Patel Brothers,Spices,$85.48,ACH
+2026-11-02,Sysco,Dairy,$218.34,Card
+2026-11-04,Sysco,Meat,$430.62,Card
+2026-11-05,Bay Linen Co.,Linen,$97.01,Card
+2026-11-05,PG&E,Utilities,$451.10,Card
+2026-11-06,Costco Business,Dry goods,$108.86,Check
+2026-11-06,Sysco,Dairy,$119.39,Check
+2026-11-09,Costco Business,Dry goods,$304.65,Card
+2026-11-09,Restaurant Depot,Produce,$133.33,Check
+2026-11-09,Sysco,Meat,$343.96,Card
+2026-11-11,Costco Business,Dry goods,$116.55,Card
+2026-11-11,Sysco,Dairy,$229.08,Card
+2026-11-13,Restaurant Depot,Produce,$138.17,Card
+2026-11-13,Sysco,Dairy,$147.77,ACH
+2026-11-15,Bay Linen Co.,Linen,$75.92,Card
+2026-11-16,Patel Brothers,Spices,$82.44,Check
+2026-11-16,Restaurant Depot,Produce,$109.32,Card
+2026-11-16,Sysco,Dairy,$189.13,Check
+2026-11-18,Patel Brothers,Spices,$59.10,Check
+2026-11-20,Sysco,Dairy,$110.90,ACH
+2026-11-27,Patel Brothers,Spices,$75.48,Card
+2026-11-27,Restaurant Depot,Produce,$204.01,Check
+2026-11-27,Sysco,Dairy,$145.34,ACH
+2026-11-30,Costco Business,Dry goods,$207.57,Check
