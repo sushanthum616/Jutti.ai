@@ -59,3 +59,7 @@ Thumbs.db
 # Isolated live-agent browser checks
 frontend/playwright-report-agent/
 frontend/test-results-agent/
+
+# Isolated applicant onboarding browser checks
+frontend/playwright-report-onboarding/
+frontend/test-results-onboarding/

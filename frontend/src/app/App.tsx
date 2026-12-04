@@ -7,6 +7,10 @@ import {
 } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import Shell from './Shell';
+import { ApplicantGate } from '../features/auth/ApplicantGate';
+const RestaurantOnboarding = lazy(
+  () => import('../features/auth/RestaurantOnboardingPage'),
+);
 import { AppCrash, AppLoading, NotFoundView } from '../jutti/app';
 import { getSession, subscribeSession } from '../features/auth/session';
 const AuthCallback = lazy(() => import('../features/auth/AuthCallbackPage'));
@@ -89,18 +93,38 @@ export default function App({
               <Route path="login" element={<Login />} />
               <Route path="register" element={<CreateAccount />} />
               <Route path="auth/callback" element={<AuthCallback />} />
-              <Route path="account-demo" element={<AccountDemo />} />
+              <Route
+                path="onboarding"
+                element={<RestaurantOnboarding key={session.revision} />}
+              />
+              <Route
+                path="account-demo"
+                element={
+                  <ApplicantGate>
+                    <AccountDemo />
+                  </ApplicantGate>
+                }
+              />
               {UiKit && <Route path="ui-kit" element={<UiKit />} />}
-              <Route path="assistant" element={<Assistant />} />
+              <Route
+                path="assistant"
+                element={
+                  <ApplicantGate>
+                    <Assistant />
+                  </ApplicantGate>
+                }
+              />
               <Route
                 element={
-                  <Shell
-                    key={session.revision}
-                    account={session.account}
-                    reportsAccountMode={
-                      access === undefined || access.mode === 'account'
-                    }
-                  />
+                  <ApplicantGate>
+                    <Shell
+                      key={session.revision}
+                      account={session.account}
+                      reportsAccountMode={
+                        access === undefined || access.mode === 'account'
+                      }
+                    />
+                  </ApplicantGate>
                 }
               >
                 <Route path="account" element={<Account />} />

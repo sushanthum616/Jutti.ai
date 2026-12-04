@@ -356,3 +356,95 @@ describe('account session with a persistent protocol owner', () => {
     expect(mocks.complete).not.toHaveBeenCalled();
   });
 });
+
+describe('isolated applicant session', () => {
+  async function applicant() {
+    vi.stubEnv('VITE_RESTAURANT_ONBOARDING_ENABLED', 'true');
+    const { AccountError } =
+      await import('../src/features/auth/currentUserApi');
+    mocks.me.mockRejectedValue(
+      new AccountError('denied', 'Access not active.'),
+    );
+    await expect(session.completeSignIn()).resolves.toBeNull();
+  }
+  it('retains a denied but signed-in applicant only in memory and never provides an operational token', async () => {
+    await applicant();
+    expect(session.getSession().applicant).toBe(true);
+    expect(session.getSession().account).toBeNull();
+    expect(session.applicantAccessToken()).toBe('access.token');
+    expect(() => session.accountAccessToken()).toThrow();
+    expect(storage.size).toBe(0);
+  });
+  it('retains the old denied behavior while onboarding is disabled', async () => {
+    vi.stubEnv('VITE_RESTAURANT_ONBOARDING_ENABLED', 'false');
+    const { AccountError } =
+      await import('../src/features/auth/currentUserApi');
+    mocks.me.mockRejectedValue(
+      new AccountError('denied', 'Access not active.'),
+    );
+    await expect(session.completeSignIn()).rejects.toThrow();
+    expect(() => session.applicantAccessToken()).toThrow();
+  });
+  it.each([
+    'signed-out',
+    'unavailable',
+    'invalid',
+    'timeout',
+    'cancelled',
+  ] as const)('does not reinterpret %s as an applicant', async (kind) => {
+    vi.stubEnv('VITE_RESTAURANT_ONBOARDING_ENABLED', 'true');
+    const { AccountError } =
+      await import('../src/features/auth/currentUserApi');
+    mocks.me.mockRejectedValue(new AccountError(kind, 'Sanitized failure.'));
+    await expect(session.completeSignIn()).rejects.toThrow();
+    expect(() => session.applicantAccessToken()).toThrow();
+  });
+  it('requires successful fresh membership before opening operational access', async () => {
+    await applicant();
+    await expect(session.refreshRestaurantAccess()).resolves.toBe(false);
+    expect(() => session.accountAccessToken()).toThrow();
+    mocks.me.mockResolvedValue(account);
+    await expect(session.refreshRestaurantAccess()).resolves.toBe(true);
+    expect(session.getSession().account).toEqual(account);
+    expect(session.getSession().applicant).not.toBe(true);
+    expect(session.accountAccessToken()).toBe('access.token');
+    expect(() => session.applicantAccessToken()).toThrow();
+  });
+  it('ignores late membership success after sign-out and coalesces an active refresh', async () => {
+    await applicant();
+    const lookup = deferred<typeof account>();
+    mocks.me.mockReturnValue(lookup.promise);
+    const first = session.refreshRestaurantAccess();
+    expect(session.refreshRestaurantAccess()).toBe(first);
+    const rejected = expect(first).rejects.toThrow();
+    session.clearSession();
+    lookup.resolve(account);
+    await rejected;
+    expect(session.getSession().account).toBeNull();
+    expect(() => session.accountAccessToken()).toThrow();
+  });
+  it('expires and clears applicant credentials', async () => {
+    await applicant();
+    await vi.advanceTimersByTimeAsync(60001);
+    expect(session.getSession().applicant).not.toBe(true);
+    expect(() => session.applicantAccessToken()).toThrow();
+    expect(replace).toHaveBeenCalledWith('/login');
+  });
+  it('keeps PKCE state parameters while using the configured signup page', async () => {
+    vi.stubEnv('VITE_RESTAURANT_ONBOARDING_ENABLED', 'true');
+    vi.stubEnv('VITE_COGNITO_SELF_REGISTRATION_ENABLED', 'true');
+    mocks.begin.mockResolvedValue(
+      domain +
+        '/oauth2/authorize?state=synthetic&code_challenge=challenge&code_challenge_method=S256&nonce=nonce',
+    );
+    await session.startSignUp();
+    expect(assign).toHaveBeenCalledWith(
+      domain +
+        '/signup?state=synthetic&code_challenge=challenge&code_challenge_method=S256&nonce=nonce',
+    );
+  });
+  it('does not open signup when self-registration is disabled', async () => {
+    await expect(session.startSignUp()).rejects.toThrow('invitation-only');
+    expect(assign).not.toHaveBeenCalled();
+  });
+});

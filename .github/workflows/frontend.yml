@@ -30,6 +30,7 @@ jobs:
       - run: npm run test:e2e
       - run: npm run test:e2e:agent
       - run: npm run test:e2e:auth
+      - run: npm run test:e2e:onboarding
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -41,3 +42,5 @@ jobs:
             frontend/test-results-agent/
             frontend/playwright-report-auth/
             frontend/test-results-auth/
+            frontend/playwright-report-onboarding/
+            frontend/test-results-onboarding/

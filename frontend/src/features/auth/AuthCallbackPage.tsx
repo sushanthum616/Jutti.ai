@@ -26,9 +26,12 @@ export default function AuthCallbackPage() {
     window.history.replaceState(null, '', '/auth/callback');
     const completion = completeSignIn(callbackUrl.current);
     void completion
-      .then(() => {
+      .then((account) => {
         settled = true;
-        if (mounted) navigate('/account', { replace: true });
+        if (mounted)
+          navigate(account === null ? '/onboarding' : '/account', {
+            replace: true,
+          });
       })
       .catch((err: Error) => {
         settled = true;

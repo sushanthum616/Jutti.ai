@@ -28,6 +28,7 @@ function view() {
         <Routes>
           <Route path="/auth/callback" element={<AuthCallbackPage />} />
           <Route path="/account" element={<h1>Account workspace</h1>} />
+          <Route path="/onboarding" element={<h1>Restaurant application</h1>} />
           <Route path="/login" element={<h1>Sign in</h1>} />
         </Routes>
       </MemoryRouter>
@@ -114,4 +115,15 @@ it('does not cancel after an unrelated callback has already failed', async () =>
   mounted.unmount();
   await act(async () => {});
   expect(mocks.cancel).not.toHaveBeenCalled();
+});
+
+it('routes an applicant to onboarding instead of the restaurant workspace', async () => {
+  mocks.complete.mockResolvedValue(null);
+  view();
+  expect(
+    await screen.findByRole('heading', { name: 'Restaurant application' }),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole('heading', { name: 'Account workspace' }),
+  ).not.toBeInTheDocument();
 });
