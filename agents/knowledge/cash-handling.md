@@ -16,7 +16,7 @@ At close, the closing manager and one other staff member count each register tog
 
 ## Cash discrepancies
 
-A difference of more than $5 between the counted cash and the register report must be recounted and recorded in the cash log with an explanation. Differences over $20, or repeated differences, are reported to the general manager the same day.
+When the till or cash drawer is short or over at closing (the counted cash does not match the register report), follow this process. A difference of more than $5 must be recounted and recorded in the cash log with an explanation. Differences over $20, or repeated differences, are reported to the general manager the same day.
 
 ## Tips
 

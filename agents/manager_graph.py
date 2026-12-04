@@ -15,6 +15,7 @@ from .llm.failover import ModelFailover
 from .llm.provider import get_chat_model, get_fallback_chat_model
 from .schemas.docs import PolicySearch
 from .skills import shipped_skills, skill_index, skills_enabled
+from .restaurant_profile import configured_restaurant_name
 from .state import ManagerState
 from .tools.backend import invalid_request
 from .tools.compare_tools import compare_sales
@@ -102,7 +103,9 @@ CODE_REQUEST = re.compile(
 CODE_FENCE = re.compile(r"```(?!json\b)[\w+-]*\n")
 
 
-def build_system_prompt(now: datetime | None = None, timezone: str | None = None) -> str:
+def build_system_prompt(
+    now: datetime | None = None, timezone: str | None = None, restaurant_name: str | None = None
+) -> str:
     """Rebuilt on every turn so the date is always current. The model has no
     clock of its own; without this it can't place "today" or "last week"."""
     today = restaurant_today(now, timezone)
@@ -116,6 +119,7 @@ def build_system_prompt(now: datetime | None = None, timezone: str | None = None
         "dates; both days are included.\n"
         "Only report numbers returned by your tools. Never invent sales figures, "
         "dates, or other business data.\n"
+        f"{_one_restaurant_rule(restaurant_name)}"
         "If a tool returns invalid_request, your arguments were wrong: fix them and "
         "call the tool again. Never ask the user about tool arguments. If a tool "
         "returns data_unavailable, tell the user the data is unavailable and why; "
@@ -129,6 +133,16 @@ def build_system_prompt(now: datetime | None = None, timezone: str | None = None
         "Reply in English unless the manager writes in another language; then reply "
         "in the same language as the manager's question. Always write tool arguments in English.\n"
         f"{_skills_section()}"
+    )
+
+
+def _one_restaurant_rule(name: str | None) -> str:
+    """Your tools only read one restaurant; say so when asked about another."""
+    this = name or "this one restaurant"
+    return (
+        f"All your data is for {this} only. If the manager asks about a different "
+        f"restaurant or location, say you only have data for {this}, and never "
+        "present its numbers as another restaurant's.\n"
     )
 
 
@@ -490,7 +504,7 @@ def build_manager_graph():
         if question and is_about_question(question):
             return {"messages": [AIMessage(content=about_reply())]}
         attached = FILES.get(state.get(FILE_STATE_KEY))
-        prompt = build_system_prompt() + (file_prompt(attached) if attached else "")
+        prompt = build_system_prompt(restaurant_name=configured_restaurant_name()) + (file_prompt(attached) if attached else "")
         messages = [SystemMessage(content=prompt), *state["messages"]]
         if _cap_reached(state["messages"]):
             # The model kept asking for the same tool; with tools off it must answer now.
