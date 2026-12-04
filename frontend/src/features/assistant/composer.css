@@ -215,7 +215,9 @@
         width: 44px;
         height: 44px;
     }
-    .jt-ask-composer--thread .jt-ask-composer__extra,
+    /* The file and invoice buttons stay in a chat: a manager often snaps an
+       invoice or attaches a sheet after the first question. Only the scope
+       switch is dropped to make room. */
     .jt-ask-composer--thread .jt-ask-scope {
         display: none;
     }

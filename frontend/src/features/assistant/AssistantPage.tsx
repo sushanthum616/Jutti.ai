@@ -135,6 +135,15 @@ export default function AssistantPage() {
               <button
                 type="button"
                 className="jt-ask-round"
+                aria-label="Chat history"
+                aria-haspopup="dialog"
+                onClick={() => setSheet('history')}
+              >
+                <Icon name="history" size={18} strokeWidth={1.8} />
+              </button>
+              <button
+                type="button"
+                className="jt-ask-round"
                 aria-label="Show evidence"
                 disabled={!evidenceEntry}
                 onClick={() => setSheet('evidence')}

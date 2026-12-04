@@ -973,3 +973,23 @@
         opacity: 1;
     }
 }
+
+/* Phones: four chapter buttons wrapped 3 + 1. A 2 x 2 grid keeps them even.
+   The tilting demo stage leans past the screen edge mid-motion (399 px on a
+   375 px phone), which let the page scroll sideways; clip it horizontally. */
+@media (max-width: 600px) {
+    .jt-root .jtl-video {
+        overflow-x: clip;
+    }
+    .jt-root .jtl-chapters {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        box-sizing: border-box;
+        border-radius: 24px;
+    }
+    .jt-root .jtl-chapter {
+        justify-content: center;
+        padding: 0 10px 4px;
+    }
+}

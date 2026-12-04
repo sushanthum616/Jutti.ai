@@ -51,7 +51,7 @@ export default function PublicHeader() {
             const content = (
               <>
                 <PathIcon d={link.d} size={17} width={1.8} />
-                {link.label}
+                <span className="jt-lnav__label">{link.label}</span>
               </>
             );
             return 'to' in link ? (
