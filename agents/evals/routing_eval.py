@@ -71,6 +71,8 @@ HELD_OUT = "held_out"
 # A fixed "today" (a Saturday) and timezone, so relative-date questions have
 # exactly one correct answer no matter when or where the eval runs.
 EVAL_TIMEZONE = "America/Los_Angeles"
+# The restaurant the demo data and expo agent use (RESTROPILOT_RESTAURANT_ID=2).
+EVAL_RESTAURANT_NAME = "Takeaway R2 (replayed 2015-2019 history)"
 EVAL_NOW = datetime(2026, 9, 26, 12, 0, tzinfo=ZoneInfo(EVAL_TIMEZONE))
 REPLY_SNIPPET_CHARS = 200
 
@@ -353,7 +355,7 @@ def run(repeats: int, cloud: bool = False) -> list[dict]:
 
     model = build_openai_chat_model() if cloud else get_chat_model()
     llm = model.bind_tools(active_tools([]))  # what the model sees on a new question
-    system = SystemMessage(content=build_system_prompt(EVAL_NOW, EVAL_TIMEZONE))
+    system = SystemMessage(content=build_system_prompt(EVAL_NOW, EVAL_TIMEZONE, EVAL_RESTAURANT_NAME))
     results = []
     for case in CASES:
         trials = [_trial_record(case, _ask(llm, system, case.question)) for _ in range(repeats)]
