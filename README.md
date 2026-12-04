@@ -84,6 +84,61 @@ A guessed number in a business tool is worse than no number.
 - **📏 Measured, not vibes.** Labelled evals run after every prompt or tool change, and the result
   files are committed as evidence.
 
+## Skills: multi-step jobs as plain Markdown
+
+Some questions need a recipe, not a single lookup. A morning briefing compares two periods and then
+checks reviews; a supplier search checks stock, searches the web, reads pages and summarises. Each
+recipe is a **skill**: one `SKILL.md` file in [`agents/skills/`](agents/skills) that anyone on the
+team can read and edit, no Python needed.
+
+```markdown
+---
+name: supplier-check
+description: Supplier search. Find wholesale suppliers and prices for an ingredient on the public web (for example at Restaurant Depot), with links.
+tools: web_search, fetch_page
+---
+1. If the ingredient is one the restaurant stocks, call get_stock_levels with that ingredient first.
+2. Call web_search with a short query that asks for prices, such as "basmati rice bulk price".
+3. Call fetch_page on at most 2 of the most relevant links from the results...
+```
+
+**How the agent uses them (progressive disclosure):**
+
+1. The system prompt lists only each skill's **name and one-line description**, so the prompt stays
+   short. That matters a lot for a 9B model.
+2. When a question matches, the model calls **`load_skill`** and only then reads the full steps.
+3. The skill's `tools:` line **unlocks extra tools** for that question only. `web_search`,
+   `fetch_page` and `get_reviews` are invisible until a skill that lists them is loaded, and the
+   graph **enforces this at run time**: a hidden tool call is refused even if the model invents it.
+4. An optional `model: cloud` line routes that skill to the cloud model (see below).
+
+| Skill | What it does | Unlocks | Model |
+|---|---|---|---|
+| `daily-briefing` | Yesterday and this week vs. last week, plus new bad reviews, in six short lines | `get_reviews` | local 9B |
+| `supplier-check` | Stock check → up to 2 web searches → up to 2 pages → up to 3 suppliers as product cards; never orders | `web_search`, `fetch_page` | local 9B |
+| `review-watch` | Summarises recent reviews, looks up the matching policy, drafts replies marked *"not posted"* | `get_reviews` | **cloud** |
+
+Adding skills took the 9B from **3 / 12 to 11 / 12** on the multi-step eval, with tool routing
+unchanged (114 / 114). The skill eval fails any answer whose money amounts don't appear in a tool
+result.
+
+## Model routing: local first, cloud only where it's measured
+
+The default is the **local model** (Qwen 3.5 9B on Ollama). The cloud model is used in exactly two
+cases, and the UI labels every answer with the model that wrote it:
+
+| When | Model | Why |
+|---|---|---|
+| Every normal question | **Local 9B** | Private, free per question, works offline. Routing 181 / 183 vs. the cloud's 173 / 183 in a same-day comparison (the cloud model made extra parallel calls) |
+| A skill marked `model: cloud` (review replies) | **Cloud** | The eval showed a real gap: the 9B wrote acceptable replies 3 / 6 times, the cloud 6 / 6 |
+| The local model can't be reached | **Cloud backup** | `ModelFailover` switches on a connection error or timeout, skips the local model for 60 s, then tries it again; the answer shows an amber "cloud" label |
+| Invoice photos | **Local only** | Supplier invoices never go to the cloud; if the local model is down, reading is refused |
+
+The rule behind the table: **route by measured need, not by habit.** The cloud model is better at
+writing, the local model is better at tool routing in our setup, and the evals decide which wins
+where. If the cloud is unreachable too, review-watch falls back to the local 9B, so the skill still
+answers.
+
 ## Architecture
 
 ```mermaid
