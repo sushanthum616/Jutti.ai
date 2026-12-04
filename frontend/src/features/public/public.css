@@ -206,3 +206,70 @@
         transform: none;
     }
 }
+
+/* Phones: the full menu wrapped onto three lines and covered a quarter of the
+   screen. Keep one row: the logo tile, Product / Agents / Trust as icons (their
+   names stay for screen readers), Log in and Start free. At 360 px and below,
+   Log in is an icon too, so the row fits a 320 px screen. */
+@media (max-width: 600px) {
+    .jt-root.jt-lnav-wrap {
+        padding: 10px 10px 0;
+    }
+    .jt-root .jt-lnav {
+        flex-wrap: nowrap;
+        gap: 4px;
+        padding: 5px 5px 5px 8px;
+    }
+    .jt-root .jt-lnav__word,
+    .jt-root .jt-lnav__pill {
+        display: none;
+    }
+    .jt-root .jt-lnav__links {
+        flex-wrap: nowrap;
+        gap: 0;
+    }
+    .jt-root .jt-lnav__link {
+        gap: 0;
+        padding: 0 8px;
+        justify-content: center;
+    }
+    .jt-root .jt-lnav__link[href^='/#'] {
+        width: 36px;
+        padding: 0;
+    }
+    .jt-root .jt-lnav__link[href^='/#'] .jt-lnav__label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+    .jt-root .jt-lnav__link:not([href^='/#']) svg {
+        display: none;
+    }
+    .jt-root .jt-lnav__cta {
+        padding: 0 14px;
+        white-space: nowrap;
+    }
+}
+@media (max-width: 360px) {
+    .jt-root .jt-lnav__link:not([href^='/#']) {
+        width: 36px;
+        padding: 0;
+    }
+    .jt-root .jt-lnav__link:not([href^='/#']) svg {
+        display: inline;
+    }
+    .jt-root .jt-lnav__cta {
+        padding: 0 12px;
+    }
+    .jt-root .jt-lnav__link:not([href^='/#']) .jt-lnav__label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+}
