@@ -449,7 +449,7 @@ def test_policy_unit_corruption_rejects_fresh_key_without_repair(db):
     assert len(rows(db,InventoryThresholdCommand))==2 and len(rows(db,InventoryThresholdConfigurationEvent))==1
 
 
-def test_current_foundation_downgrade_refuses_new_evidence_without_loss(db):
+def test_threshold_foundation_downgrade_refuses_new_evidence_without_loss(db):
     from alembic.operations import Operations
     from alembic.migration import MigrationContext
     from sqlalchemy.exc import DBAPIError
@@ -459,7 +459,7 @@ def test_current_foundation_downgrade_refuses_new_evidence_without_loss(db):
         transaction = c.begin()
         try:
             cfg = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
-            module = ScriptDirectory.from_config(cfg).get_revision(HEAD).module
+            module = ScriptDirectory.from_config(cfg).get_revision("54e79c2ab610").module
             with pytest.raises(DBAPIError) as failure:
                 with Operations.context(MigrationContext.configure(c)):
                     module.downgrade()

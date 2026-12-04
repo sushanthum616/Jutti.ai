@@ -28,12 +28,13 @@ from test_inventory_threshold_configuration_postgres import (
 )
 
 HEAD = "c82d9f1a640e"
+REVISION = "54e79c2ab610"
 PARENT = "9eaf31c8d742"
 
 
 def module():
     config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
-    return ScriptDirectory.from_config(config).get_revision(HEAD).module
+    return ScriptDirectory.from_config(config).get_revision(REVISION).module
 
 
 def raw_rows(c):

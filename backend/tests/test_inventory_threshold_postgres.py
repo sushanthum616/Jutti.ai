@@ -232,7 +232,9 @@ def test_isolated_transactional_revision_cycle_preserves_business_rows_and_old_s
     sequences = old_sequences(c)
     module = db["script"].get_revision(THRESHOLD_REVISION).module
     successor = db["script"].get_revision("9eaf31c8d742").module
-    foundation = db["script"].get_revision(HEAD).module
+    foundation = db["script"].get_revision("54e79c2ab610").module
+    # Verification tables have no threshold dependency and stay present during
+    # this historical inventory-only roundtrip.
     # Invoke the frozen revision on this already guarded connection: the project
     # env creates its own engine, so it must not be used for fixture-bound DDL.
     with Operations.context(MigrationContext.configure(c)):
