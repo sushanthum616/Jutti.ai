@@ -24,7 +24,7 @@ from app.services.current_user import (
     resolve_current_user,
 )
 
-HEAD = "54e79c2ab610"
+HEAD = "c82d9f1a640e"
 ISSUER = "https://synthetic-current-user.example/pool"
 OTHER_ISSUER = "https://synthetic-current-user.example/other-pool"
 SUBJECT = "SyntheticOpaqueSubject"

@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app.api.auth import create_auth_router
+from app.api.restaurant_verification import create_restaurant_verification_router
 from app.api.daily_sales import router as daily_sales_router
 from app.api.dashboard_summary import router as dashboard_summary_router
 from app.api.demo_inventory_receipts import router as demo_inventory_receipts_router
@@ -28,7 +29,7 @@ from app.core.cors import ScopedCORSMiddleware
 
 def create_app(cors_settings: CorsSettings | None = None, *,
                auth_runtime=None, auth_session_factory=None) -> FastAPI:
-    """Default read pilot: health plus five explicitly authenticated reads."""
+    """Authenticated operational reads plus isolated verification intake."""
     return _create_read_app(cors_settings, auth_runtime=auth_runtime,
                             auth_session_factory=auth_session_factory, docs_enabled=False)
 
@@ -48,6 +49,7 @@ def _create_read_app(cors_settings, *, auth_runtime, auth_session_factory,
         movement_history_enabled=settings.cors_movement_history_enabled,
         order_reads_enabled=settings.cors_order_reads_enabled,
         saved_sales_enabled=settings.cors_saved_sales_enabled,
+        restaurant_verification_enabled=settings.cors_restaurant_verification_enabled,
     )
     application.include_router(create_auth_router(
         auth_runtime=auth_runtime, auth_session_factory=auth_session_factory))
@@ -60,6 +62,9 @@ def _create_read_app(cors_settings, *, auth_runtime, auth_session_factory,
         auth_runtime=auth_runtime, auth_session_factory=auth_session_factory))
 
     application.include_router(create_saved_sales_router(
+        auth_runtime=auth_runtime, auth_session_factory=auth_session_factory))
+
+    application.include_router(create_restaurant_verification_router(
         auth_runtime=auth_runtime, auth_session_factory=auth_session_factory))
 
     @application.get("/health")

@@ -51,7 +51,8 @@ def legacy_tables(monkeypatch):
 
 def test_new_revision_is_only_head_and_has_approved_parent():
     script = scripts()
-    assert script.get_heads() == [REVISION]
+    assert script.get_heads() == ["c82d9f1a640e"]
+    assert script.get_revision("c82d9f1a640e").down_revision == REVISION
     revision = script.get_revision(REVISION)
     assert revision.down_revision == PARENT
     assert revision.dependencies is None and revision.branch_labels == set()
@@ -103,7 +104,11 @@ def test_upgrade_and_allowed_downgrade_restore_exact_legacy_schema(monkeypatch):
     before = {name: table_signature(table) for name, table in tables.items()}
     up, _ = capture("upgrade", monkeypatch)
     replay(tables, up)
-    assert set(tables) == set(Base.metadata.tables) and len(tables) == 17
+    # This test replays the historical threshold revision, before onboarding.
+    legacy_names = set(Base.metadata.tables) - {
+        "restaurant_verification_requests", "restaurant_verification_reviews",
+    }
+    assert set(tables) == legacy_names and len(tables) == 17
     for name, table in tables.items():
         assert table_signature(table) == table_signature(Base.metadata.tables[name]), name
     down, _ = capture("downgrade", monkeypatch)

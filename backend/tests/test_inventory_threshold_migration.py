@@ -77,14 +77,15 @@ def historical_threshold_signature():
 
 def test_threshold_is_only_head_in_existing_linear_chain():
     script = scripts()
-    assert script.get_heads() == ["54e79c2ab610"]
+    assert script.get_heads() == ["c82d9f1a640e"]
+    assert script.get_revision("c82d9f1a640e").down_revision == "54e79c2ab610"
     assert script.get_revision("54e79c2ab610").down_revision == "9eaf31c8d742"
     assert script.get_revision("9eaf31c8d742").down_revision == REVISION
     revision = script.get_revision(REVISION)
     assert revision.down_revision == PARENT
     assert revision.dependencies is None and revision.branch_labels == set()
     assert [r.revision for r in script.walk_revisions()] == [
-        "54e79c2ab610", "9eaf31c8d742", REVISION, PARENT, "aa0c724df803", "0278b1d6bd85", "21719c1643d3",
+        "c82d9f1a640e", "54e79c2ab610", "9eaf31c8d742", REVISION, PARENT, "aa0c724df803", "0278b1d6bd85", "21719c1643d3",
     ]
 
 
@@ -136,7 +137,7 @@ def test_full_offline_alembic_environment_never_opens_engine(monkeypatch, direct
     if direction == "upgrade":
         for name in Base.metadata.tables:
             assert f"CREATE TABLE {name} (" in sql
-        assert sql.count("CREATE TABLE ") == 18  # 17 application tables plus Alembic.
+        assert sql.count("CREATE TABLE ") == 20  # 19 application tables plus Alembic.
     else:
         assert "DROP TABLE inventory_thresholds;" in sql
         assert sql.count("DROP TABLE ") == 1

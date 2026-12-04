@@ -50,7 +50,7 @@ def test_event_version_distinguishes_legacy_and_new_revision_evidence():
 
 
 def test_extension_preserves_table_count_namespace_and_one_event_per_command():
-    assert len(Base.metadata.tables) == 17
+    assert len(Base.metadata.tables) == 19
     command = InventoryThresholdCommand.__table__
     event = InventoryThresholdConfigurationEvent.__table__
     assert ("restaurant_id", "idempotency_key") in {

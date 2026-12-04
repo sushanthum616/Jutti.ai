@@ -58,7 +58,7 @@ def test_quantity_check_excludes_nan_and_unit_check_preserves_snapshots():
 def test_registered_model_has_no_relationships_and_compiles_in_dependency_order():
     configure_mappers()
     assert Base.metadata.tables["inventory_thresholds"] is InventoryThreshold.__table__
-    assert len(Base.metadata.tables) == 17
+    assert len(Base.metadata.tables) == 19
     assert not sa.inspect(InventoryThreshold).relationships
     tables = list(Base.metadata.sorted_tables)
     positions = {t.name: i for i, t in enumerate(tables)}

@@ -34,6 +34,7 @@ class CorsSettings(BaseSettings):
     cors_movement_history_enabled: bool = False
     cors_order_reads_enabled: bool = False
     cors_saved_sales_enabled: bool = False
+    cors_restaurant_verification_enabled: bool = False
 
     @field_validator("cors_allowed_origins")
     @classmethod
