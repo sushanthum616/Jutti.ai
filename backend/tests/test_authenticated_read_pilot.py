@@ -15,6 +15,7 @@ from test_current_user_api import IDENTITY, no_network_or_database
 READS = {
     "/health",
     "/api/v1/auth/me",
+    "/api/v1/onboarding/restaurant-verification",
     "/api/v1/restaurants/{restaurant_id}/orders/saved",
     "/api/v1/restaurants/{restaurant_id}/sales/saved-summary",
     "/api/v1/restaurants/{restaurant_id}/inventory/low-stock",
@@ -23,6 +24,8 @@ READS = {
 EXCLUDED = [
     ("GET", "/api/v1/restaurants"),
     ("POST", "/api/v1/restaurants"),
+    ("POST", "/api/v1/onboarding/restaurant-verification/review"),
+    ("POST", "/api/v1/onboarding/restaurant-verification/activate"),
     ("GET", "/api/v1/restaurants/1"),
     ("GET", "/api/v1/restaurants/1/inventory"),
     ("GET", "/api/v1/restaurants/1/ingredients"),
@@ -70,12 +73,14 @@ def application(request, tmp_path, monkeypatch):
 def test_all_default_entry_points_have_exact_read_allowlist(application):
     app, runtime, factory, dependency = application
     assert {(route.path, method) for route in iter_route_contexts(app.routes) for method in route.methods} == {
-        (path, "GET") for path in READS}
+        (path, "GET") for path in READS} | {
+            ("/api/v1/onboarding/restaurant-verification", "POST")}
     assert set(app.openapi()["paths"]) == READS
     with TestClient(app) as client:
         assert client.get("/health").json() == {"status": "ok"}
         for path in [
             "/api/v1/auth/me",
+            "/api/v1/onboarding/restaurant-verification",
             "/api/v1/restaurants/1/orders/saved",
             "/api/v1/restaurants/1/sales/saved-summary",
             "/api/v1/restaurants/1/inventory/low-stock",

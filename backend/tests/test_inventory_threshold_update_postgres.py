@@ -27,7 +27,7 @@ from test_inventory_threshold_configuration_postgres import (
     db, invoke, request as initial_request, rows, snapshot, wait_for_database_lock,
 )
 
-HEAD = "54e79c2ab610"
+HEAD = "c82d9f1a640e"
 PARENT = "9eaf31c8d742"
 
 

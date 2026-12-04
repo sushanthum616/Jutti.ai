@@ -92,7 +92,8 @@ def historical_evidence_signatures():
 
 def test_revision_is_only_linear_head():
     script = scripts()
-    assert script.get_heads() == ["54e79c2ab610"]
+    assert script.get_heads() == ["c82d9f1a640e"]
+    assert script.get_revision("c82d9f1a640e").down_revision == "54e79c2ab610"
     assert script.get_revision("54e79c2ab610").down_revision == REVISION
     rev = script.get_revision(REVISION)
     assert rev.down_revision == PARENT and rev.dependencies is None and rev.branch_labels == set()
@@ -151,8 +152,8 @@ def test_offline_environment_never_creates_engine(monkeypatch, direction):
     sql = out.getvalue()
     assert "COMMIT;" in sql and REVISION in sql and PARENT in sql
     if direction == "upgrade":
-        assert len(Base.metadata.tables) == 17
-        assert sql.count("CREATE TABLE ") == 18
+        assert len(Base.metadata.tables) == 19
+        assert sql.count("CREATE TABLE ") == 20
         for name in Base.metadata.tables:
             assert f"CREATE TABLE {name} (" in sql
     else:

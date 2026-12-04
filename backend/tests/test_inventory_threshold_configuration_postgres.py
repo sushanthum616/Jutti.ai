@@ -25,7 +25,7 @@ from app.services.inventory_threshold_configuration import (
     InventoryThresholdConfigurationError, configure_inventory_threshold)
 from app.services.inventory_low_stock import get_inventory_low_stock
 
-HEAD = "54e79c2ab610"
+HEAD = "c82d9f1a640e"
 TRIGGERS = {
     "inventory_threshold_commands": "trg_threshold_commands_immutable",
     "inventory_threshold_configuration_events": "trg_threshold_events_immutable",
@@ -75,7 +75,7 @@ def db():
             assert c.scalar(text("SELECT current_database()")) == url.database
             assert c.scalar(text("SELECT version_num FROM alembic_version")) == HEAD
             assert set(inspect(c).get_table_names()) == set(Base.metadata.tables) | {"alembic_version"}
-            assert len(Base.metadata.tables) == 17
+            assert len(Base.metadata.tables) == 19
             assert all(c.scalar(select(func.count()).select_from(t)) == 0 for t in Base.metadata.sorted_tables)
         owned = True
         with Session(engine) as s, s.begin():

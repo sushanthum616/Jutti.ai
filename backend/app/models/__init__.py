@@ -1,4 +1,5 @@
 from app.models.base import Base
+from app.models.restaurant_verification import RestaurantVerificationRequestRecord, RestaurantVerificationReview
 from app.models.expense import Expense
 from app.models.ingredient import Ingredient
 from app.models.inventory import Inventory
@@ -19,6 +20,8 @@ from app.models.user_identity_event import UserIdentityEvent
 
 __all__ = [
     "Base",
+    "RestaurantVerificationRequestRecord",
+    "RestaurantVerificationReview",
     "Expense",
     "Ingredient",
     "Inventory",

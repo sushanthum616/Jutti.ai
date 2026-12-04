@@ -23,7 +23,7 @@ from sqlalchemy.exc import ArgumentError, DataError, IntegrityError
 from app.models import Base, Ingredient, Inventory, InventoryThreshold, Restaurant
 from app.schemas.inventory_low_stock import InventoryLowStockThreshold
 
-HEAD = "54e79c2ab610"
+HEAD = "c82d9f1a640e"
 THRESHOLD_REVISION = "66026180a7bf"
 PARENT = "b73e96a4812f"
 
@@ -96,7 +96,7 @@ def db():
         pytest.fail("Refusing non-local/non-scratch database or URL overrides.", pytrace=False)
     script = ScriptDirectory.from_config(Config(str(Path(__file__).resolve().parents[1] / "alembic.ini")))
     assert script.get_current_head() == HEAD
-    assert len(Base.metadata.tables) == 17
+    assert len(Base.metadata.tables) == 19
     engine = create_engine(url, hide_parameters=True, connect_args={"options": "-c lock_timeout=8000 -c statement_timeout=15000"})
     event.listen(engine, "connect", verify_scratch_connection)
     try:

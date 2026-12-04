@@ -95,6 +95,8 @@ def serve(application, **kwargs):
     expected_routes = {
         ("/health", "GET"),
         ("/api/v1/auth/me", "GET"),
+        ("/api/v1/onboarding/restaurant-verification", "GET"),
+        ("/api/v1/onboarding/restaurant-verification", "POST"),
         ("/api/v1/restaurants/{restaurant_id}/orders/saved", "GET"),
         ("/api/v1/restaurants/{restaurant_id}/sales/saved-summary", "GET"),
         ("/api/v1/restaurants/{restaurant_id}/inventory/low-stock", "GET"),

@@ -87,7 +87,7 @@ class ScopedCORSMiddleware:
     def __init__(self, app: ASGIApp, *, allow_origins: Sequence[str],
                  auth_context_enabled: bool = False, low_stock_enabled: bool = False,
                  movement_history_enabled: bool = False, order_reads_enabled: bool = False,
-                 saved_sales_enabled: bool = False):
+                 saved_sales_enabled: bool = False, restaurant_verification_enabled: bool = False):
         self.legacy = CORSMiddleware(
             app, allow_origins=allow_origins,
             allow_methods=["GET", "POST", "PATCH", "DELETE"],
@@ -97,6 +97,11 @@ class ScopedCORSMiddleware:
             app, allow_origins=allow_origins, allow_methods=["GET"],
             allow_headers=["Content-Type", "Authorization"], allow_credentials=False,
         )
+        self.restaurant_verification = CORSMiddleware(
+            app, allow_origins=allow_origins, allow_methods=["GET", "POST"],
+            allow_headers=["Content-Type", "Authorization"], allow_credentials=False,
+        )
+        self.restaurant_verification_enabled = restaurant_verification_enabled
         self.auth_context_enabled = auth_context_enabled
         self.low_stock_enabled = low_stock_enabled
         self.movement_history_enabled = movement_history_enabled
@@ -113,4 +118,7 @@ class ScopedCORSMiddleware:
                     or (self.order_reads_enabled and _is_saved_orders_path(path))
                     or (self.saved_sales_enabled and _is_saved_sales_path(path))):
                 policy = self.bearer
+            if (self.restaurant_verification_enabled
+                    and path == "/api/v1/onboarding/restaurant-verification"):
+                policy = self.restaurant_verification
         await policy(scope, receive, send)
