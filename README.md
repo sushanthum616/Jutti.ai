@@ -1,7 +1,3 @@
-
-
-https://github.com/user-attachments/assets/789625a1-6265-4346-a4cc-25cbb5414479
-
 <div align="center">
 
 <img src="frontend/public/favicon.svg" width="72" alt="JUTTI.AI logo">
@@ -31,13 +27,11 @@ and every answer links to its source.
 
 </div>
 
-<!-- Launch video: drag the MP4 into
+### 🎬 The 30-second launch video
 
 https://github.com/user-attachments/assets/0a933e61-2c28-4e2c-828a-c8503b3e3246
 
-
-
-this spot in the GitHub web editor to embed it here. -->
+<sub>Recorded from the real app: the answer and the invoice reading come from the local qwen3.5:9b; waiting time is sped up.</sub>
 
 ---
 
