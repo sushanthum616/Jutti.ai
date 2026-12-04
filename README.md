@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/789625a1-6265-4346-a4cc-25cbb5414479
+
 <div align="center">
 
 <img src="frontend/public/favicon.svg" width="72" alt="JUTTI.AI logo">
@@ -27,7 +31,11 @@ and every answer links to its source.
 
 </div>
 
-<!-- Launch video: drag the MP4 into this spot in the GitHub web editor to embed it here. -->
+<!-- Launch video: drag the MP4 into 
+
+https://github.com/user-attachments/assets/cddf0e3f-7dd0-4aea-91c7-f758e568d7ed
+
+this spot in the GitHub web editor to embed it here. -->
 
 ---
 
