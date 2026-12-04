@@ -4,7 +4,7 @@
 
 # JUTTI.AI
 
-### The restaurant AI that shows its receipts.
+### Your POS shows the numbers. JUTTI.AI tells you why they moved.
 
 Ask about sales, stock, waste, forecasts or house policy in plain English.<br>
 A local LLM picks the right lookup, your own data supplies every number,<br>
