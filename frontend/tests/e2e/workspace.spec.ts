@@ -85,6 +85,32 @@ test('inventory filter, stock details, empty search and no horizontal overflow',
   await expectNoHorizontalOverflow(page);
 });
 
+test('phone chat keeps file, invoice and history buttons after the first question', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Phone layout only');
+  await page.goto('/assistant');
+  await page
+    .getByRole('button', { name: 'Which ingredients are running low?' })
+    .click();
+  await expect(
+    page.getByRole('button', { name: 'Attach a CSV or Excel file' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Add a supplier invoice photo' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Chat history' }).click();
+  const history = page.getByRole('dialog', { name: 'Chat history' });
+  await expect(history).toBeVisible();
+  await expect(
+    history.getByText('Which ingredients are running low?'),
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(history).toHaveCount(0);
+  await expectNoHorizontalOverflow(page);
+});
+
 test('assistant evidence and explicit approval', async ({ page, isMobile }) => {
   await page.goto('/assistant');
   await page
