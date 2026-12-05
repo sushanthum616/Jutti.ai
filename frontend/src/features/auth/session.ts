@@ -10,6 +10,7 @@ import {
   type AccountSession,
   type CurrentUser,
 } from './currentUserApi';
+import { onboardingEnabled } from './restaurantVerificationApi';
 
 const callbackUri = 'http://127.0.0.1:5173/auth/callback';
 const failureMessage =
@@ -67,15 +68,22 @@ function getProtocol() {
   return protocol;
 }
 
-type Session = { account: CurrentUser | null; revision: number };
+type Session = {
+  account: CurrentUser | null;
+  revision: number;
+  applicant?: boolean;
+};
 type CallbackOperation = {
   generation: number;
   url: string;
   controller: AbortController;
-  promise: Promise<CurrentUser>;
+  promise: Promise<CurrentUser | null>;
 };
 let snapshot: Session = { account: null, revision: 0 };
 let accessToken: string | null = null;
+let applicantCredential: AccountSession | null = null;
+let refresh: { controller: AbortController; promise: Promise<boolean> } | null =
+  null;
 let expiresAt = 0;
 let expiryTimer: ReturnType<typeof setTimeout> | undefined;
 let generation = 0;
@@ -90,8 +98,12 @@ export const subscribeSession = (listener: () => void) => {
     listeners.delete(listener);
   };
 };
-function publish(account: CurrentUser | null) {
-  snapshot = { account, revision: snapshot.revision + 1 };
+function publish(account: CurrentUser | null, applicant = false) {
+  snapshot = {
+    account,
+    revision: snapshot.revision + 1,
+    ...(applicant ? { applicant: true } : {}),
+  };
   listeners.forEach((listener) => listener());
 }
 export function clearSession() {
@@ -103,6 +115,9 @@ export function clearSession() {
   callback = null;
   previous?.controller.abort();
   accessToken = null;
+  applicantCredential = null;
+  refresh?.controller.abort();
+  refresh = null;
   expiresAt = 0;
   try {
     if (protocol) protocol.cancel();
@@ -115,7 +130,7 @@ export function clearSession() {
   publish(null);
 }
 export function accountAccessToken() {
-  if (!accessToken || Date.now() >= expiresAt)
+  if (!snapshot.account || !accessToken || Date.now() >= expiresAt)
     throw new Error('Please sign in to access this report.');
   return accessToken;
 }
@@ -138,7 +153,8 @@ function hasTimeRemaining(credential: AccountSession) {
 function scheduleExpiry(owner: number) {
   expiryTimer = setTimeout(
     () => {
-      if (owner !== generation || !accessToken) return;
+      if (owner !== generation || (!accessToken && !applicantCredential))
+        return;
       if (Date.now() < expiresAt) {
         scheduleExpiry(owner);
         return;
@@ -150,11 +166,21 @@ function scheduleExpiry(owner: number) {
   );
 }
 
-export async function startSignIn() {
+async function startAuthentication(signup = false) {
   clearSession();
   const owner = generation;
   try {
-    const url = await getProtocol().beginSignin();
+    let url = await getProtocol().beginSignin();
+    if (signup) {
+      const destination = new URL(url);
+      if (
+        destination.origin !== authSettings()?.domain ||
+        destination.pathname !== '/oauth2/authorize'
+      )
+        throw new Error('Invalid sign-up destination.');
+      destination.pathname = '/signup';
+      url = destination.toString();
+    }
     if (generation !== owner) throw new Error('Sign-in cancelled.');
     requiresFreshStart = false;
     window.location.assign(url);
@@ -169,7 +195,7 @@ export async function startSignIn() {
 
 async function finishSignIn(
   operation: CallbackOperation,
-): Promise<CurrentUser> {
+): Promise<CurrentUser | null> {
   let verified = false;
   try {
     requireOwner(operation);
@@ -177,15 +203,27 @@ async function finishSignIn(
     requireOwner(operation);
     verified = true;
     if (!hasTimeRemaining(credential)) throw new Error('Sign-in expired.');
-    const account = await getCurrentUser(
-      credential.accessToken,
-      operation.controller.signal,
-    );
+    let account: CurrentUser | null;
+    try {
+      account = await getCurrentUser(
+        credential.accessToken,
+        operation.controller.signal,
+      );
+    } catch (error) {
+      if (
+        !onboardingEnabled() ||
+        !(error instanceof AccountError) ||
+        error.kind !== 'denied'
+      )
+        throw error;
+      account = null;
+    }
     requireOwner(operation);
     if (!hasTimeRemaining(credential)) throw new Error('Sign-in expired.');
-    accessToken = credential.accessToken;
+    accessToken = account ? credential.accessToken : null;
+    applicantCredential = account ? null : credential;
     expiresAt = credential.expiresAt;
-    publish(account);
+    publish(account, account === null);
     requireOwner(operation);
     scheduleExpiry(operation.generation);
     return account;
@@ -205,14 +243,14 @@ async function finishSignIn(
 
 export function completeSignIn(
   url = window.location.href,
-): Promise<CurrentUser> {
+): Promise<CurrentUser | null> {
   // StrictMode may repeat the same callback; unrelated callbacks must not borrow it.
   if (callback) {
     return callback.generation === generation && callback.url === url
       ? callback.promise
       : Promise.reject(new Error(failureMessage));
   }
-  if (requiresFreshStart || snapshot.account)
+  if (requiresFreshStart || snapshot.account || snapshot.applicant)
     return Promise.reject(new Error(failureMessage));
   const operation: CallbackOperation = {
     generation,
@@ -224,7 +262,7 @@ export function completeSignIn(
   return operation.promise;
 }
 /** Unmount cleanup may cancel only the operation the callback page started. */
-export function cancelSignInCallback(completion: Promise<CurrentUser>) {
+export function cancelSignInCallback(completion: Promise<CurrentUser | null>) {
   if (callback && callback.promise === completion && owns(callback))
     clearSession();
 }
@@ -242,4 +280,69 @@ export function signOut() {
       })
     : '/login';
   window.location.replace(destination);
+}
+
+/** Applicant credentials are never accepted by operational resource helpers. */
+export function applicantAccessToken() {
+  if (
+    !snapshot.applicant ||
+    !applicantCredential ||
+    !hasTimeRemaining(applicantCredential)
+  )
+    throw new AccountError(
+      'signed-out',
+      'Please sign in to apply for restaurant access.',
+    );
+  return applicantCredential.accessToken;
+}
+
+/** Only a fresh /me response can promote an applicant into an operational session. */
+export function refreshRestaurantAccess(): Promise<boolean> {
+  if (refresh) return refresh.promise;
+  const owner = generation;
+  const controller = new AbortController();
+  const token = applicantAccessToken();
+  const current = { controller, promise: Promise.resolve(false) };
+  current.promise = (async () => {
+    try {
+      const account = await getCurrentUser(token, controller.signal);
+      if (
+        owner !== generation ||
+        controller.signal.aborted ||
+        !applicantCredential ||
+        !hasTimeRemaining(applicantCredential)
+      )
+        throw new AccountError('cancelled', 'Account lookup cancelled.');
+      accessToken = token;
+      applicantCredential = null;
+      publish(account);
+      return true;
+    } catch (error) {
+      if (owner !== generation || controller.signal.aborted)
+        throw new AccountError('cancelled', 'Account lookup cancelled.');
+      if (error instanceof AccountError && error.kind === 'denied')
+        return false;
+      if (error instanceof AccountError && error.kind === 'signed-out')
+        clearSession();
+      throw error;
+    } finally {
+      if (refresh === current) refresh = null;
+    }
+  })();
+  refresh = current;
+  return current.promise;
+}
+
+export function startSignIn() {
+  return startAuthentication();
+}
+export function startSignUp() {
+  if (
+    !onboardingEnabled() ||
+    import.meta.env.VITE_COGNITO_SELF_REGISTRATION_ENABLED !== 'true'
+  )
+    return Promise.reject(
+      new Error('New logins are currently invitation-only.'),
+    );
+  return startAuthentication(true);
 }

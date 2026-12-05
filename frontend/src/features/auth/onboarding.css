@@ -1,0 +1,136 @@
+.jt-onboard {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 100svh;
+    padding: 48px 20px;
+    display: grid;
+    place-items: center;
+    color: #f4f4f5;
+}
+.jt-onboard__card {
+    box-sizing: border-box;
+    min-width: 0;
+    width: min(100%, 760px);
+    padding: clamp(24px, 5vw, 48px);
+    border-radius: 24px;
+    background: #181a20;
+    border: 1px solid #343640;
+}
+.jt-onboard__card h1 {
+    font-size: clamp(26px, 4vw, 36px);
+    line-height: 1.2;
+    margin: 20px 0 16px;
+}
+.jt-onboard__card h2 {
+    font-size: 20px;
+}
+.jt-onboard__card p {
+    line-height: 1.6;
+    color: #c4c7d0;
+}
+.jt-onboard__head,
+.jt-onboard__actions {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+.jt-onboard__card a {
+    color: #f3c969;
+}
+.jt-onboard__eyebrow {
+    margin-top: 32px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+}
+.jt-onboard__steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    padding: 18px 0 18px 20px;
+    font-size: 13px;
+    color: #f3c969;
+}
+.jt-onboard__card fieldset {
+    border: 0;
+    margin: 20px 0;
+    padding: 0;
+    min-width: 0;
+}
+.jt-onboard__card label {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+.jt-onboard__fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+.jt-onboard__card input,
+.jt-onboard__card textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: 9px;
+    padding: 12px;
+    border: 1px solid #505361;
+    background: #101217;
+    color: #f4f4f5;
+    font: inherit;
+}
+.jt-onboard__card button {
+    padding: 11px 16px;
+    border: 1px solid #555965;
+    border-radius: 9px;
+    color: #f4f4f5;
+    background: #22252d;
+    cursor: pointer;
+    font: inherit;
+}
+.jt-onboard__card button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+.jt-onboard__card button.jt-onboard__primary {
+    background: #f3c969;
+    color: #151515;
+    border-color: #f3c969;
+}
+.jt-onboard__card :focus-visible {
+    outline: 3px solid #69d2f3;
+    outline-offset: 3px;
+}
+.jt-onboard__card .jt-onboard__error {
+    padding: 14px;
+    border: 1px solid #dc9393;
+    color: #ffcbcb;
+    border-radius: 8px;
+}
+.jt-onboard__small {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+.jt-onboard__status {
+    padding: 16px;
+    margin: 20px 0;
+    border: 1px solid #454957;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+.jt-onboard__actions {
+    margin: 24px 0;
+    justify-content: flex-start;
+}
+@media (max-width: 540px) {
+    .jt-onboard {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 20px 12px;
+    }
+    .jt-onboard__fields {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}

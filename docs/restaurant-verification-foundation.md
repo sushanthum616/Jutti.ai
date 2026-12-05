@@ -142,26 +142,15 @@ This runner records verification only. It does not broaden the existing demo
 identity activation runner, choose an operational restaurant/User, grant an owner
 role, call Cognito administration or create cloud resources.
 
-## Remaining signup-to-access work
+## Follow-on integration
 
-The frontend currently retains a usable session only after `/auth/me` succeeds;
-it discards credentials for unlinked applicants. It therefore needs a separately
-reviewed candidate-session/onboarding-form integration, without treating a pending
-applicant as an active operational account. No frontend implementation is included.
-Google/Apple federation and Cognito self-registration settings are not changed.
+The [verified restaurant onboarding flow](verified-restaurant-onboarding.md) now
+provides a separate in-memory applicant session, request/status form and private
+bridge to deliberately selected existing restaurant/User pairs. Its feature flags
+default off; only a successful `/auth/me` can grant operational UI access.
 
-For the first access-granting stage, prefer an explicitly selected existing
-restaurant/User pair. This avoids automatic duplicate restaurant creation and
-keeps each access grant deliberate. Creating new restaurant/owner records remains
-a later onboarding stage. Neither grant is implemented here.
-
-After verification, a trusted provisioning step must verify the exact approved
-identity and current selected target facts, then use the existing disabled-link
-and separate activation lifecycle.
-Current architecture is one restaurant per User; organization/multi-location
-membership redesign and delegated invitations remain separate decisions. Review
-and activation are not one atomic transaction and must not be presented that way.
-
-For the expo, keep the established demo path intact while these stages are tested.
-No migration/seed, real review, provisioning or activation is applied to existing
-local data by this implementation. Database acceptance runs in isolated CI.
+The first foundation still grants no access by itself. Creating new restaurant or
+User records, invitations, production review authority, Google/Apple federation and
+Cognito self-registration settings remain separate. No existing development data
+or AWS settings are changed by implementation/testing. A real review, association
+and activation require selected facts and deliberate private execution.
