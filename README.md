@@ -303,6 +303,12 @@ embeddings and hybrid search for policy docs · a hosted version with an in-stor
 - [Database operations](docs/database-operations.md) · [Database schema](docs/database-schema.md) · [Core data model](docs/core-data-model.md)
 - [Takeaway dataset](docs/ml-takeaway-dataset.md) · [Authenticated read pilot](docs/authenticated-read-pilot.md)
 
+## License
+
+© 2026 Ronish Shrestha, Sushant Humagain, Samir Khadka and Swagat Neupane. All rights reserved.
+
+This repository is public so others can read and learn from it, as a portfolio and educational showcase. No license is granted to copy, modify, distribute or use this code or its design in other projects without the authors' written permission.
+
 ---
 
 <div align="center">
