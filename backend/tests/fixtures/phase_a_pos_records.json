@@ -1,0 +1,253 @@
+{
+  "restaurant_location": {
+    "identity": {
+      "restaurant_id": 1,
+      "provider": "simulator",
+      "environment": "simulated",
+      "external_merchant_id": "merchant-demo",
+      "external_location_id": "location-demo",
+      "object_kind": "restaurant_location",
+      "external_object_id": "location-demo"
+    },
+    "revision": {
+      "source_version": "v1",
+      "source_updated_at": "2026-12-08T12:00:00Z",
+      "comparable_sequence": 1
+    },
+    "name": "Contract Kitchen",
+    "timezone": "America/Los_Angeles",
+    "currency": "USD"
+  },
+  "catalog_category": {
+    "identity": {
+      "restaurant_id": 1,
+      "provider": "simulator",
+      "environment": "simulated",
+      "external_merchant_id": "merchant-demo",
+      "external_location_id": "location-demo",
+      "object_kind": "catalog_category",
+      "external_object_id": "category-demo"
+    },
+    "revision": {
+      "source_version": "v1",
+      "source_updated_at": "2026-12-08T12:00:00Z",
+      "comparable_sequence": 1
+    },
+    "name": "Bowls",
+    "active": true,
+    "parent_category_id": null
+  },
+  "catalog_item": {
+    "identity": {
+      "restaurant_id": 1,
+      "provider": "simulator",
+      "environment": "simulated",
+      "external_merchant_id": "merchant-demo",
+      "external_location_id": "location-demo",
+      "object_kind": "catalog_item",
+      "external_object_id": "item-demo"
+    },
+    "revision": {
+      "source_version": "v1",
+      "source_updated_at": "2026-12-08T12:00:00Z",
+      "comparable_sequence": 1
+    },
+    "name": "Rice Bowl",
+    "active": true,
+    "category_ids": [
+      "category-demo"
+    ]
+  },
+  "catalog_variant": {
+    "identity": {
+      "restaurant_id": 1,
+      "provider": "simulator",
+      "environment": "simulated",
+      "external_merchant_id": "merchant-demo",
+      "external_location_id": "location-demo",
+      "object_kind": "catalog_variant",
+      "external_object_id": "variant-demo"
+    },
+    "revision": {
+      "source_version": "v1",
+      "source_updated_at": "2026-12-08T12:00:00Z",
+      "comparable_sequence": 1
+    },
+    "name": "Regular",
+    "item_id": "item-demo",
+    "active": true,
+    "price": {
+      "currency": "USD",
+      "minor_units": 1200
+    }
+  },
+  "modifier": {
+    "identity": {
+      "restaurant_id": 1,
+      "provider": "simulator",
+      "environment": "simulated",
+      "external_merchant_id": "merchant-demo",
+      "external_location_id": "location-demo",
+      "object_kind": "modifier",
+      "external_object_id": "modifier-demo"
+    },
+    "revision": {
+      "source_version": "v1",
+      "source_updated_at": "2026-12-08T12:00:00Z",
+      "comparable_sequence": 1
+    },
+    "name": "Extra rice",
+    "active": true,
+    "group_id": "group-demo",
+    "price": {
+      "currency": "USD",
+      "minor_units": 100
+    }
+  },
+  "external_order": {
+    "identity": {
+      "restaurant_id": 1,
+      "provider": "simulator",
+      "environment": "simulated",
+      "external_merchant_id": "merchant-demo",
+      "external_location_id": "location-demo",
+      "object_kind": "external_order",
+      "external_object_id": "order-demo"
+    },
+    "revision": {
+      "source_version": "v1",
+      "source_updated_at": "2026-12-08T12:00:00Z",
+      "comparable_sequence": 1
+    },
+    "status": "completed",
+    "created_at": "2026-12-08T11:00:00Z",
+    "closed_at": "2026-12-08T11:30:00Z",
+    "amounts": {
+      "subtotal": {
+        "currency": "USD",
+        "minor_units": 1200
+      },
+      "discount": {
+        "currency": "USD",
+        "minor_units": 0
+      },
+      "tax": {
+        "currency": "USD",
+        "minor_units": 0
+      },
+      "service_charge": {
+        "currency": "USD",
+        "minor_units": 0
+      },
+      "tip": {
+        "currency": "USD",
+        "minor_units": 0
+      },
+      "total": {
+        "currency": "USD",
+        "minor_units": 1200
+      }
+    }
+  },
+  "external_order_line": {
+    "identity": {
+      "restaurant_id": 1,
+      "provider": "simulator",
+      "environment": "simulated",
+      "external_merchant_id": "merchant-demo",
+      "external_location_id": "location-demo",
+      "object_kind": "external_order_line",
+      "external_object_id": "line-demo",
+      "parent_object_id": "order-demo"
+    },
+    "revision": {
+      "source_version": "v1",
+      "source_updated_at": "2026-12-08T12:00:00Z",
+      "comparable_sequence": 1
+    },
+    "order_id": "order-demo",
+    "item_id": "item-demo",
+    "variant_id": "variant-demo",
+    "quantity": "1",
+    "unit_price": {
+      "currency": "USD",
+      "minor_units": 1200
+    },
+    "line_total": {
+      "currency": "USD",
+      "minor_units": 1200
+    },
+    "modifiers": []
+  },
+  "transaction_fact": {
+    "identity": {
+      "restaurant_id": 1,
+      "provider": "simulator",
+      "environment": "simulated",
+      "external_merchant_id": "merchant-demo",
+      "external_location_id": "location-demo",
+      "object_kind": "transaction_fact",
+      "external_object_id": "transaction-demo"
+    },
+    "revision": {
+      "source_version": "v1",
+      "source_updated_at": "2026-12-08T12:00:00Z",
+      "comparable_sequence": 1
+    },
+    "order_id": "order-demo",
+    "check_id": null,
+    "status": "completed",
+    "amount": {
+      "currency": "USD",
+      "minor_units": 1200
+    },
+    "occurred_at": "2026-12-08T11:30:00Z"
+  },
+  "refund_void_fact": {
+    "identity": {
+      "restaurant_id": 1,
+      "provider": "simulator",
+      "environment": "simulated",
+      "external_merchant_id": "merchant-demo",
+      "external_location_id": "location-demo",
+      "object_kind": "refund_void_fact",
+      "external_object_id": "refund-demo",
+      "fact_subtype": "refund"
+    },
+    "revision": {
+      "source_version": "v1",
+      "source_updated_at": "2026-12-08T12:00:00Z",
+      "comparable_sequence": 1
+    },
+    "kind": "refund",
+    "status": "completed",
+    "order_id": "order-demo",
+    "transaction_id": "transaction-demo",
+    "amount": {
+      "currency": "USD",
+      "minor_units": 200
+    },
+    "occurred_at": "2026-12-08T11:45:00Z"
+  },
+  "sync_metadata": {
+    "scope": {
+      "restaurant_id": 1,
+      "provider": "simulator",
+      "environment": "simulated",
+      "external_merchant_id": "merchant-demo",
+      "external_location_id": "location-demo"
+    },
+    "run_id": "run-demo",
+    "query_contract_id": "query-demo-v1",
+    "checkpoint_reference": null,
+    "started_at": "2026-12-08T12:00:00Z",
+    "completed_at": "2026-12-08T12:01:00Z",
+    "window_start": "2026-12-08T00:00:00Z",
+    "window_end": "2026-12-08T12:00:00Z",
+    "coverage_complete": true,
+    "records_imported": 9,
+    "records_skipped": 0,
+    "duplicates_prevented": 0,
+    "error_code": null
+  }
+}
