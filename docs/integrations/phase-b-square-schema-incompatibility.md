@@ -3,6 +3,9 @@
 Status: **STOP before operational query, mapper or Phase A contract changes.**
 Metadata discovery succeeded; full Phase B remains incomplete.
 
+The [bounded revision proposal](phase-b-revision-amendment-proposal.md) is now
+available for review. It does not approve contract changes or lift this stop.
+
 ## Verified by RestroPilot
 
 On December 8, 2026 (America/Los_Angeles), the owner ran two reviewed,
