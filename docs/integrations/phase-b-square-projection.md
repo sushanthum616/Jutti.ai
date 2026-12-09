@@ -1,8 +1,10 @@
 # Square projection evidence and unresolved schema gate
 
-Status: UNVERIFIED current Sandbox field-level schema. No Square query or
-authenticated request was made, and no runnable operational query is authored.
-No Phase A contract has been weakened to accommodate an assumed Square field.
+Status: metadata-only Sandbox schema inspection now identifies direct revision
+mapping blockers. See the [schema incompatibility assessment](phase-b-square-schema-incompatibility.md).
+The remainder below records the earlier offline baseline; its UNVERIFIED items
+are not all resolved by introspection. No operational query or mapper is authored,
+and no Phase A contract has been changed.
 
 ## Official public evidence reviewed
 

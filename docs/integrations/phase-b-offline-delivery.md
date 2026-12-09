@@ -4,11 +4,13 @@ Base: main 916cafca87737666e9eb79edcde9cf95904c25e9.
 Branch: feature/pos-phase-b-square-adapter.
 
 **Status: offline adapter foundation implemented; full Phase B is NOT complete.**
-Square's current authenticated field-level schema, runnable minimal projection and
-actual response-to-contract mapping remain outstanding. No Phase C work is started.
+Metadata-only authenticated Square schema inspection is now complete for the
+selected 32 types and reveals [revision mapping blockers](phase-b-square-schema-incompatibility.md).
+A runnable minimal operational projection and actual response-to-contract mapping
+remain outstanding. No Phase C work is started.
 No Phase A contract, runtime application, database, migration or cloud resource is
 changed. This is the user's explicitly allowed offline fallback, not an invented
-production integration or a claim of real Sandbox verification.
+production integration or verification of operational Sandbox data or integration.
 
 ## Packet
 
@@ -29,10 +31,10 @@ production integration or a claim of real Sandbox verification.
 | Atomic in-memory replay/checkpoint verification | Implemented offline; not durable synchronization |
 | Square capability/error boundary | Implemented as unavailable/unverified; no live transport |
 | GraphQL envelope failure classification | Pure validation only; no raw data or field approval returned |
-| Actual Square schema/types/nullability/revision rules | NOT VERIFIED |
-| Runnable minimal Square query | NOT AUTHORED until exact schema evidence exists |
-| Actual Square response mapper | NOT IMPLEMENTED until the source schema is verified |
-| Authenticated Sandbox request | NOT PERFORMED |
+| Selected Square schema fields/types | Metadata inspected; revision mapping blocked; source behavior NOT VERIFIED |
+| Runnable minimal Square query | NOT AUTHORED; revision-contract decision and privacy review required |
+| Actual Square response mapper | NOT IMPLEMENTED; revision semantics and actual response evidence required |
+| Authenticated Sandbox request | Two owner-run metadata-only diagnostics; NO business-data request |
 | Production access, persistence, synchronization or webhooks | Outside this delivery |
 
 ## Tests and commands
@@ -53,11 +55,12 @@ The verifier counts normalized preview facts, not created orders/revenue/stock.
 
 ## Continue Phase B safely
 
-An owner must establish the approved Sandbox account, least-privilege OAuth token
-and private handling, then inspect current schema metadata. Verify source facts
-needed by Phase A before writing a query. Review the exact field selection and
-credential handling before any authenticated request. If schema evidence establishes
-a real Phase A incompatibility, stop and document it rather than weakening a model.
+STOP at the documented revision-contract incompatibility. Review and explicitly
+approve a bounded resolution before changing Phase A or authoring the operational
+query. The owner-run metadata checks do not establish merchant binding, populated
+source values or revision guarantees. After that decision, verify required source
+semantics and privacy-review the exact minimal selection and private credential
+handling before any authenticated business-data request.
 
 A successful fixture test does not prove Square support. The blocked adapter cannot
 be enabled by a caller-provided manifest, boolean, token or environment variable.

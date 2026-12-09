@@ -1,5 +1,9 @@
 # Offline Phase B verification and review
 
+Historical review of the offline foundation. Later metadata-only schema checks
+and the current mapping stop are recorded in the
+[schema incompatibility assessment](phase-b-square-schema-incompatibility.md).
+
 Base main: 916cafca87737666e9eb79edcde9cf95904c25e9.
 Branch: feature/pos-phase-b-square-adapter.
 

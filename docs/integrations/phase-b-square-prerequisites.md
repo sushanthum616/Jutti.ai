@@ -1,10 +1,17 @@
 # Square Sandbox prerequisites and where to check
 
+Update: the owner has since run two reviewed metadata-only schema diagnostics.
+See the [schema incompatibility assessment](phase-b-square-schema-incompatibility.md)
+for results and the current stop gate. The setup guidance below records the
+earlier offline delivery; no operational provider request or mapper is enabled.
+
 No local Square configuration was found in the checked project environment files or
 known RestroPilot private configuration directories. This is not proof that no token
 exists anywhere; broad disk/history/credential-vault searches were not performed.
 The Square application in Developer Console is different from a local secret file.
-No credentials were read, created, printed or committed by this phase.
+The earlier offline foundation did not read, create, print or commit credentials.
+The later owner-run diagnostics read hidden token input privately in memory; they
+did not save or print it.
 
 ## Square account setup (owner action, not executed by RestroPilot)
 
