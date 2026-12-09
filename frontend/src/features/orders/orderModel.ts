@@ -5,6 +5,7 @@
  * instead of inventing it.
  */
 import type { Order } from '../../types/contracts';
+import type { OrderReconciliationSummary } from '../../types/phaseAContracts';
 import type { SavedOrder } from './liveApi';
 import type { Tone } from './pageParts';
 
@@ -34,6 +35,8 @@ export interface OrderRow {
   channel: Channel | null;
   lines: OrderLine[] | null;
   total: number | null;
+  /** Optional Phase A financial reconciliation + inventory effect status. */
+  reconciliation?: OrderReconciliationSummary | null;
 }
 
 export const STATUS_META: Record<OrderStatus, { label: string; tone: Tone }> = {

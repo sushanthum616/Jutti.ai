@@ -42,8 +42,8 @@ function SavedInventory({
   );
   const { data, loading, error, retry } = useResource(loader);
   const rows = useMemo(
-    () => (data ? liveRows(data, restaurant.timezone) : null),
-    [data, restaurant.timezone],
+    () => (data ? liveRows(data, restaurant.timezone, restaurant.id) : null),
+    [data, restaurant.timezone, restaurant.id],
   );
   return (
     <InventoryScreen

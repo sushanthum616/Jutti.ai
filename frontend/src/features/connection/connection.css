@@ -450,3 +450,52 @@
         white-space: nowrap;
     }
 }
+
+/* ---- Phase A capability inspection sheet ---- */
+.jt-cn-cap-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.jt-cn-cap-summary__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+.jt-cn-cap-summary__label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+}
+.jt-cn-cap-summary__copy {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--jt-cc-text);
+}
+.jt-cn-cap-list {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.jt-cn-cap-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+.jt-cn-cap-row dt {
+    font-size: 13px;
+    color: var(--jt-cc-text);
+}
+.jt-cn-cap-row dd {
+    margin: 0;
+}
+.jt-cn-cap-note {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--jt-cc-placeholder);
+}

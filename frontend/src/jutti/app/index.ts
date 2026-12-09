@@ -53,6 +53,11 @@ export {
   type NotificationTone,
 } from './NotificationBell';
 export {
+  presentInboxItem,
+  type InboxTone,
+  type PresentedInboxItem,
+} from './inboxModel';
+export {
   Panel,
   KpiTile,
   KpiGrid,

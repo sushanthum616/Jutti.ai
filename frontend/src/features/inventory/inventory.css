@@ -168,3 +168,75 @@
 .jt-inv-refresh-pill .jt-inv-sync__dot {
     margin-right: 0;
 }
+
+/* Phase A Waste quick action inside dark Control Center sheet */
+.jt-inv-sheet-submit {
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--jt-ink);
+    background: #ffffff;
+    box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+}
+.jt-inv-sheet-submit:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+.jt-inv-waste-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.jt-inv-waste-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.jt-inv-waste-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.jt-inv-waste-field > span {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--jt-cc-text);
+}
+.jt-inv-waste-field input,
+.jt-inv-waste-field select {
+    min-height: 40px;
+    padding: 8px 10px;
+    border-radius: var(--jt-radius-sm);
+    border: var(--jt-cc-module-border);
+    background: rgba(17, 17, 20, 0.45);
+    color: #ffffff;
+    font-size: 14px;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+.jt-inv-waste-preview,
+.jt-inv-waste-status {
+    padding: 10px 12px;
+    border-radius: var(--jt-radius-sm);
+    font-size: 12px;
+    line-height: 1.45;
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+.jt-inv-waste-preview--warn {
+    background: rgba(196, 47, 47, 0.25);
+    color: #ffd8d8;
+}
+.jt-inv-waste-meta {
+    font-size: 11px;
+    color: var(--jt-cc-placeholder);
+}
+@media (max-width: 600px) {
+    .jt-inv-waste-grid {
+        grid-template-columns: 1fr;
+    }
+}

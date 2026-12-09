@@ -1,7 +1,47 @@
 import type { ReactNode } from 'react';
 import { Sheet } from '../../jutti/app';
-import { ToneChip } from './pageParts';
+import {
+  reconciliationFrontendState,
+  type FinancialState,
+  type InventoryEffect,
+  type ReconciliationFrontendState,
+  type ReconciliationState,
+} from '../../types/phaseAContracts';
+import { ToneChip, type Tone } from './pageParts';
 import { STATUS_META, timeFormatters, type OrderRow } from './orderModel';
+
+const RECONCILIATION_UI: Record<
+  ReconciliationFrontendState,
+  { label: string; tone: Tone }
+> = {
+  PENDING: { label: 'Pending reconciliation', tone: 'warn' },
+  NEEDS_REVIEW: { label: 'Sale needs review', tone: 'bad' },
+  RESOLVED: { label: 'Financial review resolved', tone: 'good' },
+};
+
+const RECONCILIATION_DETAIL: Record<ReconciliationState, string> = {
+  PENDING: 'Waiting for coverage or complete payment evidence',
+  MATCHED: 'Matched to POS payment',
+  MISSING: 'Completed sale missing payment match',
+  MANUALLY_RECORDED: 'Manually recorded',
+  COMPLIMENTARY: 'Complimentary (not a stock return)',
+  VOIDED: 'Voided (not a stock return)',
+  REVIEWED: 'Reviewed',
+};
+
+const FINANCIAL_LABEL: Record<FinancialState, string> = {
+  ACTIVE: 'Active',
+  PARTIALLY_REFUNDED: 'Partially refunded',
+  REFUNDED: 'Refunded',
+  VOIDED: 'Voided',
+};
+
+const INVENTORY_EFFECT_LABEL: Record<InventoryEffect, string> = {
+  PENDING_SETUP: 'Pending setup',
+  APPLIED: 'Applied to inventory',
+  NEEDS_REVIEW: 'Inventory needs review',
+  NOT_APPLICABLE: 'Not applicable',
+};
 
 export interface ItemLine {
   key: string | number;
@@ -86,6 +126,10 @@ export function OrderDetailSheet({
 }) {
   const t = timeFormatters(timezone);
   const meta = STATUS_META[order.status];
+  const recon = order.reconciliation ?? null;
+  const reconUi = recon
+    ? RECONCILIATION_UI[reconciliationFrontendState(recon.reconciliationState)]
+    : null;
   const facts: Array<[string, string]> = [
     ...(order.channel ? [['Channel', order.channel] as [string, string]] : []),
     ['Placed', t.full(order.placedAt)],
@@ -126,6 +170,61 @@ export function OrderDetailSheet({
           </div>
         ))}
       </dl>
+      {recon && reconUi ? (
+        <dl
+          className="jt-od__facts"
+          aria-label="Reconciliation and inventory effect"
+        >
+          <div className="jt-od__fact">
+            <dt>Financial reconciliation</dt>
+            <dd>
+              <ToneChip tone={reconUi.tone}>{reconUi.label}</ToneChip>
+            </dd>
+          </div>
+          <div className="jt-od__fact">
+            <dt>Reconciliation status</dt>
+            <dd>{RECONCILIATION_DETAIL[recon.reconciliationState]}</dd>
+          </div>
+          {recon.financialState ? (
+            <div className="jt-od__fact">
+              <dt>Payment fact</dt>
+              <dd>{FINANCIAL_LABEL[recon.financialState]}</dd>
+            </div>
+          ) : null}
+          {recon.reviewedByLabel ? (
+            <div className="jt-od__fact">
+              <dt>Reviewed by</dt>
+              <dd>
+                {recon.reviewedByLabel}
+                {recon.reviewedAt ? ` · ${t.full(recon.reviewedAt)}` : ''}
+              </dd>
+            </div>
+          ) : null}
+          {recon.businessRecordReference ? (
+            <div className="jt-od__fact">
+              <dt>Business reference</dt>
+              <dd>{recon.businessRecordReference}</dd>
+            </div>
+          ) : null}
+          {recon.reasonCode ? (
+            <div className="jt-od__fact">
+              <dt>Resolution reason</dt>
+              <dd>{recon.reasonCode}</dd>
+            </div>
+          ) : null}
+          <div className="jt-od__fact">
+            <dt>Inventory effect</dt>
+            <dd>
+              {INVENTORY_EFFECT_LABEL[recon.inventoryEffect]}
+              {recon.inventoryOperationId
+                ? ` (Op #${recon.inventoryOperationId})`
+                : recon.inventoryReasonCode
+                  ? ` (${recon.inventoryReasonCode})`
+                  : ''}
+            </dd>
+          </div>
+        </dl>
+      ) : null}
       <div className="jt-od__items">
         <div className="jt-od__items-head">
           <h3>{itemsTitle}</h3>

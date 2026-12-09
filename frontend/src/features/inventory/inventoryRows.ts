@@ -1,4 +1,8 @@
 import type { InventoryItem } from '../../types/contracts';
+import {
+  deriveInventoryFacets,
+  type InventoryFrontendState,
+} from '../../types/phaseAContracts';
 import { inventoryQuantity, shortDate } from '../../utils/format';
 import type { LiveInventoryRow } from './liveApi';
 
@@ -42,6 +46,10 @@ export interface InvRow {
   inactive: boolean;
   /** Formatted "updated" stamp, or null. */
   updated: string | null;
+  /** Non-exclusive Phase A setup/stock facets. */
+  facets?: ReadonlyArray<InventoryFrontendState>;
+  /** Restaurant scope ID when backed by live inventory. */
+  restaurantId?: number;
   demo: DemoFacts | null;
   /** Text the search box matches (name + id). */
   search: string;
@@ -100,10 +108,16 @@ export function stampFormatter(timeZone: string) {
   };
 }
 
-export function liveRows(rows: LiveInventoryRow[], timeZone: string): InvRow[] {
+export function liveRows(
+  rows: LiveInventoryRow[],
+  timeZone: string,
+  restaurantId?: number,
+): InvRow[] {
   const stamp = stampFormatter(timeZone);
   return rows.map(({ ingredientId, ingredient, balance }) => {
     const unit = ingredient?.unit.trim() ? ingredient.unit : '';
+    const isActive = ingredient ? ingredient.is_active : true;
+    const quantity = balance ? Number(balance.quantity_on_hand) : null;
     return {
       id: ingredientId,
       name: ingredient
@@ -120,8 +134,16 @@ export function liveRows(rows: LiveInventoryRow[], timeZone: string): InvRow[] {
           ? { label: 'Active', tone: 'good' }
           : { label: 'Inactive', tone: 'info' }
         : { label: 'Unknown', tone: 'warn' },
-      inactive: false,
+      inactive: ingredient ? !ingredient.is_active : false,
       updated: balance ? stamp(balance.updated_at) : null,
+      facets: deriveInventoryFacets({
+        isActive,
+        hasBalance: !!balance,
+        quantity:
+          quantity !== null && Number.isFinite(quantity) ? quantity : null,
+        threshold: null,
+      }),
+      restaurantId,
       demo: null,
       search: `${ingredient?.name ?? ''} ${ingredientId}`,
     };
