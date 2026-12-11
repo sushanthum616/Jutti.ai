@@ -1,6 +1,8 @@
 # Offline Phase B verification and review
 
-Historical review of the offline foundation. Later metadata-only schema checks
+Historical review of the initial offline foundation. For the subsequent
+location-only increment and 924-test regression result, see
+[location observations](phase-b-location-observations.md). Later metadata-only schema checks
 and the current mapping stop are recorded in the
 [schema incompatibility assessment](phase-b-square-schema-incompatibility.md).
 

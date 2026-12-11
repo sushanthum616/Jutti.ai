@@ -14,6 +14,8 @@ production integration or verification of operational Sandbox data or integratio
 
 ## Packet
 
+- [Location-only observation increment and latest tests](phase-b-location-observations.md)
+
 - [Adapter architecture and evidence levels](phase-b-adapter-architecture.md)
 - [Labelled simulator](phase-b-simulator.md)
 - [Atomic replay and checkpoint verification](phase-b-replay-verification.md)

@@ -1,6 +1,10 @@
 # Proposal: reference observations and parent-governed order snapshots
 
-Status: **PROPOSED FOR REVIEW — no contract or implementation approval.**
+Status: **location-only offline increment implemented after user continuation;
+aggregate design remains deferred.** See the
+[implementation and verification](phase-b-location-observations.md).
+The proposal below records the approved location scope and deferred aggregate design;
+it does not authorize live provider access or aggregate implementation.
 
 This is the bounded resolution proposal for the
 [verified Square revision incompatibility](phase-b-square-schema-incompatibility.md).
