@@ -6,6 +6,8 @@ Metadata discovery succeeded; full Phase B remains incomplete.
 The [bounded revision proposal](phase-b-revision-amendment-proposal.md) is now
 available for review. Its [location-only offline increment](phase-b-location-observations.md)
 is now implemented. This does not lift the Square mapping stop or approve aggregate work.
+The [location-focused schema preparation](phase-b-location-schema-probe.md) is a
+separate pure diagnostic increment; it makes no provider requests or mapping claims.
 
 ## Verified by RestroPilot
 
