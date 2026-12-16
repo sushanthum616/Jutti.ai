@@ -6,6 +6,11 @@ prior offline foundation at main c111ad6c77a8ca20c8989c576883f8de26c13db0.
 The [revision incompatibility stop](phase-b-square-schema-incompatibility.md) and
 [deferred order-aggregate design](phase-b-revision-amendment-proposal.md) remain.
 
+The later [operator-assisted Harbor Kitchen diagnostic](phase-b-harbor-location-verification.md)
+records locally checked metadata and one approved minimal business response. It
+does not change this module's offline behavior, authenticate the supplied evidence
+or enable an operational mapper.
+
 ## Why this is the next small step
 
 The earlier metadata assessment established location field availability but did
