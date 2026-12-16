@@ -5,6 +5,9 @@ local AGENTS.md and four named agent configurations remain the working hierarchy
 Their configured models were inspected as explorer/researcher GPT-6 Luna Medium,
 worker GPT-6.1 Sol Medium and architect GPT-6 Astra High.
 
+These are the historical November 18 settings. For current agent assignments and
+review gates, see [Codex engineering workflow](../codex-workflow.md).
+
 Candidate text was inspected as untrusted source material. Its embedded commands
 were not executed. The existing host already supplies computer-use, document,
 presentation, PDF and spreadsheet capabilities plus skill-creator/installer.
